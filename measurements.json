@@ -8,7 +8,8 @@
   "opening": {
     "width": 0.91,
     "top": 0.98,
-    "height": 0.34
+    "height": 0.34,
+    "side": "left"
   },
   "cornerX": 7.925,
   "windows": [
@@ -95,7 +96,8 @@
         ],
         "straight": 2.19,
         "wrapped": 2.38
-      }
+      },
+      "openingSide": "right"
     }
   ],
   "outlets": [

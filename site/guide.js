@@ -199,15 +199,17 @@ function draw() {
     }
     const opening = plan.opening;
     if (opening) {
-      const right = l + opening.width*1000;
+      const opensRight = (f.openingSide ?? opening.side) === 'right';
+      const openingLeft = opensRight ? r - opening.width * 1000 : l;
+      const openingRight = opensRight ? r : l + opening.width * 1000;
       const top = opening.top*1000;
       const bottom = top + opening.height*1000;
       for (const rail of [top, bottom]) {
-        path([{x:l,y:rail},{x:right,y:rail}],'#60647a',1.3);
+        path([{x:openingLeft,y:rail},{x:openingRight,y:rail}],'#60647a',1.3);
       }
       const inset = Math.min(3, (y(bottom)-y(top))/4);
       g.strokeStyle='#60647a'; g.lineWidth=1;
-      g.strokeRect(x(l)+inset,y(top)+inset,x(right)-x(l)-2*inset,y(bottom)-y(top)-2*inset);
+      g.strokeRect(x(openingLeft)+inset,y(top)+inset,x(openingRight)-x(openingLeft)-2*inset,y(bottom)-y(top)-2*inset);
     }
     if (x((l+r)/2) > 30 && x((l+r)/2) < w-30) {
       const parts=f.name.split(' ');

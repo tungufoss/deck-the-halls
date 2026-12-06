@@ -148,3 +148,6 @@ a{color:var(--cyan)}
 @media(max-width:570px){.strand-comparison{grid-template-columns:1fr}}
 
 .layout-results table{text-align:left}
+
+.branch-control{display:grid;justify-items:start;gap:.2rem}
+.branch-plug-label{font-size:.75rem;font-weight:700;color:var(--muted);padding-inline:.25rem}

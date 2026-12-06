@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10101a">
 <title>Twinkly window routes</title>
-<link rel="stylesheet" href="style.css?v=planned-anchors">
+<link rel="stylesheet" href="style.css?v=plug-labels">
 <script defer src="plan.js?v=planned-anchors"></script>
-<script defer src="guide.js?v=planned-anchors"></script>
+<script defer src="guide.js?v=plug-labels"></script>
 </head>
 <body>
 <main>
@@ -31,9 +31,10 @@
   <p id="power-fit" class="power-fit"></p>
   <p id="curtain-fit" class="power-fit" hidden></p>
   <div id="filters" class="filters" aria-label="Select a branch"></div>
+  <p id="branch-plug" class="power-fit" aria-live="polite" hidden></p>
   <figure>
     <canvas id="map" role="img" aria-label="Window outlines, room corner, outlets and branch paths. The full routes are listed below."></canvas>
-    <figcaption>Viewed from inside, with G5 unfolded to the right. Each paired control is one set. Tap either letter for its branch and tap it again for the overview. The selected branch shows its Start and End. Arrows show the direction of the strand. Select Show anchors for the four planned frame corners per window (squares) and for branch clips (horizontal or vertical bars). Open Anchor locations for the positions of each branch’s clips. Coloured dashes show unlit cable. Grey dashes show frame sections left dark.</figcaption>
+    <figcaption>Viewed from inside, with G5 unfolded to the right. The letters under each plug label share one Dots set. Tap a letter to see its start, end and plug. Tap again for the overview. Arrows show the direction of the strand. Select Show anchors for the four planned frame corners per window (squares) and for branch clips (horizontal or vertical bars). Open Anchor locations for the positions of each branch’s clips. Coloured dashes show unlit cable. Grey dashes show frame sections left dark.</figcaption>
   </figure>
 </section>
 <section class="panel instructions" aria-labelledby="steps-title">

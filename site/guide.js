@@ -5,6 +5,7 @@ const colors = ['#36e6f8', '#aff765', '#ff70d7', '#ffc76a', '#b2a4ff', '#ff8b79'
 const canvas = document.getElementById('map');
 const filters = document.getElementById('filters');
 const routeList = document.getElementById('routes');
+const branchPlug = document.getElementById('branch-plug');
 let active = null, activeStep = null, curtainZoom = false, showAnchors = false;
 const format = (value) => Number(value.toFixed(3)).toLocaleString('en', {maximumFractionDigits:3}) + ' m';
 const plain = (p) => p.name || 'the wall corner';
@@ -13,6 +14,10 @@ function select(route, step = null) {
   curtainZoom = false;
   active = route;
   activeStep = step;
+  branchPlug.hidden = !route;
+  branchPlug.textContent = route
+    ? 'Branch ' + route.id + ' → P' + (scenario.controllers[route.owner].source + 1) + ' · ' + route.outlet
+    : '';
   filters.querySelectorAll('button[data-id]').forEach((b) => b.setAttribute('aria-pressed', String(Boolean(route && b.dataset.id === route.id))));
   routeList.querySelectorAll('.step').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === route?.id && Number(b.dataset.step) === step)));
   draw();
@@ -38,12 +43,18 @@ function renderScenario() {
   const gaps = document.getElementById('gaps');
   gaps.replaceChildren();
   scenario.routes.forEach((route) => { route.steps = combine(route.steps); });
-  scenario.controllers.forEach((_, owner) => {
+  scenario.controllers.forEach(({ source }, owner) => {
     const pair = scenario.routes.filter((route) => route.owner === owner);
+    const plug = 'P' + (source + 1);
+    const control = document.createElement('div');
+    control.className = 'branch-control';
+    const plugLabel = document.createElement('span');
+    plugLabel.className = 'branch-plug-label';
+    plugLabel.textContent = 'Plug ' + plug;
     const group = document.createElement('div');
     group.className = 'branch-pair';
     group.setAttribute('role', 'group');
-    group.setAttribute('aria-label', '400 LED set ' + (owner + 1));
+    group.setAttribute('aria-label', 'Branches ' + pair.map((route) => route.id).join(' and ') + ' · plug ' + plug);
     const choose = (route) => {
       select(active === route ? null : route);
       if (active) document.getElementById('route-' + route.id).open = true;
@@ -53,7 +64,7 @@ function renderScenario() {
       button.dataset.id = route.id;
       button.textContent = route.id;
       button.style.setProperty('--route', colors[scenario.routes.indexOf(route)]);
-      button.setAttribute('aria-label', 'Show branch ' + route.id);
+      button.setAttribute('aria-label', 'Show branch ' + route.id + ' from plug ' + plug);
       button.addEventListener('click', () => choose(route));
       group.append(button);
     });
@@ -61,7 +72,8 @@ function renderScenario() {
       event.preventDefault();
       choose(pair[1]);
     });
-    filters.append(group);
+    control.append(plugLabel, group);
+    filters.append(control);
   });
 
   if (scenario.curtain) {
@@ -155,8 +167,8 @@ function renderScenario() {
   const curtainFit = document.getElementById('curtain-fit');
   curtainFit.hidden = !scenario.curtain;
   if (scenario.curtain) {
-    const { required, shortage, side } = scenario.curtain;
-    curtainFit.textContent = 'G5 curtain hangs from the fixed top frame. Feed at the ' + side +
+    const { required, shortage, side, source } = scenario.curtain;
+    curtainFit.textContent = 'G5 Curtain → P' + (source + 1) + ' · hangs from the fixed top frame. Feed at the ' + side +
       ' side. Lead path ' + format(required) + ' · ' + format(plan.curtain.lead) + ' supplied' +
       (shortage ? ' · ' + format(shortage) + ' extra reach shown in amber.' : '.');
   }
@@ -200,7 +212,11 @@ function draw() {
   g.scale(dpr, dpr);
   const allEnd = Math.max(plan.windows.at(-1).x + plan.windows.at(-1).width, ...plan.outlets.map((o) => o.x))*1000;
   const allStart = Math.min(0, ...plan.outlets.map((o) => o.x))*1000;
-  const pointSet = active ? [...active.leadPoints, ...active.steps.flatMap((s) => [s.from, s.to])] : [];
+  const selectedSource = active ? scenario.controllers[active.owner].source : null;
+  const pointSet = active ? [
+    { x: plan.outlets[selectedSource].x * 1000 }, ...active.leadPoints,
+    ...active.steps.flatMap((s) => [s.from, s.to])
+  ] : [];
   const lower = curtainZoom ? scenario.curtain.left - 300 : active ? Math.max(allStart-300, Math.min(...pointSet.map((p) => p.x))-400) : allStart-180;
   const upper = curtainZoom ? allEnd + 180 : active ? Math.min(allEnd+300, Math.max(...pointSet.map((p) => p.x))+400) : allEnd+180;
   const floor = plan.floorY*1000;
@@ -300,13 +316,23 @@ function draw() {
     path([curtain.extensionEnd, ...curtain.leadPath.slice(split)], color, 2, [4,3]);
     if (curtain.shortage) path([...curtain.leadPath.slice(0, split), curtain.extensionEnd], '#ffc76a', 2.8, [3,2]);
   }
-  if (!active) {
-    plan.outlets.forEach((outlet, i) => {
-      const plug = { x:outlet.x*1000, y:floor };
+  plan.outlets.forEach((outlet, i) => {
+    if (active && i !== selectedSource) return;
+    const plug = { x: outlet.x * 1000, y: floor };
+    const px = x(plug.x), py = y(plug.y);
+    if (active) {
+      const color = colors[scenario.routes.indexOf(active)];
+      g.fillStyle = '#10101a';
+      g.fillRect(px - 5, py - 5, 10, 10);
+      g.strokeStyle = color;
+      g.lineWidth = 2;
+      g.strokeRect(px - 5, py - 5, 10, 10);
+      label('P' + (i + 1), px, py + 32, color, 12);
+    } else {
       dot(plug,6,'#eae7f4','#10101a');
-      label('P'+(i+1),x(plug.x),y(floor)+32,'#ded9ed',11);
-    });
-  }
+      label('P' + (i + 1), px, py + 32, '#ded9ed', 11);
+    }
+  });
   if (showAnchors) {
     const routeAnchors = (active ? [active] : scenario.routes).flatMap((route) => route.anchors);
     for (const anchor of plan.cornerAnchors) {

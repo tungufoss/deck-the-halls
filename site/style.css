@@ -135,3 +135,16 @@ a{color:var(--cyan)}
 @media(max-width:720px){.scenario-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #cold-gap-chart svg{display:block;width:100%;height:auto}
 #cold-gap-chart text{font:11px system-ui,sans-serif;fill:var(--muted)}
+
+.strand-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:1.25rem 0}
+.strand-comparison figcaption{grid-column:1/-1}
+.strand-card{border:1px solid var(--line);border-radius:8px;background:#141522;padding:.75rem}
+.strand-card h3{margin:0;font-size:1rem}
+.strand-card svg{display:block;width:100%;height:auto}
+.strand-card text{fill:var(--ink);font:12px system-ui,sans-serif}
+.strand-plug{fill:var(--muted)}
+.strand-lead{stroke:var(--muted);fill:none;stroke-width:2;stroke-dasharray:4 3}
+.strand-lit{stroke:var(--cyan);fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:0 8}
+@media(max-width:570px){.strand-comparison{grid-template-columns:1fr}}
+
+.layout-results table{text-align:left}

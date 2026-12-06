@@ -4,6 +4,11 @@
   "reserve": 0.1,
   "floorY": 2.3,
   "postWidth": 0.05,
+  "opening": {
+    "width": 1,
+    "top": 0.98,
+    "height": 0.34
+  },
   "cornerX": 7.7,
   "windows": [
     {

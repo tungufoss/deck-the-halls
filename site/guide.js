@@ -149,6 +149,18 @@ function draw() {
       g.fillStyle='#454960';
       g.fillRect(x(left),y(0),Math.max(1,x(left+2*halfPost)-x(left)),y(b)-y(0));
     }
+    const opening = plan.opening;
+    if (opening) {
+      const right = l + opening.width*1000;
+      const top = opening.top*1000;
+      const bottom = top + opening.height*1000;
+      for (const rail of [top, bottom]) {
+        path([{x:l,y:rail},{x:right,y:rail}],'#60647a',1.3);
+      }
+      const inset = Math.min(3, (y(bottom)-y(top))/4);
+      g.strokeStyle='#60647a'; g.lineWidth=1;
+      g.strokeRect(x(l)+inset,y(top)+inset,x(right)-x(l)-2*inset,y(bottom)-y(top)-2*inset);
+    }
     if (x((l+r)/2) > 30 && x((l+r)/2) < w-30) {
       const parts=f.name.split(' ');
       label(parts[0],x((l+r)/2),21,'#f5f2ff',13);

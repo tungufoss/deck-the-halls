@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10101a">
 <title>Twinkly window routes</title>
-<link rel="stylesheet" href="style.css?v=symmetric-g5">
-<script defer src="plan.js?v=symmetric-g5"></script>
-<script defer src="guide.js?v=symmetric-g5"></script>
+<link rel="stylesheet" href="style.css?v=lead-90cm">
+<script defer src="plan.js?v=lead-90cm"></script>
+<script defer src="guide.js?v=lead-90cm"></script>
 </head>
 <body>
 <main>
@@ -43,7 +43,7 @@
   <p>G8 frames use the 2.00 × 2.30 m elevation dimensions and G5 uses 3.00 × 2.30 m. The modeled opening width is 91 cm. The sash is on the left on each G8 and in the rightmost pane on G5, as viewed from inside. The gaps are 76 cm between G8 frames and 81 cm between the rightmost G8 and G5.</p>
   <p>The light line follows the inside of the frame, estimated at 25 mm from the outer edge. Tuck horizontal crossings across post ends to keep the post faces clear. Those crossings still use cable.</p>
   <p>Use the left face of each G8 post as seen from inside. On G5, the two centre-facing post faces are used together. If outer faces are used, they’re added as a mirrored pair. The measured 219 cm straight span across both posts is centred inside the modeled G5 frame.</p>
-  <p>Outlets and splitters are modeled at floor level. The right-hand outlet position and the corner position within their gaps are estimates. Each set has a 95 cm mains lead to its splitter and 140 cm from the splitter to the first LED of each branch. Extra mains reach is a minimum. Check the actual lead path and first LED during the dry fit.</p>
+  <p>Outlets and splitters are modeled at floor level. The right-hand outlet position and the corner position within their gaps are estimates. Each set has a 90 cm mains lead to its splitter and 140 cm from the splitter to the first LED of each branch. Extra mains reach is a minimum. Check the actual lead path and first LED during the dry fit.</p>
   <p>Use the existing vertical anchors at post ends and horizontal anchors at upper post ends. Check or add bottom horizontal anchors wherever the branch marks them. Keep cable clear of opening sashes and hinges.</p>
   <p><a href="https://twinkly.com/en-eu/products/dots?variant=54979263824249">Twinkly Dots product page</a></p>
 </details>
@@ -62,7 +62,7 @@
     <h2>How I planned the window lights with Gurobi</h2>
     <div class="abstract">
       <h3>TL;DR</h3>
-      <p>I used my house drawings to lay out three G8 windows and one G5, then measured the inside frames and a Twinkly strand. I turned the fixed frame edges into a graph and used Gurobi to choose routes for one, two and three 400-LED sets. The routes show what each set count can cover, where to start and finish, and which posts can be lit on both faces. The G5 post lights are symmetric about the centre pane. Both centre-facing faces are lit together, and any outer faces are added as a mirrored pair.</p>
+      <p>I used my house drawings to lay out four windows in my living room, labelled G8 and G5. Then I measured the inside frames and a Twinkly strand. I turned the fixed frame edges into a graph and used Gurobi to choose routes for one, two and three 400-LED sets. The routes show what each set count can cover, where to start and finish, and which posts can be lit on both faces. The G5 post lights are symmetric about the centre pane. Both centre-facing faces are lit together, and any outer faces are added as a mirrored pair.</p>
     </div>
   </header>
 
@@ -72,7 +72,7 @@
     <dl class="article-measures">
       <div><dt>Inside the windows</dt><dd>91 cm opening width, 76 cm between G8 frames at floor level, and 81 cm from the last G8 to G5.</dd></div>
       <div><dt>Across the G5 posts</dt><dd>65 + 78 + 65 cm of straight runs. It takes 219 cm to go straight past both posts and roughly 238 cm to wrap around both. The model uses the straight crossing.</dd></div>
-      <div><dt>One 400-LED set</dt><dd>95 cm from plug to splitter, then 140 cm of unlit lead on each branch. Each branch has 200 LEDs with centres about 5 cm apart, giving 9.95 m from the first centre to the last.</dd></div>
+      <div><dt>One 400-LED set</dt><dd>90 cm from plug to splitter, then 140 cm of unlit lead on each branch. Each branch has 200 LEDs with centres about 5 cm apart, giving 9.95 m from the first centre to the last.</dd></div>
     </dl>
     <p>The room corner and the right-hand outlet’s precise positions within their gaps are estimates. Inside the frame, I leave 10 cm per branch for fitting, which gives the solver a 9.85 m route budget.</p>
   </section>
@@ -115,8 +115,8 @@
     <math display="block"><semantics><mrow><munder><mo>∑</mo><mi>r∈Rₖ</mi></munder><msub><mi>x</mi><mi>kr</mi></msub><mo>=</mo><mn>2</mn><mo>,</mo><msub><mi>L</mi><mi>r</mi></msub><mo>≤</mo><mn>9.95</mn><mo>−</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">\sum_{r\in R_k}x_{kr}=2,\qquad L_r\le 9.95-0.10</annotation></semantics></math>
     <p>Each outer-frame edge has a coverage variable <em>y</em><sub>e</sub>. An edge counts as covered when at least one chosen walk uses it. A post face can be traversed at most once, so two branches cannot claim the same vertical run. With one set, I assign one branch to the G8 group and the other to G5.</p>
     <math display="block"><semantics><mrow><msub><mi>y</mi><mi>e</mi></msub><mo>≤</mo><munder><mo>∑</mo><mi>k,r: e∈r</mi></munder><msub><mi>x</mi><mi>kr</mi></msub><mo>,</mo><munder><mo>∑</mo><mi>k,r: p∈r</mi></munder><msub><mi>x</mi><mi>kr</mi></msub><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_e\le\sum_{k,r:\,e\in r}x_{kr},\qquad \sum_{k,r:\,p\in r}x_{kr}\le1</annotation></semantics></math>
-    <p>Both branches of a set start at the same splitter position <em>s</em><sub>k</sub> on the floor. For a walk beginning at horizontal position <em>a</em><sub>r</sub> and height <em>h</em><sub>r</sub>, its unlit lead must cover the floor run plus the rise. If the splitter is more than 95 cm from outlet <em>o</em><sub>k</sub>, the difference is the extra mains reach <em>E</em><sub>k</sub>.</p>
-    <math display="block"><semantics><mrow><mo>|</mo><msub><mi>s</mi><mi>k</mi></msub><mo>−</mo><msub><mi>a</mi><mi>r</mi></msub><mo>|</mo><mo>+</mo><msub><mi>h</mi><mi>r</mi></msub><mo>≤</mo><mn>1.40</mn><mo>(</mo><msub><mi>x</mi><mi>kr</mi></msub><mo>=</mo><mn>1</mn><mo>)</mo><mo>,</mo><mo>|</mo><msub><mi>s</mi><mi>k</mi></msub><mo>−</mo><msub><mi>o</mi><mi>k</mi></msub><mo>|</mo><mo>≤</mo><mn>0.95</mn><mo>+</mo><msub><mi>E</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">|s_k-a_r|+h_r\le1.40\quad(x_{kr}=1),\qquad |s_k-o_k|\le0.95+E_k</annotation></semantics></math>
+    <p>Both branches of a set start at the same splitter position <em>s</em><sub>k</sub> on the floor. For a walk beginning at horizontal position <em>a</em><sub>r</sub> and height <em>h</em><sub>r</sub>, its unlit lead must cover the floor run plus the rise. If the splitter is more than 90 cm from outlet <em>o</em><sub>k</sub>, the difference is the extra mains reach <em>E</em><sub>k</sub>.</p>
+    <math display="block"><semantics><mrow><mo>|</mo><msub><mi>s</mi><mi>k</mi></msub><mo>−</mo><msub><mi>a</mi><mi>r</mi></msub><mo>|</mo><mo>+</mo><msub><mi>h</mi><mi>r</mi></msub><mo>≤</mo><mn>1.40</mn><mo>(</mo><msub><mi>x</mi><mi>kr</mi></msub><mo>=</mo><mn>1</mn><mo>)</mo><mo>,</mo><mo>|</mo><msub><mi>s</mi><mi>k</mi></msub><mo>−</mo><msub><mi>o</mi><mi>k</mi></msub><mo>|</mo><mo>≤</mo><mn>0.90</mn><mo>+</mo><msub><mi>E</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">|s_k-a_r|+h_r\le1.40\quad(x_{kr}=1),\qquad |s_k-o_k|\le0.90+E_k</annotation></semantics></math>
     <h4>What makes one route better than another?</h4>
     <p>For one or two sets, the order below determines which routes win. For example, a shorter route does not win if it leaves another G8 post dark.</p>
     <ol class="objective-priorities">

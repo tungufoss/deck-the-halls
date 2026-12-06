@@ -17,7 +17,7 @@ function select(route, step = null) {
   activeStep = step;
   branchPlug.hidden = !route;
   branchPlug.textContent = route
-    ? 'Branch ' + route.id + ' → P' + (scenario.controllers[route.owner].source + 1) + ' · ' + route.outlet
+    ? 'Strand ' + route.id + ' → P' + (scenario.controllers[route.owner].source + 1) + ' · ' + route.outlet
     : '';
   filters.querySelectorAll('button[data-id]').forEach((b) => b.setAttribute('aria-pressed', String(Boolean(route && b.dataset.id === route.id))));
   routeList.querySelectorAll('.step').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === route?.id && Number(b.dataset.step) === step)));
@@ -55,7 +55,7 @@ function renderScenario() {
     const group = document.createElement('div');
     group.className = 'branch-pair';
     group.setAttribute('role', 'group');
-    group.setAttribute('aria-label', (pair.length === 1 ? 'Strand ' : 'Branches ') +
+    group.setAttribute('aria-label', (pair.length === 1 ? 'Strand ' : 'Strands ') +
       pair.map((route) => route.id).join(' and ') + ' · plug ' + plug);
     const choose = (route) => {
       select(active === route ? null : route);
@@ -403,213 +403,76 @@ function g5Lighting(scenario) {
   return 'has both posts dark';
 }
 
-const tabs = [...document.querySelectorAll('[role=tab]')];
-const scenarioPanel = document.getElementById('scenario-panel');
-const aboutPanel = document.getElementById('about-panel');
-const solverPanel = document.getElementById('solver-panel');
-const homePanel = document.getElementById('home-panel');
-function switchTab(tab, updateLink = true) {
-  if (updateLink) history.replaceState(null, '', '#' + tab.dataset.page);
-  for (const button of tabs) {
-    button.tabIndex = button === tab ? 0 : -1;
-    button.setAttribute('aria-selected', String(button === tab));
-  }
-  const about = tab.dataset.page === 'about';
-  aboutPanel.hidden = !about;
-  const solver = tab.dataset.page === 'solver';
-  solverPanel.hidden = !solver;
-  const home = tab.dataset.page === 'home';
-  homePanel.hidden = !home;
-  scenarioPanel.hidden = about || solver || home;
-  if (solver) {
-    renderColdRuns();
-    return;
-  }
-  if (about || home) return;
-  scenario = tab.dataset.page === 'hybrid' ? plan.hybrid : tab.dataset.page === 'original' ? plan.assumption : plan.scenarios.find(({ sets }) => sets === Number(tab.dataset.page));
-  scenarioPanel.setAttribute('aria-labelledby', tab.id);
+const scenarioSelect = document.getElementById('scenario-select');
+const option = (value, label) => {
+  const item = document.createElement('option');
+  item.value = value;
+  item.textContent = label;
+  scenarioSelect.append(item);
+};
+option('original', 'Original assumption · two continuous strands');
+for (const item of plan.scenarios) {
+  const name = item.sets + ' Dots ' + (item.sets === 1 ? 'set' : 'sets');
+  option(String(item.sets), name + (item.sets === plan.defaultSets ? ' · My installation' : ''));
+}
+option('hybrid', 'Dots and Curtain');
+function selectScenario(page) {
+  scenario = page === 'hybrid' ? plan.hybrid : page === 'original' ? plan.assumption : plan.scenarios.find(({ sets }) => sets === Number(page));
+  if (!scenario) scenario = plan.scenarios.find(({ sets }) => sets === plan.defaultSets) ?? plan.scenarios.at(-1);
+  scenarioSelect.value = page;
   renderScenario();
 }
-tabs.forEach((tab, i) => {
-  tab.addEventListener('click', () => switchTab(tab));
-  tab.addEventListener('keydown', (event) => {
-    const next = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: tabs.length - 1 }[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    const target = tabs[(next + tabs.length) % tabs.length];
-    switchTab(target);
-    target.focus();
-  });
+scenarioSelect.addEventListener('change', () => {
+  selectScenario(scenarioSelect.value);
+  history.replaceState(null, '', '#' + scenarioSelect.value);
 });
-function openLinkedTab() {
-  const hash = location.hash.slice(1);
-  const page = hash === '1' ? 'original' : hash || 'home';
-  switchTab(tabs.find((tab) => tab.dataset.page === page)
-    ?? tabs.find((tab) => tab.dataset.page === 'home'), false);
+function openLinkedScenario() {
+  const page = location.hash.slice(1);
+  if (!['original', 'hybrid'].includes(page) && !plan.scenarios.some(({ sets }) => String(sets) === page)) {
+    selectScenario(String(plan.defaultSets)); return;
+  }
+  if (page === 'original') selectScenario('original');
+  else if (page === 'hybrid') selectScenario('hybrid');
+  else selectScenario(page);
 }
-window.addEventListener('hashchange', openLinkedTab);
-openLinkedTab();
+window.addEventListener('hashchange', openLinkedScenario);
+openLinkedScenario();
+renderColdRuns();
 new ResizeObserver(draw).observe(canvas);
 
-function renderMeasurementDiagrams() {
-  const centimetres = (metres) => Math.round(metres * 100) + ' cm';
-  const svgns = 'http://www.w3.org/2000/svg';
-  function make(host, width, height, title) {
-    const svg = document.createElementNS(svgns, 'svg');
-    for (const [key, value] of Object.entries({viewBox: '0 0 ' + width + ' ' + height, role: 'img', 'aria-label': title})) {
-      svg.setAttribute(key, value);
-    }
-    document.getElementById(host).append(svg);
-    return (name, attrs, label) => {
-      const part = document.createElementNS(svgns, name);
-      for (const [key, value] of Object.entries(attrs)) part.setAttribute(key, value);
-      if (label) part.textContent = label;
-      svg.append(part);
-    };
-  }
-  function horizontalMeasure(draw, left, right, y, label) {
-    draw('path', {d:'M'+left+' '+(y-4)+'v8 M'+left+' '+y+'H'+right+' M'+right+' '+(y-4)+'v8',class:'dim-line'});
-    draw('text', {x:(left+right)/2,y:y-7,'text-anchor':'middle'}, label);
-  }
-  const h = make('horizontal-measurements', 810, 170, 'Window widths, opening width, floor gaps, and the third outlet');
-  const last = plan.windows.at(-1);
-  const x = (m) => 35 + 735 * m / plan.outlets[2].x;
-  for (const [i,w] of plan.windows.entries()) {
-    const left = x(w.x), right = x(w.x + w.width);
-    h('rect',{x:left,y:50,width:right-left,height:73,class:'dim-window'});
-    h('text',{x:(left+right)/2,y:69,'text-anchor':'middle'},w.name);
-    const posts = w.post === null ? w.optionalPosts : [w.post];
-    for (const post of posts) {
-      const at=x(w.x+post);
-      h('line',{x1:at,y1:76,x2:at,y2:123,class:'dim-post'});
-    }
-    if (w.post === null) {
-      const postWidth = w.postWidth ?? plan.postWidth;
-      const [a,b] = posts;
-      const panes = [[plan.frameInset,a-postWidth/2],[a+postWidth/2,b-postWidth/2],
-        [b+postWidth/2,w.width-plan.frameInset]];
-      for (const [lo,hi] of panes) horizontalMeasure(h,x(w.x+lo),x(w.x+hi),108,centimetres(hi-lo));
-    }
-    horizontalMeasure(h,left,right,140,centimetres(w.width));
-    if (i > 0) {
-      const previous = plan.windows[i-1];
-      const end = previous.x+previous.width;
-      horizontalMeasure(h,x(end),left,112,centimetres(w.x-end));
-    }
-  }
-  horizontalMeasure(h,x(0),x(plan.opening.width),38,centimetres(plan.opening.width)+' opening');
-  horizontalMeasure(h,x(last.x+last.width),x(plan.outlets[2].x),140,centimetres(plan.outlets[2].x-last.x-last.width));
-  h('text',{x:x(plan.outlets[2].x),y:160,'text-anchor':'middle'},'P3');
-  const v = make('vertical-measurements', 430, 262, 'Three vertical spans of 65, 78 and 65 centimetres and 219 centimetres total');
-  const { spans, straight, wrapped } = plan.verticalRun;
-  const y = (m) => 18 + 192 * m / straight;
-  const crossing = (straight-spans.reduce((sum, span)=>sum+span,0))/(spans.length-1);
-  v('rect',{x:112,y:y(0),width:151,height:y(straight)-y(0),class:'dim-window'});
-  let start = 0;
-  for (const [i, span] of spans.entries()) {
-    const end=start+span, a=y(start), b=y(end);
-    v('path',{d:'M79 '+a+'h9 M84 '+a+'V'+b+' M79 '+b+'h9',class:'dim-line'});
-    v('text',{x:72,y:(a+b)/2+4,'text-anchor':'end'},centimetres(span));
-    if(i<spans.length-1) v('rect',{x:112,y:b,width:151,height:y(end+crossing)-b,class:'dim-post'});
-    start=end+crossing;
-  }
-  v('path',{d:'M285 '+y(0)+'h12 M291 '+y(0)+'V'+y(straight)+' M285 '+y(straight)+'h12',class:'dim-line'});
-  v('text',{x:305,y:y(straight/2)+4},centimetres(straight)+' straight');
-  v('text',{x:112,y:236},centimetres(wrapped)+' around the dividers');
-  v('text',{x:112,y:254},centimetres(2*crossing)+' combined straight divider allowance');
-}
-
-renderMeasurementDiagrams();
-
-function renderMeasurements() {
-  const win = plan.windows.at(-1);
-  const g8 = plan.windows.slice(0, -1);
-  const dims = (w) => format(w.width) + ' × ' + format(w.height);
-  const cm = (m) => Number((m * 100).toFixed(2)) + ' cm';
-  const rows = [
-    ...plan.windows.map((w) => [w.name + ' frame width × height', dims(w)]),
-    ['G8 gaps at floor', g8.slice(1).map((w, i) => cm(w.x - g8[i].x - g8[i].width)).join(' / ')],
-    ['G8 right to G5 at floor', cm(win.x - g8.at(-1).x - g8.at(-1).width)],
-    ['Room corner from right edge of G8', cm(plan.cornerX - g8.at(-1).x - g8.at(-1).width) + ' estimated'],
-    ['G8 post positions from left', g8.map((w) => cm(w.post)).join(' / ')],
-    ['G5 post positions from left', win.optionalPosts.map(cm).join(' / ') + ' · provisional, verify horizontally'],
-    ['Vertical spans on all four windows', plan.verticalRun.spans.map(cm).join(' / ')],
-    ['Vertical route on all four windows', cm(plan.verticalRun.straight) + ' straight · ' + cm(plan.verticalRun.wrapped) + ' wrapped'],
-    ['Post width on all windows', cm(plan.postWidth)],
-    ['G5 centre pane compared with either side', cm(win.centerPaneExtra) + ' wider · provisional'],
-    ['Frame top above floor', format(plan.floorY)],
-    ['Cable inset from frame edge', cm(plan.frameInset)],
-    ['Opening sash', 'G8 left · G5 right · ' + cm(plan.opening.width) + ' modeled width'],
-    ['Outlet P1', cm(-plan.outlets[0].x) + ' left of first G8'],
-    ['Outlet P2', cm(plan.outlets[1].x - g8[1].x - g8[1].width) + ' right of middle G8'],
-    ['Outlet P3', cm(plan.outlets[2].x - win.x - win.width) + ' right of G5 · floor height assumed'],
-    ['Dots 400 product specs', '20 m lit · 250 cm lead · 5 cm LED pitch · 0.8 cm LED diameter'],
-    ['Dots plug to splitter', cm(plan.powerLead) + ' measured'],
-    ['Dots splitter to first LED', cm(plan.branchLead) + ' measured and used for routing · ' + cm(plan.dotsSpecs.lead - plan.powerLead) + ' inferred from product total'],
-    ['Dots branch and fitting reserve', format(plan.branchLength) + ' nominal per branch · ' + cm(plan.reserve) + ' reserve'],
-    ['Curtain 400 product specs', '3 m wide × 2 m drop · 3 m lead · 20 drops × 20 LEDs'],
-    ['Curtain pitch and LED size', '15 cm between drops · 8 cm vertical pitch · 0.5 cm LED diameter'],
-    ['Curtain first and last LED offsets', '24 cm from each end for the drawing · verify on the unit'],
-    ['Planned clips', 'Four per window at the frame corners. Verify horizontal and vertical clips at branch starts, ends and turns.'],
-  ];
-  const key = 'twinkly-measurement-checks';
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch {}
-  const host = document.getElementById('measurements');
-  const status = document.getElementById('measurement-status');
-  const persist = () => {
-    try { localStorage.setItem(key, JSON.stringify(saved)); } catch {
-      status.textContent = 'This browser could not save your notes. You can still copy them below.';
-    }
-  };
-  for (const [name, value] of rows) {
-    const row = document.createElement('div');
-    row.className = 'measurement-row';
-    const description = document.createElement('div');
-    const title = document.createElement('strong');
-    title.textContent = name;
-    const current = document.createElement('div');
-    current.textContent = value;
-    description.append(title, current);
-    const verified = document.createElement('input');
-    verified.type = 'checkbox';
-    verified.setAttribute('aria-label', 'Verify ' + name);
-    verified.checked = saved[name]?.value === value && Boolean(saved[name]?.verified);
-    const note = document.createElement('input');
-    note.type = 'text';
-    note.placeholder = 'Correction or note';
-    note.setAttribute('aria-label', 'Note for ' + name);
-    note.value = saved[name]?.note ?? '';
-    const change = () => {
-      saved[name] = { value, verified: verified.checked, note: note.value };
-      persist();
-    };
-    verified.addEventListener('change', change);
-    note.addEventListener('input', change);
-    row.append(description, verified, note);
-    host.append(row);
-  }
-  document.getElementById('copy-measurements').addEventListener('click', async () => {
-    const lines = rows.flatMap(([name, value]) => {
-      const entry = saved[name];
-      return entry?.note || (entry?.verified && entry.value === value)
-        ? [name + ' (' + value + ')' + (entry.verified && entry.value === value ? ' ✓' : '') +
-          (entry.note ? ' — ' + entry.note : '')] : [];
-    });
-    if (!lines.length) { status.textContent = 'No completed checks or notes yet.'; return; }
-    try { await navigator.clipboard.writeText(lines.join('\n')); status.textContent = 'Verification notes copied.'; }
-    catch { status.textContent = 'Could not copy. Select the notes in the fields to copy them manually.'; }
-  });
-}
-renderMeasurements();
-
 function renderColdRuns() {
+  if (!document.getElementById('cold-gap-chart')) return;
   const setups = [['Original assumption', plan.assumption], ...plan.scenarios.map((casePlan) => [casePlan.sets + ' × 400', casePlan]),
     ['G5 Curtain', plan.hybrid]];
   const runs = setups.filter(([, scenario]) => scenario.benchmark.coldStart);
   const engines = new Set(runs.map(([, {benchmark}]) =>
     [benchmark.solver, benchmark.version].filter(Boolean).join(' ')));
   document.getElementById('cold-gap-source').textContent = [...engines].join(' · ');
+  const allocation = document.getElementById('light-allocation');
+  const leads = document.getElementById('lead-accounting');
+  if (allocation) {
+    allocation.replaceChildren();
+    const plans = [['Original assumption', plan.assumption],
+      ...plan.scenarios.map((item) => [item.sets + ' Dots sets', item]),
+      ['Dots + Curtain', plan.hybrid]];
+    for (const [name, item] of plans) {
+      const row = document.createElement('tr');
+      const values = [name, item.unlit, item.overlit, item.coverage];
+      values.forEach((value, index) => {
+        const cell = document.createElement(index ? 'td' : 'th');
+        if (!index) cell.scope = 'row';
+        cell.textContent = index ? Number(value ?? 0).toFixed(2) : value;
+        row.append(cell);
+      });
+      allocation.append(row);
+    }
+    if (leads) {
+      const accounting = [['Original assumption', plan.assumption],
+        ...plan.scenarios.map((item) => [item.sets + ' Dots sets', item]), ['Dots + Curtain', plan.hybrid]];
+      const totals = accounting.map(([name, item]) => `${name}: ${item.totalLightLength.toFixed(2)} m LEDs + ${item.leadLength.toFixed(2)} m leads = ${item.totalCableLength.toFixed(2)} m total`).join('; ');
+      leads.textContent = `Leads can be bundled; LED metres are allocated separately as unlit, repeated (overlit), or uniquely covered. ${totals}. Curtain lit length uses 20 drops × 19 LED intervals × 8 cm.`;
+    }
+  }
   const host = document.getElementById('cold-gap-chart');
   const table = document.getElementById('cold-gap-runs');
   host.replaceChildren();

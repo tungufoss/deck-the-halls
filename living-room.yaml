@@ -1,0 +1,131 @@
+draft: true
+branchLength: 10
+reserve: 0
+floorY: 2.19
+postWidth: 0.18
+frameInset: 0.025
+opening:
+  width: 0.91
+  top: 0.98
+  height: 0.34
+  side: left
+cornerX: 8.49
+pairedPostWindow: G5
+postSymmetryGroups:
+  - [G8 left, G8 middle, G8 right]
+windows:
+  - name: G8 left
+    x: 0
+    width: 2
+    height: 2.19
+    post: 1
+    railCuts:
+      - 0.275
+    rightJambCuts:
+      - 0.8
+      - 1.5
+  - name: G8 middle
+    x: 2.8
+    width: 2
+    height: 2.19
+    post: 1
+    railCuts:
+      - 0.275
+    leftJambCuts:
+      - 0.8
+      - 1.5
+    rightJambCuts:
+      - 0.8
+      - 1.5
+  - name: G8 right
+    x: 5.6
+    width: 2
+    height: 2.19
+    post: 1
+    railCuts:
+      - 0.275
+    leftJambCuts:
+      - 0.8
+      - 1.5
+    rightJambCuts:
+      - 0.8
+      - 1.5
+    bottomRailCuts:
+      - 1.88
+  - name: G5
+    x: 8.49
+    width: 3.1
+    height: 2.19
+    post: null
+    skippedPosts:
+      - 0.99333
+      - 2.00667
+    railCuts:
+      - 0.405
+      - 0.8
+      - 2.595
+    leftJambCuts:
+      - 0.8
+      - 1.3
+      - 1.5
+    optionalPosts:
+      - 1
+      - 2.1
+    postWidth: 0.18
+    openingSide: right
+    centerPaneExtra: 0.02
+outlets:
+  - name: Left of the blue G8
+    x: -0.225
+  - name: Between middle and right G8
+    x: 5.14
+  - name: Right of G5
+    x: 12.5
+powerLead: 0.9
+branchLead: 1.4
+defaultSets: 3
+scenarios:
+  - sets: 2
+    mode: standard
+    outlets:
+      - 0
+      - 1
+  - sets: 3
+    mode: standard
+    outlets:
+      - 0
+      - 1
+      - 2
+dotsSpecs:
+  ledDiameter: 0.008
+  ledSpacing: 0.05
+  lead: 2.5
+  lightedLength: 20
+  measuredBranchLead: 1.4
+curtain:
+  window: G5
+  width: 3
+  height: 2
+  lead: 3
+  drops: 20
+  ledsPerDrop: 20
+  dropSpacing: 0.15
+  ledSpacing: 0.08
+  ledDiameter: 0.005
+hybridScenario:
+  sets: 2
+  mode: standard
+  outlets: [0, 1]
+verticalRun:
+  spans:
+    - 0.65
+    - 0.78
+    - 0.65
+  straight: 2.19
+  wrapped: 2.38
+originalStrand:
+  outlets:
+    - 0
+    - 1
+  length: 20
+  lead: 2.5

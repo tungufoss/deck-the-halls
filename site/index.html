@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10101a">
+<meta name="theme-color" content="#10099F">
+<meta name="description" content="An operations research model for routing Twinkly lights around a living room.">
 <title>Twinkly window routes</title>
 <link rel="stylesheet" href="style.css?v=two-continuous">
 <script defer src="plan.js?v=two-continuous"></script>
@@ -15,24 +16,29 @@
   <p class="context">TWINKLY DOTS</p>
   <h1>Optimising Christmas lights</h1>
   <p>A little operations research for a recurring Christmas tradition.</p>
+  <p class="social-links"><a href="https://github.com/tungufoss/twinkly" aria-label="Twinkly project on GitHub">GitHub</a><a href="https://www.linkedin.com/in/helgaingimundardottir/" aria-label="Helga Ingimundardóttir on LinkedIn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52zM7.93 18.46H4.96V9h2.97v9.46zM6.45 7.71a1.72 1.72 0 1 1 0-3.44 1.72 1.72 0 0 1 0 3.44zm12.01 10.75h-2.97v-4.6c0-1.1-.02-2.52-1.54-2.52-1.54 0-1.78 1.2-1.78 2.44v4.68H9.2V9h2.85v1.29h.04c.4-.75 1.37-1.54 2.82-1.54 3.02 0 3.58 1.99 3.58 4.58v5.13z"/></svg>LinkedIn</a></p>
 </header>
-<nav class="scenario-tabs" role="tablist" aria-label="Twinkly setup">
-  <button type="button" role="tab" id="tab-home" data-page="home" aria-controls="home-panel" aria-selected="true">The problem</button>
-  <button type="button" role="tab" id="tab-original" data-page="original" aria-controls="scenario-panel">Original assumption</button>
-  <button type="button" role="tab" id="tab-2" data-page="2" aria-controls="scenario-panel">2 × 400</button>
-  <button type="button" role="tab" id="tab-3" data-page="3" aria-controls="scenario-panel">3 × 400 · My setup</button>
-  <button type="button" role="tab" id="tab-hybrid" data-page="hybrid" aria-controls="scenario-panel">G5 Curtain</button>
-  <button type="button" role="tab" id="tab-solver" data-page="solver" aria-controls="solver-panel">Optimisation</button>
-  <button type="button" role="tab" id="tab-about" data-page="about" aria-controls="about-panel">Measurements</button>
-</nav>
-<section class="panel landing" id="home-panel" role="tabpanel" aria-labelledby="tab-home" tabindex="0">
+<nav class="guide-nav" aria-label="Page sections"><a href="#installation-guide">Installation guide</a></nav>
+<section class="panel landing" id="home-panel">
   <h2>Making the most of my Christmas lights</h2>
   <p>Christmas is upon us, and every year when I take out my Christmas lights, I find myself trying to remember exactly how I arranged them the year before.</p>
   <p>Over the years, I have developed my own heuristic for making the most of the available light strands. It works reasonably well, but it always falls a little short. Ideally, I would like my windows to look symmetrical, or at least as visually consistent as possible. Unfortunately, the placement of the electrical sockets does not follow the same symmetry.</p>
   <p>It is a small but surprisingly interesting optimisation problem.</p>
   <h3>Starting with the geometry</h3>
-  <p>I use the original architectural drawings of my house as a starting point. These provide the external dimensions of the living room windows, whereas the lights are installed along the interior-facing surfaces of the window frames. Additional measurements are therefore needed to establish the actual routing distances.</p>
-  <p><a href="#about">Explore the window measurements.</a></p>
+  <p>I use the original architectural drawings as a starting point, then measure the cable route along the inside of the frames. This dimensioned schematic records the corrected routing distances; frame sections and floor gaps are shown separately.</p>
+  <figure class="problem-schematic">
+    <svg viewBox="0 0 820 205" role="img" aria-labelledby="schematic-title schematic-desc">
+      <title id="schematic-title">Dimensioned living-room window schematic</title>
+      <desc id="schematic-desc">Three G8 windows, each with two 91 centimetre sections and an 18 centimetre post. G5 has sections of 91, 92 and 91 centimetres. G8 floor gaps are 80 centimetres, the G8 to G5 wall transition is 89 centimetres, and plug 3 is 91 centimetres beyond G5.</desc>
+      <g class="schematic-window"><rect x="40" y="46" width="120" height="92"/><rect x="91" y="46" width="18" height="92"/><text x="100" y="32" text-anchor="middle">G8 left</text><text x="100" y="58" text-anchor="middle" class="post-face">L | R</text><text x="67" y="94" text-anchor="middle">91</text><text x="133" y="94" text-anchor="middle">91</text></g>
+      <g class="schematic-window"><rect x="208" y="46" width="120" height="92"/><rect x="259" y="46" width="18" height="92"/><text x="268" y="32" text-anchor="middle">G8 middle</text><text x="268" y="58" text-anchor="middle" class="post-face">L | R</text><text x="235" y="94" text-anchor="middle">91</text><text x="301" y="94" text-anchor="middle">91</text></g>
+      <g class="schematic-window"><rect x="376" y="46" width="120" height="92"/><rect x="427" y="46" width="18" height="92"/><text x="436" y="32" text-anchor="middle">G8 right</text><text x="436" y="58" text-anchor="middle" class="post-face">L | R</text><text x="403" y="94" text-anchor="middle">91</text><text x="469" y="94" text-anchor="middle">91</text></g>
+      <g class="schematic-window"><rect x="549" y="46" width="186" height="92"/><rect x="600" y="46" width="18" height="92"/><rect x="665" y="46" width="18" height="92"/><text x="642" y="32" text-anchor="middle">G5</text><text x="609" y="58" text-anchor="middle" class="post-face">L | R</text><text x="674" y="58" text-anchor="middle" class="post-face">L | R</text><text x="576" y="94" text-anchor="middle">91</text><text x="642" y="94" text-anchor="middle">92</text><text x="708" y="94" text-anchor="middle">91</text></g>
+      <g class="schematic-dim"><path d="M160 159h48m120 0h48m120 0h53m186 0h55"/><text x="184" y="178" text-anchor="middle">80 cm</text><text x="352" y="178" text-anchor="middle">80 cm</text><text x="522" y="178" text-anchor="middle">89 cm</text><text x="763" y="178" text-anchor="middle">91 cm to P3</text></g>
+      <text x="410" y="198" text-anchor="middle" class="schematic-note">Frame sections in cm · each window post is 18 cm across the cable route</text>
+    </svg>
+    <figcaption>Inside view, unfolded at the room corner. Frame widths are the top numbers; floor gaps and the final outlet run are dimensioned below.</figcaption>
+  </figure>
   <h3>Not all routes are equally desirable</h3>
   <p>The window geometry alone does not determine where the lights should go. There are also practical and aesthetic considerations:</p>
   <ul>
@@ -84,26 +90,21 @@
   <p>I felt I could splurge on one additional set. Would another Dots 400 give me the flexibility I needed, or would the slightly more expensive, rather fascinating Curtain 400 make more sense for my largest window?</p>
   <div class="strand-comparison" style="margin-block:1rem">
     <figure class="strand-card">
-      <a href="https://www.lowes.com/pd/TWINKLY-Dots-400-Lamps-Transparent-Cord/5014777209"><img src="https://mobileimages.lowes.com/productimages/bd031205-bbb4-4e8c-b310-e612228a13b9/64769831.jpg?size=pdhism" alt="Twinkly Dots 400 retail box" loading="lazy" style="display:block;width:100%;height:210px;object-fit:contain;background:white;border-radius:8px"></a>
-      <figcaption><strong>Twinkly Dots 400</strong> · two additional 10 m branches. Packaging photo: Lowe's.</figcaption>
+      <a href="https://twinkly.com/en-eu/products/dots"><picture><source srcset="assets/dots-400.webp" type="image/webp"><img src="assets/dots-400.png" alt="Twinkly Dots Generation II 400 package with multicolour lights" loading="lazy"></picture></a>
+      <figcaption><strong>Twinkly Dots 400</strong> · two additional 10 m branches. Product details at Twinkly.</figcaption>
     </figure>
     <figure class="strand-card">
-      <a href="https://www.longacres.co.uk/christmas/christmas-lights/twinkly-lights/400-app-controlled-rgb-led-smart-curtain-christmas-string-lights-from-twinkly/"><img src="https://www.longacres.co.uk/Images/Product/Default/xlarge/400-app-controlled-rgb-led-smart-curtain-christmas-string-lights-from-twinkly.jpg" alt="Twinkly Curtain 400 product packaging" loading="lazy" style="display:block;width:100%;height:210px;object-fit:contain;background:white;border-radius:8px"></a>
-      <figcaption><strong>Twinkly Curtain 400</strong> · a different lighting effect for G5. Product photo: Longacres.</figcaption>
+      <a href="https://twinkly.com/en-eu/products/curtain"><span class="product-placeholder">Twinkly Curtain 400</span></a>
+      <figcaption><strong>Twinkly Curtain 400</strong> · a different lighting effect for G5. Product details at Twinkly.</figcaption>
     </figure>
   </div>
   <p>I modelled both alternatives to see what each purchase would change.</p>
-  <h3>Explore the scenarios</h3>
-  <div class="scenario-links">
-    <a href="#original"><strong>Original assumption</strong><span>Two continuous 400-LED strands, as I originally envisaged.</span></a>
-    <a href="#2"><strong>Two Dots sets · My first installation</strong><span>Make the most of the lights I originally owned.</span></a>
-    <a href="#3"><strong>Three Dots sets · My current installation</strong><span>See the routes, plug assignments and step-by-step setup I use at home.</span></a>
-    <a href="#hybrid"><strong>Dots and Curtain · An alternative purchase</strong><span>Explore a curtain for G5 and Dots on the other windows.</span></a>
-    <a href="#solver"><strong>The optimisation model</strong><span>See how the scenarios were modelled and compare solver results.</span></a>
-  </div>
+  <p>The selectable lighting plan below keeps each comparison in the same flow.</p>
 </section>
-<div id="scenario-panel" role="tabpanel" aria-labelledby="tab-3" hidden>
+<div id="scenario-panel">
 <section class="panel" aria-labelledby="map-title">
+  <label class="scenario-select-label" for="scenario-select">Explore a lighting plan</label>
+  <select id="scenario-select" aria-label="Lighting plan"></select>
   <div class="heading"><h2 id="map-title">Inside view</h2><span class="tag" id="status">Dry-fit first</span></div>
   <p id="scenario-fit" class="scenario-fit" aria-live="polite"></p>
   <p id="power-fit" class="power-fit"></p>
@@ -115,8 +116,8 @@
     <figcaption>Viewed from inside, with G5 unfolded to the right. The letters under each plug label share one Dots set. Tap a letter to see its start, end and plug. Tap again for the overview. Arrows show the direction of the strand. Select Show anchors for the four planned frame corners per window (squares) and for branch clips (horizontal or vertical bars). Open Anchor locations for the positions of each branch’s clips. Coloured dashes show unlit cable. Grey dashes show frame sections left dark.</figcaption>
   </figure>
 </section>
-<section class="panel instructions" aria-labelledby="steps-title">
-  <div class="heading"><h2 id="steps-title">Install the branches</h2></div>
+<section class="panel instructions" id="installation-guide" aria-labelledby="steps-title">
+  <div class="heading"><h2 id="steps-title">Installation guide</h2></div>
   <p>Centre posts are lit only where the outer frame is symmetric left to right. With one or two Dots sets, the solver prioritises the outer frames.</p>
   <div id="routes"></div>
   <div class="gaps"><h3>Sections left dark</h3><ul id="gaps"></ul></div>
@@ -131,7 +132,7 @@
 </details>
 <noscript>Enable JavaScript to see the route map and installation steps.</noscript>
 </div>
-<section class="panel" id="solver-panel" role="tabpanel" aria-labelledby="tab-solver" tabindex="0" hidden>
+<section class="panel" id="solver-panel">
   <h2>Solving the Christmas light problem</h2>
   <p>I formulated the problem as a mixed-integer programming model and solved it with Gurobi. I already have an academic licence, so why not use it? I wanted to compare the two Dots sets I originally owned with adding a third set or hanging a Curtain 400 on G5 while keeping the Dots on the three G8 windows.</p>
   <section class="model-primer" aria-labelledby="model-heading">
@@ -163,39 +164,19 @@
   <p id="cold-gap-source"></p>
   <figure><div id="cold-gap-chart"></div><figcaption>Elapsed solver time runs from the start of each case. Lines connect reported observations. The vertical scale expands gaps near 0%.</figcaption></figure>
   <div class="benchmark-table"><table><thead><tr><th>Setup</th><th>Solver time</th><th>Final gap</th></tr></thead><tbody id="cold-gap-runs"></tbody></table></div>
-  <h3>What the layouts cover</h3>
+  <h3>Light length accounting</h3>
+  <p>The model accounts for every metre of LED strand as unlit, overlit, or unique coverage. It minimizes unlit length first, minimizes repeated length second, then maximizes unique coverage. Unlit power and splitter leads are separate; they can be tied back without leaving LEDs unused.</p>
   <div class="benchmark-table layout-results"><table>
-    <thead><tr><th>Setup</th><th>Coverage</th></tr></thead>
-    <tbody>
-      <tr><td><a href="#original">Original assumption</a></td><td>Two continuous 20 m strands from P1 and P2. The model covers all four outer frames without repeating a frame segment.</td></tr>
-      <tr><td><a href="#2">Two Dots sets</a></td><td>The outer frames are covered except for 38 cm at the right end of the G5 sill. The centre posts stay dark.</td></tr>
-      <tr><td><a href="#3">Three Dots sets</a></td><td>The model covers all four outer frames without overlap.</td></tr>
-      <tr><td><a href="#hybrid">Two Dots sets and a G5 curtain</a></td><td>The Dots cover the three G8 frames. The curtain covers G5, and its lead is 6 cm short on the modelled route from the floor-level outlet.</td></tr>
-    </tbody>
+    <thead><tr><th>Setup</th><th>Unlit (m)</th><th>Overlit (m)</th><th>Coverage (m)</th></tr></thead>
+    <tbody id="light-allocation"></tbody>
   </table></div>
+  <p id="lead-accounting"></p>
   <h3>What I ended up hanging</h3>
   <p>I preferred the curtain for G5, so I went to my local hardware shop during the Christmas sale. The curtain was sold out, and I came home with another Dots set. I’m happy with how the three-set layout turned out.</p>
   <p><a href="#3">See the three-Dots layout</a> · <a href="#hybrid">See the G5 curtain alternative</a></p>
 </section>
-<section class="panel about" id="about-panel" role="tabpanel" aria-labelledby="tab-about" tabindex="0" hidden>
-  <h2>Measurements</h2>
-  <p>I used the technical drawings to sketch the layout and cross-check the overall window sizes. The drawings give the exterior dimensions. Since the lights go inside, I remeasured the frames from the room side, focusing on the positions and widths of the posts.</p>
-  <p>Check each value against the installation. Verification and notes are saved in this browser.</p>
-  <figure class="measurement-figure">
-    <h3>Inside the windows · horizontal distances</h3>
-    <div class="measurement-diagram-scroll" id="horizontal-measurements"></div>
-    <figcaption>Viewed from inside. The room is unfolded at the corner. The floor gaps are measured between frames.</figcaption>
-  </figure>
-  <figure class="measurement-figure">
-    <h3>All four windows · vertical distances</h3>
-    <div id="vertical-measurements"></div>
-    <figcaption>The three measured spans are vertical. The total is 219 cm for the straight path and about 238 cm when the cable follows the profile around the two horizontal dividers.</figcaption>
-  </figure>
-  <p><a href="#hybrid">G5 curtain diagram</a> · 3 m wide × 2 m high, with a separate 3 m lead. The diagram shows all 20 drops and 400 LEDs.</p>
-  <div id="measurements"></div>
-  <button type="button" id="copy-measurements">Copy verification notes</button>
-  <p id="measurement-status" role="status"></p>
-</section>
 </main>
+<footer class="site-footer"><span>Twinkly window routes · <a href="https://github.com/tungufoss/twinkly">Source and model</a></span><a href="https://www.linkedin.com/in/helgaingimundardottir/" aria-label="Helga Ingimundardóttir on LinkedIn">LinkedIn</a></footer>
+<script>if(new URLSearchParams(location.search).get('embed')==='true')document.body.classList.add('embed');if(window.parent!==window){let h=0;new ResizeObserver(()=>{const n=Math.ceil(document.documentElement.scrollHeight);if(n!==h){h=n;window.parent.postMessage({type:'twinkly:resize',height:n},'*')}}).observe(document.documentElement)}</script>
 </body>
 </html>

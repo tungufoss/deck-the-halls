@@ -1,0 +1,12 @@
+{
+  "name": "twinkly-window-routes",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "solve": "node solve.mjs",
+    "check": "node solve.mjs --validate-only"
+  },
+  "dependencies": {
+    "yaml": "^2.8.1"
+  }
+}

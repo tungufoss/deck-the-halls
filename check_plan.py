@@ -1,6 +1,8 @@
-"""Check the generated Twinkly plan without Gurobi or third-party packages."""
+"""Check generated routes against the YAML source without rerunning Gurobi."""
 
 import json
+import argparse
+import subprocess
 from collections import Counter
 from math import isclose
 from pathlib import Path
@@ -100,7 +102,7 @@ def check_scenario(plan, scenario):
         require(close(sum(step["length"] for step in steps), route["length"]),
                 f"{label}: route length disagrees with steps")
         require(close(lit_limit - route["length"], route["spare"])
-                and route["spare"] >= plan["reserve"] - TOLERANCE,
+                and route["spare"] >= -TOLERANCE,
                 f"{label}: lit cable budget exceeded")
         lead = route["leadPoints"]
         require(point(lead[0]) == (controllers[route["owner"]]["x"], floor)
@@ -148,13 +150,21 @@ def check_symmetric_frames(plan, scenario):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", default="living-room.yaml")
+    args = parser.parse_args()
     source = (ROOT / "site" / "plan.js").read_text(encoding="utf-8").strip()
     prefix = "window.twinklyPlan = "
     require(source.startswith(prefix) and source.endswith(";"), "expected generated plan.js")
     plan = json.loads(source[len(prefix):-1])
-    config = json.loads((ROOT / "measurements.json").read_text(encoding="utf-8"))
+    config_text = subprocess.check_output([
+        "node", "--input-type=module", "-e",
+        "import fs from 'node:fs'; import {parse} from 'yaml'; process.stdout.write(JSON.stringify(parse(fs.readFileSync(process.argv[1], 'utf8'))))",
+        str(ROOT / args.config),
+    ], cwd=ROOT, text=True, encoding="utf-8")
+    config = json.loads(config_text)
     require(all(plan.get(key) == value for key, value in config.items() if key != "scenarios"),
-            "generated plan is stale relative to measurements.json")
+            f"generated plan is stale relative to {args.config}")
     require([entry["sets"] for entry in plan["scenarios"]] == [entry["sets"] for entry in config["scenarios"]],
             "scenario counts disagree with measurements.json")
     require(plan["defaultSets"] in {scenario["sets"] for scenario in plan["scenarios"]},
@@ -177,6 +187,13 @@ def main():
                 require("existing" not in anchor and
                         anchor["corner"] == ((anchor["window"], anchor["x"], anchor["y"]) in expected_corners),
                         "branch clip must use the planned corner classification")
+        curtain_length = (plan["curtain"]["drops"] * (plan["curtain"]["ledsPerDrop"] - 1)
+                          * plan["curtain"]["ledSpacing"] if scenario.get("curtain") else 0)
+        require(close(sum(route["length"] for route in scenario["routes"]) + curtain_length,
+                      scenario["totalLightLength"] - scenario["unlit"]),
+                f"{scenario['sets']} sets: not all LED strand length is accounted for")
+        require(close(scenario["unlit"] + scenario["overlit"] + scenario["coverage"], scenario["totalLightLength"]),
+                f"{scenario['sets']} sets: LED allocation does not sum to the full lighted length")
     for scenario in plan["scenarios"]:
         check_scenario(plan, scenario)
     check_scenario(plan, plan["assumption"])

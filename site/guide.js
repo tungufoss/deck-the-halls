@@ -12,6 +12,7 @@ const plain = (p) => p.name || 'the wall corner';
 
 function select(route, step = null) {
   curtainZoom = false;
+  filters.querySelector('[data-curtain-zoom]')?.setAttribute('aria-pressed', 'false');
   active = route;
   activeStep = step;
   branchPlug.hidden = !route;
@@ -78,8 +79,18 @@ function renderScenario() {
   });
 
   if (scenario.curtain) {
+    const control = document.createElement('div');
+    control.className = 'branch-control';
+    const plugLabel = document.createElement('span');
+    plugLabel.className = 'branch-plug-label';
+    plugLabel.textContent = 'Plug P' + (scenario.curtain.source + 1);
+    const group = document.createElement('div');
+    group.className = 'branch-pair';
     const zoom = document.createElement('button');
-    zoom.textContent = 'Zoom G5';
+    zoom.type = 'button';
+    zoom.dataset.curtainZoom = '';
+    zoom.textContent = 'G5';
+    zoom.setAttribute('aria-label', 'Zoom G5 curtain from ' + plugLabel.textContent);
     zoom.setAttribute('aria-pressed', 'false');
     zoom.addEventListener('click', () => {
       const next = !curtainZoom;
@@ -88,7 +99,9 @@ function renderScenario() {
       zoom.setAttribute('aria-pressed', String(next));
       draw();
     });
-    filters.append(zoom);
+    group.append(zoom);
+    control.append(plugLabel, group);
+    filters.append(control);
   }
 
   const anchors = document.createElement('button');

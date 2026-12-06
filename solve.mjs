@@ -278,12 +278,26 @@ function solve({ sets, outlets: sources }, mode = sets === 3 ? 'disjoint' : 'sta
     linear('g5_branch', term((o) => o.mask & g5Mask), '= 1');
   }
 
+  // The two centre-facing G5 faces form one pair, and the outer faces form another.
+  for (const [pair, suffix] of ['', ' (opposite face)'].entries()) {
+    const left = postEdges.find((edge) => edge.window === g5 && edge.label === 'Left post' + suffix);
+    const right = postEdges.find((edge) => edge.window === g5 && edge.label === 'Right post' + suffix);
+    const leftTerms = term((o) => o.mask & left.bit);
+    const rightTerms = term((o) => o.mask & right.bit);
+    if (leftTerms.length) {
+      linear('symmetric_g5_' + pair, leftTerms, rightTerms.map((name) => '- ' + name).join(' ') + ' = 0');
+    } else if (rightTerms.length) {
+      linear('symmetric_g5_' + pair, rightTerms, '= 0');
+    }
+  }
+
   // Integer bounds make each objective level dominate all subsequent levels.
   const lengthBound = 2 * sets * mm(branchLength) + 1;
   const extensionWeight = lengthBound * (4 * sets + 1);
   const optionalWeight = sets * (bigM + 1) * extensionWeight + lengthBound;
   const additionalFaceWeight = 4 * optionalWeight;
-  const overlapWeight = (postEdges.length + 1) * additionalFaceWeight;
+  const g5InsideWeight = mode === 'standard' ? optionalWeight : 3 * additionalFaceWeight;
+  const overlapWeight = (postEdges.length + 7) * additionalFaceWeight;
   const frameWeight = 4 * optionalWeight;
   const g8Weight = (frameEdges.reduce((length, edge) => length + edge.length, 0) + 1) * frameWeight;
   const objective = options.map(({ length, added, frameLength }, i) => '+ ' +
@@ -313,7 +327,7 @@ function solve({ sets, outlets: sources }, mode = sets === 3 ? 'disjoint' : 'sta
     }
     const priority = edge.label === 'Post' ? (mode === 'standard' ? g8Weight : 0) :
       edge.label.includes('(opposite face)') ? additionalFaceWeight :
-      optionalWeight * (edge.label === 'Right post' ? 2 : 1);
+      g5InsideWeight;
     if (priority) objective.push(...terms.map((name) => '- ' + priority + ' ' + name));
   }
   const model = [

@@ -9,4 +9,6 @@
 3. Run `python check_plan.py` to validate the generated plans without Gurobi.
 4. Open `site/index.html` and dry-fit the plan. GitHub Actions deploys the `site` directory on pushes to `main`.
 
+G5 is symmetric across the centre pane. The centre-facing post faces are selected together, and any outer faces are also paired.
+
 The [About tab](https://tungufoss.github.io/twinkly/#about) has a schematic of the fixed frame, route and anchors, plus the measurements, equations, objective priorities and measured Gurobi times. The solver uses a 60 s time limit per optimization and keeps a feasible incumbent when it reaches the limit. Set `TWINKLY_SOLVER_LOG=1` to print full Gurobi logs. The architectural source PDF stays outside the public guide.

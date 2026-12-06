@@ -59,6 +59,10 @@ def check_scenario(plan, scenario):
     require(len({route["id"] for route in routes}) == len(routes), f"{sets} sets: duplicate branch ID")
     posts = Counter(post for route in routes for post in route["posts"])
     require(all(visits == 1 for visits in posts.values()), f"{sets} sets: a post is used twice")
+    g5 = plan["windows"][-1]["name"]
+    for suffix in ("", " (opposite face)"):
+        require(posts[f"{g5} left post{suffix}"] == posts[f"{g5} right post{suffix}"],
+                f"{sets} sets: G5 post faces are asymmetric")
     require(close(sum(gap["length"] for gap in scenario["missing"]), scenario["uncovered"]),
             f"{sets} sets: dark frame total disagrees with listed gaps")
     require(0 <= scenario["uncovered"] <= scenario["frameTotal"],

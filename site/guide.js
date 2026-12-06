@@ -118,7 +118,7 @@ function renderScenario() {
   const runs = scenario.controllers.map(({ extension }, i) => extension ? 'Set ' + (i + 1) + ' · ' + format(extension) : null).filter(Boolean);
   document.getElementById('scenario-fit').textContent =
     scenario.routes.length + ' branches · ' + g8Posts.size + '/3 G8 posts · ' + g5Posts.size + '/2 G5 posts · ' +
-    format(scenario.uncovered) + ' of frame left dark' +
+    format(scenario.uncovered) + ' of frame left dark · G5 ' + g5Lighting(scenario) +
     (scenario.sets === 3 ? ' · ' + format(scenario.overlap) + ' of frame repeated · ' + scenario.oppositeFaces + ' posts lit on both faces' : '');
   document.getElementById('power-fit').textContent = runs.length
     ? 'Minimum additional mains reach along the floor: ' + runs.join(', ') + '.'
@@ -289,6 +289,14 @@ const gapBudget = document.getElementById('gap-budget');
 const chartColors = ['#36e6f8', '#ffc76a', '#d2a9ff'];
 let showBudget = true;
 
+function g5Lighting(scenario) {
+  const posts = new Set(scenario.routes.flatMap(({ posts }) => posts));
+  const g5 = plan.windows.at(-1).name;
+  if (posts.has(g5 + ' left post (opposite face)')) return 'has both faces lit on both posts';
+  if (posts.has(g5 + ' left post')) return 'has both centre-facing post faces lit';
+  return 'has both posts dark';
+}
+
 function renderBenchmark() {
   const { timeLimit, displayInterval } = plan.benchmark;
   const results = document.getElementById('benchmark-results');
@@ -324,7 +332,8 @@ function renderBenchmark() {
   outcome.textContent = 'The 3 × 400 result covers ' +
     (preferred.uncovered === 0 ? 'the entire modeled outer frame' : format(preferred.frameTotal - preferred.uncovered) + ' of outer frame') +
     '. It repeats ' + format(preferred.overlap) + ' of outer frame and uses both faces of ' +
-    preferred.oppositeFaces + ' ' + (preferred.oppositeFaces === 1 ? 'post' : 'posts') + '.';
+    preferred.oppositeFaces + ' ' + (preferred.oppositeFaces === 1 ? 'post' : 'posts') + '.' +
+    ' G5 ' + g5Lighting(preferred) + '.';
   document.getElementById('gap-caption').textContent =
     'Dots are observations in Gurobi’s log and diamonds mark the final reported gaps. ' +
     'The lines join observations to guide the eye. Progress times are reported to whole seconds, at a nominal ' +

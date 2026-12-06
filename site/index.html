@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10101a">
 <title>Twinkly window routes</title>
-<link rel="stylesheet" href="style.css?v=opening-panes">
-<script defer src="plan.js?v=opening-panes"></script>
-<script defer src="guide.js?v=opening-panes"></script>
+<link rel="stylesheet" href="style.css?v=symmetric-g5">
+<script defer src="plan.js?v=symmetric-g5"></script>
+<script defer src="guide.js?v=symmetric-g5"></script>
 </head>
 <body>
 <main>
@@ -42,7 +42,7 @@
   <summary>Measurements and fit</summary>
   <p>G8 frames use the 2.00 × 2.30 m elevation dimensions and G5 uses 3.00 × 2.30 m. The modeled opening width is 91 cm. The sash is on the left on each G8 and in the rightmost pane on G5, as viewed from inside. The gaps are 76 cm between G8 frames and 81 cm between the rightmost G8 and G5.</p>
   <p>The light line follows the inside of the frame, estimated at 25 mm from the outer edge. Tuck horizontal crossings across post ends to keep the post faces clear. Those crossings still use cable.</p>
-  <p>Use the left face of each G8 post as seen from inside. G5 post routes use the faces toward the centre pane. The measured 219 cm straight span across both posts is centred inside the modeled G5 frame.</p>
+  <p>Use the left face of each G8 post as seen from inside. On G5, the two centre-facing post faces are used together. If outer faces are used, they’re added as a mirrored pair. The measured 219 cm straight span across both posts is centred inside the modeled G5 frame.</p>
   <p>Outlets and splitters are modeled at floor level. The right-hand outlet position and the corner position within their gaps are estimates. Each set has a 95 cm mains lead to its splitter and 140 cm from the splitter to the first LED of each branch. Extra mains reach is a minimum. Check the actual lead path and first LED during the dry fit.</p>
   <p>Use the existing vertical anchors at post ends and horizontal anchors at upper post ends. Check or add bottom horizontal anchors wherever the branch marks them. Keep cable clear of opening sashes and hinges.</p>
   <p><a href="https://twinkly.com/en-eu/products/dots?variant=54979263824249">Twinkly Dots product page</a></p>
@@ -62,7 +62,7 @@
     <h2>How I planned the window lights with Gurobi</h2>
     <div class="abstract">
       <h3>TL;DR</h3>
-      <p>I used my house drawings to lay out three G8 windows and one G5, then measured the inside frames and a Twinkly strand. I turned the fixed frame edges into a graph and used Gurobi to choose routes for one, two and three 400-LED sets. The routes show what each set count can cover, where to start and finish, and which posts can be lit on both faces. One and two sets reached a proven optimum. Three sets covered every modeled outer edge without repetition and lit both faces of four posts. Its solution was still open when the 60-second limit was reached.</p>
+      <p>I used my house drawings to lay out three G8 windows and one G5, then measured the inside frames and a Twinkly strand. I turned the fixed frame edges into a graph and used Gurobi to choose routes for one, two and three 400-LED sets. The routes show what each set count can cover, where to start and finish, and which posts can be lit on both faces. The G5 post lights are symmetric about the centre pane. Both centre-facing faces are lit together, and any outer faces are added as a mirrored pair.</p>
     </div>
   </header>
 
@@ -122,17 +122,17 @@
     <ol class="objective-priorities">
       <li><strong>Light the G8 posts.</strong> Maximize how many of the three posts are lit.</li>
       <li><strong>Cover the outer frames.</strong> Maximize distinct frame length, counting shared edges once.</li>
-      <li><strong>Light G5 posts where possible.</strong> The right post scores 2 and the left scores 1.</li>
+      <li><strong>Light the G5 centre-facing pair where possible.</strong> Both sides of the centre pane receive the same treatment.</li>
       <li><strong>Use less extra mains cable.</strong> Minimize total extra reach across the sets.</li>
       <li><strong>Reuse anchors.</strong> Prefer fewer new start and end clips.</li>
       <li><strong>Use less strand.</strong> Among the remaining ties, minimize total route length.</li>
     </ol>
     <h4>With three sets, extra cable can light the other faces of the posts</h4>
-    <p>I require full outer-frame coverage and all three G8 left faces for this setup. The solver first tries to cover each outer-frame edge exactly once. If Gurobi proves that impossible, the model allows repeats and minimizes their total length. Once overlap is settled, the model prefers adding the opposite face of a post where the usual face is also lit, then applies the G5, mains reach, anchor and length preferences.</p>
+    <p>I require full outer-frame coverage and all three G8 left faces for this setup. The solver first tries to cover each outer-frame edge exactly once. If Gurobi proves that impossible, the model allows repeats and minimizes their total length. Once overlap is settled, the model prefers lighting the G5 centre-facing pair. It then adds opposite faces to posts where possible, with the two G5 outer faces paired. Finally, it applies the mains reach, anchor and length preferences.</p>
     <p id="three-set-result"></p>
   <details class="equation-details"><summary>See the one- and two-set objective in LaTeX notation</summary>
-      <math display="block"><semantics><mrow><mi>lex max</mi><mo>(</mo><mi>G</mi><mo>,</mo><munder><mo>∑</mo><mi>e</mi></munder><msub><mi>ℓ</mi><mi>e</mi></msub><msub><mi>y</mi><mi>e</mi></msub><mo>,</mo><mn>2</mn><msub><mi>P</mi><mi>R</mi></msub><mo>+</mo><msub><mi>P</mi><mi>L</mi></msub><mo>,</mo><mo>−</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>E</mi><mi>k</mi></msub><mo>,</mo><mo>−</mo><mi>N</mi><mo>,</mo><mo>−</mo><munder><mo>∑</mo><mi>k,r</mi></munder><msub><mi>L</mi><mi>r</mi></msub><msub><mi>x</mi><mi>kr</mi></msub><mo>)</mo></mrow><annotation encoding="application/x-tex">\operatorname{lex\,max}\left(G,\sum_e \ell_e y_e,2P_R+P_L,-\sum_k E_k,-N,-\sum_{k,r}L_r x_{kr}\right)</annotation></semantics></math>
-      <p><em>G</em> counts lit G8 posts, <em>P</em><sub>R</sub> and <em>P</em><sub>L</sub> indicate the G5 posts, and <em>N</em> counts endpoints needing a new clip. The model uses integer weights large enough to preserve the priority order.</p>
+      <math display="block"><semantics><mrow><mi>lex max</mi><mo>(</mo><mi>G</mi><mo>,</mo><munder><mo>∑</mo><mi>e</mi></munder><msub><mi>ℓ</mi><mi>e</mi></msub><msub><mi>y</mi><mi>e</mi></msub><mo>,</mo><msub><mi>P</mi><mi>R</mi></msub><mo>+</mo><msub><mi>P</mi><mi>L</mi></msub><mo>,</mo><mo>−</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>E</mi><mi>k</mi></msub><mo>,</mo><mo>−</mo><mi>N</mi><mo>,</mo><mo>−</mo><munder><mo>∑</mo><mi>k,r</mi></munder><msub><mi>L</mi><mi>r</mi></msub><msub><mi>x</mi><mi>kr</mi></msub><mo>)</mo></mrow><annotation encoding="application/x-tex">\operatorname{lex\,max}\left(G,\sum_e \ell_e y_e,P_R+P_L,-\sum_k E_k,-N,-\sum_{k,r}L_r x_{kr}\right)</annotation></semantics></math>
+      <p><em>G</em> counts lit G8 posts, <em>P</em><sub>R</sub> and <em>P</em><sub>L</sub> indicate the two G5 centre-facing post faces, which are selected together, and <em>N</em> counts endpoints needing a new clip. The model uses integer weights large enough to preserve the priority order.</p>
     </details>
   </section>
 
@@ -151,7 +151,7 @@
       <div id="gap-chart"></div>
       <figcaption id="gap-caption"></figcaption>
     </figure>
-    <p>The gap compares the best route combination Gurobi has found with its bound on the best possible objective. A zero final gap certifies optimality for the modeled routes and priorities. The 3 × 400 run had a feasible solution at the time limit and its remaining gap is shown in the table and chart. The gap is about the weighted objective, so a 1% gap does not mean 1% of the frame is dark. <a href="https://docs.gurobi.com/projects/optimizer/en/current/concepts/logging/mip.html">Gurobi’s guide to reading the MIP log</a>.</p>
+    <p>The gap compares the best route combination Gurobi has found with its bound on the best possible objective. A zero final gap certifies optimality for the modeled routes and priorities. The table and chart show how far each run got within its time limit. The gap is about the weighted objective, so a 1% gap does not mean 1% of the frame is dark. <a href="https://docs.gurobi.com/projects/optimizer/en/current/concepts/logging/mip.html">Gurobi’s guide to reading the MIP log</a>.</p>
     <p>The two-set route is the one I can install. Its result depends on the measured distances and the assumed outlet positions, so I’ll dry-fit the plug, splitter and first LED before attaching the clips.</p>
   </section>
 </article>

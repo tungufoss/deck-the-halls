@@ -1,7 +1,6 @@
 {
   "draft": true,
   "branchLength": 10,
-  "unlitReach": 2.5,
   "reserve": 0.1,
   "cornerX": 7.7,
   "windows": [
@@ -57,11 +56,17 @@
         2
       ],
       "railCuts": [
-        0.8
+        0.8,
+        1,
+        2
       ],
       "leftJambCuts": [
         0.8,
         1.5
+      ],
+      "optionalPosts": [
+        1,
+        2
       ]
     }
   ],

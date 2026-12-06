@@ -5,23 +5,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10101a">
 <title>Twinkly window routes</title>
-<link rel="stylesheet" href="style.css">
-<script defer src="plan.js?v=inside-frame"></script>
-<script defer src="guide.js?v=inside-frame"></script>
+<link rel="stylesheet" href="style.css?v=scenarios">
+<script defer src="plan.js?v=scenarios"></script>
+<script defer src="guide.js?v=scenarios"></script>
 </head>
 <body>
 <main>
 <header>
-  <p class="context">TWINKLY DOTS <span>·</span> 2 × 400 LEDs</p>
+  <p class="context">TWINKLY DOTS</p>
   <h1>Window light routes</h1>
-  <p>All three G8 posts, four branches. Tap a branch to follow it from controller to last clip.</p>
+  <p>Compare coverage and see where each branch starts, ends and clips to the frame.</p>
 </header>
+<nav class="scenario-tabs" role="tablist" aria-label="Twinkly setup">
+  <button type="button" role="tab" id="tab-1" data-page="1" aria-controls="scenario-panel">1 × 400</button>
+  <button type="button" role="tab" id="tab-2" data-page="2" aria-controls="scenario-panel">2 × 400</button>
+  <button type="button" role="tab" id="tab-3" data-page="3" aria-controls="scenario-panel">3 × 400</button>
+  <button type="button" role="tab" id="tab-about" data-page="about" aria-controls="about-panel">About</button>
+</nav>
+<div id="scenario-panel" role="tabpanel" aria-labelledby="tab-1">
 <section class="panel" aria-labelledby="map-title">
   <div class="heading"><h2 id="map-title">Inside view</h2><span class="tag" id="status">Dry-fit first</span></div>
+  <p id="scenario-fit" class="scenario-fit" aria-live="polite"></p>
+  <p id="power-fit" class="power-fit"></p>
   <div id="filters" class="filters" aria-label="Select a branch"></div>
   <figure>
     <canvas id="map" role="img" aria-label="Window outlines, room corner, outlets and branch paths. The full routes are listed below."></canvas>
-    <figcaption>Viewed from inside. The G5 wall is unfolded to the right. Outlets and crossings are at floor level. Dashed lines are unlit cable. Gray dividers show the opening frames. Cable tucked across post ends is hidden in the overview. Pale dotted frame sections are left dark.</figcaption>
+    <figcaption>Viewed from inside, with G5 unfolded to the right. Each paired control is one set. Tap either letter for its branch and tap it again for the overview. On a selected branch, filled dots mark existing anchors and hollow dots mark positions to check or add. Dashes show unlit cable. Pale dots show frame sections left dark.</figcaption>
   </figure>
 </section>
 <section class="panel instructions" aria-labelledby="steps-title">
@@ -31,12 +40,11 @@
 </section>
 <details class="panel notes">
   <summary>Measurements and fit</summary>
-  <p>Each G8 is 2.00 × 2.30 m. G5 is 3.00 × 2.30 m. The screen uses the window elevations and the wall gaps from the drawings.</p>
-  <p id="fit"></p>
+  <p>G8 frames use the 2.00 × 2.30 m elevation dimensions and G5 uses 3.00 × 2.30 m. The opening width is 91 cm. The gaps are 76 cm between G8 frames and 81 cm between the rightmost G8 and G5.</p>
   <p>The light line follows the inside of the frame, estimated at 25 mm from the outer edge. Tuck horizontal crossings across post ends to keep the post faces clear. Those crossings still use cable.</p>
-  <p>Use the left face of each G8 post as seen from inside. The opening sash is on that side. The posts are modeled as about 5 cm wide. At G5, the outer frame is available and any post lighting runs on the faces toward the center pane.</p>
-  <p>Both outlets are drawn at floor level. The plan assumes the bottom rails meet the floor and uses estimated horizontal outlet positions. Leads cross along the floor and rise only at the starting window if needed. Unlit reach is excluded from the optimization. Verify the actual path and where each branch’s first LED lands during a dry fit.</p>
-  <p>Route the cable over the stationary frame. Keep it clear of opening sashes and hinges.</p>
+  <p>Use the left face of each G8 post as seen from inside. G5 post routes use the faces toward the centre pane. The measured 219 cm straight span across both posts is centred inside the modeled G5 frame.</p>
+  <p>Outlets and splitters are modeled at floor level. The right-hand outlet position and the corner position within their gaps are estimates. Each set has a 95 cm mains lead to its splitter and 140 cm from the splitter to the first LED of each branch. Extra mains reach is a minimum. Check the actual lead path and first LED during the dry fit.</p>
+  <p>Use the existing vertical anchors at post ends and horizontal anchors at upper post ends. Check or add bottom horizontal anchors wherever the branch marks them. Keep cable clear of opening sashes and hinges.</p>
   <p><a href="https://twinkly.com/en-eu/products/dots?variant=54979263824249">Twinkly Dots product page</a></p>
 </details>
 <details class="panel facade notes">
@@ -47,6 +55,55 @@
 </div>
 </details>
 <noscript>Enable JavaScript to see the route map and installation steps.</noscript>
+</div>
+<section class="panel about" id="about-panel" role="tabpanel" aria-labelledby="tab-about" hidden>
+  <h2>About the routing model</h2>
+  <figure>
+    <svg class="schematic" viewBox="0 0 480 265" role="img" aria-labelledby="schematic-title schematic-desc">
+      <title id="schematic-title">Allowed branch paths and anchor positions</title>
+      <desc id="schematic-desc">The fixed frame and post carry cable around the opening sash. Filled anchors are existing, and hollow anchors need checking or adding.</desc>
+      <rect x="105" y="42" width="270" height="153" rx="3" class="sc-frame"/>
+      <path d="M240 42V195" class="sc-frame"/>
+      <rect x="128" y="77" width="95" height="70" rx="3" class="sc-open"/>
+      <text x="175" y="108" text-anchor="middle">Opening sash</text>
+      <text x="175" y="125" text-anchor="middle">kept clear</text>
+      <path d="M319 195H375V42H240V195H155" class="sc-example"/>
+      <path d="M54 229H319V195" class="sc-lead"/>
+      <circle cx="54" cy="229" r="4" class="sc-used"/>
+      <circle cx="319" cy="195" r="6" class="sc-add"/>
+      <circle cx="240" cy="195" r="5" class="sc-used"/>
+      <circle cx="240" cy="42" r="5" class="sc-used"/>
+      <circle cx="261" cy="42" r="5" class="sc-used"/>
+      <circle cx="155" cy="195" r="6" class="sc-add"/>
+      <path d="M234 123L240 130L246 123" class="sc-example"/>
+      <text x="108" y="28">Fixed top rail</text>
+      <text x="250" y="92">G8 post</text>
+      <text x="332" y="217">First LED</text>
+      <text x="155" y="217" text-anchor="middle">Last LED</text>
+      <text x="54" y="251" text-anchor="middle">Splitter</text>
+    </svg>
+    <figcaption>Cyan shows an example branch on the lower rail, G8 post and upper rail. Dashed cyan is the unlit lead. Filled dots are existing anchors. Hollow dots mark positions to check or add. The cable stays on the fixed frame so the sash can open.</figcaption>
+  </figure>
+  <h3>Route selection</h3>
+  <p>The model enumerates continuous paths along fixed rails, jambs, approved post faces and floor crossings. Binary variable <em>x</em><sub>kr</sub> selects path <em>r</em> for 400 LED set <em>k</em>. Each set selects two branches. The path limit includes 10 cm of fitting reserve.</p>
+  <math display="block"><semantics><mrow><munder><mo>∑</mo><mi>r∈Rₖ</mi></munder><msub><mi>x</mi><mi>kr</mi></msub><mo>=</mo><mn>2</mn><mo>,</mo><msub><mi>L</mi><mi>r</mi></msub><mo>≤</mo><mn>9.95</mn><mo>−</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">\sum_{r\in R_k}x_{kr}=2,\qquad L_r\le 9.95-0.10</annotation></semantics></math>
+  <p>An outer frame edge <em>e</em> counts as covered only when a selected branch crosses it. Each post <em>p</em> can be traversed once. With one set, one branch serves the G8 group and the other serves G5.</p>
+  <math display="block"><semantics><mrow><msub><mi>y</mi><mi>e</mi></msub><mo>≤</mo><munder><mo>∑</mo><mi>k,r: e∈r</mi></munder><msub><mi>x</mi><mi>kr</mi></msub><mo>,</mo><munder><mo>∑</mo><mi>k,r: p∈r</mi></munder><msub><mi>x</mi><mi>kr</mi></msub><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_e\le\sum_{k,r:\,e\in r}x_{kr},\qquad \sum_{k,r:\,p\in r}x_{kr}\le1</annotation></semantics></math>
+  <p>Both branches share splitter position <em>s</em><sub>k</sub> along the unfolded floor. Route <em>r</em> starts at floor coordinate <em>a</em><sub>r</sub> and height <em>h</em><sub>r</sub>. The outlet is <em>o</em><sub>k</sub> and <em>E</em><sub>k</sub> is the minimum extra mains reach needed along the floor. Distances are in metres.</p>
+  <math display="block"><semantics><mrow><mo>|</mo><msub><mi>s</mi><mi>k</mi></msub><mo>−</mo><msub><mi>a</mi><mi>r</mi></msub><mo>|</mo><mo>+</mo><msub><mi>h</mi><mi>r</mi></msub><mo>≤</mo><mn>1.40</mn><mo>(</mo><msub><mi>x</mi><mi>kr</mi></msub><mo>=</mo><mn>1</mn><mo>)</mo><mo>,</mo><mo>|</mo><msub><mi>s</mi><mi>k</mi></msub><mo>−</mo><msub><mi>o</mi><mi>k</mi></msub><mo>|</mo><mo>≤</mo><mn>0.95</mn><mo>+</mo><msub><mi>E</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">|s_k-a_r|+h_r\le1.40\quad(x_{kr}=1),\qquad |s_k-o_k|\le0.95+E_k</annotation></semantics></math>
+  <h3>What Gurobi prefers</h3>
+  <math display="block"><semantics><mrow><mi>lex max</mi><mo>(</mo><mi>G</mi><mo>,</mo><munder><mo>∑</mo><mi>e</mi></munder><msub><mi>ℓ</mi><mi>e</mi></msub><msub><mi>y</mi><mi>e</mi></msub><mo>,</mo><mn>2</mn><msub><mi>P</mi><mi>R</mi></msub><mo>+</mo><msub><mi>P</mi><mi>L</mi></msub><mo>,</mo><mo>−</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>E</mi><mi>k</mi></msub><mo>,</mo><mo>−</mo><mi>N</mi><mo>,</mo><mo>−</mo><munder><mo>∑</mo><mi>k,r</mi></munder><msub><mi>L</mi><mi>r</mi></msub><msub><mi>x</mi><mi>kr</mi></msub><mo>)</mo></mrow><annotation encoding="application/x-tex">\operatorname{lex\,max}\left(G,\sum_e \ell_e y_e,2P_R+P_L,-\sum_k E_k,-N,-\sum_{k,r}L_r x_{kr}\right)</annotation></semantics></math>
+  <ol>
+    <li>Light as many G8 posts as possible (<em>G</em>).</li>
+    <li>Cover as much of the fixed outer frame as possible. A shared edge counts once.</li>
+    <li>Prefer the G5 post faces toward the centre pane. The right post scores 2 and the left scores 1.</li>
+    <li>Minimize extra mains reach.</li>
+    <li>Minimize the number of start and end positions that need a new anchor (<em>N</em>).</li>
+    <li>Minimize total strand length used.</li>
+  </ol>
+  <p><code>solve.mjs</code> writes a mixed-integer linear model with weights that preserve this order. Gurobi solves each set count and the script exports the routes and anchor coordinates to <code>site/plan.js</code>.</p>
+  <p>The model uses the measured straight crossing of 219 cm across the G5 spans. Wrapping around both posts would take about 238 cm. LED centres are 5 cm apart. Dry-fit the continuous path and clip locations against the actual strand.</p>
+</section>
 </main>
 </body>
 </html>

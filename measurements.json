@@ -1,16 +1,16 @@
 {
   "draft": true,
-  "branchLength": 10,
+  "branchLength": 9.95,
   "reserve": 0.1,
   "floorY": 2.3,
   "postWidth": 0.05,
   "frameInset": 0.025,
   "opening": {
-    "width": 1,
+    "width": 0.91,
     "top": 0.98,
     "height": 0.34
   },
-  "cornerX": 7.7,
+  "cornerX": 7.925,
   "windows": [
     {
       "name": "G8 left",
@@ -18,7 +18,9 @@
       "width": 2,
       "height": 2.3,
       "post": 1,
-      "railCuts": [0.275],
+      "railCuts": [
+        0.275
+      ],
       "rightJambCuts": [
         0.8,
         1.5
@@ -26,11 +28,13 @@
     },
     {
       "name": "G8 middle",
-      "x": 2.45,
+      "x": 2.76,
       "width": 2,
       "height": 2.3,
       "post": 1,
-      "railCuts": [0.275],
+      "railCuts": [
+        0.275
+      ],
       "leftJambCuts": [
         0.8,
         1.5
@@ -42,11 +46,13 @@
     },
     {
       "name": "G8 right",
-      "x": 4.9,
+      "x": 5.52,
       "width": 2,
       "height": 2.3,
       "post": 1,
-      "railCuts": [0.275],
+      "railCuts": [
+        0.275
+      ],
       "leftJambCuts": [
         0.8,
         1.5
@@ -58,18 +64,18 @@
     },
     {
       "name": "G5",
-      "x": 8.1,
+      "x": 8.33,
       "width": 3,
       "height": 2.3,
       "post": null,
       "skippedPosts": [
-        1,
-        2
+        1.0825,
+        1.9175
       ],
       "railCuts": [
+        0.405,
         0.8,
-        1,
-        2
+        2.595
       ],
       "leftJambCuts": [
         0.8,
@@ -77,9 +83,19 @@
         1.5
       ],
       "optionalPosts": [
-        1,
-        2
-      ]
+        1.0825,
+        1.9175
+      ],
+      "postWidth": 0.055,
+      "measuredRun": {
+        "spans": [
+          0.65,
+          0.78,
+          0.65
+        ],
+        "straight": 2.19,
+        "wrapped": 2.38
+      }
     }
   ],
   "outlets": [
@@ -89,7 +105,33 @@
     },
     {
       "name": "Between middle and right G8",
-      "x": 4.675
+      "x": 5.14
+    }
+  ],
+  "powerLead": 0.95,
+  "branchLead": 1.4,
+  "defaultSets": 1,
+  "scenarios": [
+    {
+      "sets": 1,
+      "outlets": [
+        1
+      ]
+    },
+    {
+      "sets": 2,
+      "outlets": [
+        0,
+        1
+      ]
+    },
+    {
+      "sets": 3,
+      "outlets": [
+        0,
+        1,
+        1
+      ]
     }
   ]
 }

@@ -1,6 +1,7 @@
 'use strict';
 const plan = window.twinklyPlan;
-const colors = ['#36e6f8', '#aff765', '#ff70d7', '#ffc76a'];
+let scenario;
+const colors = ['#36e6f8', '#aff765', '#ff70d7', '#ffc76a', '#b2a4ff', '#ff8b79'];
 const canvas = document.getElementById('map');
 const filters = document.getElementById('filters');
 const routeList = document.getElementById('routes');
@@ -11,24 +12,9 @@ const plain = (p) => p.name || 'the wall corner';
 function select(route, step = null) {
   active = route;
   activeStep = step;
-  filters.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === (route?.id || 'all'))));
+  filters.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === route?.id)));
   routeList.querySelectorAll('.step').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === route?.id && Number(b.dataset.step) === step)));
   draw();
-}
-
-for (const route of [null, ...plan.routes]) {
-  const button = document.createElement('button');
-  button.dataset.id = route?.id || 'all';
-  button.textContent = route?.id || 'All';
-  if (route) {
-    button.style.setProperty('--route', colors[plan.routes.indexOf(route)]);
-    button.setAttribute('aria-label', 'Show branch ' + route.id);
-  }
-  button.addEventListener('click', () => {
-    select(route);
-    if (route) document.getElementById('route-' + route.id).open = true;
-  });
-  filters.append(button);
 }
 
 function combine(steps) {
@@ -45,12 +31,43 @@ function combine(steps) {
   return result;
 }
 
-for (const route of plan.routes) {
-  route.steps = combine(route.steps);
+function renderScenario() {
+  filters.replaceChildren();
+  routeList.replaceChildren();
+  const gaps = document.getElementById('gaps');
+  gaps.replaceChildren();
+  scenario.routes.forEach((route) => { route.steps = combine(route.steps); });
+  scenario.controllers.forEach((_, owner) => {
+    const pair = scenario.routes.filter((route) => route.owner === owner);
+    const group = document.createElement('div');
+    group.className = 'branch-pair';
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', '400 LED set ' + (owner + 1));
+    const choose = (route) => {
+      select(active === route ? null : route);
+      if (active) document.getElementById('route-' + route.id).open = true;
+    };
+    pair.forEach((route) => {
+      const button = document.createElement('button');
+      button.dataset.id = route.id;
+      button.textContent = route.id;
+      button.style.setProperty('--route', colors[scenario.routes.indexOf(route)]);
+      button.setAttribute('aria-label', 'Show branch ' + route.id);
+      button.addEventListener('click', () => choose(route));
+      group.append(button);
+    });
+    group.addEventListener('contextmenu', (event) => {
+      event.preventDefault();
+      choose(pair[1]);
+    });
+    filters.append(group);
+  });
+
+  for (const route of scenario.routes) {
   const card = document.createElement('details');
   card.id = 'route-' + route.id;
   card.className = 'route';
-  card.style.setProperty('--route', colors[plan.routes.indexOf(route)]);
+  card.style.setProperty('--route', colors[scenario.routes.indexOf(route)]);
   const summary = document.createElement('summary');
   const chip = document.createElement('span');
   chip.className = 'chip';
@@ -91,24 +108,53 @@ for (const route of plan.routes) {
     li.append(button);
     list.append(li);
   });
-  card.append(summary, list);
+  card.append(summary, list, anchorList(route));
   routeList.append(card);
 }
 
-const litPosts = plan.routes.flatMap((r) => r.posts);
-const shortestSpare = Math.min(...plan.routes.map((r) => r.spare));
-document.getElementById('fit').textContent = 'Lit posts: ' + litPosts.join(', ') +
-  '. The tightest branch has ' + format(shortestSpare) + ' of lit cable to spare.';
-const gaps = document.getElementById('gaps');
-for (const gap of plan.missing) {
-  const li = document.createElement('li');
-  li.textContent = gap.window + ' · ' + gap.label + ' · ' + plain(gap.from) +
-    ' to ' + plain(gap.to) + ' (' + format(gap.length) + ')';
-  gaps.append(li);
+  const g8Posts = scenario.routes.flatMap((r) => r.posts).filter((post) => post.startsWith('G8'));
+  const g5Posts = scenario.routes.flatMap((r) => r.posts).filter((post) => post.startsWith('G5'));
+  const runs = scenario.controllers.map(({ extension }, i) => extension ? 'Set ' + (i + 1) + ' · ' + format(extension) : null).filter(Boolean);
+  document.getElementById('scenario-fit').textContent =
+    scenario.routes.length + ' branches · ' + g8Posts.length + '/3 G8 posts · ' + g5Posts.length + '/2 G5 posts · ' +
+    format(scenario.uncovered) + ' of frame left dark';
+  document.getElementById('power-fit').textContent = runs.length
+    ? 'Minimum additional mains reach along the floor: ' + runs.join(', ') + '.'
+    : 'The modeled controller positions are within the existing mains leads.';
+  for (const gap of scenario.missing) {
+    const li = document.createElement('li');
+    li.textContent = gap.window + ' · ' + gap.label + ' · ' + plain(gap.from) +
+      ' to ' + plain(gap.to) + ' (' + format(gap.length) + ')';
+    gaps.append(li);
+  }
+  if (!scenario.missing.length) {
+    const li = document.createElement('li');
+    li.textContent = 'All modeled outer frame sections are covered.';
+    gaps.append(li);
+  }
+  select(null);
+}
+
+function anchorList(route) {
+  const details = document.createElement('details');
+  details.className = 'anchors';
+  const summary = document.createElement('summary');
+  summary.textContent = 'Anchor locations';
+  const list = document.createElement('ul');
+  for (const anchor of route.anchors) {
+    const li = document.createElement('li');
+    li.textContent = anchor.reasons.join(' / ') + ' · ' + (anchor.existing ? 'Use existing' : 'Check / add') +
+      ' ' + (anchor.horizontal ? 'horizontal' : 'vertical') + ' anchor · ' + anchor.window + ' · ' +
+      Math.round(anchor.offset * 100) + ' cm from left edge, ' + Math.round(anchor.height * 100) + ' cm above floor';
+    list.append(li);
+  }
+  details.append(summary, list);
+  return details;
 }
 
 function draw() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
   const dpr = window.devicePixelRatio || 1;
   canvas.width = w * dpr; canvas.height = h * dpr;
   const g = canvas.getContext('2d');
@@ -144,7 +190,7 @@ function draw() {
     g.strokeStyle='#51536c';g.lineWidth=2;g.strokeRect(x(l),y(0),x(r)-x(l),y(b)-y(0));
     const postLines = f.post ? [f.post] : f.skippedPosts || [];
     for (const post of postLines) {
-      const halfPost = plan.postWidth*500;
+      const halfPost = (f.postWidth ?? plan.postWidth)*500;
       const left = l+post*1000-halfPost;
       g.fillStyle='#454960';
       g.fillRect(x(left),y(0),Math.max(1,x(left+2*halfPost)-x(left)),y(b)-y(0));
@@ -167,15 +213,18 @@ function draw() {
       if(parts[1])label(parts[1],x((l+r)/2),36,'#bfbad2',10);
     }
   }
-  for (const gap of plan.missing) path([gap.from, gap.to], '#a6a1ba', 2.25, [1, 5]);
+  for (const gap of scenario.missing) path([gap.from, gap.to], '#a6a1ba', 2.25, [1, 5]);
   const corner = plan.cornerX*1000;
   path([{x:corner,y:-10},{x:corner,y:floor+60}],'#555369',1,[3,5]);
   if(x(corner)>33 && x(corner)<w-33) label('corner',x(corner),y(floor)+18,'#bfbad2',10);
 
-  for (const route of active ? [active] : plan.routes) {
-    const color=colors[plan.routes.indexOf(route)];
+  for (const route of active ? [active] : scenario.routes) {
+    const color=colors[scenario.routes.indexOf(route)];
     const alphaStep=(i)=>activeStep===null || activeStep===i ? 1 : .25;
     g.globalAlpha=alphaStep(-1);
+    const controller = scenario.controllers[route.owner];
+    const supply = plan.outlets[controller.source].x * 1000;
+    path([{x:supply,y:floor},{x:controller.plug,y:floor},{x:controller.x,y:floor}],color,1,[2,5]);
     path(route.leadPoints,color,1.7,[4,4]);
     route.steps.forEach((s,i)=>{
       const points=[s.from,...s.via,s.to];
@@ -189,14 +238,16 @@ function draw() {
     });
     g.globalAlpha=1;
     if(active){
-      dot(route.steps[0].from,5,color,'#10101a');
-      dot(route.steps.at(-1).to,5,'#10101a',color);
+      for (const anchor of route.anchors) {
+        const endpoint = anchor.reasons.includes('Start') || anchor.reasons.includes('End');
+        dot(anchor,endpoint ? 5 : 3,anchor.existing ? color : '#10101a',color);
+      }
       if (activeStep !== null && activeStep >= 0) dot(route.steps[activeStep].to,5,color,'#10101a');
     }
   }
   plan.outlets.forEach((outlet,i) => {
     const plug={x:outlet.x*1000,y:floor};
-    if(!active || active.owner===i){
+    if(!active || scenario.controllers[active.owner].source===i){
       dot(plug,6,'#eae7f4','#10101a');
       label('P'+(i+1),x(plug.x),y(floor)+32,'#ded9ed',11);
     }
@@ -211,5 +262,39 @@ function draw() {
     g.closePath();g.fillStyle=color;g.fill();g.strokeStyle='#10101a';g.lineWidth=.8;g.stroke();
   }
 }
+const tabs = [...document.querySelectorAll('[role=tab]')];
+const scenarioPanel = document.getElementById('scenario-panel');
+const aboutPanel = document.getElementById('about-panel');
+function switchTab(tab, updateLink = true) {
+  if (updateLink) history.replaceState(null, '', '#' + tab.dataset.page);
+  for (const button of tabs) {
+    button.tabIndex = button === tab ? 0 : -1;
+    button.setAttribute('aria-selected', String(button === tab));
+  }
+  const about = tab.dataset.page === 'about';
+  aboutPanel.hidden = !about;
+  scenarioPanel.hidden = about;
+  if (about) return;
+  scenario = plan.scenarios.find(({ sets }) => sets === Number(tab.dataset.page));
+  scenarioPanel.setAttribute('aria-labelledby', tab.id);
+  renderScenario();
+}
+tabs.forEach((tab, i) => {
+  tab.addEventListener('click', () => switchTab(tab));
+  tab.addEventListener('keydown', (event) => {
+    const next = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: tabs.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const target = tabs[(next + tabs.length) % tabs.length];
+    switchTab(target);
+    target.focus();
+  });
+});
+function openLinkedTab() {
+  const page = location.hash.slice(1) || String(plan.defaultSets);
+  switchTab(tabs.find((tab) => tab.dataset.page === page)
+    ?? tabs.find((tab) => Number(tab.dataset.page) === plan.defaultSets), false);
+}
+window.addEventListener('hashchange', openLinkedTab);
+openLinkedTab();
 new ResizeObserver(draw).observe(canvas);
-select(null);

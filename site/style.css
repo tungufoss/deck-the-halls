@@ -47,3 +47,27 @@ a{color:var(--cyan)}
 .facade-grid{display:grid;grid-template-columns:2fr 1fr;align-items:end;gap:12px;margin-top:14px}
 .facade-grid img{margin:0}
 .facade-grid figcaption{margin-top:4px}
+
+.scenario-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:16px}
+.scenario-tabs button{padding:0 4px;font-weight:700;white-space:nowrap}
+.scenario-tabs button[aria-selected=true]{background:#32324b;border-color:var(--cyan);color:var(--cyan)}
+.scenario-fit,.power-fit{margin-bottom:9px}
+.power-fit{font-size:.86rem}
+.branch-pair{display:inline-flex;border:1px solid var(--line);background:#222234;border-radius:11px;align-items:center}
+.filters .branch-pair button{border:0;border-radius:9px;min-height:44px}
+.filters .branch-pair button+button{position:relative}
+.filters .branch-pair button+button::before{content:"";position:absolute;top:10px;bottom:10px;left:0;border-left:1px solid #65617f}
+.anchors{margin:0 0 13px;color:var(--muted);font-size:.87rem}
+.anchors summary{display:list-item;min-height:36px;padding:6px 0}
+.anchors summary::after{content:none}
+.anchors ul{margin:0;padding-left:17px;list-style:disc}
+.about p,.about figure{margin:12px 0}
+.about math{font-size:1.04rem;overflow-x:auto;padding:8px 2px}
+.schematic{width:100%;max-width:600px;display:block;background:#10101a;border-radius:11px}
+.schematic text{font:12px system-ui,sans-serif;fill:var(--ink)}
+.sc-frame{fill:none;stroke:#76768c;stroke-width:3}
+.sc-open{fill:none;stroke:#9f9cb3;stroke-width:1.5;stroke-dasharray:5 4}
+.sc-example{fill:none;stroke:var(--cyan);stroke-width:3}
+.sc-lead{fill:none;stroke:var(--cyan);stroke-width:2;stroke-dasharray:5 5}
+.sc-used{fill:var(--cyan);stroke:#10101a;stroke-width:1}
+.sc-add{fill:#10101a;stroke:var(--cyan);stroke-width:2}

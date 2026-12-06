@@ -9,6 +9,16 @@ const branchPlug = document.getElementById('branch-plug');
 let active = null, activeStep = null, curtainZoom = false, showAnchors = false;
 const format = (value) => Number(value.toFixed(3)).toLocaleString('en', {maximumFractionDigits:3}) + ' m';
 const plain = (p) => p.name || 'the wall corner';
+function strandText(id) { return id.replace(/_([0-9]+)/g, ' sub $1'); }
+function renderStrandId(host, id) {
+  const match = /^([A-Z])_([0-9]+)$/.exec(id);
+  host.classList.add('strand-id');
+  if (!match) { host.textContent = id; return; }
+  host.append(document.createTextNode(match[1]));
+  const sub = document.createElement('sub');
+  sub.textContent = match[2];
+  host.append(sub);
+}
 
 function select(route, step = null) {
   curtainZoom = false;
@@ -17,7 +27,7 @@ function select(route, step = null) {
   activeStep = step;
   branchPlug.hidden = !route;
   branchPlug.textContent = route
-    ? 'Strand ' + route.id + ' → P' + (scenario.controllers[route.owner].source + 1) + ' · ' + route.outlet
+    ? 'Strand ' + strandText(route.id) + ' → P' + (scenario.controllers[route.owner].source + 1) + ' · ' + route.outlet
     : '';
   filters.querySelectorAll('button[data-id]').forEach((b) => b.setAttribute('aria-pressed', String(Boolean(route && b.dataset.id === route.id))));
   routeList.querySelectorAll('.step').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === route?.id && Number(b.dataset.step) === step)));
@@ -56,7 +66,7 @@ function renderScenario() {
     group.className = 'branch-pair';
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', (pair.length === 1 ? 'Strand ' : 'Strands ') +
-      pair.map((route) => route.id).join(' and ') + ' · plug ' + plug);
+      pair.map((route) => strandText(route.id)).join(' and ') + ' · plug ' + plug);
     const choose = (route) => {
       select(active === route ? null : route);
       if (active) document.getElementById('route-' + route.id).open = true;
@@ -64,9 +74,9 @@ function renderScenario() {
     pair.forEach((route) => {
       const button = document.createElement('button');
       button.dataset.id = route.id;
-      button.textContent = route.id;
+      renderStrandId(button, route.id);
       button.style.setProperty('--route', colors[scenario.routes.indexOf(route)]);
-      button.setAttribute('aria-label', 'Show branch ' + route.id + ' from plug ' + plug);
+      button.setAttribute('aria-label', 'Show strand ' + strandText(route.id) + ' from plug ' + plug);
       button.addEventListener('click', () => choose(route));
       group.append(button);
     });
@@ -89,8 +99,8 @@ function renderScenario() {
     const zoom = document.createElement('button');
     zoom.type = 'button';
     zoom.dataset.curtainZoom = '';
-    zoom.textContent = 'G5';
-    zoom.setAttribute('aria-label', 'Zoom G5 curtain from ' + plugLabel.textContent);
+    zoom.textContent = 'C';
+    zoom.setAttribute('aria-label', 'Zoom C curtain from ' + plugLabel.textContent);
     zoom.setAttribute('aria-pressed', 'false');
     zoom.addEventListener('click', () => {
       const next = !curtainZoom;
@@ -124,7 +134,7 @@ function renderScenario() {
   const summary = document.createElement('summary');
   const chip = document.createElement('span');
   chip.className = 'chip';
-  chip.textContent = route.id;
+  renderStrandId(chip, route.id);
   const title = document.createElement('span');
   title.className = 'route-name';
   title.textContent = 'P' + (scenario.controllers[route.owner].source + 1) + ' · ' + route.outlet;
@@ -186,7 +196,7 @@ function renderScenario() {
   curtainFit.hidden = !scenario.curtain;
   if (scenario.curtain) {
     const { required, shortage, side, source } = scenario.curtain;
-    curtainFit.textContent = 'G5 Curtain → P' + (source + 1) + ' · hangs from the fixed top frame. Feed at the ' + side +
+    curtainFit.textContent = 'C (Curtain) → P' + (source + 1) + ' · hangs from the fixed top frame. Feed at the ' + side +
       ' side. Lead path ' + format(required) + ' · ' + format(plan.curtain.lead) + ' supplied' +
       (shortage ? ' · ' + format(shortage) + ' extra reach shown in amber.' : '.');
   }

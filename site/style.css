@@ -138,9 +138,12 @@ a{color:var(--cyan)}
 .scenario-links span{display:block;color:var(--muted);font-size:.9rem;margin-top:6px}
 
 header{border-bottom:3px solid var(--lime);padding-bottom:1.25rem}
-.social-links{display:flex;gap:1rem;margin-top:1rem;font-size:.9rem}
-.social-links a{display:inline-flex;align-items:center;gap:.35rem;text-decoration:none;font-weight:650}
-.social-links svg{width:1.1em;height:1.1em;fill:currentColor}
+.header-topline{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.header-topline .context{margin:0}
+.linkedin-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:6px;background:#0a66c2;color:#fff}
+.linkedin-mark svg{display:block;width:23px;height:23px;fill:currentColor}
+.linkedin-mark:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.strand-id sub{font-size:.68em;line-height:0;vertical-align:sub}
 .site-footer{max-width:950px;margin:2rem auto 0;padding:1rem clamp(16px,5vw,56px) 2rem;border-top:3px solid var(--lime);display:flex;justify-content:space-between;gap:1rem;font-size:.9rem}
 .site-footer a{color:var(--cyan)}
 .problem-schematic{margin:1.25rem 0;background:#f5f5f5;border-left:4px solid var(--lime);padding:1rem;overflow-x:auto}
@@ -165,7 +168,8 @@ body.embed .panel{border-radius:4px}
 #scenario-select{max-width:100%;min-height:44px;margin-bottom:1rem;padding:.5rem .8rem;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink);font:inherit}
 .schematic-window rect+rect{fill:#b9c8ef;stroke:#10099f;stroke-width:1.5}
 .schematic-window .post-face{fill:#10099f;font-size:8px;font-weight:800}
-.strand-card img{display:block;width:100%;height:210px;object-fit:contain;background:white;border-radius:8px}
+.strand-card picture{display:grid;place-items:center;width:100%;height:210px;overflow:hidden;background:#fff;border-radius:8px}
+.strand-card picture img,.strand-card>a>img{display:block;width:100%;height:210px;object-fit:contain;background:#fff;border-radius:8px}
 .product-placeholder{display:grid;place-items:center;height:210px;border-radius:8px;background:linear-gradient(135deg,#10099f,#151525 58%,#d61f69);color:white;font-size:1.2rem;font-weight:800;text-align:center}
 .strand-card{background:#f5f5f5}
 .strand-lead{stroke:#777}

@@ -1,0 +1,97 @@
+"""Check the generated Twinkly plan without Gurobi or third-party packages."""
+
+import json
+from collections import Counter
+from math import isclose
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+TOLERANCE = 0.001
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"Plan check failed: {message}")
+
+
+def close(actual, expected):
+    return isclose(actual, expected, abs_tol=TOLERANCE, rel_tol=0)
+
+
+def point(record):
+    return record["x"], record["y"]
+
+
+def path_length(points):
+    coords = [point(p) for p in points]
+    return sum(abs(x - xx) + abs(y - yy) for (x, y), (xx, yy) in zip(coords, coords[1:])) / 1000
+
+
+def check_scenario(plan, scenario):
+    sets = scenario["sets"]
+    routes = scenario["routes"]
+    controllers = scenario["controllers"]
+    require(len(controllers) == sets, f"{sets} sets: incorrect controller count")
+    require(Counter(route["owner"] for route in routes) == {owner: 2 for owner in range(sets)},
+            f"{sets} sets: each controller needs exactly two branches")
+    require(len({route["id"] for route in routes}) == len(routes), f"{sets} sets: duplicate branch ID")
+    posts = Counter(post for route in routes for post in route["posts"])
+    require(all(visits == 1 for visits in posts.values()), f"{sets} sets: a post is used twice")
+    require(close(sum(gap["length"] for gap in scenario["missing"]), scenario["uncovered"]),
+            f"{sets} sets: dark frame total disagrees with listed gaps")
+    require(0 <= scenario["uncovered"] <= scenario["frameTotal"],
+            f"{sets} sets: dark frame total is outside the frame perimeter")
+
+    floor = round(plan["floorY"] * 1000)
+    for controller in controllers:
+        outlet = round(plan["outlets"][controller["source"]]["x"] * 1000)
+        require(close(abs(controller["plug"] - outlet) / 1000, controller["extension"]),
+                f"{sets} sets: extra mains reach disagrees with plug location")
+        require(abs(controller["x"] - controller["plug"]) / 1000 <= plan["powerLead"] + TOLERANCE,
+                f"{sets} sets: mains lead is too short")
+
+    for route in routes:
+        label = f"{sets} sets, branch {route['id']}"
+        steps = route["steps"]
+        require(bool(steps), f"{label}: empty path")
+        for step in steps:
+            require(close(path_length([step["from"], *step["via"], step["to"]]), step["length"]),
+                    f"{label}: step length disagrees with coordinates")
+        require(all(point(a["to"]) == point(b["from"]) for a, b in zip(steps, steps[1:])),
+                f"{label}: route is discontinuous")
+        require(close(sum(step["length"] for step in steps), route["length"]),
+                f"{label}: route length disagrees with steps")
+        require(close(plan["branchLength"] - route["length"], route["spare"])
+                and route["spare"] >= plan["reserve"] - TOLERANCE,
+                f"{label}: lit cable budget exceeded")
+        lead = route["leadPoints"]
+        require(point(lead[0]) == (controllers[route["owner"]]["x"], floor)
+                and point(lead[-1]) == point(steps[0]["from"]),
+                f"{label}: unlit lead does not connect the splitter and first LED")
+        require(close(path_length(lead), route["lead"]) and route["lead"] <= plan["branchLead"] + TOLERANCE,
+                f"{label}: unlit cable budget exceeded")
+        for reason, endpoint in (("Start", steps[0]["from"]), ("End", steps[-1]["to"])):
+            require(any(reason in anchor["reasons"] and point(anchor) == point(endpoint)
+                        for anchor in route["anchors"]), f"{label}: missing {reason.lower()} anchor")
+
+    print(f"{sets} set(s): {len(routes)} branches passed | {scenario['uncovered']:.2f} m dark frame")
+
+
+def main():
+    source = (ROOT / "site" / "plan.js").read_text(encoding="utf-8").strip()
+    prefix = "window.twinklyPlan = "
+    require(source.startswith(prefix) and source.endswith(";"), "expected generated plan.js")
+    plan = json.loads(source[len(prefix):-1])
+    config = json.loads((ROOT / "measurements.json").read_text(encoding="utf-8"))
+    require(all(plan.get(key) == value for key, value in config.items() if key != "scenarios"),
+            "generated plan is stale relative to measurements.json")
+    require([entry["sets"] for entry in plan["scenarios"]] == [entry["sets"] for entry in config["scenarios"]],
+            "scenario counts disagree with measurements.json")
+    require(plan["defaultSets"] in {scenario["sets"] for scenario in plan["scenarios"]},
+            "default scenario is missing")
+    for scenario in plan["scenarios"]:
+        check_scenario(plan, scenario)
+
+
+if __name__ == "__main__":
+    main()

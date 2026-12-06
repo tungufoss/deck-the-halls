@@ -6,6 +6,7 @@
 
 1. Edit `measurements.json` with the installed dimensions, outlet positions and set scenarios. Coordinates are metres along the unfolded inside walls. `floorY` is the distance down from the top of the frames to the floor. Each set uses a 95 cm mains lead to its splitter and 140 cm of unlit lead per branch.
 2. Run `node solve.mjs` with a Gurobi license and `gurobi_cl` on PATH. The solver regenerates `site/plan.js` with branch routes, anchor coordinates, remaining dark frame sections and minimum extra mains reach.
-3. Open `site/index.html` and dry-fit the plan. GitHub Actions deploys the `site` directory on pushes to `main`.
+3. Run `python check_plan.py` to validate the generated plans without Gurobi.
+4. Open `site/index.html` and dry-fit the plan. GitHub Actions deploys the `site` directory on pushes to `main`.
 
 The [About tab](https://tungufoss.github.io/twinkly/#about) has a schematic of the fixed frame, route and anchors, plus the equations and objective priorities. The architectural source PDF stays outside the public guide.

@@ -151,3 +151,10 @@ a{color:var(--cyan)}
 
 .branch-control{display:grid;justify-items:start;gap:.2rem}
 .branch-plug-label{font-size:.75rem;font-weight:700;color:var(--muted);padding-inline:.25rem}
+
+.landing p{margin:.85em 0;max-width:75ch}
+.landing h3{margin:1.6em 0 .5em;font-size:1.16rem}
+.landing li{margin:.45em 0;color:var(--muted)}
+.scenario-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.scenario-links a{display:block;border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none}
+.scenario-links span{display:block;color:var(--muted);font-size:.9rem;margin-top:6px}

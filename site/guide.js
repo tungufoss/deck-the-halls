@@ -394,6 +394,7 @@ const tabs = [...document.querySelectorAll('[role=tab]')];
 const scenarioPanel = document.getElementById('scenario-panel');
 const aboutPanel = document.getElementById('about-panel');
 const solverPanel = document.getElementById('solver-panel');
+const homePanel = document.getElementById('home-panel');
 function switchTab(tab, updateLink = true) {
   if (updateLink) history.replaceState(null, '', '#' + tab.dataset.page);
   for (const button of tabs) {
@@ -404,12 +405,14 @@ function switchTab(tab, updateLink = true) {
   aboutPanel.hidden = !about;
   const solver = tab.dataset.page === 'solver';
   solverPanel.hidden = !solver;
-  scenarioPanel.hidden = about || solver;
+  const home = tab.dataset.page === 'home';
+  homePanel.hidden = !home;
+  scenarioPanel.hidden = about || solver || home;
   if (solver) {
     renderColdRuns();
     return;
   }
-  if (about) return;
+  if (about || home) return;
   scenario = tab.dataset.page === 'hybrid' ? plan.hybrid : tab.dataset.page === 'original' ? plan.assumption : plan.scenarios.find(({ sets }) => sets === Number(tab.dataset.page));
   scenarioPanel.setAttribute('aria-labelledby', tab.id);
   renderScenario();
@@ -427,9 +430,9 @@ tabs.forEach((tab, i) => {
 });
 function openLinkedTab() {
   const hash = location.hash.slice(1);
-  const page = hash === '1' ? 'original' : hash || String(plan.defaultSets);
+  const page = hash === '1' ? 'original' : hash || 'home';
   switchTab(tabs.find((tab) => tab.dataset.page === page)
-    ?? tabs.find((tab) => Number(tab.dataset.page) === plan.defaultSets), false);
+    ?? tabs.find((tab) => tab.dataset.page === 'home'), false);
 }
 window.addEventListener('hashchange', openLinkedTab);
 openLinkedTab();

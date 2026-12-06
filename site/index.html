@@ -5,26 +5,91 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10101a">
 <title>Twinkly window routes</title>
-<link rel="stylesheet" href="style.css?v=single-strand">
-<script defer src="plan.js?v=single-strand"></script>
-<script defer src="guide.js?v=single-strand"></script>
+<link rel="stylesheet" href="style.css?v=problem-first">
+<script defer src="plan.js?v=problem-first"></script>
+<script defer src="guide.js?v=problem-first"></script>
 </head>
 <body>
 <main>
 <header>
   <p class="context">TWINKLY DOTS</p>
-  <h1>Window light routes</h1>
-  <p>Compare coverage and see where each branch starts, ends and clips to the frame.</p>
+  <h1>Optimising Christmas lights</h1>
+  <p>A little operations research for a recurring Christmas tradition.</p>
 </header>
 <nav class="scenario-tabs" role="tablist" aria-label="Twinkly setup">
+  <button type="button" role="tab" id="tab-home" data-page="home" aria-controls="home-panel" aria-selected="true">The problem</button>
   <button type="button" role="tab" id="tab-original" data-page="original" aria-controls="scenario-panel">Original assumption</button>
   <button type="button" role="tab" id="tab-2" data-page="2" aria-controls="scenario-panel">2 × 400</button>
-  <button type="button" role="tab" id="tab-3" data-page="3" aria-controls="scenario-panel">3 × 400</button>
+  <button type="button" role="tab" id="tab-3" data-page="3" aria-controls="scenario-panel">3 × 400 · My setup</button>
   <button type="button" role="tab" id="tab-hybrid" data-page="hybrid" aria-controls="scenario-panel">G5 Curtain</button>
-  <button type="button" role="tab" id="tab-solver" data-page="solver" aria-controls="solver-panel">Solver runs</button>
-  <button type="button" role="tab" id="tab-about" data-page="about" aria-controls="about-panel">About</button>
+  <button type="button" role="tab" id="tab-solver" data-page="solver" aria-controls="solver-panel">Optimisation</button>
+  <button type="button" role="tab" id="tab-about" data-page="about" aria-controls="about-panel">Measurements</button>
 </nav>
-<div id="scenario-panel" role="tabpanel" aria-labelledby="tab-3">
+<section class="panel landing" id="home-panel" role="tabpanel" aria-labelledby="tab-home" tabindex="0">
+  <h2>Making the most of my Christmas lights</h2>
+  <p>Christmas is upon us, and every year when I take out my Christmas lights, I find myself trying to remember exactly how I arranged them the year before.</p>
+  <p>Over the years, I have developed my own heuristic for making the most of the available light strands. It works reasonably well, but it always falls a little short. Ideally, I would like my windows to look symmetrical, or at least as visually consistent as possible. Unfortunately, the placement of the electrical sockets does not follow the same symmetry.</p>
+  <p>It is a small but surprisingly interesting optimisation problem.</p>
+  <h3>Starting with the geometry</h3>
+  <p>I use the original architectural drawings of my house as a starting point. These provide the external dimensions of the living room windows, whereas the lights are installed along the interior-facing surfaces of the window frames. Additional measurements are therefore needed to establish the actual routing distances.</p>
+  <p><a href="#about">Explore the window measurements.</a></p>
+  <h3>Not all routes are equally desirable</h3>
+  <p>The window geometry alone does not determine where the lights should go. There are also practical and aesthetic considerations:</p>
+  <ul>
+    <li>Avoid interfering with opening sashes; route the lights around them along the fixed frame above and below.</li>
+    <li>Prefer fixed window frames and mullions when routing vertical sections, on the fixed-pane side where possible.</li>
+    <li>Illuminate both mullions surrounding the central pane of a three-panel window to preserve symmetry.</li>
+    <li>Maintain a similar appearance across windows wherever possible.</li>
+    <li>Make use of the existing electrical sockets.</li>
+  </ul>
+  <h3>From specifications to reality</h3>
+  <p>A few years ago, when I first decided to invest in Twinkly lights, I looked up the product specifications online. Using my reMarkable, I began sketching possible configurations to determine which products to buy and how many I would need.</p>
+  <p>My initial calculations assumed that a set of 400 LEDs consisted of one continuous light strand. However, when I opened the boxes, I discovered that each set actually consisted of two branches of 200 LEDs sharing a common controller.</p>
+  <p>My assumption was wrong, and the configurations I had sketched were no longer directly applicable. I had to adapt my original plan to the hardware I actually had.</p>
+  <figure class="strand-comparison">
+    <div class="strand-card">
+      <h3>What I drew</h3>
+      <svg viewBox="0 0 340 110" role="img" aria-label="One imagined outlet and one continuous strand of 400 LEDs">
+        <path class="strand-lead" d="M26 45H80"/>
+        <rect class="strand-plug" x="15" y="37" width="14" height="16" rx="3"/>
+        <path class="strand-lit" d="M80 45H315"/>
+        <text x="170" y="84" text-anchor="middle">1 × 400 LEDs · 20 m</text>
+      </svg>
+    </div>
+    <div class="strand-card">
+      <h3>What came in the box</h3>
+      <svg viewBox="0 0 340 110" role="img" aria-label="One outlet feeds a splitter and two separate branches, each with 200 LEDs">
+        <path class="strand-lead" d="M26 53H93M93 53L116 30H151M93 53L116 76H151"/>
+        <rect class="strand-plug" x="15" y="45" width="14" height="16" rx="3"/>
+        <circle class="strand-plug" cx="93" cy="53" r="4"/>
+        <path class="strand-lit" d="M151 30H223M151 76H223"/>
+        <text x="234" y="33">200 LEDs · 10 m</text>
+        <text x="234" y="79">200 LEDs · 10 m</text>
+        <text x="93" y="103" text-anchor="middle">Splitter</text>
+      </svg>
+    </div>
+    <figcaption>Both diagrams are schematic. I reconstructed the first from the assumption I used in my original sketch. <a href="#original">See the route for the continuous strand</a>.</figcaption>
+  </figure>
+  <h3>From heuristic to optimisation</h3>
+  <p>Over the years, I have internalised a heuristic for routing the light strands around my windows. It works reasonably well, but there is room for improvement.</p>
+  <p>Rather than relying on trial and error every Christmas, I wanted to investigate a few questions:</p>
+  <ul>
+    <li>Is my existing heuristic actually optimal?</li>
+    <li>Could I achieve better symmetry with the lights I already own?</li>
+    <li>Could I reduce unnecessary overlaps or unlit sections?</li>
+    <li>Would purchasing an additional set of lights meaningfully improve the overall configuration?</li>
+  </ul>
+  <p>What started as a recurring Christmas chore has turned into a small, real-world operations research problem — balancing physical constraints, available resources and aesthetic preferences.</p>
+  <h3>Explore the scenarios</h3>
+  <div class="scenario-links">
+    <a href="#original"><strong>Original assumption</strong><span>What if each 400-LED set had been one continuous strand?</span></a>
+    <a href="#2"><strong>Two Dots sets</strong><span>Make the most of the lights I originally owned.</span></a>
+    <a href="#3"><strong>Three Dots sets · My installation</strong><span>See the routes, plug assignments and step-by-step setup I use at home.</span></a>
+    <a href="#hybrid"><strong>Dots and Curtain</strong><span>Explore a curtain for G5 and Dots on the other windows.</span></a>
+    <a href="#solver"><strong>The optimisation model</strong><span>See how the scenarios were modelled and compare solver results.</span></a>
+  </div>
+</section>
+<div id="scenario-panel" role="tabpanel" aria-labelledby="tab-3" hidden>
 <section class="panel" aria-labelledby="map-title">
   <div class="heading"><h2 id="map-title">Inside view</h2><span class="tag" id="status">Dry-fit first</span></div>
   <p id="scenario-fit" class="scenario-fit" aria-live="polite"></p>
@@ -54,36 +119,8 @@
 <noscript>Enable JavaScript to see the route map and installation steps.</noscript>
 </div>
 <section class="panel" id="solver-panel" role="tabpanel" aria-labelledby="tab-solver" tabindex="0" hidden>
-  <h2>Rethinking the Christmas lights</h2>
-  <p>A couple of years ago, before I bought my first Twinkly Dots sets, I drew the windows by hand on my reMarkable and worked out where the lights would go. I saw 400 LEDs and 20 metres of lit cable on the listing and pictured one long strand.</p>
-  <p>When I opened the box, I found a splitter feeding <strong>two strands of 200 LEDs</strong>, with about <strong>10 metres of lit cable per branch</strong>. That changed where the strands could start and how far each could reach. My drawing had assumed I could use all 20 metres in one go.</p>
-  <figure class="strand-comparison">
-    <div class="strand-card">
-      <h3>What I drew</h3>
-      <svg viewBox="0 0 340 110" role="img" aria-label="One imagined outlet and one continuous strand of 400 LEDs">
-        <path class="strand-lead" d="M26 45H80"/>
-        <rect class="strand-plug" x="15" y="37" width="14" height="16" rx="3"/>
-        <path class="strand-lit" d="M80 45H315"/>
-        <text x="170" y="84" text-anchor="middle">1 × 400 LEDs · 20 m</text>
-      </svg>
-    </div>
-    <div class="strand-card">
-      <h3>What came in the box</h3>
-      <svg viewBox="0 0 340 110" role="img" aria-label="One outlet feeds a splitter and two separate branches, each with 200 LEDs">
-        <path class="strand-lead" d="M26 53H93M93 53L116 30H151M93 53L116 76H151"/>
-        <rect class="strand-plug" x="15" y="45" width="14" height="16" rx="3"/>
-        <circle class="strand-plug" cx="93" cy="53" r="4"/>
-        <path class="strand-lit" d="M151 30H223M151 76H223"/>
-        <text x="234" y="33">200 LEDs · 10 m</text>
-        <text x="234" y="79">200 LEDs · 10 m</text>
-        <text x="93" y="103" text-anchor="middle">Splitter</text>
-      </svg>
-    </div>
-    <figcaption>Both diagrams are schematic. I reconstructed the first from the assumption I used in my original sketch. <a href="#original">See the route for the continuous strand</a>.</figcaption>
-  </figure>
-  <p>I’ve since found a rule of thumb that gives me decent coverage on two of the three G8 windows. The outlets are in different places, so I still end up lighting some stretches twice and leaving parts of the outer frame dark. And every December, after forgetting how I did it the year before, I draw the layout again.</p>
-  <p>This year I put the problem into a mixed-integer programming model I could solve with Gurobi. I already have an academic license, so why not use it? I had two Dots sets and wanted to compare adding a third with hanging a Curtain 400 on G5, my largest window, and keeping the Dots on the three G8s.</p>
-  <p>Here’s how I turned a small December problem into a model.</p>
+  <h2>Solving the Christmas light problem</h2>
+  <p>I formulated the problem as a mixed-integer programming model and solved it with Gurobi. I already have an academic licence, so why not use it? I wanted to compare the two Dots sets I originally owned with adding a third set or hanging a Curtain 400 on G5 while keeping the Dots on the three G8 windows.</p>
   <section class="model-primer" aria-labelledby="model-heading">
     <h3 id="model-heading">From a window sketch to a model</h3>
     <p>Imagine marking on the sketch everywhere a strand can start, turn, or stop. Join those marks along the rails, jambs, posts, and floor crossings the cable can follow. We now have a map of possible paths. In maths, a map like this is called a <strong>graph</strong>.</p>

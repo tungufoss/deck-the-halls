@@ -65,7 +65,7 @@ for (const route of plan.routes) {
   summary.addEventListener('click', () => select(card.open ? null : route));
   const list = document.createElement('ol');
   const steps = [
-    { title: 'Unlit lead from the controller. Start LEDs at ' +
+    { title: 'Run the unlit lead along the floor, then up the frame if needed. Start LEDs at ' +
         (route.steps[0].from.name ? plain(route.steps[0].from) + ' of ' + route.steps[0].window : 'the marked point on the wall'),
       length: route.lead },
     ...route.steps.map((s) => ({
@@ -117,7 +117,7 @@ function draw() {
   const pointSet = active ? [...active.leadPoints, ...active.steps.flatMap((s) => [s.from, s.to])] : [];
   const lower = active ? Math.max(-300, Math.min(...pointSet.map((p) => p.x))-400) : -180;
   const upper = active ? Math.min(allEnd+300, Math.max(...pointSet.map((p) => p.x))+400) : allEnd+180;
-  const floor = Math.max(...plan.windows.map((f) => f.height), ...plan.outlets.map((o) => o.drop))*1000;
+  const floor = plan.floorY*1000;
   const scale = Math.min((w-26)/(upper-lower), (h-90)/floor);
   const x = (v) => (w-(upper-lower)*scale)/2 + (v-lower)*scale;
   const y = (v) => 52+v*scale;
@@ -136,6 +136,7 @@ function draw() {
     g.fillStyle=color;g.font='650 '+size+'px system-ui';g.textAlign='center';g.fillText(s,px,py);
   };
 
+  path([{x:lower,y:floor},{x:upper,y:floor}],'#555369',1);
   for (const f of plan.windows) {
     const l=f.x*1000,r=l+f.width*1000,b=f.height*1000;
     g.fillStyle='#1a2031';g.fillRect(x(l),y(0),x(r)-x(l),y(b)-y(0));
@@ -172,11 +173,9 @@ function draw() {
     }
   }
   plan.outlets.forEach((outlet,i) => {
-    const plug={x:outlet.x*1000,y:outlet.drop*1000};
-    const controller={x:plug.x,y:(outlet.drop-outlet.controllerRise)*1000};
+    const plug={x:outlet.x*1000,y:floor};
     if(!active || active.owner===i){
       dot(plug,6,'#eae7f4','#10101a');
-      dot(controller,5,'#10101a','#eae7f4');
       label('P'+(i+1),x(plug.x),y(floor)+32,'#ded9ed',11);
     }
   });

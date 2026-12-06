@@ -6,10 +6,10 @@ Two Twinkly Dots 400 sets, each with two branches, frame three G8s and one G5. E
 
 ## Update the plan
 
-1. Edit `measurements.json` with the installed dimensions and outlet offsets. Positions are metres along the unfolded inside walls. `drop` is the distance down from the top of the frames to an outlet. `controllerRise` is the distance from outlet up to controller and is only used for drawing the lead path.
+1. Edit `measurements.json` with the installed dimensions and outlet offsets. Positions are metres along the unfolded inside walls. `floorY` is the distance down from the top of the frames to the floor. Both outlets are at floor level.
 2. Run `node solve.mjs` with Gurobi licensed and `gurobi_cl` on PATH. Review the four branch lengths and their spare cable. The solver regenerates `site/plan.js`.
 3. Open `site/index.html` and dry-fit the route. GitHub Actions deploys the `site` directory on pushes to `main`.
 
-The model enumerates continuous branch walks on measured frame edges and wall crossings at configured heights. It selects two walks per controller, requires a single pass on all three G8 posts, maximizes covered frame length, then prefers the right G5 post and minimizes lit cable used. It budgets four nominal 10 m lit branches with 0.10 m of reserve each. Unlit reach is excluded from the solve. Check lead paths on the wall before mounting.
+The model enumerates continuous branch walks on measured frame edges and allows crossings between windows only at floor level. Unlit leads run along the floor from each outlet and rise at the starting window if needed. It selects two walks per controller, requires a single pass on all three G8 posts, maximizes covered frame length, then prefers the right G5 post and minimizes lit cable used. It budgets four nominal 10 m lit branches with 0.10 m of reserve each. Unlit reach is excluded from the solve. Check lead paths before mounting.
 
 The architectural source PDF stays outside the public guide. Window dimensions and pane details come from the elevation and floor plan.

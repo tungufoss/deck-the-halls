@@ -6,11 +6,15 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const config = JSON.parse(readFileSync(join(root, 'measurements.json'), 'utf8'));
-const { windows, outlets, branchLength, reserve } = config;
+const { windows, outlets, branchLength, reserve, floorY } = config;
 const mm = (metres) => Math.round(metres * 1000);
 const m = (millimetres) => millimetres / 1000;
 const point = (x, y, name = '') => ({ x: mm(x), y: mm(y), name });
 const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+const floor = (x) => ({ x, y: mm(floorY) });
+if (!Number.isFinite(floorY) || windows.some(({ height }) => height > floorY)) {
+  throw new Error('Set floorY to the distance from the top of the frames down to the floor.');
+}
 const nodes = [], edges = [];
 let required = 0, posts = 0;
 
@@ -64,24 +68,18 @@ const frames = windows.map((window) => {
     connect(bc, br, 'Bottom rail', name, 'frame');
     connect(tc, bc, 'Post', name, 'post');
   }
-  return { tl, tr, bl, br, access, leftCuts, rightCuts };
+  return { tl, tr, bl, br, access };
 });
 
 for (let i = 1; i < frames.length; i++) {
   const left = frames[i - 1], right = frames[i];
-  const label = i === frames.length - 1 ? 'Around the room corner' : 'Across the wall gap';
-  connect(left.tr, right.tl, label);
-  for (const from of left.rightCuts) {
-    const to = right.leftCuts.find((node) => node.y === from.y);
-    if (to) connect(from, to, label);
-  }
-  const elbow = { x: right.bl.x, y: left.br.y };
-  connect(left.br, right.bl, label, '', 'wall', left.br.y === right.bl.y ? [] : [elbow]);
+  const label = i === frames.length - 1 ? 'Around the room corner at floor level' : 'Across the floor between windows';
+  const via = [left.br, right.bl].filter((node) => node.y !== mm(floorY)).map((node) => floor(node.x));
+  connect(left.br, right.bl, label, '', 'wall', via);
 }
 
 function candidates(outlet, owner) {
-  const plug = point(outlet.x, outlet.drop);
-  const controller = point(outlet.x, outlet.drop - outlet.controllerRise);
+  const plug = floor(mm(outlet.x));
   const options = new Map(), settled = new Map();
   function walk(at, mask, length, steps, leadPoints, lead) {
     if (length > mm(branchLength - reserve)) return;
@@ -101,9 +99,9 @@ function candidates(outlet, owner) {
   }
   for (const frame of frames) {
     for (const start of [frame.tl, frame.tr, frame.bl, frame.br, ...frame.access]) {
-      const bend = { x: controller.x, y: start.y };
-      const lead = distance(controller, bend) + distance(bend, start);
-      walk(start, 0n, 0, [], [plug, controller, bend, start], lead);
+      const bend = floor(start.x);
+      const lead = distance(plug, bend) + distance(bend, start);
+      walk(start, 0n, 0, [], [plug, bend, start], lead);
     }
   }
   return [...options.values()];

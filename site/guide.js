@@ -213,7 +213,7 @@ function draw() {
       if(parts[1])label(parts[1],x((l+r)/2),36,'#bfbad2',10);
     }
   }
-  for (const gap of scenario.missing) path([gap.from, gap.to], '#a6a1ba', 2.25, [1, 5]);
+  for (const gap of scenario.missing) path([gap.from, gap.to], '#a6a1ba', 1.6, [5, 5], 'butt');
   const corner = plan.cornerX*1000;
   path([{x:corner,y:-10},{x:corner,y:floor+60}],'#555369',1,[3,5]);
   if(x(corner)>33 && x(corner)<w-33) label('corner',x(corner),y(floor)+18,'#bfbad2',10);
@@ -234,32 +234,30 @@ function draw() {
         return;
       }
       path(points,color,activeStep===i ? 5 : 3,[],'butt');
-      if(active) arrow(s.from,s.via[0]||s.to,color);
     });
     g.globalAlpha=1;
-    if(active){
-      for (const anchor of route.anchors) {
-        const endpoint = anchor.reasons.includes('Start') || anchor.reasons.includes('End');
-        dot(anchor,endpoint ? 5 : 3,anchor.existing ? color : '#10101a',color);
-      }
-      if (activeStep !== null && activeStep >= 0) dot(route.steps[activeStep].to,5,color,'#10101a');
+    if (active) {
+      const start = route.steps[0].from;
+      const end = route.steps.at(-1).to;
+      const close = Math.abs(x(start.x) - x(end.x)) < 52 && Math.abs(y(start.y) - y(end.y)) < 26;
+      endpoint(start, 'Start', color, false);
+      endpoint(end, 'End', color, close);
     }
   }
-  plan.outlets.forEach((outlet,i) => {
-    const plug={x:outlet.x*1000,y:floor};
-    if(!active || scenario.controllers[active.owner].source===i){
+  if (!active) {
+    plan.outlets.forEach((outlet, i) => {
+      const plug = { x:outlet.x*1000, y:floor };
       dot(plug,6,'#eae7f4','#10101a');
       label('P'+(i+1),x(plug.x),y(floor)+32,'#ded9ed',11);
-    }
-  });
-  function arrow(a,b,color){
-    const ax=x(a.x),ay=y(a.y),bx=x(b.x),by=y(b.y);
-    if(Math.hypot(bx-ax,by-ay)<19)return;
-    const heading=Math.atan2(by-ay,bx-ax);
-    const mx=(ax+bx)/2,my=(ay+by)/2;
-    g.beginPath();g.moveTo(mx+5*Math.cos(heading),my+5*Math.sin(heading));
-    for(const offset of [2.5,-2.5])g.lineTo(mx+7*Math.cos(heading+offset),my+7*Math.sin(heading+offset));
-    g.closePath();g.fillStyle=color;g.fill();g.strokeStyle='#10101a';g.lineWidth=.8;g.stroke();
+    });
+  }
+  function endpoint(point, name, color, below) {
+    const px = Math.min(w - 23, Math.max(23, x(point.x)));
+    const py = y(point.y) + (below ? 17 : -17);
+    dot(point, 5, name === 'Start' ? color : '#10101a', name === 'Start' ? '#10101a' : color);
+    g.fillStyle = '#10101a';
+    g.fillRect(px - 21, py - 10, 42, 16);
+    label(name, px, py + 2, color, 11);
   }
 }
 const tabs = [...document.querySelectorAll('[role=tab]')];

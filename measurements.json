@@ -110,7 +110,7 @@
   ],
   "powerLead": 0.95,
   "branchLead": 1.4,
-  "defaultSets": 1,
+  "defaultSets": 2,
   "scenarios": [
     {
       "sets": 1,

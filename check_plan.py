@@ -27,6 +27,28 @@ def path_length(points):
     return sum(abs(x - xx) + abs(y - yy) for (x, y), (xx, yy) in zip(coords, coords[1:])) / 1000
 
 
+def check_overlap(scenario):
+    rails = {}
+    for route in scenario["routes"]:
+        for step in route["steps"]:
+            if step["label"] not in {"Top rail", "Bottom rail", "Left jamb", "Right jamb"}:
+                continue
+            x, y = point(step["from"])
+            xx, yy = point(step["to"])
+            horizontal = y == yy
+            key = step["window"], horizontal, y if horizontal else x
+            interval = sorted((x, xx) if horizontal else (y, yy))
+            rails.setdefault(key, []).append(interval)
+    repeated = 0
+    for ranges in rails.values():
+        end = -float("inf")
+        for start, stop in sorted(ranges):
+            repeated += max(0, min(stop, end) - start)
+            end = max(end, stop)
+    require(close(repeated / 1000, scenario["overlap"]), "reported overlap disagrees with frame runs")
+    require(scenario["mode"] != "disjoint" or repeated == 0, "repeated frame in a disjoint scenario")
+
+
 def check_scenario(plan, scenario):
     sets = scenario["sets"]
     routes = scenario["routes"]
@@ -42,6 +64,9 @@ def check_scenario(plan, scenario):
     require(0 <= scenario["uncovered"] <= scenario["frameTotal"],
             f"{sets} sets: dark frame total is outside the frame perimeter")
 
+    require(sum(visits for post, visits in posts.items() if post.endswith("(opposite face)"))
+            == scenario["oppositeFaces"], f"{sets} sets: opposite-face count disagrees with routes")
+    check_overlap(scenario)
     floor = round(plan["floorY"] * 1000)
     for controller in controllers:
         outlet = round(plan["outlets"][controller["source"]]["x"] * 1000)
@@ -54,6 +79,9 @@ def check_scenario(plan, scenario):
         label = f"{sets} sets, branch {route['id']}"
         steps = route["steps"]
         require(bool(steps), f"{label}: empty path")
+        last = next((step for step in reversed(steps) if not step["tucked"]), None)
+        require(last is not None and last["to"]["y"] >= (last["via"] or [last["from"]])[-1]["y"],
+                f"{label}: ends with an upward run")
         for step in steps:
             require(close(path_length([step["from"], *step["via"], step["to"]]), step["length"]),
                     f"{label}: step length disagrees with coordinates")

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10101a">
 <title>Twinkly window routes</title>
-<link rel="stylesheet" href="style.css?v=branch-endpoints">
-<script defer src="plan.js?v=branch-endpoints"></script>
-<script defer src="guide.js?v=branch-endpoints"></script>
+<link rel="stylesheet" href="style.css?v=model-walkthrough">
+<script defer src="plan.js?v=model-walkthrough"></script>
+<script defer src="guide.js?v=model-walkthrough"></script>
 </head>
 <body>
 <main>
@@ -30,7 +30,7 @@
   <div id="filters" class="filters" aria-label="Select a branch"></div>
   <figure>
     <canvas id="map" role="img" aria-label="Window outlines, room corner, outlets and branch paths. The full routes are listed below."></canvas>
-    <figcaption>Viewed from inside, with G5 unfolded to the right. Each paired control is one set. Tap either letter for its branch and tap it again for the overview. The selected branch shows its Start and End. Open Anchor locations in the branch instructions for clip positions. Coloured dashes show unlit cable. Grey dashes show frame sections left dark.</figcaption>
+    <figcaption>Viewed from inside, with G5 unfolded to the right. Each paired control is one set. Tap either letter for its branch and tap it again for the overview. The selected branch shows its Start and End. Arrows show the direction of the strand. Open Anchor locations in the branch instructions for clip positions. Coloured dashes show unlit cable. Grey dashes show frame sections left dark.</figcaption>
   </figure>
 </section>
 <section class="panel instructions" aria-labelledby="steps-title">
@@ -56,9 +56,31 @@
 </details>
 <noscript>Enable JavaScript to see the route map and installation steps.</noscript>
 </div>
-<section class="panel about" id="about-panel" role="tabpanel" aria-labelledby="tab-about" hidden>
-  <h2>About the routing model</h2>
-  <figure>
+<article class="panel about model-article" id="about-panel" role="tabpanel" aria-labelledby="tab-about" tabindex="0" hidden>
+  <header class="article-header">
+    <p class="article-meta">Technical walkthrough · 5 min read</p>
+    <h2>How I planned the window lights with Gurobi</h2>
+    <div class="abstract">
+      <h3>TL;DR</h3>
+      <p>I used my house drawings to lay out three G8 windows and one G5, then measured the inside frames and a Twinkly strand. I turned the fixed frame edges into a graph and used Gurobi to choose routes for one, two and three 400-LED sets. The routes show what each set count can cover, where to start and finish, and which posts can be lit on both faces. One and two sets reached a proven optimum. Three sets covered every modeled outer edge without repetition and lit both faces of four posts. Its solution was still open when the 60-second limit was reached.</p>
+    </div>
+  </header>
+
+  <section class="article-section" aria-labelledby="measure-title">
+    <h3 id="measure-title">From house drawings to measurements</h3>
+    <p>I started with the technical drawings of my house to identify the windows, understand how the walls meet at the corner, and get the overall dimensions. Then I measured inside the frames, where the lights would actually go. I measured the light strand separately because the first LED starts well after the plug.</p>
+    <dl class="article-measures">
+      <div><dt>Inside the windows</dt><dd>91 cm opening width, 76 cm between G8 frames at floor level, and 81 cm from the last G8 to G5.</dd></div>
+      <div><dt>Across the G5 posts</dt><dd>65 + 78 + 65 cm of straight runs. It takes 219 cm to go straight past both posts and roughly 238 cm to wrap around both. The model uses the straight crossing.</dd></div>
+      <div><dt>One 400-LED set</dt><dd>95 cm from plug to splitter, then 140 cm of unlit lead on each branch. Each branch has 200 LEDs with centres about 5 cm apart, giving 9.95 m from the first centre to the last.</dd></div>
+    </dl>
+    <p>The room corner and the right-hand outlet’s precise positions within their gaps are estimates. Inside the frame, I leave 10 cm per branch for fitting, which gives the solver a 9.85 m route budget.</p>
+  </section>
+
+  <section class="article-section" aria-labelledby="graph-title">
+    <h3 id="graph-title">What counts as a possible route?</h3>
+    <p>Think of the installation as a graph. The nodes are places where a strand can turn, start or stop. Edges run along the fixed top and bottom rails, outer jambs, allowed post faces and floor crossings. The opening sash is kept clear. Each chosen branch has to be a continuous walk along those edges.</p>
+    <figure>
     <svg class="schematic" viewBox="0 0 480 265" role="img" aria-labelledby="schematic-title schematic-desc">
       <title id="schematic-title">Allowed branch paths and anchor positions</title>
       <desc id="schematic-desc">The fixed frame and post carry cable around the opening sash. Filled anchors are existing, and hollow anchors need checking or adding.</desc>
@@ -84,26 +106,55 @@
     </svg>
     <figcaption>Cyan shows an example branch on the lower rail, G8 post and upper rail. Dashed cyan is the unlit lead. Filled dots are existing anchors. Hollow dots mark positions to check or add. The cable stays on the fixed frame so the sash can open.</figcaption>
   </figure>
-  <h3>Route selection</h3>
-  <p>The model enumerates continuous paths along fixed rails, jambs, approved post faces and floor crossings. Binary variable <em>x</em><sub>kr</sub> selects path <em>r</em> for 400 LED set <em>k</em>. Each set selects two branches. The path limit includes 10 cm of fitting reserve.</p>
-  <math display="block"><semantics><mrow><munder><mo>∑</mo><mi>r∈Rₖ</mi></munder><msub><mi>x</mi><mi>kr</mi></msub><mo>=</mo><mn>2</mn><mo>,</mo><msub><mi>L</mi><mi>r</mi></msub><mo>≤</mo><mn>9.95</mn><mo>−</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">\sum_{r\in R_k}x_{kr}=2,\qquad L_r\le 9.95-0.10</annotation></semantics></math>
-  <p>An outer frame edge <em>e</em> counts as covered only when a selected branch crosses it. Each post <em>p</em> can be traversed once. With one set, one branch serves the G8 group and the other serves G5.</p>
-  <math display="block"><semantics><mrow><msub><mi>y</mi><mi>e</mi></msub><mo>≤</mo><munder><mo>∑</mo><mi>k,r: e∈r</mi></munder><msub><mi>x</mi><mi>kr</mi></msub><mo>,</mo><munder><mo>∑</mo><mi>k,r: p∈r</mi></munder><msub><mi>x</mi><mi>kr</mi></msub><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_e\le\sum_{k,r:\,e\in r}x_{kr},\qquad \sum_{k,r:\,p\in r}x_{kr}\le1</annotation></semantics></math>
-  <p>Both branches share splitter position <em>s</em><sub>k</sub> along the unfolded floor. Route <em>r</em> starts at floor coordinate <em>a</em><sub>r</sub> and height <em>h</em><sub>r</sub>. The outlet is <em>o</em><sub>k</sub> and <em>E</em><sub>k</sub> is the minimum extra mains reach needed along the floor. Distances are in metres.</p>
-  <math display="block"><semantics><mrow><mo>|</mo><msub><mi>s</mi><mi>k</mi></msub><mo>−</mo><msub><mi>a</mi><mi>r</mi></msub><mo>|</mo><mo>+</mo><msub><mi>h</mi><mi>r</mi></msub><mo>≤</mo><mn>1.40</mn><mo>(</mo><msub><mi>x</mi><mi>kr</mi></msub><mo>=</mo><mn>1</mn><mo>)</mo><mo>,</mo><mo>|</mo><msub><mi>s</mi><mi>k</mi></msub><mo>−</mo><msub><mi>o</mi><mi>k</mi></msub><mo>|</mo><mo>≤</mo><mn>0.95</mn><mo>+</mo><msub><mi>E</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">|s_k-a_r|+h_r\le1.40\quad(x_{kr}=1),\qquad |s_k-o_k|\le0.95+E_k</annotation></semantics></math>
-  <h3>What Gurobi prefers</h3>
-  <math display="block"><semantics><mrow><mi>lex max</mi><mo>(</mo><mi>G</mi><mo>,</mo><munder><mo>∑</mo><mi>e</mi></munder><msub><mi>ℓ</mi><mi>e</mi></msub><msub><mi>y</mi><mi>e</mi></msub><mo>,</mo><mn>2</mn><msub><mi>P</mi><mi>R</mi></msub><mo>+</mo><msub><mi>P</mi><mi>L</mi></msub><mo>,</mo><mo>−</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>E</mi><mi>k</mi></msub><mo>,</mo><mo>−</mo><mi>N</mi><mo>,</mo><mo>−</mo><munder><mo>∑</mo><mi>k,r</mi></munder><msub><mi>L</mi><mi>r</mi></msub><msub><mi>x</mi><mi>kr</mi></msub><mo>)</mo></mrow><annotation encoding="application/x-tex">\operatorname{lex\,max}\left(G,\sum_e \ell_e y_e,2P_R+P_L,-\sum_k E_k,-N,-\sum_{k,r}L_r x_{kr}\right)</annotation></semantics></math>
-  <ol>
-    <li>Light as many G8 posts as possible (<em>G</em>).</li>
-    <li>Cover as much of the fixed outer frame as possible. A shared edge counts once.</li>
-    <li>Prefer the G5 post faces toward the centre pane. The right post scores 2 and the left scores 1.</li>
-    <li>Minimize extra mains reach.</li>
-    <li>Minimize the number of start and end positions that need a new anchor (<em>N</em>).</li>
-    <li>Minimize total strand length used.</li>
-  </ol>
-  <p><code>solve.mjs</code> writes a mixed-integer linear model with weights that preserve this order. Gurobi solves each set count and the script exports the routes and anchor coordinates to <code>site/plan.js</code>.</p>
-  <p>The model uses the measured straight crossing of 219 cm across the G5 spans. Wrapping around both posts would take about 238 cm. LED centres are 5 cm apart. Dry-fit the continuous path and clip locations against the actual strand.</p>
-</section>
+    <p>The existing clips at the tops and bottoms of vertical posts and at the upper horizontal crossings are marked in the graph. A branch finishes horizontally or downward, so the strand does not hang from the top clip at the end of an upward run. A short tuck over a post does not change the ending direction. An endpoint can use an existing clip or a place where I can add one on the fixed frame. The guide lists the extra clips to check along the route, including lower horizontal crossings.</p>
+  </section>
+
+  <section class="article-section" aria-labelledby="formulation-title">
+    <h3 id="formulation-title">Choosing routes with an integer program</h3>
+    <p>The script first enumerates possible walks. Gurobi then chooses two for each set. Let <em>x</em><sub>kr</sub> be 1 if set <em>k</em> uses walk <em>r</em>, and let <em>L</em><sub>r</sub> be its length in metres. Walks longer than the available lit length have already been ruled out.</p>
+    <math display="block"><semantics><mrow><munder><mo>∑</mo><mi>r∈Rₖ</mi></munder><msub><mi>x</mi><mi>kr</mi></msub><mo>=</mo><mn>2</mn><mo>,</mo><msub><mi>L</mi><mi>r</mi></msub><mo>≤</mo><mn>9.95</mn><mo>−</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">\sum_{r\in R_k}x_{kr}=2,\qquad L_r\le 9.95-0.10</annotation></semantics></math>
+    <p>Each outer-frame edge has a coverage variable <em>y</em><sub>e</sub>. An edge counts as covered when at least one chosen walk uses it. A post face can be traversed at most once, so two branches cannot claim the same vertical run. With one set, I assign one branch to the G8 group and the other to G5.</p>
+    <math display="block"><semantics><mrow><msub><mi>y</mi><mi>e</mi></msub><mo>≤</mo><munder><mo>∑</mo><mi>k,r: e∈r</mi></munder><msub><mi>x</mi><mi>kr</mi></msub><mo>,</mo><munder><mo>∑</mo><mi>k,r: p∈r</mi></munder><msub><mi>x</mi><mi>kr</mi></msub><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_e\le\sum_{k,r:\,e\in r}x_{kr},\qquad \sum_{k,r:\,p\in r}x_{kr}\le1</annotation></semantics></math>
+    <p>Both branches of a set start at the same splitter position <em>s</em><sub>k</sub> on the floor. For a walk beginning at horizontal position <em>a</em><sub>r</sub> and height <em>h</em><sub>r</sub>, its unlit lead must cover the floor run plus the rise. If the splitter is more than 95 cm from outlet <em>o</em><sub>k</sub>, the difference is the extra mains reach <em>E</em><sub>k</sub>.</p>
+    <math display="block"><semantics><mrow><mo>|</mo><msub><mi>s</mi><mi>k</mi></msub><mo>−</mo><msub><mi>a</mi><mi>r</mi></msub><mo>|</mo><mo>+</mo><msub><mi>h</mi><mi>r</mi></msub><mo>≤</mo><mn>1.40</mn><mo>(</mo><msub><mi>x</mi><mi>kr</mi></msub><mo>=</mo><mn>1</mn><mo>)</mo><mo>,</mo><mo>|</mo><msub><mi>s</mi><mi>k</mi></msub><mo>−</mo><msub><mi>o</mi><mi>k</mi></msub><mo>|</mo><mo>≤</mo><mn>0.95</mn><mo>+</mo><msub><mi>E</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">|s_k-a_r|+h_r\le1.40\quad(x_{kr}=1),\qquad |s_k-o_k|\le0.95+E_k</annotation></semantics></math>
+    <h4>What makes one route better than another?</h4>
+    <p>For one or two sets, the order below determines which routes win. For example, a shorter route does not win if it leaves another G8 post dark.</p>
+    <ol class="objective-priorities">
+      <li><strong>Light the G8 posts.</strong> Maximize how many of the three posts are lit.</li>
+      <li><strong>Cover the outer frames.</strong> Maximize distinct frame length, counting shared edges once.</li>
+      <li><strong>Light G5 posts where possible.</strong> The right post scores 2 and the left scores 1.</li>
+      <li><strong>Use less extra mains cable.</strong> Minimize total extra reach across the sets.</li>
+      <li><strong>Reuse anchors.</strong> Prefer fewer new start and end clips.</li>
+      <li><strong>Use less strand.</strong> Among the remaining ties, minimize total route length.</li>
+    </ol>
+    <h4>With three sets, extra cable can light the other faces of the posts</h4>
+    <p>I require full outer-frame coverage and all three G8 left faces for this setup. The solver first tries to cover each outer-frame edge exactly once. If Gurobi proves that impossible, the model allows repeats and minimizes their total length. Once overlap is settled, the model prefers adding the opposite face of a post where the usual face is also lit, then applies the G5, mains reach, anchor and length preferences.</p>
+    <p id="three-set-result"></p>
+  <details class="equation-details"><summary>See the one- and two-set objective in LaTeX notation</summary>
+      <math display="block"><semantics><mrow><mi>lex max</mi><mo>(</mo><mi>G</mi><mo>,</mo><munder><mo>∑</mo><mi>e</mi></munder><msub><mi>ℓ</mi><mi>e</mi></msub><msub><mi>y</mi><mi>e</mi></msub><mo>,</mo><mn>2</mn><msub><mi>P</mi><mi>R</mi></msub><mo>+</mo><msub><mi>P</mi><mi>L</mi></msub><mo>,</mo><mo>−</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>E</mi><mi>k</mi></msub><mo>,</mo><mo>−</mo><mi>N</mi><mo>,</mo><mo>−</mo><munder><mo>∑</mo><mi>k,r</mi></munder><msub><mi>L</mi><mi>r</mi></msub><msub><mi>x</mi><mi>kr</mi></msub><mo>)</mo></mrow><annotation encoding="application/x-tex">\operatorname{lex\,max}\left(G,\sum_e \ell_e y_e,2P_R+P_L,-\sum_k E_k,-N,-\sum_{k,r}L_r x_{kr}\right)</annotation></semantics></math>
+      <p><em>G</em> counts lit G8 posts, <em>P</em><sub>R</sub> and <em>P</em><sub>L</sub> indicate the G5 posts, and <em>N</em> counts endpoints needing a new clip. The model uses integer weights large enough to preserve the priority order.</p>
+    </details>
+  </section>
+
+  <section class="article-section" aria-labelledby="results-title">
+    <h3 id="results-title">How long did Gurobi take?</h3>
+    <p id="benchmark-settings">Loading solver measurements…</p>
+    <div class="benchmark-table"><table>
+      <thead><tr><th scope="col">Setup</th><th scope="col">G8 posts</th><th scope="col">Dark frame</th><th scope="col">Solve time</th><th scope="col">Final gap</th></tr></thead>
+      <tbody id="benchmark-results"></tbody>
+    </table></div>
+    <figure class="gap-figure">
+      <div class="gap-heading">
+        <h4>Optimality gap over time</h4>
+        <button type="button" id="gap-budget" aria-pressed="false">Zoom in on early progress</button>
+      </div>
+      <div id="gap-chart"></div>
+      <figcaption id="gap-caption"></figcaption>
+    </figure>
+    <p>The gap compares the best route combination Gurobi has found with its bound on the best possible objective. A zero final gap certifies optimality for the modeled routes and priorities. The 3 × 400 run had a feasible solution at the time limit and its remaining gap is shown in the table and chart. The gap is about the weighted objective, so a 1% gap does not mean 1% of the frame is dark. <a href="https://docs.gurobi.com/projects/optimizer/en/current/concepts/logging/mip.html">Gurobi’s guide to reading the MIP log</a>.</p>
+    <p>The two-set route is the one I can install. Its result depends on the measured distances and the assumed outlet positions, so I’ll dry-fit the plug, splitter and first LED before attaching the clips.</p>
+  </section>
+</article>
 </main>
 </body>
 </html>

@@ -112,12 +112,14 @@ function renderScenario() {
   routeList.append(card);
 }
 
-  const g8Posts = scenario.routes.flatMap((r) => r.posts).filter((post) => post.startsWith('G8'));
-  const g5Posts = scenario.routes.flatMap((r) => r.posts).filter((post) => post.startsWith('G5'));
+  const postNames = scenario.routes.flatMap((r) => r.posts).filter((post) => !post.endsWith('(opposite face)'));
+  const g8Posts = new Set(postNames.filter((post) => post.startsWith('G8')));
+  const g5Posts = new Set(postNames.filter((post) => post.startsWith('G5')));
   const runs = scenario.controllers.map(({ extension }, i) => extension ? 'Set ' + (i + 1) + ' · ' + format(extension) : null).filter(Boolean);
   document.getElementById('scenario-fit').textContent =
-    scenario.routes.length + ' branches · ' + g8Posts.length + '/3 G8 posts · ' + g5Posts.length + '/2 G5 posts · ' +
-    format(scenario.uncovered) + ' of frame left dark';
+    scenario.routes.length + ' branches · ' + g8Posts.size + '/3 G8 posts · ' + g5Posts.size + '/2 G5 posts · ' +
+    format(scenario.uncovered) + ' of frame left dark' +
+    (scenario.sets === 3 ? ' · ' + format(scenario.overlap) + ' of frame repeated · ' + scenario.oppositeFaces + ' posts lit on both faces' : '');
   document.getElementById('power-fit').textContent = runs.length
     ? 'Minimum additional mains reach along the floor: ' + runs.join(', ') + '.'
     : 'The modeled controller positions are within the existing mains leads.';
@@ -234,6 +236,9 @@ function draw() {
         return;
       }
       path(points,color,activeStep===i ? 5 : 3,[],'butt');
+      if (active) {
+        points.slice(1).forEach((point, j) => arrow(points[j], point, color));
+      }
     });
     g.globalAlpha=1;
     if (active) {
@@ -251,6 +256,23 @@ function draw() {
       label('P'+(i+1),x(plug.x),y(floor)+32,'#ded9ed',11);
     });
   }
+  function arrow(from, to, color) {
+    const ax = x(from.x), ay = y(from.y), bx = x(to.x), by = y(to.y);
+    if (Math.hypot(bx - ax, by - ay) < 16) return;
+    const direction = Math.atan2(by - ay, bx - ax);
+    const mx = (ax + bx) / 2, my = (ay + by) / 2;
+    g.beginPath();
+    g.moveTo(mx + 6 * Math.cos(direction), my + 6 * Math.sin(direction));
+    for (const side of [-2.45, 2.45]) {
+      g.lineTo(mx + 7 * Math.cos(direction + side), my + 7 * Math.sin(direction + side));
+    }
+    g.closePath();
+    g.fillStyle = color;
+    g.fill();
+    g.strokeStyle = '#10101a';
+    g.lineWidth = 1;
+    g.stroke();
+  }
   function endpoint(point, name, color, below) {
     const px = Math.min(w - 23, Math.max(23, x(point.x)));
     const py = y(point.y) + (below ? 17 : -17);
@@ -260,6 +282,138 @@ function draw() {
     label(name, px, py + 2, color, 11);
   }
 }
+const gapChart = document.getElementById('gap-chart');
+const gapBudget = document.getElementById('gap-budget');
+const chartColors = ['#36e6f8', '#ffc76a', '#d2a9ff'];
+let showBudget = true;
+
+function renderBenchmark() {
+  const { timeLimit, displayInterval } = plan.benchmark;
+  const results = document.getElementById('benchmark-results');
+  const optimizer = plan.scenarios[0].benchmark;
+  const settings = document.getElementById('benchmark-settings');
+  settings.textContent = 'One run per setup with Gurobi ' + optimizer.version +
+    '. The time limit is ' + timeLimit + ' seconds per optimization'
+    + (optimizer.threads ? ', and Gurobi reported ' + optimizer.threads + ' threads' : '') +
+    '. Solve times exclude route enumeration and site generation.';
+  for (const scenario of plan.scenarios) {
+    const { sets, uncovered, benchmark } = scenario;
+    const row = document.createElement('tr');
+    const heading = document.createElement('th');
+    heading.scope = 'row';
+    const link = document.createElement('a');
+    link.href = '#' + sets;
+    link.textContent = sets + ' × 400';
+    heading.append(link);
+    row.append(heading);
+    const g8 = new Set(scenario.routes.flatMap(({ posts }) => posts)
+      .filter((post) => post.startsWith('G8') && !post.endsWith('(opposite face)'))).size;
+    for (const value of [g8 + ' / 3', format(uncovered), benchmark.seconds.toFixed(2) + ' s',
+      benchmark.finalGap.toLocaleString('en', {maximumFractionDigits:2}) + '%' +
+        (benchmark.status === 'Time limit' ? ' · limit' : '')]) {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      row.append(cell);
+    }
+    results.append(row);
+  }
+  const preferred = plan.scenarios.find(({ sets }) => sets === 3);
+  const outcome = document.getElementById('three-set-result');
+  outcome.textContent = 'The 3 × 400 result covers ' +
+    (preferred.uncovered === 0 ? 'the entire modeled outer frame' : format(preferred.frameTotal - preferred.uncovered) + ' of outer frame') +
+    '. It repeats ' + format(preferred.overlap) + ' of outer frame and uses both faces of ' +
+    preferred.oppositeFaces + ' ' + (preferred.oppositeFaces === 1 ? 'post' : 'posts') + '.';
+  document.getElementById('gap-caption').textContent =
+    'Dots are observations in Gurobi’s log and diamonds mark the final reported gaps. ' +
+    'The lines join observations to guide the eye. Progress times are reported to whole seconds, at a nominal ' +
+    displayInterval + ' s display interval. Each trace starts when Gurobi first reports a finite gap and ends when that run stops. ' +
+    'The vertical axis uses a compressed scale to keep small gaps visible.';
+}
+
+function drawGapChart() {
+  const width = Math.round(gapChart.clientWidth);
+  if (!width) return;
+  const height = 256, left = 52, right = width - 17, top = 15, bottom = height - 40;
+  const { timeLimit } = plan.benchmark;
+  const last = Math.max(...plan.scenarios.map(({ benchmark }) => benchmark.seconds));
+  const zoomedTime = Math.max(...plan.scenarios.filter(({ sets }) => sets < 3).map(({ benchmark }) => benchmark.seconds));
+  const stride = zoomedTime > 10 ? 5 : zoomedTime > 3 ? 2 : 1;
+  const zoomEnd = Math.ceil(zoomedTime / stride) * stride;
+  const horizon = showBudget ? Math.max(last, timeLimit) : zoomEnd;
+  const xStep = showBudget ? Math.max(5, Math.round(horizon / 6 / 5) * 5) : stride;
+  const maxGap = Math.max(1, ...plan.scenarios.flatMap(({ benchmark }) =>
+    [...benchmark.samples.map(({ gap }) => gap), benchmark.finalGap]));
+  const yTicks = [0, 1, 10, 100, 1000, 10000].filter((gap) => gap <= maxGap);
+  const yLimit = Math.log10(1 + maxGap * 1.15);
+  const x = time => left + (right - left) * time / horizon;
+  const y = gap => bottom - (bottom - top) * Math.log10(1 + gap) / yLimit;
+  const svg = (name, attrs = {}, target = null, content = '') => {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+    if (content) element.textContent = content;
+    if (target) target.append(element);
+    return element;
+  };
+  const chart = svg('svg', { viewBox: '0 0 ' + width + ' ' + height, role: 'img',
+    'aria-label': 'Gurobi optimality gap by elapsed time for each of the three lighting scenarios' });
+  for (const gap of yTicks) {
+    svg('line', { x1:left, x2:right, y1:y(gap), y2:y(gap), class:'gap-grid' },chart);
+    svg('text', { x:left - 6, y:y(gap) + 4, 'text-anchor':'end' },chart,gap + '%');
+  }
+  for (let time = 0; time <= horizon; time += xStep) {
+    svg('line', { x1:x(time), x2:x(time), y1:top, y2:bottom, class:'gap-grid' },chart);
+    svg('text', { x:x(time), y:bottom + 17, 'text-anchor':'middle' },chart,time + ' s');
+  }
+  if (showBudget) {
+    svg('line', { x1:x(timeLimit), x2:x(timeLimit), y1:top, y2:bottom, class:'gap-limit' },chart);
+  }
+  svg('text', { x:(left + right) / 2, y:height - 3, 'text-anchor':'middle' },chart,'Elapsed Gurobi time');
+  plan.scenarios.forEach(({ sets, benchmark }, i) => {
+    const observations = benchmark.samples.filter(({ time }) => time <= horizon);
+    const finished = benchmark.seconds <= horizon;
+    const samples = finished ? [...observations, { time:benchmark.seconds, gap:benchmark.finalGap }] : observations;
+    const color = chartColors[i];
+    const line = samples.map(({ time, gap }) => x(time) + ',' + y(gap)).join(' ');
+    svg('polyline', { points:line, fill:'none', stroke:color, 'stroke-width':2 },chart);
+    for (const { time, gap } of observations) {
+      const dot = svg('circle', { cx:x(time), cy:y(gap), r:2.2, fill:color },chart);
+      svg('title', {},dot,sets + ' × 400 · ' + time + ' s · ' + gap + '% gap');
+    }
+    if (!finished) return;
+    const fx = x(benchmark.seconds), fy = y(benchmark.finalGap), r = 4.5;
+    const diamond = svg('polygon', { points:[fx,fy-r,fx+r,fy,fx,fy+r,fx-r,fy].join(' '), fill:color },chart);
+    svg('title', {},diamond,sets + ' × 400 · ' + benchmark.seconds.toFixed(2) + ' s · ' + benchmark.finalGap + '% final gap');
+  });
+  const legend = document.createElement('div');
+  legend.className = 'gap-legend';
+  plan.scenarios.forEach(({ sets }, i) => {
+    const key = document.createElement('span');
+    key.style.setProperty('--series', chartColors[i]);
+    key.textContent = sets + ' × 400';
+    legend.append(key);
+  });
+  if (showBudget) {
+    const limit = document.createElement('span');
+    limit.className = 'limit-key';
+    limit.textContent = timeLimit + ' s limit';
+    legend.append(limit);
+  }
+  gapChart.replaceChildren(chart, legend);
+}
+
+function updateGapButton() {
+  gapBudget.setAttribute('aria-pressed', String(!showBudget));
+  gapBudget.textContent = showBudget ? 'Zoom in on early progress' : 'Show full time limit';
+}
+gapBudget.addEventListener('click', () => {
+  showBudget = !showBudget;
+  updateGapButton();
+  drawGapChart();
+});
+updateGapButton();
+renderBenchmark();
+new ResizeObserver(drawGapChart).observe(gapChart);
+
 const tabs = [...document.querySelectorAll('[role=tab]')];
 const scenarioPanel = document.getElementById('scenario-panel');
 const aboutPanel = document.getElementById('about-panel');
@@ -272,7 +426,10 @@ function switchTab(tab, updateLink = true) {
   const about = tab.dataset.page === 'about';
   aboutPanel.hidden = !about;
   scenarioPanel.hidden = about;
-  if (about) return;
+  if (about) {
+    drawGapChart();
+    return;
+  }
   scenario = plan.scenarios.find(({ sets }) => sets === Number(tab.dataset.page));
   scenarioPanel.setAttribute('aria-labelledby', tab.id);
   renderScenario();

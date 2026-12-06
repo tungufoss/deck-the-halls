@@ -57,6 +57,30 @@
   <p>Every year I forget how I hung the window lights the year before, so I start by redrawing the layout. When I skip that step and just start hanging the strands, I end up covering one stretch twice and leaving another dark.</p>
   <p>I have a rule of thumb that works for two of the three G8 windows. The windows look symmetric, but the outlets are in different places, so the same trick falls short on the third. This year I turned it into a mixed-integer programming problem I could solve with Gurobi. I already have an academic license, so why not use it?</p>
   <p>It’s a small example of how mathematical modelling comes in handy in everyday life, even in the run-up to Christmas.</p>
+  <section class="model-primer" aria-labelledby="model-heading">
+    <h3 id="model-heading">From a window sketch to a model</h3>
+    <p>Imagine marking on the sketch everywhere a strand can start, turn, or stop. Join those marks along the rails, jambs, posts, and floor crossings the cable can follow. We now have a map of possible paths. In maths, a map like this is called a <strong>graph</strong>.</p>
+
+    <h4>Start with one set of lights</h4>
+    <p>Each set splits into two strands, so the first decision is which two paths to use. I list the paths that fit on a strand and give each a switch: 1 means we use it, and 0 means we leave it out. With several sets, each set gets its own list because its outlet is in a different place.</p>
+    <p>Then I ask what makes two paths work together. Both strands must reach the same splitter. The splitter is within 90 cm of its outlet, and the unlit cable on each branch has 140 cm to reach its first LED. Those are <strong>constraints</strong>: rules that every solution has to meet.</p>
+
+    <h4>Decide what a good layout looks like</h4>
+    <p>Suppose two strands each light 4 m of frame and share 1 m. Together they light <strong>7 distinct metres</strong>. I score the 7 m of coverage and track the repeated metre separately. That gives the model a way to tell whether an extra run of cable fills a gap or doubles up.</p>
+    <p>There is also a visual rule. A centre post can be lit only when the outer frame looks the same left to right. For one or two sets, I give outer-frame coverage priority. The three-set and curtain runs first look for full coverage of their target frames without repeating a frame section.</p>
+
+    <details class="equation-details">
+      <summary>See how those ideas become equations</summary>
+      <p>Let <var>k</var> label a set and <var>r</var> label one of its candidate routes. Write <var>x</var><sub>kr</sub> for the route’s 0-or-1 switch. The switches for one set add up to 2, one for each strand.</p>
+      <p><math display="block" aria-label="Sum of the route switches for set k equals two"><mrow><munder><mo>∑</mo><mrow><mi>r</mi><mo>∈</mo><msub><mi>R</mi><mi>k</mi></msub></mrow></munder><msub><mi>x</mi><mi>kr</mi></msub><mo>=</mo><mn>2</mn></mrow></math></p>
+      <p>Now give each frame segment <var>e</var> its own switch, <var>y</var><sub>e</sub>. It turns on when any chosen route covers that segment. If the segment is <var>ℓ</var><sub>e</sub> metres long, it contributes that length once to the coverage score.</p>
+      <p><math display="block" aria-label="Coverage score equals the sum over frame segments of segment length times the coverage switch"><mrow><mtext>Coverage</mtext><mo>=</mo><munder><mo>∑</mo><mi>e</mi></munder><msub><mi>ℓ</mi><mi>e</mi></msub><msub><mi>y</mi><mi>e</mi></msub></mrow></math></p>
+      <p>Call the matching segment across the centre of the window <var>e′</var>. If its centre post is lit, the switches for <var>e</var> and <var>e′</var> must match. That is the symmetry rule in mathematical form.</p>
+      <p><math display="block" aria-label="If the centre post is lit, the two reflected frame segments have equal coverage"><mrow><mtext>Centre post lit</mtext><mo>⇒</mo><msub><mi>y</mi><mi>e</mi></msub><mo>=</mo><msub><mi>y</mi><mrow><mi>e</mi><mo>′</mo></mrow></msub></mrow></math></p>
+    </details>
+    <p>The same approach works for other layouts. Draw the paths, list the choices, decide what makes a layout feasible, then pick something measurable to improve. Here that measure is how much of the frame lights up.</p>
+  </section>
+
   <h3>Optimality gap over time</h3>
   <p>Each series starts from a freshly built model with no warm start. Points are solver reports. A point at 0% marks proven optimality. The gap is undefined until the solver has a feasible solution and a bound.</p>
   <p id="cold-gap-source"></p>

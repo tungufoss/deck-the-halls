@@ -122,9 +122,9 @@ function draw() {
   const scale = Math.min((w-26)/(upper-lower), (h-90)/floor);
   const x = (v) => (w-(upper-lower)*scale)/2 + (v-lower)*scale;
   const y = (v) => 52+v*scale;
-  const path = (points, color, thickness, dash = []) => {
+  const path = (points, color, thickness, dash = [], cap = 'round') => {
     g.beginPath(); g.setLineDash(dash); g.strokeStyle=color; g.lineWidth=thickness;
-    g.lineCap='round'; g.lineJoin='round';
+    g.lineCap=cap; g.lineJoin='round';
     points.forEach((p,i) => i ? g.lineTo(x(p.x),y(p.y)) : g.moveTo(x(p.x),y(p.y)));
     g.stroke(); g.setLineDash([]);
   };
@@ -180,7 +180,11 @@ function draw() {
     route.steps.forEach((s,i)=>{
       const points=[s.from,...s.via,s.to];
       g.globalAlpha=alphaStep(i);
-      path(points,color,activeStep===i ? 5 : 3);
+      if (s.tucked) {
+        if (activeStep === i) path(points,'#a6a1ba',2,[],'butt');
+        return;
+      }
+      path(points,color,activeStep===i ? 5 : 3,[],'butt');
       if(active) arrow(s.from,s.via[0]||s.to,color);
     });
     g.globalAlpha=1;

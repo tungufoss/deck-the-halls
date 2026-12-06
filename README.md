@@ -12,4 +12,4 @@ Two Twinkly Dots 400 sets, each with two branches, frame three G8s and one G5. E
 
 The model enumerates continuous branch walks on measured frame edges and allows crossings between windows only at floor level. Unlit leads run along the floor from each outlet and rise at the starting window if needed. It selects two walks per controller, requires a single pass on all three G8 posts, maximizes covered frame length, then prefers the right G5 post and minimizes lit cable used. It budgets four nominal 10 m lit branches with 0.10 m of reserve each. Unlit reach is excluded from the solve. Check lead paths before mounting.
 
-The architectural source PDF stays outside the public guide. Window dimensions and pane details come from the elevation and floor plan.
+The cable follows the inside perimeter, estimated at 25 mm in from the outer frame. Horizontal runs tuck across the ends of the posts, and the 50 mm crossing length counts toward the same cable budget. The architectural source PDF stays outside the public guide. Window dimensions and pane details come from the elevation and floor plan.

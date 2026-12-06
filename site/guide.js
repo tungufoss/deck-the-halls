@@ -57,7 +57,7 @@ for (const route of plan.routes) {
   chip.textContent = route.id;
   const title = document.createElement('span');
   title.className = 'route-name';
-  title.textContent = route.outlet;
+  title.textContent = 'P' + (route.owner+1) + ' · ' + route.outlet;
   const metrics = document.createElement('small');
   metrics.textContent = format(route.length) + ' lit · ' + format(route.spare) + ' spare';
   title.append(metrics);
@@ -114,8 +114,9 @@ function draw() {
   const g = canvas.getContext('2d');
   g.scale(dpr, dpr);
   const allEnd = (plan.windows.at(-1).x + plan.windows.at(-1).width)*1000;
+  const allStart = Math.min(0, ...plan.outlets.map((o) => o.x))*1000;
   const pointSet = active ? [...active.leadPoints, ...active.steps.flatMap((s) => [s.from, s.to])] : [];
-  const lower = active ? Math.max(-300, Math.min(...pointSet.map((p) => p.x))-400) : -180;
+  const lower = active ? Math.max(allStart-300, Math.min(...pointSet.map((p) => p.x))-400) : allStart-180;
   const upper = active ? Math.min(allEnd+300, Math.max(...pointSet.map((p) => p.x))+400) : allEnd+180;
   const floor = plan.floorY*1000;
   const scale = Math.min((w-26)/(upper-lower), (h-90)/floor);
@@ -142,7 +143,12 @@ function draw() {
     g.fillStyle='#1a2031';g.fillRect(x(l),y(0),x(r)-x(l),y(b)-y(0));
     g.strokeStyle='#51536c';g.lineWidth=2;g.strokeRect(x(l),y(0),x(r)-x(l),y(b)-y(0));
     const postLines = f.post ? [f.post] : f.skippedPosts || [];
-    for (const post of postLines) path([{x:l+post*1000,y:0},{x:l+post*1000,y:b}],'#454960',1.3);
+    for (const post of postLines) {
+      const halfPost = plan.postWidth*500;
+      const left = l+post*1000-halfPost;
+      g.fillStyle='#454960';
+      g.fillRect(x(left),y(0),Math.max(1,x(left+2*halfPost)-x(left)),y(b)-y(0));
+    }
     if (x((l+r)/2) > 30 && x((l+r)/2) < w-30) {
       const parts=f.name.split(' ');
       label(parts[0],x((l+r)/2),21,'#f5f2ff',13);

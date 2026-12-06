@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const config = JSON.parse(readFileSync(join(root, 'measurements.json'), 'utf8'));
-const { windows, outlets, branchLength, reserve, floorY } = config;
+const { windows, outlets, branchLength, reserve, floorY, postWidth } = config;
 const mm = (metres) => Math.round(metres * 1000);
 const m = (millimetres) => millimetres / 1000;
 const point = (x, y, name = '') => ({ x: mm(x), y: mm(y), name });
@@ -49,19 +49,30 @@ const frames = windows.map((window) => {
     connect([tr, ...rightCuts][i], node, 'Right jamb', name, 'frame'));
   access.push(...rightCuts);
   if (post === null) {
-    const topCuts = (window.railCuts ?? []).map((x) => corner(window, x, 0, x.toFixed(2) + ' m from left on top rail'));
-    const bottomCuts = (window.railCuts ?? []).map((x) => corner(window, x, height, x.toFixed(2) + ' m from left on bottom rail'));
+    const postCenters = window.optionalPosts ?? [];
+    const cuts = (window.railCuts ?? []).map((center) => {
+      const postIndex = postCenters.indexOf(center);
+      if (postIndex < 0) return { x: center };
+      const side = postIndex === 0 ? 'left' : 'right';
+      return { x: center + (postIndex === 0 ? postWidth / 2 : -postWidth / 2), name: 'inside face of the ' + side + ' post' };
+    });
+    const railNodes = (y, rail) => cuts.map(({ x, name }) =>
+      corner(window, x, y, name || x.toFixed(2) + ' m from left on ' + rail + ' rail'));
+    const topCuts = railNodes(0, 'top');
+    const bottomCuts = railNodes(height, 'bottom');
     [tl, ...topCuts, tr].slice(1).forEach((node, i) =>
       connect([tl, ...topCuts][i], node, 'Top rail', name, 'frame'));
     [bl, ...bottomCuts, br].slice(1).forEach((node, i) =>
       connect([bl, ...bottomCuts][i], node, 'Bottom rail', name, 'frame'));
     access.push(...topCuts, ...bottomCuts);
-    for (const [i, position] of (window.optionalPosts ?? []).entries()) {
+    for (const [i, position] of postCenters.entries()) {
       const railIndex = window.railCuts.indexOf(position);
       connect(topCuts[railIndex], bottomCuts[railIndex], i === 0 ? 'Left post' : 'Right post', name, 'post');
     }
   } else {
-    const tc = corner(window, post, 0, 'top of post'), bc = corner(window, post, height, 'bottom of post');
+    const face = post - postWidth / 2;
+    const tc = corner(window, face, 0, 'top of the post’s left face');
+    const bc = corner(window, face, height, 'bottom of the post’s left face');
     connect(tl, tc, 'Top rail', name, 'frame');
     connect(tc, tr, 'Top rail', name, 'frame');
     connect(bl, bc, 'Bottom rail', name, 'frame');
@@ -92,6 +103,7 @@ function candidates(outlet, owner) {
     }
     for (const { edge, next, reverse } of at.links) {
       if (edge.kind === 'post' && (mask & edge.bit)) continue;
+      if (edge.label === 'Post' && reverse) continue;
       const via = reverse ? [...edge.via].reverse() : edge.via;
       const step = { from: at, to: next, via, length: edge.length, label: edge.label, window: edge.window };
       walk(next, mask | edge.bit, length + edge.length, [...steps, step], leadPoints, lead);
@@ -183,7 +195,8 @@ const plan = {
     length: m(length), spare: m(mm(branchLength) - length), lead: m(lead),
     leadPoints: leadPoints.map(coords),
     steps: steps.map(({ from, via, to, length, label, window }) =>
-      ({ from: coords(from), via: via.map(coords), to: coords(to), length: m(length), label, window })),
+      ({ from: coords(from), via: via.map(coords), to: coords(to), length: m(length),
+        label: label === 'Post' ? 'Down the left face of the post' : label, window })),
   })),
 };
 mkdirSync(join(root, 'site'), { recursive: true });

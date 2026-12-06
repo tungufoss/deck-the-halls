@@ -2,11 +2,11 @@
 
 [Open the phone guide](https://tungufoss.github.io/twinkly/)
 
-Two Twinkly Dots 400 sets, each with two branches, frame three G8s and one G5. Each G8 post is lit once. G5 posts are optional, with preference for the right post. The guide marks the sections that stay dark with the available cable.
+Two Twinkly Dots 400 sets, each with two branches, frame three G8s and one G5. Each G8 post is lit once, down its left face as seen from inside. The G5 outer frame is available, and optional post runs use only the faces toward the center pane, with preference for the right post. The guide marks the sections that stay dark with the available cable.
 
 ## Update the plan
 
-1. Edit `measurements.json` with the installed dimensions and outlet offsets. Positions are metres along the unfolded inside walls. `floorY` is the distance down from the top of the frames to the floor. Both outlets are at floor level.
+1. Edit `measurements.json` with the installed dimensions and outlet offsets. Positions are metres along the unfolded inside walls. `floorY` is the distance down from the top of the frames to the floor. Both outlets are at floor level. `postWidth` defaults to 0.05 m and moves the cable from the post centerline to the specified face.
 2. Run `node solve.mjs` with Gurobi licensed and `gurobi_cl` on PATH. Review the four branch lengths and their spare cable. The solver regenerates `site/plan.js`.
 3. Open `site/index.html` and dry-fit the route. GitHub Actions deploys the `site` directory on pushes to `main`.
 

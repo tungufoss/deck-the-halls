@@ -3,6 +3,7 @@
   "branchLength": 10,
   "reserve": 0.1,
   "floorY": 2.3,
+  "postWidth": 0.05,
   "cornerX": 7.7,
   "windows": [
     {
@@ -73,12 +74,12 @@
   ],
   "outlets": [
     {
-      "name": "Between middle and right G8",
-      "x": 4.675
+      "name": "Left of the blue G8",
+      "x": -0.225
     },
     {
-      "name": "Right of right G8",
-      "x": 7.3
+      "name": "Between middle and right G8",
+      "x": 4.675
     }
   ]
 }

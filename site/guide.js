@@ -119,10 +119,11 @@ function renderScenario() {
   document.getElementById('scenario-fit').textContent =
     scenario.routes.length + ' branches · ' + g8Posts.size + '/3 G8 posts · ' + g5Posts.size + '/2 G5 posts · ' +
     format(scenario.uncovered) + ' of frame left dark · G5 ' + g5Lighting(scenario) +
-    (scenario.sets === 3 ? ' · ' + format(scenario.overlap) + ' of frame repeated · ' + scenario.oppositeFaces + ' posts lit on both faces' : '');
+    (scenario.sets === 3 ? ' · ' + format(scenario.overlap) + ' of frame repeated · ' + scenario.oppositeFaces + ' posts lit on both faces' : '') +
+    (scenario.repeatPosts ? ' · ' + scenario.repeatPosts + ' repeat post passes' : '');
   document.getElementById('power-fit').textContent = runs.length
     ? 'Minimum additional mains reach along the floor: ' + runs.join(', ') + '.'
-    : 'The modeled controller positions are within the existing mains leads.';
+    : 'Uses the built-in 90 cm mains lead and 140 cm unlit lead per branch.';
   for (const gap of scenario.missing) {
     const li = document.createElement('li');
     li.textContent = gap.window + ' · ' + gap.label + ' · ' + plain(gap.from) +
@@ -287,7 +288,22 @@ function draw() {
 const gapChart = document.getElementById('gap-chart');
 const gapBudget = document.getElementById('gap-budget');
 const chartColors = ['#36e6f8', '#ffc76a', '#d2a9ff'];
-let showBudget = true;
+const hitTimeLimit = plan.scenarios.some(({ benchmark }) => benchmark.status === 'Time limit');
+let showBudget = hitTimeLimit;
+
+function formatDuration(seconds) {
+  if (seconds < 60) return seconds.toFixed(2) + ' s';
+  const rounded = Math.round(seconds);
+  const hours = Math.floor(rounded / 3600);
+  const minutes = Math.floor((rounded % 3600) / 60);
+  const remainder = rounded % 60;
+  return [hours ? hours + ' h' : '', minutes ? minutes + ' min' : '',
+    remainder ? remainder + ' s' : ''].filter(Boolean).join(' ');
+}
+
+function timeTickStep(seconds) {
+  return [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900].find((step) => step >= seconds / 6) ?? 1800;
+}
 
 function g5Lighting(scenario) {
   const posts = new Set(scenario.routes.flatMap(({ posts }) => posts));
@@ -303,7 +319,7 @@ function renderBenchmark() {
   const optimizer = plan.scenarios[0].benchmark;
   const settings = document.getElementById('benchmark-settings');
   settings.textContent = 'One run per setup with Gurobi ' + optimizer.version +
-    '. The time limit is ' + timeLimit + ' seconds per optimization'
+    '. The time limit is ' + formatDuration(timeLimit) + ' per scenario'
     + (optimizer.threads ? ', and Gurobi reported ' + optimizer.threads + ' threads' : '') +
     '. Solve times exclude route enumeration and site generation.';
   for (const scenario of plan.scenarios) {
@@ -318,7 +334,7 @@ function renderBenchmark() {
     row.append(heading);
     const g8 = new Set(scenario.routes.flatMap(({ posts }) => posts)
       .filter((post) => post.startsWith('G8') && !post.endsWith('(opposite face)'))).size;
-    for (const value of [g8 + ' / 3', format(uncovered), benchmark.seconds.toFixed(2) + ' s',
+    for (const value of [g8 + ' / 3', format(uncovered), formatDuration(benchmark.seconds),
       benchmark.finalGap.toLocaleString('en', {maximumFractionDigits:2}) + '%' +
         (benchmark.status === 'Time limit' ? ' · limit' : '')]) {
       const cell = document.createElement('td');
@@ -347,11 +363,13 @@ function drawGapChart() {
   const height = 256, left = 52, right = width - 17, top = 15, bottom = height - 40;
   const { timeLimit } = plan.benchmark;
   const last = Math.max(...plan.scenarios.map(({ benchmark }) => benchmark.seconds));
-  const zoomedTime = Math.max(...plan.scenarios.filter(({ sets }) => sets < 3).map(({ benchmark }) => benchmark.seconds));
-  const stride = zoomedTime > 10 ? 5 : zoomedTime > 3 ? 2 : 1;
+  const early = Math.max(...plan.scenarios.filter(({ sets }) => sets < 3).map(({ benchmark }) => benchmark.seconds));
+  const zoomedTime = hitTimeLimit ? early : last;
+  const stride = timeTickStep(zoomedTime);
   const zoomEnd = Math.ceil(zoomedTime / stride) * stride;
   const horizon = showBudget ? Math.max(last, timeLimit) : zoomEnd;
-  const xStep = showBudget ? Math.max(5, Math.round(horizon / 6 / 5) * 5) : stride;
+  const xStep = showBudget ? timeTickStep(timeLimit) : stride;
+  const axisTime = (seconds) => xStep < 60 ? seconds + ' s' : seconds / 60 + ' min';
   const maxGap = Math.max(1, ...plan.scenarios.flatMap(({ benchmark }) =>
     [...benchmark.samples.map(({ gap }) => gap), benchmark.finalGap]));
   const yTicks = [0, 1, 10, 100, 1000, 10000].filter((gap) => gap <= maxGap);
@@ -373,7 +391,7 @@ function drawGapChart() {
   }
   for (let time = 0; time <= horizon; time += xStep) {
     svg('line', { x1:x(time), x2:x(time), y1:top, y2:bottom, class:'gap-grid' },chart);
-    svg('text', { x:x(time), y:bottom + 17, 'text-anchor':'middle' },chart,time + ' s');
+    svg('text', { x:x(time), y:bottom + 17, 'text-anchor':'middle' },chart,axisTime(time));
   }
   if (showBudget) {
     svg('line', { x1:x(timeLimit), x2:x(timeLimit), y1:top, y2:bottom, class:'gap-limit' },chart);
@@ -406,7 +424,7 @@ function drawGapChart() {
   if (showBudget) {
     const limit = document.createElement('span');
     limit.className = 'limit-key';
-    limit.textContent = timeLimit + ' s limit';
+    limit.textContent = formatDuration(timeLimit) + ' limit';
     legend.append(limit);
   }
   gapChart.replaceChildren(chart, legend);
@@ -414,7 +432,8 @@ function drawGapChart() {
 
 function updateGapButton() {
   gapBudget.setAttribute('aria-pressed', String(!showBudget));
-  gapBudget.textContent = showBudget ? 'Zoom in on early progress' : 'Show full time limit';
+  gapBudget.textContent = showBudget ? 'Zoom to solve times' : 'Show full time limit';
+  if (showBudget && hitTimeLimit) gapBudget.textContent = 'Zoom in on early progress';
 }
 gapBudget.addEventListener('click', () => {
   showBudget = !showBudget;

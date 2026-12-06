@@ -58,7 +58,8 @@ def check_scenario(plan, scenario):
             f"{sets} sets: each controller needs exactly two branches")
     require(len({route["id"] for route in routes}) == len(routes), f"{sets} sets: duplicate branch ID")
     posts = Counter(post for route in routes for post in route["posts"])
-    require(all(visits == 1 for visits in posts.values()), f"{sets} sets: a post is used twice")
+    require(sum(max(0, visits - 1) for visits in posts.values()) == scenario["repeatPosts"],
+            f"{sets} sets: repeat post count disagrees with routes")
     g5 = plan["windows"][-1]["name"]
     for suffix in ("", " (opposite face)"):
         require(posts[f"{g5} left post{suffix}"] == posts[f"{g5} right post{suffix}"],
@@ -68,12 +69,14 @@ def check_scenario(plan, scenario):
     require(0 <= scenario["uncovered"] <= scenario["frameTotal"],
             f"{sets} sets: dark frame total is outside the frame perimeter")
 
-    require(sum(visits for post, visits in posts.items() if post.endswith("(opposite face)"))
+    require(sum(post.endswith("(opposite face)") for post in posts)
             == scenario["oppositeFaces"], f"{sets} sets: opposite-face count disagrees with routes")
     check_overlap(scenario)
     floor = round(plan["floorY"] * 1000)
     for controller in controllers:
         outlet = round(plan["outlets"][controller["source"]]["x"] * 1000)
+        require(controller["extension"] == 0 and controller["plug"] == outlet,
+                f"{sets} sets: a controller assumes a mains extension")
         require(close(abs(controller["plug"] - outlet) / 1000, controller["extension"]),
                 f"{sets} sets: extra mains reach disagrees with plug location")
         require(abs(controller["x"] - controller["plug"]) / 1000 <= plan["powerLead"] + TOLERANCE,

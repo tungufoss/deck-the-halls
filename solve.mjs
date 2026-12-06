@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
-const timeLimit = 60;
+const timeLimit = 60 * 60;
 const displayInterval = 1;
 const config = JSON.parse(readFileSync(join(root, 'measurements.json'), 'utf8'));
 const { windows, outlets, branchLength, reserve, floorY, postWidth, frameInset, powerLead, branchLead } = config;
@@ -59,11 +59,12 @@ const frames = windows.map((window) => {
   }
 
   const centers = post === null ? window.optionalPosts ?? [] : [post];
-  const stops = [...new Set([...(window.railCuts ?? []), ...centers])].sort((a, b) => a - b);
   const rails = [
     ['Top', top, tl, tr],
     ['Bottom', bottom, bl, br],
   ].map(([rail, y, start, end]) => {
+    const cuts = rail === 'Bottom' ? window.bottomRailCuts ?? [] : [];
+    const stops = [...new Set([...(window.railCuts ?? []), ...cuts, ...centers])].sort((a, b) => a - b);
     let previous = start;
     const faces = new Map();
     for (const position of stops) {
@@ -120,43 +121,45 @@ function candidates(mode) {
   for (const frame of frames) {
     for (const start of [frame.tl, frame.tr, frame.bl, frame.br, ...frame.access]) {
       const reach = mm(branchLead) - (mm(floorY) - start.y);
-      if (reach < 0) continue;
+      if (reach < 0 || outlets.every((outlet) => Math.abs(mm(outlet.x) - start.x) > mm(powerLead) + reach)) continue;
       const options = new Map(), settled = new Map();
-      function walk(at, mask, length, frameLength, endsUpward, steps) {
+      function walk(at, mask, length, frameLength, endsUpward, steps, visits, passes, signature) {
         if (length > mm(branchLength - reserve)) return;
-        const key = (mask * BigInt(nodes.length) + BigInt(at.id)) * 2n + BigInt(endsUpward);
-        if (mode === 'minimize') {
-          const front = settled.get(key) ?? [];
-          if (front.some((route) => route.length <= length && route.frameLength <= frameLength)) return;
-          settled.set(key, [...front.filter((route) => route.length < length || route.frameLength < frameLength),
-            { length, frameLength }]);
-        } else {
-          if ((settled.get(key) ?? Infinity) <= length) return;
-          settled.set(key, length);
-        }
+        const byCoverageAndG5 = mask * 4096n + BigInt(signature);
+        const key = (byCoverageAndG5 * BigInt(nodes.length) + BigInt(at.id)) * 2n + BigInt(endsUpward);
+        const frameCost = mode === 'minimize' ? frameLength : 0;
+        const front = settled.get(key) ?? [];
+        if (front.some((route) => route.length <= length && route.frameCost <= frameCost && route.passes <= passes)) return;
+        settled.set(key, [...front.filter((route) => route.length < length || route.frameCost < frameCost ||
+          route.passes < passes), { length, frameCost, passes }]);
         if (mask && !endsUpward) {
           const last = steps.at(-1);
           const first = steps[0];
           const added = Number(!existingAnchor(start, first.via[0] ?? first.to)) +
             Number(!existingAnchor(at, last.via.at(-1) ?? last.from));
-          const lengthBound = mm(branchLength) + 1;
-          const score = (mode === 'minimize' ? 3 * lengthBound * frameLength : 0) + added * lengthBound + length;
-          if ((options.get(mask)?.score ?? Infinity) > score) {
-            options.set(mask, { start, reach, mask, length, frameLength, steps, added, score });
+          const unit = mm(branchLength) + 1;
+          const score = (12 * frameCost + 3 * passes + added) * unit + length;
+          if ((options.get(byCoverageAndG5)?.score ?? Infinity) > score) {
+            options.set(byCoverageAndG5, { start, reach, mask, length, frameLength, steps, added, score, visits, passes });
           }
         }
         for (const { edge, next, reverse } of at.links) {
-          if (edge.kind === 'post' && ((mask & edge.bit) || (edge.label === 'Post' && reverse) ||
+          const post = edge.kind === 'post';
+          if (post && ((steps.at(-1)?.edge === edge) ||
               (mode === 'standard' && edge.label.includes('(opposite face)')))) continue;
           if (mode === 'disjoint' && edge.kind === 'frame' && (mask & edge.bit)) continue;
           const via = reverse ? [...edge.via].reverse() : edge.via;
           const step = { from: at, to: next, via, length: edge.length, label: edge.label,
-            window: edge.window, tucked: edge.kind === 'crossing' };
+            window: edge.window, tucked: edge.kind === 'crossing', edge };
+          const nextVisits = post ? [...visits] : visits;
+          if (post) nextVisits[edge.postIndex]++;
+          const nextSignature = signature + (post ? edge.g5Signature : 0);
           walk(next, mask | edge.bit, length + edge.length, frameLength + (edge.kind === 'frame' ? edge.length : 0),
-            step.tucked ? endsUpward : next.y < (via.at(-1) ?? at).y, [...steps, step]);
+            step.tucked ? endsUpward : next.y < (via.at(-1) ?? at).y, [...steps, step], nextVisits,
+            passes + Number(post), nextSignature);
         }
       }
-      walk(start, 0n, 0, 0, false, []);
+      walk(start, 0n, 0, 0, false, [], Array(postEdges.length).fill(0), 0, 0);
       routes.push(...options.values());
     }
   }
@@ -166,6 +169,11 @@ function candidates(mode) {
 const frameEdges = edges.filter((edge) => edge.kind === 'frame');
 const postEdges = edges.filter((edge) => edge.kind === 'post');
 const g5 = windows.at(-1).name;
+let g5PostIndex = 0;
+for (const [index, edge] of postEdges.entries()) {
+  edge.postIndex = index;
+  edge.g5Signature = edge.window === g5 ? 8 ** g5PostIndex++ : 0;
+}
 const inWindow = (window) => [...frameEdges, ...postEdges]
   .filter((edge) => edge.window === window).reduce((mask, edge) => mask | edge.bit, 0n);
 const g5Mask = inWindow(g5);
@@ -238,10 +246,10 @@ function readBenchmark(log) {
   };
 }
 
-function solve({ sets, outlets: sources }, mode = sets === 3 ? 'disjoint' : 'standard') {
+function solve({ sets, outlets: sources }, mode = sets === 3 ? 'disjoint' : 'standard', budget = timeLimit) {
   if (!routePools.has(mode)) routePools.set(mode, candidates(mode));
-  const options = sources.flatMap((_, owner) => routePools.get(mode)
-    .filter(({ mask }) => sets !== 1 || !(mask & g5Mask) || !(mask & g8Mask))
+  const options = sources.flatMap((source, owner) => routePools.get(mode)
+    .filter(({ start, reach }) => Math.abs(start.x - mm(outlets[source].x)) <= mm(powerLead) + reach)
     .map((route) => ({ ...route, owner })));
   const variables = options.map((_, i) => 'r' + i);
   const rules = [], bounds = [], binary = [...variables];
@@ -254,11 +262,8 @@ function solve({ sets, outlets: sources }, mode = sets === 3 ? 'disjoint' : 'sta
   for (const [owner, source] of sources.entries()) {
     const outlet = mm(outlets[source].x);
     const split = 's' + owner;
-    const extension = 'e' + owner;
     linear('controller_' + owner, term((o) => o.owner === owner), '= 2');
-    bounds.push(' ' + minX + ' <= ' + split + ' <= ' + maxX);
-    rules.push(' ext_right_' + owner + ': ' + split + ' - ' + extension + ' <= ' + (outlet + mm(powerLead)));
-    rules.push(' ext_left_' + owner + ': - ' + split + ' - ' + extension + ' <= ' + (mm(powerLead) - outlet));
+    bounds.push(' ' + (outlet - mm(powerLead)) + ' <= ' + split + ' <= ' + (outlet + mm(powerLead)));
     const starts = new Map();
     options.forEach((option, i) => {
       if (option.owner !== owner) return;
@@ -274,39 +279,38 @@ function solve({ sets, outlets: sources }, mode = sets === 3 ? 'disjoint' : 'sta
     }
   }
   if (sets === 1) {
-    linear('g8_branch', term((o) => o.mask & g8Mask), '= 1');
+    linear('g8_branch', term((o) => (o.mask & g8Mask) && !(o.mask & g5Mask)), '= 1');
     linear('g5_branch', term((o) => o.mask & g5Mask), '= 1');
   }
 
-  // The two centre-facing G5 faces form one pair, and the outer faces form another.
+  const requireFullFrame = mode === 'disjoint' || mode === 'minimize';
+  const lengthBound = 2 * sets * mm(branchLength) + 1;
+  const repeatWeight = lengthBound * (4 * sets + 1);
+  const maxPasses = 2 * sets * Math.floor(mm(branchLength) / Math.min(...postEdges.map((edge) => edge.length)));
+  const faceWeight = (maxPasses + 1) * repeatWeight;
+  const g5InsideWeight = mode === 'standard' ? faceWeight : 3 * faceWeight;
+  const overlapWeight = (postEdges.length + 9) * faceWeight;
+  const frameWeight = (postEdges.length + 9) * faceWeight;
+  const g8Weight = (frameEdges.reduce((length, edge) => length + edge.length, 0) + 1) * frameWeight;
+  const objective = options.map(({ length, added, frameLength, passes }, i) => '+ ' +
+    (length + lengthBound * added + repeatWeight * passes + (mode === 'minimize' ? overlapWeight * frameLength : 0)) +
+    ' ' + variables[i]);
+
   for (const [pair, suffix] of ['', ' (opposite face)'].entries()) {
     const left = postEdges.find((edge) => edge.window === g5 && edge.label === 'Left post' + suffix);
     const right = postEdges.find((edge) => edge.window === g5 && edge.label === 'Right post' + suffix);
-    const leftTerms = term((o) => o.mask & left.bit);
-    const rightTerms = term((o) => o.mask & right.bit);
-    if (leftTerms.length) {
-      linear('symmetric_g5_' + pair, leftTerms, rightTerms.map((name) => '- ' + name).join(' ') + ' = 0');
-    } else if (rightTerms.length) {
-      linear('symmetric_g5_' + pair, rightTerms, '= 0');
-    }
+    const terms = options.flatMap((route, i) => {
+      const difference = route.visits[left.postIndex] - route.visits[right.postIndex];
+      return difference ? [(difference > 0 ? '+ ' : '- ') + Math.abs(difference) + ' ' + variables[i]] : [];
+    });
+    if (terms.length) rules.push(' symmetric_g5_' + pair + ': ' + terms.join(' ') + ' = 0');
   }
 
-  // Integer bounds make each objective level dominate all subsequent levels.
-  const lengthBound = 2 * sets * mm(branchLength) + 1;
-  const extensionWeight = lengthBound * (4 * sets + 1);
-  const optionalWeight = sets * (bigM + 1) * extensionWeight + lengthBound;
-  const additionalFaceWeight = 4 * optionalWeight;
-  const g5InsideWeight = mode === 'standard' ? optionalWeight : 3 * additionalFaceWeight;
-  const overlapWeight = (postEdges.length + 7) * additionalFaceWeight;
-  const frameWeight = 4 * optionalWeight;
-  const g8Weight = (frameEdges.reduce((length, edge) => length + edge.length, 0) + 1) * frameWeight;
-  const objective = options.map(({ length, added, frameLength }, i) => '+ ' +
-    (length + lengthBound * added + (mode === 'minimize' ? overlapWeight * frameLength : 0)) + ' ' + variables[i]);
-  objective.push(...sources.map((_, i) => '+ ' + extensionWeight + ' e' + i));
   for (const [i, edge] of frameEdges.entries()) {
     const name = 'f' + i;
     const terms = term((o) => o.mask & edge.bit);
-    if (mode !== 'standard') {
+    if (requireFullFrame) {
+      if (!terms.length) return solve({ sets, outlets: sources }, 'flexible', budget);
       linear('covered_' + i, terms, mode === 'disjoint' ? '= 1' : '>= 1');
       continue;
     }
@@ -317,18 +321,25 @@ function solve({ sets, outlets: sources }, mode = sets === 3 ? 'disjoint' : 'sta
   }
   for (const [i, edge] of postEdges.entries()) {
     const terms = term((o) => o.mask & edge.bit);
-    if (!terms.length) continue;
-    linear('post_' + i, terms, mode !== 'standard' && edge.label === 'Post' ? '= 1' : '<= 1');
-    if (mode !== 'standard' && edge.label.includes('(opposite face)')) {
+    const seen = 'p' + i;
+    binary.push(seen);
+    if (!terms.length) {
+      if (requireFullFrame && edge.label === 'Post') return solve({ sets, outlets: sources }, 'flexible', budget);
+      rules.push(' dark_post_' + i + ': ' + seen + ' = 0');
+      continue;
+    }
+    linear('lit_post_' + i, terms, '- ' + seen + ' >= 0');
+    linear('visit_post_' + i, terms, '- ' + 2 * sets + ' ' + seen + ' <= 0');
+    if (requireFullFrame && edge.label === 'Post') rules.push(' required_post_' + i + ': ' + seen + ' = 1');
+    const opposite = edge.label.includes('(opposite face)');
+    if (opposite) {
       const original = postEdges.find((post) => post.window === edge.window &&
         post.label + ' (opposite face)' === edge.label);
-      const originalTerms = term((o) => o.mask & original.bit);
-      linear('paired_' + i, terms, originalTerms.map((name) => '- ' + name).join(' ') + ' <= 0');
+      rules.push(' paired_' + i + ': ' + seen + ' - p' + original.postIndex + ' <= 0');
     }
-    const priority = edge.label === 'Post' ? (mode === 'standard' ? g8Weight : 0) :
-      edge.label.includes('(opposite face)') ? additionalFaceWeight :
-      g5InsideWeight;
-    if (priority) objective.push(...terms.map((name) => '- ' + priority + ' ' + name));
+    const priority = edge.label === 'Post' ? (requireFullFrame ? 0 : g8Weight) :
+      opposite ? faceWeight : g5InsideWeight;
+    objective.push('- ' + (repeatWeight + priority) + ' ' + seen);
   }
   const model = [
     'Minimize', ' route_cost: ' + objective.join('\n  '), 'Subject To',
@@ -337,14 +348,19 @@ function solve({ sets, outlets: sources }, mode = sets === 3 ? 'disjoint' : 'sta
   ].join('\n');
   const folder = mkdtempSync(join(tmpdir(), 'twinkly-'));
   let values, benchmark, retry = false;
+  let elapsed = 0;
   try {
     const modelFile = join(folder, 'route.lp'), resultFile = join(folder, 'route.sol');
     writeFileSync(modelFile, model);
-    const run = spawnSync('gurobi_cl', ['LogFile=', 'MIPGap=0', 'TimeLimit=' + timeLimit, 'DisplayInterval=' + displayInterval,
-      'ResultFile=' + resultFile, modelFile], { encoding: 'utf8', cwd: folder });
+    const started = performance.now();
+    const logFile = process.env.TWINKLY_PROGRESS_LOG ?? '';
+    const run = spawnSync('gurobi_cl', ['LogFile=' + logFile, 'MIPGap=0', 'TimeLimit=' + budget,
+      'DisplayInterval=' + displayInterval, 'ResultFile=' + resultFile, modelFile],
+    { encoding: 'utf8', cwd: folder, maxBuffer: 16 * 1024 * 1024 });
+    elapsed = (performance.now() - started) / 1000;
     if (run.error) throw run.error;
     if (process.env.TWINKLY_SOLVER_LOG === '1') process.stdout.write(run.stdout);
-    if (run.stdout.includes('Model is infeasible') && mode === 'disjoint') {
+    if (run.stdout.includes('Model is infeasible') && requireFullFrame) {
       retry = true;
     } else if (run.status !== 0 || !/Optimal solution found|Time limit reached/.test(run.stdout)) {
       throw new Error('Gurobi failed for ' + sets + ' set(s).\n' + (run.stdout + run.stderr).split('\n').slice(-22).join('\n'));
@@ -357,7 +373,10 @@ function solve({ sets, outlets: sources }, mode = sets === 3 ? 'disjoint' : 'sta
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
-  if (retry) return solve({ sets, outlets: sources }, 'minimize');
+  if (retry) {
+    if (elapsed >= budget) throw new Error('No time remains for the overlap fallback.');
+    return solve({ sets, outlets: sources }, mode === 'disjoint' ? 'minimize' : 'flexible', budget - elapsed);
+  }
   const selected = options.filter((_, i) => values.get(variables[i]) > .5)
     .sort((a, b) => a.owner - b.owner || a.start.x - b.start.x || a.steps.at(-1).to.x - b.steps.at(-1).to.x);
   const controllers = sources.map((source, owner) => {
@@ -366,24 +385,25 @@ function solve({ sets, outlets: sources }, mode = sets === 3 ? 'disjoint' : 'sta
     const plug = outlet + Math.sign(x - outlet) * Math.max(0, Math.abs(x - outlet) - mm(powerLead));
     return { source, x, plug, extension: m(Math.abs(plug - outlet)) };
   });
-  if (controllers.some((_, owner) => selected.filter((r) => r.owner === owner).length !== 2) ||
-      postEdges.some((edge) => selected.filter((route) => route.mask & edge.bit).length > 1)) {
+  if (controllers.some((controller, owner) => controller.extension > 0 ||
+      selected.filter((route) => route.owner === owner).length !== 2)) {
     throw new Error('Gurobi returned an invalid selection.');
   }
   const missing = frameEdges.filter((edge) => !selected.some((route) => route.mask & edge.bit))
     .map(({ from, to, window, label, length }) => ({ from: coords(from), to: coords(to), window, label, length: m(length) }));
-  const routes = selected.map(({ owner, start, reach, length, mask, steps }, i) => {
+  const routes = selected.map(({ owner, start, reach, length, visits, steps }, i) => {
     const { x, source } = controllers[owner];
     if (Math.abs(start.x - x) > reach) throw new Error('Branch lead is too short.');
     return {
       id: String.fromCharCode(65 + i), owner, outlet: outlets[source].name,
-      posts: postEdges.filter((e) => mask & e.bit).map((e) => e.label === 'Post' ? e.window : e.window + ' ' + e.label.toLowerCase()),
+      posts: postEdges.flatMap((edge, index) => Array(visits[index]).fill(edge.label === 'Post'
+        ? edge.window : edge.window + ' ' + edge.label.toLowerCase())),
       length: m(length), spare: m(mm(branchLength) - length), anchors: branchAnchors(steps),
       lead: m(Math.abs(start.x - x) + mm(floorY) - start.y),
       leadPoints: [floor(x), floor(start.x), start].map(coords),
       steps: steps.map(({ from, via, to, length, label, window, tucked }) =>
         ({ from: coords(from), via: via.map(coords), to: coords(to), length: m(length),
-          label: label === 'Post' ? 'Down the left face of the post' : label, window, tucked })),
+          label: label === 'Post' ? (to.y >= from.y ? 'Down' : 'Up') + ' the left face of the post' : label, window, tucked })),
     };
   });
   const uncovered = m(missing.reduce((sum, edge) => sum + mm(edge.length), 0));
@@ -392,13 +412,19 @@ function solve({ sets, outlets: sources }, mode = sets === 3 ? 'disjoint' : 'sta
   const covered = frameEdges.filter((edge) => selected.some((route) => route.mask & edge.bit))
     .reduce((sum, edge) => sum + edge.length, 0);
   const overlap = m(selected.reduce((sum, route) => sum + route.frameLength, 0) - covered);
-  const oppositeFaces = selected.reduce((count, route) => count + postEdges
-    .filter((edge) => edge.label.includes('(opposite face)') && (edge.bit & route.mask)).length, 0);
+  const counts = postEdges.map((_, i) => selected.reduce((sum, route) => sum + route.visits[i], 0));
+  const oppositeFaces = postEdges.filter((edge) => edge.label.includes('(opposite face)') && counts[edge.postIndex]).length;
+  const repeatPosts = counts.reduce((sum, count) => sum + Math.max(0, count - 1), 0);
   process.stdout.write('Repeated outer frame ' + overlap + ' m; posts lit on both faces: ' + oppositeFaces + '\n');
-  return { sets, controllers, routes, missing, uncovered, overlap, oppositeFaces, mode,
+  return { sets, controllers, routes, missing, uncovered, overlap, oppositeFaces, repeatPosts, mode,
     frameTotal: m(frameEdges.reduce((sum, edge) => sum + edge.length, 0)), benchmark };
 }
 
-const plan = { ...config, benchmark: { timeLimit, displayInterval }, scenarios: config.scenarios.map((scenario) => solve(scenario)) };
+const scenarios = config.scenarios.map((scenario) => {
+  const result = solve(scenario);
+  if (process.env.TWINKLY_CHECKPOINT) writeFileSync(join(root, 'scenario-' + scenario.sets + '.json'), JSON.stringify(result));
+  return result;
+});
+const plan = { ...config, benchmark: { timeLimit, displayInterval }, scenarios };
 mkdirSync(join(root, 'site'), { recursive: true });
 writeFileSync(join(root, 'site', 'plan.js'), 'window.twinklyPlan = ' + JSON.stringify(plan) + ';\n');

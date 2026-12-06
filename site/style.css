@@ -109,3 +109,7 @@ a{color:var(--cyan)}
 .gap-legend span{display:inline-flex;align-items:center;gap:5px}
 .gap-legend span::before{content:"";display:inline-block;width:13px;height:3px;border-radius:2px;background:var(--series)}
 .gap-legend .limit-key::before{height:0;border-top:2px dashed var(--muted)}
+
+.parts-diagram text{font-size:14px}
+.sc-callout{stroke:var(--muted);stroke-width:1.1;fill:none}
+.sc-dots{fill:var(--cyan);stroke:var(--bg);stroke-width:1}

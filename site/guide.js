@@ -54,7 +54,8 @@ function renderScenario() {
     const group = document.createElement('div');
     group.className = 'branch-pair';
     group.setAttribute('role', 'group');
-    group.setAttribute('aria-label', 'Branches ' + pair.map((route) => route.id).join(' and ') + ' · plug ' + plug);
+    group.setAttribute('aria-label', (pair.length === 1 ? 'Strand ' : 'Branches ') +
+      pair.map((route) => route.id).join(' and ') + ' · plug ' + plug);
     const choose = (route) => {
       select(active === route ? null : route);
       if (active) document.getElementById('route-' + route.id).open = true;
@@ -68,7 +69,7 @@ function renderScenario() {
       button.addEventListener('click', () => choose(route));
       group.append(button);
     });
-    group.addEventListener('contextmenu', (event) => {
+    if (pair.length > 1) group.addEventListener('contextmenu', (event) => {
       event.preventDefault();
       choose(pair[1]);
     });
@@ -156,14 +157,18 @@ function renderScenario() {
   const g5Posts = new Set(postNames.filter((post) => post.startsWith('G5')));
   const runs = scenario.controllers.map(({ extension }, i) => extension ? 'Set ' + (i + 1) + ' · ' + format(extension) : null).filter(Boolean);
   document.getElementById('scenario-fit').textContent =
-    scenario.routes.length + ' branches · ' + g8Posts.size + '/3 G8 posts · ' +
+    (scenario.originalAssumption ? 'Hypothetical · one continuous strand' : scenario.routes.length + ' branches') +
+    ' · ' + g8Posts.size + '/3 G8 posts · ' +
     (scenario.curtain ? format(scenario.uncovered) + ' of G8 frame dark · One curtain on G5' :
       g5Posts.size + '/2 G5 posts · ' + format(scenario.uncovered) + ' of frame left dark · G5 ' + g5Lighting(scenario)) +
     (scenario.sets === 3 ? ' · ' + format(scenario.overlap) + ' of frame repeated · ' + scenario.oppositeFaces + ' posts lit on both faces' : '') +
     (scenario.repeatPosts ? ' · ' + scenario.repeatPosts + ' repeat post passes' : '');
   document.getElementById('power-fit').textContent = runs.length
     ? 'Minimum additional mains reach along the floor: ' + runs.join(', ') + '.'
-    : 'Dots leads modeled at ' + format(plan.powerLead) + ' to the splitter and ' + format(scenario.branchLeadUsed ?? plan.branchLead) + ' per branch.';
+    : scenario.originalAssumption
+      ? format(plan.originalStrand.length) + ' lit cable · up to ' + format(plan.originalStrand.lead) +
+        ' from P' + (plan.originalStrand.outlet + 1) + ' to the first LED · no splitter.'
+      : 'Dots leads modeled at ' + format(plan.powerLead) + ' to the splitter and ' + format(scenario.branchLeadUsed ?? plan.branchLead) + ' per branch.';
   const curtainFit = document.getElementById('curtain-fit');
   curtainFit.hidden = !scenario.curtain;
   if (scenario.curtain) {
@@ -405,7 +410,7 @@ function switchTab(tab, updateLink = true) {
     return;
   }
   if (about) return;
-  scenario = tab.dataset.page === 'hybrid' ? plan.hybrid : plan.scenarios.find(({ sets }) => sets === Number(tab.dataset.page));
+  scenario = tab.dataset.page === 'hybrid' ? plan.hybrid : tab.dataset.page === 'original' ? plan.assumption : plan.scenarios.find(({ sets }) => sets === Number(tab.dataset.page));
   scenarioPanel.setAttribute('aria-labelledby', tab.id);
   renderScenario();
 }
@@ -421,7 +426,8 @@ tabs.forEach((tab, i) => {
   });
 });
 function openLinkedTab() {
-  const page = location.hash.slice(1) || String(plan.defaultSets);
+  const hash = location.hash.slice(1);
+  const page = hash === '1' ? 'original' : hash || String(plan.defaultSets);
   switchTab(tabs.find((tab) => tab.dataset.page === page)
     ?? tabs.find((tab) => Number(tab.dataset.page) === plan.defaultSets), false);
 }
@@ -582,7 +588,7 @@ function renderMeasurements() {
 renderMeasurements();
 
 function renderColdRuns() {
-  const setups = [...plan.scenarios.map((casePlan) => [casePlan.sets + ' × 400', casePlan]),
+  const setups = [['Original assumption', plan.assumption], ...plan.scenarios.map((casePlan) => [casePlan.sets + ' × 400', casePlan]),
     ['G5 Curtain', plan.hybrid]];
   const runs = setups.filter(([, scenario]) => scenario.benchmark.coldStart);
   const engines = new Set(runs.map(([, {benchmark}]) =>

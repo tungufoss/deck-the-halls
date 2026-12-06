@@ -12,3 +12,5 @@
 Repeated post passes are allowed and penalized. G5 matches the number of passes across the centre pane. The centre-facing post faces are selected together, and any outer faces are also paired.
 
 [About](https://tungufoss.github.io/twinkly/#about) lists measurements to verify. The default is three Dots sets. [G5 Curtain](https://tungufoss.github.io/twinkly/#hybrid) uses two Dots sets on the G8s and one Curtain 400 on G5. Use Show anchors to see the four planned corner clips on each frame and any horizontal or vertical branch clips. The solver favours a corner when that saves an extra start or end clip. Centre post use requires left–right symmetry of the lit frame. The one- and two-set solves prioritise outer-frame coverage. Solver runs charts log observations from fresh solves. The house drawings stay outside the public guide.
+
+The Original assumption tab tests one continuous 20 m strand from P2 with a 2.5 m lead and no repeated segment. Use `node solve.mjs --assumption-only` to check this hypothetical case independently.

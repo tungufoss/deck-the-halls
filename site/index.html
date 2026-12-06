@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10101a">
 <title>Twinkly window routes</title>
-<link rel="stylesheet" href="style.css?v=plug-labels">
-<script defer src="plan.js?v=planned-anchors"></script>
-<script defer src="guide.js?v=plug-labels"></script>
+<link rel="stylesheet" href="style.css?v=single-strand">
+<script defer src="plan.js?v=single-strand"></script>
+<script defer src="guide.js?v=single-strand"></script>
 </head>
 <body>
 <main>
@@ -17,7 +17,7 @@
   <p>Compare coverage and see where each branch starts, ends and clips to the frame.</p>
 </header>
 <nav class="scenario-tabs" role="tablist" aria-label="Twinkly setup">
-  <button type="button" role="tab" id="tab-1" data-page="1" aria-controls="scenario-panel">1 × 400</button>
+  <button type="button" role="tab" id="tab-original" data-page="original" aria-controls="scenario-panel">Original assumption</button>
   <button type="button" role="tab" id="tab-2" data-page="2" aria-controls="scenario-panel">2 × 400</button>
   <button type="button" role="tab" id="tab-3" data-page="3" aria-controls="scenario-panel">3 × 400</button>
   <button type="button" role="tab" id="tab-hybrid" data-page="hybrid" aria-controls="scenario-panel">G5 Curtain</button>
@@ -79,7 +79,7 @@
         <text x="93" y="103" text-anchor="middle">Splitter</text>
       </svg>
     </div>
-    <figcaption>Both diagrams are schematic. I reconstructed the first from the assumption I used in my original sketch.</figcaption>
+    <figcaption>Both diagrams are schematic. I reconstructed the first from the assumption I used in my original sketch. <a href="#original">See the route for the continuous strand</a>.</figcaption>
   </figure>
   <p>I’ve since found a rule of thumb that gives me decent coverage on two of the three G8 windows. The outlets are in different places, so I still end up lighting some stretches twice and leaving parts of the outer frame dark. And every December, after forgetting how I did it the year before, I draw the layout again.</p>
   <p>This year I put the problem into a mixed-integer programming model I could solve with Gurobi. I already have an academic license, so why not use it? I had two Dots sets and wanted to compare adding a third with hanging a Curtain 400 on G5, my largest window, and keeping the Dots on the three G8s.</p>
@@ -94,7 +94,7 @@
 
     <h4>Decide what a good layout looks like</h4>
     <p>Suppose two strands each light 4 m of frame and share 1 m. Together they light <strong>7 distinct metres</strong>. I score the 7 m of coverage and track the repeated metre separately. That gives the model a way to tell whether an extra run of cable fills a gap or doubles up.</p>
-    <p>There is also a visual rule. A centre post can be lit only when the outer frame looks the same left to right. For one or two sets, I give outer-frame coverage priority. The three-set and curtain runs first look for full coverage of their target frames without repeating a frame section.</p>
+    <p>There is also a visual rule. A centre post can be lit only when the outer frame looks the same left to right. For two Dots sets, I give outer-frame coverage priority. The three-set and curtain runs first look for full coverage of their target frames without repeating a frame section.</p>
 
     <details class="equation-details">
       <summary>See how those ideas become equations</summary>
@@ -117,6 +117,7 @@
   <div class="benchmark-table layout-results"><table>
     <thead><tr><th>Setup</th><th>Coverage</th></tr></thead>
     <tbody>
+      <tr><td><a href="#original">Original assumption</a></td><td>One continuous strand from P2. The model seeks the most frame coverage it can get without doubling back.</td></tr>
       <tr><td><a href="#2">Two Dots sets</a></td><td>The outer frames are covered except for 38 cm at the right end of the G5 sill. The centre posts stay dark.</td></tr>
       <tr><td><a href="#3">Three Dots sets</a></td><td>The model covers all four outer frames without overlap.</td></tr>
       <tr><td><a href="#hybrid">Two Dots sets and a G5 curtain</a></td><td>The Dots cover the three G8 frames. The curtain covers G5, and its lead is 6 cm short on the modelled route from the floor-level outlet.</td></tr>

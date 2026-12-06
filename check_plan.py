@@ -53,9 +53,12 @@ def check_scenario(plan, scenario):
     sets = scenario["sets"]
     routes = scenario["routes"]
     controllers = scenario["controllers"]
+    original = scenario.get("originalAssumption", False)
+    lit_limit = plan["originalStrand"]["length"] if original else plan["branchLength"]
+    lead_limit = plan["originalStrand"]["lead"] if original else plan["branchLead"]
     require(len(controllers) == sets, f"{sets} sets: incorrect controller count")
-    require(Counter(route["owner"] for route in routes) == {owner: 2 for owner in range(sets)},
-            f"{sets} sets: each controller needs exactly two branches")
+    require(Counter(route["owner"] for route in routes) == {owner: (1 if original else 2) for owner in range(sets)},
+            f"{sets} sets: incorrect number of strands per controller")
     require(len({route["id"] for route in routes}) == len(routes), f"{sets} sets: duplicate branch ID")
     posts = Counter(post for route in routes for post in route["posts"])
     require(sum(max(0, visits - 1) for visits in posts.values()) == scenario["repeatPosts"],
@@ -96,14 +99,14 @@ def check_scenario(plan, scenario):
                 f"{label}: route is discontinuous")
         require(close(sum(step["length"] for step in steps), route["length"]),
                 f"{label}: route length disagrees with steps")
-        require(close(plan["branchLength"] - route["length"], route["spare"])
+        require(close(lit_limit - route["length"], route["spare"])
                 and route["spare"] >= plan["reserve"] - TOLERANCE,
                 f"{label}: lit cable budget exceeded")
         lead = route["leadPoints"]
         require(point(lead[0]) == (controllers[route["owner"]]["x"], floor)
                 and point(lead[-1]) == point(steps[0]["from"]),
                 f"{label}: unlit lead does not connect the splitter and first LED")
-        require(close(path_length(lead), route["lead"]) and route["lead"] <= plan["branchLead"] + TOLERANCE,
+        require(close(path_length(lead), route["lead"]) and route["lead"] <= lead_limit + TOLERANCE,
                 f"{label}: unlit cable budget exceeded")
         for reason, endpoint in (("Start", steps[0]["from"]), ("End", steps[-1]["to"])):
             require(any(reason in anchor["reasons"] and point(anchor) == point(endpoint)
@@ -167,7 +170,7 @@ def main():
     require(len(corner_anchors) == len(expected_corners) and
             {(a["window"], a["x"], a["y"]) for a in corner_anchors} == expected_corners,
             "four planned anchors are required on every frame")
-    for scenario in [*plan["scenarios"], plan["hybrid"]]:
+    for scenario in [*plan["scenarios"], plan["hybrid"], plan["assumption"]]:
         check_symmetric_frames(plan, scenario)
         for route in scenario["routes"]:
             for anchor in route["anchors"]:
@@ -176,6 +179,7 @@ def main():
                         "branch clip must use the planned corner classification")
     for scenario in plan["scenarios"]:
         check_scenario(plan, scenario)
+    check_scenario(plan, plan["assumption"])
     hybrid = plan["hybrid"]
     check_scenario(plan, hybrid)
     g5 = plan["windows"][-1]["name"]

@@ -49,7 +49,7 @@ a{color:var(--cyan)}
 .facade-grid figcaption{margin-top:4px}
 
 .scenario-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:16px}
-.scenario-tabs button{padding:0 4px;font-weight:700;white-space:nowrap}
+.scenario-tabs button{padding:0 4px;font-weight:700;white-space:normal}
 .scenario-tabs button[aria-selected=true]{background:#32324b;border-color:var(--cyan);color:var(--cyan)}
 .scenario-fit,.power-fit{margin-bottom:9px}
 .power-fit{font-size:.86rem}

@@ -165,7 +165,6 @@ for (const [index, edge] of postEdges.entries()) {
 const inWindow = (window) => [...frameEdges, ...postEdges]
   .filter((edge) => edge.window === window).reduce((mask, edge) => mask | edge.bit, 0n);
 const g5Mask = inWindow(g5);
-const g8Mask = windows.slice(0, -1).reduce((mask, window) => mask | inWindow(window.name), 0n);
 const routePools = new Map();
 const coords = ({ x, y, name }) => ({ x, y, name });
 const maxX = mm(windows.at(-1).x + windows.at(-1).width + branchLead);
@@ -269,11 +268,6 @@ function solve({ sets, outlets: sources, g8Only = false }, mode = sets === 3 ? '
       rules.push(' left_' + owner + '_' + start.id + ': - ' + split + ' + ' + bigM + ' ' + use + ' <= ' + (reach - start.x + bigM));
     }
   }
-  if (sets === 1) {
-    linear('g8_branch', term((o) => (o.mask & g8Mask) && !(o.mask & g5Mask)), '= 1');
-    linear('g5_branch', term((o) => o.mask & g5Mask), '= 1');
-  }
-
   const targetFrames = g8Only ? frameEdges.filter((edge) => edge.window !== g5) : frameEdges;
   const requireFullFrame = mode === 'disjoint' || mode === 'minimize';
   const lengthBound = 2 * sets * mm(branchLength) + 1;
@@ -337,7 +331,6 @@ function solve({ sets, outlets: sources, g8Only = false }, mode = sets === 3 ? '
   }
   // If a post is lit, reflected parts of the frame must have the same coverage.
   // Comparing overlapping intervals also handles different breakpoints on the two sides.
-  const mirrorPairs = [];
   if (!requireFullFrame) {
     const overlaps = (a, b, c, d) => Math.min(b, d) > Math.max(a, c);
     for (const window of windows) {
@@ -354,7 +347,6 @@ function solve({ sets, outlets: sources, g8Only = false }, mode = sets === 3 ? '
           const jambs = a.label.endsWith(' jamb') && b.label.endsWith(' jamb') && a.label !== b.label &&
             overlaps(a.from.y, a.to.y, b.from.y, b.to.y);
           if (!rails && !jambs) continue;
-          mirrorPairs.push([post.bit, a.bit, b.bit]);
           rules.push(' symmetrical_left_' + i + '_' + j + ': f' + i + ' - f' + j + ' + p' + post.postIndex + ' <= 1');
           rules.push(' symmetrical_right_' + i + '_' + j + ': f' + j + ' - f' + i + ' + p' + post.postIndex + ' <= 1');
         }
@@ -367,88 +359,36 @@ function solve({ sets, outlets: sources, g8Only = false }, mode = sets === 3 ? '
     'Bounds', ...bounds, 'Binary', ...binary.map((name) => ' ' + name), 'End', '',
   ].join('\n');
   let values, benchmark;
-  if (sets === 1) {
-    // With one set there is exactly one G5 branch and one G8 branch.
-    // Sorted single-branch benefits bound every unexplored pair.
+  const folder = mkdtempSync(join(tmpdir(), 'twinkly-'));
+  let retry = false;
+  let elapsed = 0;
+  try {
+    const modelFile = join(folder, 'route.lp'), resultFile = join(folder, 'route.sol');
+    writeFileSync(modelFile, model);
     const started = performance.now();
-    const pointTime = () => (performance.now()-started)/1000;
-    const contributions = [
-      ...targetFrames.map((edge) => [edge.bit, edge.length*frameWeight]),
-      ...postEdges.map((edge) => [edge.bit, repeatWeight +
-        (edge.label==='Post' ? g8Weight : edge.label.includes('(opposite face)') ? faceWeight : g5InsideWeight)]),
-    ];
-    const cache = new Map([[0n,0]]);
-    function benefit(mask) {
-      if (cache.has(mask)) return cache.get(mask);
-      let value=0;
-      for(const [bit,w] of contributions) if(mask & bit) value+=w;
-      cache.set(mask,value);
-      return value;
+    const logFile = process.env.TWINKLY_PROGRESS_LOG ?? '';
+    const run = spawnSync(process.env.TWINKLY_SOLVER || 'gurobi_cl', ['LogFile=' + logFile, 'MIPGap=0', 'TimeLimit=' + budget,
+      'DisplayInterval=' + displayInterval, 'ResultFile=' + resultFile, modelFile],
+    { encoding: 'utf8', cwd: folder, maxBuffer: 16 * 1024 * 1024 });
+    elapsed = (performance.now() - started) / 1000;
+    if (run.error) throw run.error;
+    if (process.env.TWINKLY_SOLVER_LOG === '1') process.stdout.write(run.stdout);
+    if (run.stdout.includes('Model is infeasible') && requireFullFrame) {
+      retry = true;
+    } else if (run.status !== 0 || !/Optimal solution found|Time limit reached/.test(run.stdout)) {
+      throw new Error('Gurobi failed for ' + sets + ' set(s).\n' + (run.stdout + run.stderr).split('\n').slice(-22).join('\n'));
     }
-    const outlet=mm(outlets[sources[0]].x);
-    const leftPost=postEdges.find(e=>e.window===g5 && e.label==='Left post');
-    const rightPost=postEdges.find(e=>e.window===g5 && e.label==='Right post');
-    const ranked=options.map((o,i)=>({...o,i,preferred:benefit(o.mask)-o.length-lengthBound*o.extraEnds-repeatWeight*o.passes,
-      left:Math.max(outlet-mm(powerLead),o.start.x-o.reach),right:Math.min(outlet+mm(powerLead),o.start.x+o.reach)}))
-      .sort((a,b)=>b.preferred-a.preferred);
-    const g8 = ranked.filter((o)=>!(o.mask&g5Mask));
-    const g5Candidates = ranked.filter((o)=>(o.mask&g5Mask) && o.visits[leftPost.postIndex]===o.visits[rightPost.postIndex]);
-    let incumbent=-Infinity, best, visited=0;
-    const samples=[];
-    for (const a of g5Candidates) {
-      const outerBound=a.preferred+g8[0].preferred;
-      if(outerBound<=incumbent)break;
-      for(const b of g8) {
-        const bound=a.preferred+b.preferred;
-        if(bound<=incumbent)break;
-        if(Math.max(a.left,b.left)>Math.min(a.right,b.right))continue;
-        visited++;
-        const mask=a.mask|b.mask;
-        if(mirrorPairs.some(([post,l,r])=>(mask&post)&&Boolean(mask&l)!==Boolean(mask&r)))continue;
-        const score=bound-benefit(a.mask&b.mask);
-        if(score<=incumbent)continue;
-        incumbent=score;
-        best=[a,b];
-        samples.push({time:pointTime(),gap:100*(outerBound-incumbent)/Math.abs(incumbent)});
-      }
+    if (!retry) {
+      benchmark = readBenchmark(run.stdout);
+      values = new Map(readFileSync(resultFile, 'utf8').split(/\r?\n/).filter((line) => /^[a-z]/.test(line))
+        .map((line) => line.trim().split(/\s+/)).map(([name, value]) => [name, Number(value)]));
     }
-    if(!best)throw new Error('No symmetric two-branch plan');
-    const seconds=pointTime();
-    benchmark={solver:'Exact pair search',coldStart:true,version:null,threads:1,seconds,finalGap:0,nodes:visited,
-      rows:rules.length,columns:variables.length,samples,status:'Optimal'};
-    values=new Map([[variables[best[0].i],1],[variables[best[1].i],1],['s0',Math.max(best[0].left,best[1].left)]]);
-  } else {
-    const folder = mkdtempSync(join(tmpdir(), 'twinkly-'));
-    let retry = false;
-    let elapsed = 0;
-    try {
-      const modelFile = join(folder, 'route.lp'), resultFile = join(folder, 'route.sol');
-      writeFileSync(modelFile, model);
-      const started = performance.now();
-      const logFile = process.env.TWINKLY_PROGRESS_LOG ?? '';
-      const run = spawnSync(process.env.TWINKLY_SOLVER || 'gurobi_cl', ['LogFile=' + logFile, 'MIPGap=0', 'TimeLimit=' + budget,
-        'DisplayInterval=' + displayInterval, 'ResultFile=' + resultFile, modelFile],
-      { encoding: 'utf8', cwd: folder, maxBuffer: 16 * 1024 * 1024 });
-      elapsed = (performance.now() - started) / 1000;
-      if (run.error) throw run.error;
-      if (process.env.TWINKLY_SOLVER_LOG === '1') process.stdout.write(run.stdout);
-      if (run.stdout.includes('Model is infeasible') && requireFullFrame) {
-        retry = true;
-      } else if (run.status !== 0 || !/Optimal solution found|Time limit reached/.test(run.stdout)) {
-        throw new Error('Gurobi failed for ' + sets + ' set(s).\n' + (run.stdout + run.stderr).split('\n').slice(-22).join('\n'));
-      }
-      if (!retry) {
-        benchmark = readBenchmark(run.stdout);
-        values = new Map(readFileSync(resultFile, 'utf8').split(/\r?\n/).filter((line) => /^[a-z]/.test(line))
-          .map((line) => line.trim().split(/\s+/)).map(([name, value]) => [name, Number(value)]));
-      }
-    } finally {
-      rmSync(folder, { recursive: true, force: true });
-    }
-    if (retry) {
-      if (elapsed >= budget) throw new Error('No time remains for the overlap fallback.');
-      return solve({ sets, outlets: sources, g8Only }, mode === 'disjoint' ? 'minimize' : 'flexible', budget - elapsed);
-    }
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+  if (retry) {
+    if (elapsed >= budget) throw new Error('No time remains for the overlap fallback.');
+    return solve({ sets, outlets: sources, g8Only }, mode === 'disjoint' ? 'minimize' : 'flexible', budget - elapsed);
   }
   const selected = options.filter((_, i) => values.get(variables[i]) > .5)
     .sort((a, b) => a.owner - b.owner || a.start.x - b.start.x || a.steps.at(-1).to.x - b.steps.at(-1).to.x);
@@ -493,6 +433,89 @@ function solve({ sets, outlets: sources, g8Only = false }, mode = sets === 3 ? '
     frameTotal: m(targetFrames.reduce((sum, edge) => sum + edge.length, 0)), benchmark };
 }
 
+function solveOriginalStrand() {
+  const started = performance.now();
+  const { outlet: source, length: cableLength, lead: leadLimit } = config.originalStrand;
+  const plug = floor(mm(outlets[source].x));
+  const maxLength = mm(cableLength - reserve);
+  const traversalBits = new Map(edges.map((edge, i) => [edge, 1n << BigInt(i)]));
+  const mirrored = [];
+  for (const window of windows) {
+    const frame = frameEdges.filter((edge) => edge.window === window.name);
+    const axis = mm(2 * window.x + window.width);
+    const posts = postEdges.filter((edge) => edge.window === window.name);
+    const postMask = posts.reduce((mask, edge) => mask | edge.bit, 0n);
+    for (const [i, a] of frame.entries()) for (const b of frame.slice(i + 1)) {
+      const rails = a.label === b.label && a.label.endsWith(' rail') &&
+        Math.min(axis - a.from.x, b.to.x) > Math.max(axis - a.to.x, b.from.x);
+      const jambs = a.label.endsWith(' jamb') && b.label.endsWith(' jamb') && a.label !== b.label &&
+        Math.min(a.to.y, b.to.y) > Math.max(a.from.y, b.from.y);
+      if (rails || jambs) mirrored.push([postMask, a.bit, b.bit]);
+    }
+  }
+  const [left, right] = postEdges.filter((edge) => edge.window === g5 && !edge.label.includes('(opposite face)'));
+  let best, nodesVisited = 0;
+  const stack = [];
+  function walk(at, visited, mask, length, covered, posts) {
+    nodesVisited++;
+    const last = stack.at(-1);
+    const endsUpward = last && at.y < (last.via.at(-1) ?? last.from).y;
+    const first = stack[0]?.from;
+    const cornerCount = Number(first?.frameCorner ?? false) + Number(at.frameCorner ?? false);
+    // Compare coverage first, then lit posts, corner anchors and shorter cable routes.
+    const score = ((covered * (postEdges.length + 1) + posts) * 3 + cornerCount) *
+      (maxLength + 1) + maxLength - length;
+    if (covered && !endsUpward && score > (best?.score ?? -Infinity) &&
+        Boolean(mask & left.bit) === Boolean(mask & right.bit) &&
+        !mirrored.some(([p, a, b]) => (mask & p) && Boolean(mask & a) !== Boolean(mask & b))) {
+      best = { mask, length, score, steps: [...stack] };
+    }
+    for (const { edge, next, reverse } of at.links) {
+      const bit = traversalBits.get(edge);
+      if (length + edge.length > maxLength || (visited & bit) || edge.label.includes('(opposite face)')) continue;
+      const via = reverse ? [...edge.via].reverse() : edge.via;
+      stack.push({ from: at, to: next, via, length: edge.length, label: edge.label,
+        window: edge.window, tucked: edge.kind === 'crossing' });
+      walk(next, visited | bit, mask | edge.bit, length + edge.length,
+        covered + (edge.kind === 'frame' ? edge.length : 0), posts + Number(edge.kind === 'post'));
+      stack.pop();
+    }
+  }
+  for (const start of nodes) {
+    if (distance(plug, floor(start.x)) + distance(floor(start.x), start) <= mm(leadLimit)) {
+      walk(start, 0n, 0n, 0, 0, 0);
+    }
+  }
+  if (!best) throw new Error('No continuous route fits the original strand assumption.');
+  const start = best.steps[0].from;
+  const missing = frameEdges.filter((edge) => !(best.mask & edge.bit))
+    .map(({ from, to, window, label, length }) => ({ from: coords(from), to: coords(to), window, label, length: m(length) }));
+  const lead = distance(plug, floor(start.x)) + distance(floor(start.x), start);
+  const route = {
+    id: 'A', owner: 0, outlet: outlets[source].name,
+    posts: postEdges.filter((e) => best.mask & e.bit).map((e) => e.label === 'Post' ? e.window : e.window + ' ' + e.label.toLowerCase()),
+    length: m(best.length), spare: m(mm(cableLength) - best.length), anchors: branchAnchors(best.steps),
+    lead: m(lead), leadPoints: [plug, floor(start.x), coords(start)],
+    steps: best.steps.map(({ from, to, via, ...step }) => ({
+      ...step, from: coords(from), to: coords(to), via: via.map(coords), length: m(step.length)
+    })),
+  };
+  return {
+    originalAssumption: true, sets: 1, controllers: [{source, x: plug.x, plug: plug.x, extension: 0}], routes: [route],
+    missing, uncovered: m(missing.reduce((sum, gap) => sum + mm(gap.length), 0)),
+    frameTotal: m(frameEdges.reduce((sum, edge) => sum + edge.length, 0)),
+    overlap: 0, oppositeFaces: 0, repeatPosts: 0, mode: 'disjoint',
+    benchmark: { solver: 'Exact path search', coldStart: true, seconds: (performance.now() - started) / 1000,
+      finalGap: 0, nodes: nodesVisited, samples: [], status: 'Optimal' },
+  };
+}
+
+const assumption = solveOriginalStrand();
+if (process.argv.includes('--assumption-only')) {
+  process.stdout.write(JSON.stringify(assumption) + '\n');
+  process.exit(0);
+}
+
 const scenarios = config.scenarios.map((scenario) => {
   const result = solve(scenario);
   if (process.env.TWINKLY_CHECKPOINT) writeFileSync(join(root, 'scenario-' + scenario.sets + '.json'), JSON.stringify(result));
@@ -535,6 +558,6 @@ const hybrid = { ...solve({ ...config.scenarios.find(({ sets }) => sets === 2), 
   curtain: curtainLayout() };
 const cornerAnchors = nodes.filter((node) => node.frameCorner)
   .map((node) => ({ ...coords(node), window: node.window }));
-const plan = { ...config, benchmark: { timeLimit, displayInterval }, scenarios, hybrid, cornerAnchors };
+const plan = { ...config, benchmark: { timeLimit, displayInterval }, scenarios, hybrid, assumption, cornerAnchors };
 mkdirSync(join(root, 'site'), { recursive: true });
 writeFileSync(join(root, 'site', 'plan.js'), 'window.twinklyPlan = ' + JSON.stringify(plan) + ';\n');

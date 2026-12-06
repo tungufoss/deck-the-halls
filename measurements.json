@@ -114,12 +114,6 @@
   "defaultSets": 3,
   "scenarios": [
     {
-      "sets": 1,
-      "outlets": [
-        1
-      ]
-    },
-    {
       "sets": 2,
       "outlets": [
         0,
@@ -160,5 +154,10 @@
     ],
     "straight": 2.19,
     "wrapped": 2.38
+  },
+  "originalStrand": {
+    "outlet": 1,
+    "length": 20,
+    "lead": 2.5
   }
 }

@@ -40,3 +40,10 @@ figcaption{font-size:.82rem;margin-top:10px}
 a{color:var(--cyan)}
 .facade img{display:block;width:100%;height:auto;margin:14px 0 0;border-radius:8px}
 @media(max-width:360px){.step{display:grid;grid-template-columns:1.25em 1fr}.step span:last-child{grid-column:2}}
+
+.gaps{border-top:1px solid var(--line);padding-top:8px}
+.gaps h3{font-size:1rem;margin:4px 0}
+.gaps ul{color:var(--muted);font-size:.87rem;padding-left:20px;margin:4px 0}
+.facade-grid{display:grid;grid-template-columns:2fr 1fr;align-items:end;gap:12px;margin-top:14px}
+.facade-grid img{margin:0}
+.facade-grid figcaption{margin-top:4px}

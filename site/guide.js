@@ -97,9 +97,15 @@ for (const route of plan.routes) {
 
 const litPosts = plan.routes.flatMap((r) => r.posts);
 const shortestSpare = Math.min(...plan.routes.map((r) => r.spare));
-document.getElementById('fit').textContent = 'Gurobi covers the four full outlines with ' +
-  (litPosts.length ? 'these lit posts: ' + litPosts.join(', ') : 'the interior posts left unlit') +
+document.getElementById('fit').textContent = 'Lit posts: ' + litPosts.join(', ') +
   '. The tightest branch has ' + format(shortestSpare) + ' of lit cable to spare.';
+const gaps = document.getElementById('gaps');
+for (const gap of plan.missing) {
+  const li = document.createElement('li');
+  li.textContent = gap.window + ' · ' + gap.label + ' · ' + plain(gap.from) +
+    ' to ' + plain(gap.to) + ' (' + format(gap.length) + ')';
+  gaps.append(li);
+}
 
 function draw() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -136,13 +142,13 @@ function draw() {
     g.strokeStyle='#51536c';g.lineWidth=2;g.strokeRect(x(l),y(0),x(r)-x(l),y(b)-y(0));
     const postLines = f.post ? [f.post] : f.skippedPosts || [];
     for (const post of postLines) path([{x:l+post*1000,y:0},{x:l+post*1000,y:b}],'#454960',1.3);
-    for (const rail of [980,1320]) path([{x:l,y:rail},{x:l+1000,y:rail}],'#454960',1.2);
     if (x((l+r)/2) > 30 && x((l+r)/2) < w-30) {
       const parts=f.name.split(' ');
       label(parts[0],x((l+r)/2),21,'#f5f2ff',13);
       if(parts[1])label(parts[1],x((l+r)/2),36,'#bfbad2',10);
     }
   }
+  for (const gap of plan.missing) path([gap.from, gap.to], '#a6a1ba', 2.25, [1, 5]);
   const corner = plan.cornerX*1000;
   path([{x:corner,y:-10},{x:corner,y:floor+60}],'#555369',1,[3,5]);
   if(x(corner)>33 && x(corner)<w-33) label('corner',x(corner),y(floor)+18,'#bfbad2',10);

@@ -156,7 +156,7 @@
     "wrapped": 2.38
   },
   "originalStrand": {
-    "outlet": 1,
+    "outlets": [0, 1],
     "length": 20,
     "lead": 2.5
   }

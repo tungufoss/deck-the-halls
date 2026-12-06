@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10101a">
 <title>Twinkly window routes</title>
-<link rel="stylesheet" href="style.css?v=problem-first">
-<script defer src="plan.js?v=problem-first"></script>
-<script defer src="guide.js?v=problem-first"></script>
+<link rel="stylesheet" href="style.css?v=two-continuous">
+<script defer src="plan.js?v=two-continuous"></script>
+<script defer src="guide.js?v=two-continuous"></script>
 </head>
 <body>
 <main>
@@ -44,7 +44,7 @@
   </ul>
   <h3>From specifications to reality</h3>
   <p>A few years ago, when I first decided to invest in Twinkly lights, I looked up the product specifications online. Using my reMarkable, I began sketching possible configurations to determine which products to buy and how many I would need.</p>
-  <p>My initial calculations assumed that a set of 400 LEDs consisted of one continuous light strand. However, when I opened the boxes, I discovered that each set actually consisted of two branches of 200 LEDs sharing a common controller.</p>
+  <p>I originally planned to buy two sets of 400 LEDs, assuming each would be a single continuous 20 m strand. However, when I opened the boxes, I discovered that each set actually consisted of two branches of 200 LEDs sharing a common controller.</p>
   <p>My assumption was wrong, and the configurations I had sketched were no longer directly applicable. I had to adapt my original plan to the hardware I actually had.</p>
   <figure class="strand-comparison">
     <div class="strand-card">
@@ -68,7 +68,7 @@
         <text x="93" y="103" text-anchor="middle">Splitter</text>
       </svg>
     </div>
-    <figcaption>Same number of LEDs, different wiring: one continuous 20 m strand in my original plan, versus two 10 m branches sharing a splitter in reality.</figcaption>
+    <figcaption>My original plan used two continuous 20 m strands; my first installation used four 10 m branches, paired at two splitters. The diagrams compare the wiring of one set.</figcaption>
   </figure>
   <h3>From heuristic to optimisation</h3>
   <p>Over the years, I have internalised a heuristic for routing the light strands around my windows. It works reasonably well, but there is room for improvement.</p>
@@ -82,7 +82,7 @@
   <p>What started as a recurring Christmas chore has turned into a small, real-world operations research problem — balancing physical constraints, available resources and aesthetic preferences.</p>
   <h3>Explore the scenarios</h3>
   <div class="scenario-links">
-    <a href="#original"><strong>Original assumption</strong><span>What if each 400-LED set had been one continuous strand?</span></a>
+    <a href="#original"><strong>Original assumption</strong><span>Two continuous 400-LED strands, as I originally envisaged.</span></a>
     <a href="#2"><strong>Two Dots sets · My first installation</strong><span>Make the most of the lights I originally owned.</span></a>
     <a href="#3"><strong>Three Dots sets · My current installation</strong><span>See the routes, plug assignments and step-by-step setup I use at home.</span></a>
     <a href="#hybrid"><strong>Dots and Curtain · An alternative purchase</strong><span>Explore a curtain for G5 and Dots on the other windows.</span></a>
@@ -154,7 +154,7 @@
   <div class="benchmark-table layout-results"><table>
     <thead><tr><th>Setup</th><th>Coverage</th></tr></thead>
     <tbody>
-      <tr><td><a href="#original">Original assumption</a></td><td>One continuous strand from P2. The model seeks the most frame coverage it can get without doubling back.</td></tr>
+      <tr><td><a href="#original">Original assumption</a></td><td>Two continuous 20 m strands from P1 and P2. The model covers all four outer frames without repeating a frame segment.</td></tr>
       <tr><td><a href="#2">Two Dots sets</a></td><td>The outer frames are covered except for 38 cm at the right end of the G5 sill. The centre posts stay dark.</td></tr>
       <tr><td><a href="#3">Three Dots sets</a></td><td>The model covers all four outer frames without overlap.</td></tr>
       <tr><td><a href="#hybrid">Two Dots sets and a G5 curtain</a></td><td>The Dots cover the three G8 frames. The curtain covers G5, and its lead is 6 cm short on the modelled route from the floor-level outlet.</td></tr>

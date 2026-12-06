@@ -435,8 +435,7 @@ function solve({ sets, outlets: sources, g8Only = false }, mode = sets === 3 ? '
 
 function solveOriginalStrand() {
   const started = performance.now();
-  const { outlet: source, length: cableLength, lead: leadLimit } = config.originalStrand;
-  const plug = floor(mm(outlets[source].x));
+  const { outlets: sources, length: cableLength, lead: leadLimit } = config.originalStrand;
   const maxLength = mm(cableLength - reserve);
   const traversalBits = new Map(edges.map((edge, i) => [edge, 1n << BigInt(i)]));
   const mirrored = [];
@@ -455,6 +454,7 @@ function solveOriginalStrand() {
   }
   const [left, right] = postEdges.filter((edge) => edge.window === g5 && !edge.label.includes('(opposite face)'));
   let best, nodesVisited = 0;
+  let candidates;
   const stack = [];
   function walk(at, visited, mask, length, covered, posts) {
     nodesVisited++;
@@ -465,10 +465,8 @@ function solveOriginalStrand() {
     // Compare coverage first, then lit posts, corner anchors and shorter cable routes.
     const score = ((covered * (postEdges.length + 1) + posts) * 3 + cornerCount) *
       (maxLength + 1) + maxLength - length;
-    if (covered && !endsUpward && score > (best?.score ?? -Infinity) &&
-        Boolean(mask & left.bit) === Boolean(mask & right.bit) &&
-        !mirrored.some(([p, a, b]) => (mask & p) && Boolean(mask & a) !== Boolean(mask & b))) {
-      best = { mask, length, score, steps: [...stack] };
+    if (covered && !endsUpward && score > (candidates.get(mask)?.score ?? -Infinity)) {
+      candidates.set(mask, { mask, length, score, covered, posts, cornerCount, steps: [...stack] });
     }
     for (const { edge, next, reverse } of at.links) {
       const bit = traversalBits.get(edge);
@@ -481,18 +479,38 @@ function solveOriginalStrand() {
       stack.pop();
     }
   }
-  for (const start of nodes) {
-    if (distance(plug, floor(start.x)) + distance(floor(start.x), start) <= mm(leadLimit)) {
-      walk(start, 0n, 0n, 0, 0, 0);
+  const lists = sources.map(source => {
+    const plug = floor(mm(outlets[source].x));
+    candidates = new Map();
+    for (const start of nodes) {
+      if (distance(plug, floor(start.x)) + distance(floor(start.x), start) <= mm(leadLimit)) {
+        walk(start, 0n, 0n, 0, 0, 0);
+      }
+    }
+    return [...candidates.values()].sort((a,b) => b.score - a.score);
+  });
+  for (const a of lists[0]) {
+    if (best && a.score + lists[1][0].score <= best.score) break;
+    for (const b of lists[1]) {
+      const score = a.score + b.score;
+      if (best && score <= best.score) break;
+      if (a.mask & b.mask) continue;
+      const mask = a.mask | b.mask;
+      if (Boolean(mask & left.bit) !== Boolean(mask & right.bit) ||
+          mirrored.some(([p, x, y]) => (mask & p) && Boolean(mask & x) !== Boolean(mask & y))) continue;
+      best = { mask, score, pair: [a,b] };
     }
   }
-  if (!best) throw new Error('No continuous route fits the original strand assumption.');
+  if (!best) throw new Error('No two continuous routes fit the original assumption.');
+  const routes = best.pair.map((candidate, owner) => {
+  const source = sources[owner], plug = floor(mm(outlets[source].x));
+  const best = candidate;
   const start = best.steps[0].from;
   const missing = frameEdges.filter((edge) => !(best.mask & edge.bit))
     .map(({ from, to, window, label, length }) => ({ from: coords(from), to: coords(to), window, label, length: m(length) }));
   const lead = distance(plug, floor(start.x)) + distance(floor(start.x), start);
   const route = {
-    id: 'A', owner: 0, outlet: outlets[source].name,
+    id: 'AB'[owner], owner, outlet: outlets[source].name,
     posts: postEdges.filter((e) => best.mask & e.bit).map((e) => e.label === 'Post' ? e.window : e.window + ' ' + e.label.toLowerCase()),
     length: m(best.length), spare: m(mm(cableLength) - best.length), anchors: branchAnchors(best.steps),
     lead: m(lead), leadPoints: [plug, floor(start.x), coords(start)],
@@ -500,8 +518,12 @@ function solveOriginalStrand() {
       ...step, from: coords(from), to: coords(to), via: via.map(coords), length: m(step.length)
     })),
   };
+  return route;
+  });
+  const missing = frameEdges.filter(edge => !(best.mask & edge.bit))
+    .map(({from,to,window,label,length}) => ({from:coords(from),to:coords(to),window,label,length:m(length)}));
   return {
-    originalAssumption: true, sets: 1, controllers: [{source, x: plug.x, plug: plug.x, extension: 0}], routes: [route],
+    originalAssumption: true, sets: 2, controllers: sources.map(source => ({source, x: mm(outlets[source].x), plug: mm(outlets[source].x), extension: 0})), routes,
     missing, uncovered: m(missing.reduce((sum, gap) => sum + mm(gap.length), 0)),
     frameTotal: m(frameEdges.reduce((sum, edge) => sum + edge.length, 0)),
     overlap: 0, oppositeFaces: 0, repeatPosts: 0, mode: 'disjoint',

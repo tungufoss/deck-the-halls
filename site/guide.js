@@ -170,7 +170,7 @@ function renderScenario() {
   const g5Posts = new Set(postNames.filter((post) => post.startsWith('G5')));
   const runs = scenario.controllers.map(({ extension }, i) => extension ? 'Set ' + (i + 1) + ' · ' + format(extension) : null).filter(Boolean);
   document.getElementById('scenario-fit').textContent =
-    (scenario.originalAssumption ? 'Hypothetical · one continuous strand' : scenario.routes.length + ' branches') +
+    (scenario.originalAssumption ? 'Hypothetical · two continuous strands' : scenario.routes.length + ' branches') +
     ' · ' + g8Posts.size + '/3 G8 posts · ' +
     (scenario.curtain ? format(scenario.uncovered) + ' of G8 frame dark · One curtain on G5' :
       g5Posts.size + '/2 G5 posts · ' + format(scenario.uncovered) + ' of frame left dark · G5 ' + g5Lighting(scenario)) +
@@ -179,8 +179,8 @@ function renderScenario() {
   document.getElementById('power-fit').textContent = runs.length
     ? 'Minimum additional mains reach along the floor: ' + runs.join(', ') + '.'
     : scenario.originalAssumption
-      ? format(plan.originalStrand.length) + ' lit cable · up to ' + format(plan.originalStrand.lead) +
-        ' from P' + (plan.originalStrand.outlet + 1) + ' to the first LED · no splitter.'
+      ? format(plan.originalStrand.length) + ' lit cable per strand · up to ' + format(plan.originalStrand.lead) +
+        ' from each plug to the first LED · no splitters.'
       : 'Dots leads modeled at ' + format(plan.powerLead) + ' to the splitter and ' + format(scenario.branchLeadUsed ?? plan.branchLead) + ' per branch.';
   const curtainFit = document.getElementById('curtain-fit');
   curtainFit.hidden = !scenario.curtain;

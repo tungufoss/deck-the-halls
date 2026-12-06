@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10101a">
 <title>Twinkly window routes</title>
-<link rel="stylesheet" href="style.css?v=built-in-reach">
-<script defer src="plan.js?v=built-in-reach"></script>
-<script defer src="guide.js?v=built-in-reach"></script>
+<link rel="stylesheet" href="style.css?v=planned-anchors">
+<script defer src="plan.js?v=planned-anchors"></script>
+<script defer src="guide.js?v=planned-anchors"></script>
 </head>
 <body>
 <main>
@@ -20,33 +20,29 @@
   <button type="button" role="tab" id="tab-1" data-page="1" aria-controls="scenario-panel">1 × 400</button>
   <button type="button" role="tab" id="tab-2" data-page="2" aria-controls="scenario-panel">2 × 400</button>
   <button type="button" role="tab" id="tab-3" data-page="3" aria-controls="scenario-panel">3 × 400</button>
+  <button type="button" role="tab" id="tab-hybrid" data-page="hybrid" aria-controls="scenario-panel">G5 Curtain</button>
+  <button type="button" role="tab" id="tab-solver" data-page="solver" aria-controls="solver-panel">Solver runs</button>
   <button type="button" role="tab" id="tab-about" data-page="about" aria-controls="about-panel">About</button>
 </nav>
-<div id="scenario-panel" role="tabpanel" aria-labelledby="tab-2">
+<div id="scenario-panel" role="tabpanel" aria-labelledby="tab-3">
 <section class="panel" aria-labelledby="map-title">
   <div class="heading"><h2 id="map-title">Inside view</h2><span class="tag" id="status">Dry-fit first</span></div>
   <p id="scenario-fit" class="scenario-fit" aria-live="polite"></p>
   <p id="power-fit" class="power-fit"></p>
+  <p id="curtain-fit" class="power-fit" hidden></p>
   <div id="filters" class="filters" aria-label="Select a branch"></div>
   <figure>
     <canvas id="map" role="img" aria-label="Window outlines, room corner, outlets and branch paths. The full routes are listed below."></canvas>
-    <figcaption>Viewed from inside, with G5 unfolded to the right. Each paired control is one set. Tap either letter for its branch and tap it again for the overview. The selected branch shows its Start and End. Arrows show the direction of the strand. Open Anchor locations in the branch instructions for clip positions. Coloured dashes show unlit cable. Grey dashes show frame sections left dark.</figcaption>
+    <figcaption>Viewed from inside, with G5 unfolded to the right. Each paired control is one set. Tap either letter for its branch and tap it again for the overview. The selected branch shows its Start and End. Arrows show the direction of the strand. Select Show anchors for the four planned frame corners per window (squares) and for branch clips (horizontal or vertical bars). Open Anchor locations for the positions of each branch’s clips. Coloured dashes show unlit cable. Grey dashes show frame sections left dark.</figcaption>
   </figure>
 </section>
 <section class="panel instructions" aria-labelledby="steps-title">
   <div class="heading"><h2 id="steps-title">Install the branches</h2></div>
+  <p>Centre posts are lit only where the outer frame is symmetric left to right. With one or two Dots sets, the solver prioritises the outer frames.</p>
   <div id="routes"></div>
   <div class="gaps"><h3>Sections left dark</h3><ul id="gaps"></ul></div>
 </section>
-<details class="panel notes">
-  <summary>Measurements and fit</summary>
-  <p>G8 frames use the 2.00 × 2.30 m elevation dimensions and G5 uses 3.00 × 2.30 m. The modeled opening width is 91 cm. The sash is on the left on each G8 and in the rightmost pane on G5, as viewed from inside. The gaps are 76 cm between G8 frames and 81 cm between the rightmost G8 and G5.</p>
-  <p>The light line follows the inside of the frame, estimated at 25 mm from the outer edge. Tuck horizontal crossings across post ends to keep the post faces clear. Those crossings still use cable.</p>
-  <p>Use the left face of each G8 post as seen from inside. On G5, the two centre-facing post faces are used together. If outer faces are used, they’re added as a mirrored pair. The measured 219 cm straight span across both posts is centred inside the modeled G5 frame.</p>
-  <p>Outlets and splitters are modeled at floor level. The right-hand outlet position and the corner position within their gaps are estimates. Each set has a 90 cm mains lead to its splitter and 140 cm from the splitter to the first LED of each branch. The model uses the built-in leads. At the G8-to-G5 corner, the lit strand can start on G8, follow the bottom rail and cross the floor gap to G5. Check the actual first LED against the modeled outlet location.</p>
-  <p>Use the existing vertical anchors at post ends and horizontal anchors at upper post ends. Check or add bottom horizontal anchors wherever the branch marks them. Keep cable clear of opening sashes and hinges.</p>
-  <p><a href="https://twinkly.com/en-eu/products/dots?variant=54979263824249">Twinkly Dots product page</a></p>
-</details>
+
 <details class="panel facade notes">
 <summary>Exterior window reference</summary>
 <div class="facade-grid">
@@ -56,153 +52,36 @@
 </details>
 <noscript>Enable JavaScript to see the route map and installation steps.</noscript>
 </div>
-<article class="panel about model-article" id="about-panel" role="tabpanel" aria-labelledby="tab-about" tabindex="0" hidden>
-  <header class="article-header">
-    <p class="article-meta">Technical walkthrough · 5 min read</p>
-    <h2>How I planned the window lights with Gurobi</h2>
-    <div class="abstract">
-      <h3>TL;DR</h3>
-      <p>I used my house drawings to lay out four windows in my living room, labelled G8 and G5. Then I measured the inside frames and a Twinkly strand. I turned the fixed frame edges into a graph and used Gurobi to choose routes for one, two and three 400-LED sets. The routes show what each set count can cover, where to start and finish, and which posts can be lit on both faces. The G5 post lights are symmetric about the centre pane. Both centre-facing faces are lit together, and any outer faces are added as a mirrored pair.</p>
-    </div>
-  </header>
-
-  <section class="article-section" aria-labelledby="measure-title">
-    <h3 id="measure-title">From house drawings to measurements</h3>
-    <p>I started with the technical drawings of my house to identify the windows, understand how the walls meet at the corner, and get the overall dimensions. Then I measured inside the frames, where the lights would actually go. I measured the light strand separately because the first LED starts well after the plug.</p>
-    <h4>Window parts</h4>
-    <figure>
-      <svg class="schematic parts-diagram" viewBox="0 0 440 226" role="img" aria-labelledby="parts-title parts-desc">
-        <title id="parts-title">Parts of the window</title>
-        <desc id="parts-desc">The fixed frame consists of the head at the top, jambs at the sides and the sill at the bottom. A mullion divides the left opening sash from the right fixed pane in this G8 example.</desc>
-        <rect x="95" y="46" width="250" height="139" rx="3" class="sc-frame"/>
-        <path d="M220 46V185" class="sc-frame"/>
-        <rect x="106" y="58" width="101" height="115" rx="2" class="sc-open"/>
-        <path d="M89 86H95M345 86H351M180 28V46M176 197V185M271 197H220V185" class="sc-callout"/>
-        <text x="180" y="22" text-anchor="middle">Head</text>
-        <text x="86" y="90" text-anchor="end">Jamb</text>
-        <text x="354" y="90">Jamb</text>
-        <text x="176" y="213" text-anchor="middle">Sill</text>
-        <text x="274" y="213" text-anchor="middle">Mullion / post</text>
-        <text x="156" y="111" text-anchor="middle">Opening</text>
-        <text x="156" y="128" text-anchor="middle">sash</text>
-        <text x="283" y="120" text-anchor="middle">Fixed pane</text>
-        <text x="340" y="22" text-anchor="end">Fixed frame</text>
-        <path d="M340 27V46" class="sc-callout"/>
-      </svg>
-      <figcaption>Viewed from inside. The head, jambs and sill form the fixed outer frame. The sash holds the glass that opens. This G8 example opens on the left. On G5 it’s the rightmost pane. <a href="https://www.marvin.com/f/1019562/x/648ad9fcee/signature-ultimate-modern-owners-manual.pdf#page=4">Window terminology reference</a>.</figcaption>
-    </figure>
-    <h4>One Twinkly Dots 400 set</h4>
-    <figure>
-      <svg class="schematic parts-diagram" viewBox="0 0 440 174" role="img" aria-labelledby="strand-title strand-desc">
-        <title id="strand-title">Twinkly plug, splitter and two strands</title>
-        <desc id="strand-desc">A 90-centimetre controller lead runs from the plug to the split. Each branch has 140 centimetres of unlit cord before its first LED. Each branch has 200 LEDs.</desc>
-        <rect x="22" y="72" width="21" height="17" rx="3" class="sc-frame"/>
-        <path d="M22 77H14M22 84H14M43 80H155" class="sc-callout"/>
-        <rect x="139" y="73" width="24" height="14" rx="3" class="sc-frame"/>
-        <path d="M163 80H177L199 43H282M177 80L199 121H282" class="sc-lead"/>
-        <path d="M282 43H420M282 121H420" class="sc-example"/>
-        <g class="sc-dots">
-          <circle cx="282" cy="43" r="4"/><circle cx="302" cy="43" r="3"/><circle cx="322" cy="43" r="3"/><circle cx="396" cy="43" r="3"/><circle cx="420" cy="43" r="4"/>
-          <circle cx="282" cy="121" r="4"/><circle cx="302" cy="121" r="3"/><circle cx="322" cy="121" r="3"/><circle cx="396" cy="121" r="3"/><circle cx="420" cy="121" r="4"/>
-        </g>
-        <text x="31" y="111" text-anchor="middle">Plug</text>
-        <text x="98" y="70" text-anchor="middle">90 cm</text>
-        <text x="152" y="110" text-anchor="middle">Controller</text>
-        <text x="236" y="32" text-anchor="middle">140 cm</text>
-        <text x="236" y="143" text-anchor="middle">140 cm</text>
-        <text x="349" y="27" text-anchor="middle">200 LEDs</text>
-        <text x="349" y="145" text-anchor="middle">200 LEDs</text>
-        <path d="M272 78H282V50M282 78V113" class="sc-callout"/>
-        <text x="267" y="82" text-anchor="end">First LED</text>
-      </svg>
-      <figcaption>The 90 cm lead is shared. Each strand has its own 140 cm unlit lead, then 200 dots over about 9.95 m from first to last LED. The drawing shows the parts and their order.</figcaption>
-    </figure>
-    <dl class="article-measures">
-      <div><dt>Inside the windows</dt><dd>91 cm opening width, 76 cm between G8 frames at floor level, and 81 cm from the last G8 to G5.</dd></div>
-      <div><dt>Across the G5 posts</dt><dd>65 + 78 + 65 cm of straight runs. It takes 219 cm to go straight past both posts and roughly 238 cm to wrap around both. The model uses the straight crossing.</dd></div>
-      <div><dt>One 400-LED set</dt><dd>90 cm from plug to splitter, then 140 cm of unlit lead on each branch. Each branch has 200 LEDs with centres about 5 cm apart, giving 9.95 m from the first centre to the last.</dd></div>
-    </dl>
-    <p>The room corner and the right-hand outlet’s precise positions within their gaps are estimates. Inside the frame, I leave 10 cm per branch for fitting, which gives the solver a 9.85 m route budget.</p>
-  </section>
-
-  <section class="article-section" aria-labelledby="graph-title">
-    <h3 id="graph-title">What counts as a possible route?</h3>
-    <p>Think of the installation as a graph. The nodes are places where a strand can turn, start or stop. Edges run along the fixed top and bottom rails, outer jambs, allowed post faces and floor crossings. The sash stays clear on the left of each G8 and in the rightmost G5 pane. Each chosen branch has to be a continuous walk along those edges.</p>
-    <figure>
-    <svg class="schematic" viewBox="0 0 480 265" role="img" aria-labelledby="schematic-title schematic-desc">
-      <title id="schematic-title">Allowed branch paths and anchor positions</title>
-      <desc id="schematic-desc">The fixed frame and post carry cable around the opening sash. Filled anchors are existing, and hollow anchors need checking or adding.</desc>
-      <rect x="105" y="42" width="270" height="153" rx="3" class="sc-frame"/>
-      <path d="M240 42V195" class="sc-frame"/>
-      <rect x="128" y="77" width="95" height="70" rx="3" class="sc-open"/>
-      <text x="175" y="108" text-anchor="middle">Opening sash</text>
-      <text x="175" y="125" text-anchor="middle">kept clear</text>
-      <path d="M319 195H375V42H240V195H155" class="sc-example"/>
-      <path d="M54 229H319V195" class="sc-lead"/>
-      <circle cx="54" cy="229" r="4" class="sc-used"/>
-      <circle cx="319" cy="195" r="6" class="sc-add"/>
-      <circle cx="240" cy="195" r="5" class="sc-used"/>
-      <circle cx="240" cy="42" r="5" class="sc-used"/>
-      <circle cx="261" cy="42" r="5" class="sc-used"/>
-      <circle cx="155" cy="195" r="6" class="sc-add"/>
-      <path d="M234 123L240 130L246 123" class="sc-example"/>
-      <text x="108" y="28">Fixed top rail</text>
-      <text x="250" y="92">G8 post</text>
-      <text x="332" y="217">First LED</text>
-      <text x="155" y="217" text-anchor="middle">Last LED</text>
-      <text x="54" y="251" text-anchor="middle">Splitter</text>
-    </svg>
-    <figcaption>Cyan shows an example branch on the lower rail, G8 post and upper rail. Dashed cyan is the unlit lead. Filled dots are existing anchors. Hollow dots mark positions to check or add. The cable stays on the fixed frame so the sash can open.</figcaption>
+<section class="panel" id="solver-panel" role="tabpanel" aria-labelledby="tab-solver" tabindex="0" hidden>
+  <h2>Rethinking the Christmas lights</h2>
+  <p>Every year I forget how I hung the window lights the year before, so I start by redrawing the layout. When I skip that step and just start hanging the strands, I end up covering one stretch twice and leaving another dark.</p>
+  <p>I have a rule of thumb that works for two of the three G8 windows. The windows look symmetric, but the outlets are in different places, so the same trick falls short on the third. This year I turned it into a mixed-integer programming problem I could solve with Gurobi. I already have an academic license, so why not use it?</p>
+  <p>It’s a small example of how mathematical modelling comes in handy in everyday life, even in the run-up to Christmas.</p>
+  <h3>Optimality gap over time</h3>
+  <p>Each series starts from a freshly built model with no warm start. Points are solver reports. A point at 0% marks proven optimality. The gap is undefined until the solver has a feasible solution and a bound.</p>
+  <p id="cold-gap-source"></p>
+  <figure><div id="cold-gap-chart"></div><figcaption>Elapsed solver time runs from the start of each case. Lines connect reported observations. The vertical scale expands gaps near 0%.</figcaption></figure>
+  <div class="benchmark-table"><table><thead><tr><th>Setup</th><th>Solver time</th><th>Final gap</th></tr></thead><tbody id="cold-gap-runs"></tbody></table></div>
+</section>
+<section class="panel about" id="about-panel" role="tabpanel" aria-labelledby="tab-about" tabindex="0" hidden>
+  <h2>Measurements</h2>
+  <p>I used the technical drawings to sketch the layout and cross-check the overall window sizes. The drawings give the exterior dimensions. Since the lights go inside, I remeasured the frames from the room side, focusing on the positions and widths of the posts.</p>
+  <p>Check each value against the installation. Verification and notes are saved in this browser.</p>
+  <figure class="measurement-figure">
+    <h3>Inside the windows · horizontal distances</h3>
+    <div class="measurement-diagram-scroll" id="horizontal-measurements"></div>
+    <figcaption>Viewed from inside. The room is unfolded at the corner. The floor gaps are measured between frames.</figcaption>
   </figure>
-    <p>The existing clips at the tops and bottoms of vertical posts and at the upper horizontal crossings are marked in the graph. A branch finishes horizontally or downward, so the strand does not hang from the top clip at the end of an upward run. A short tuck over a post does not change the ending direction. An endpoint can use an existing clip or a place where I can add one on the fixed frame. The guide lists the extra clips to check along the route, including lower horizontal crossings.</p>
-  </section>
-
-  <section class="article-section" aria-labelledby="formulation-title">
-    <h3 id="formulation-title">Choosing routes with an integer program</h3>
-    <p>The script first enumerates possible walks. Gurobi then chooses two for each set. Let <em>x</em><sub>kr</sub> be 1 if set <em>k</em> uses walk <em>r</em>, and let <em>L</em><sub>r</sub> be its length in metres. Walks longer than the available lit length have already been ruled out.</p>
-    <math display="block"><semantics><mrow><munder><mo>∑</mo><mi>r∈Rₖ</mi></munder><msub><mi>x</mi><mi>kr</mi></msub><mo>=</mo><mn>2</mn><mo>,</mo><msub><mi>L</mi><mi>r</mi></msub><mo>≤</mo><mn>9.95</mn><mo>−</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">\sum_{r\in R_k}x_{kr}=2,\qquad L_r\le 9.95-0.10</annotation></semantics></math>
-    <p>Each outer-frame edge has a coverage variable <em>y</em><sub>e</sub>. An edge counts as covered when at least one chosen walk uses it. A post face counts once toward coverage. Extra passes are allowed when they make a better route possible and carry a penalty. G5 matches the number of passes on mirrored faces. With one set, one branch stays in the G8 group. The other can start on G8 and carry the lit strand across to G5.</p>
-    <math display="block"><semantics><mrow><msub><mi>y</mi><mi>e</mi></msub><mo>≤</mo><munder><mo>∑</mo><mi>k,r: e∈r</mi></munder><msub><mi>x</mi><mi>kr</mi></msub></mrow><annotation encoding="application/x-tex">y_e\le\sum_{k,r:\,e\in r}x_{kr}</annotation></semantics></math>
-    <p>Both branches of a set start at the same splitter position <em>s</em><sub>k</sub> on the floor. For a walk beginning at horizontal position <em>a</em><sub>r</sub> and height <em>h</em><sub>r</sub>, its unlit lead must cover the floor run plus the rise. The splitter must also be within 90 cm of outlet <em>o</em><sub>k</sub> along the floor.</p>
-    <math display="block"><semantics><mrow><mo>|</mo><msub><mi>s</mi><mi>k</mi></msub><mo>−</mo><msub><mi>a</mi><mi>r</mi></msub><mo>|</mo><mo>+</mo><msub><mi>h</mi><mi>r</mi></msub><mo>≤</mo><mn>1.40</mn><mo>(</mo><msub><mi>x</mi><mi>kr</mi></msub><mo>=</mo><mn>1</mn><mo>)</mo><mo>,</mo><mo>|</mo><msub><mi>s</mi><mi>k</mi></msub><mo>−</mo><msub><mi>o</mi><mi>k</mi></msub><mo>|</mo><mo>≤</mo><mn>0.90</mn></mrow><annotation encoding="application/x-tex">|s_k-a_r|+h_r\le1.40\quad(x_{kr}=1),\qquad |s_k-o_k|\le0.90</annotation></semantics></math>
-    <h4>What makes one route better than another?</h4>
-    <p>For one or two sets, the order below determines which routes win. For example, a shorter route does not win if it leaves another G8 post dark.</p>
-    <ol class="objective-priorities">
-      <li><strong>Light the G8 posts.</strong> Maximize how many of the three posts are lit.</li>
-      <li><strong>Cover the outer frames.</strong> Maximize distinct frame length, counting shared edges once.</li>
-      <li><strong>Light the G5 centre-facing pair where possible.</strong> Both sides of the centre pane receive the same treatment.</li>
-      <li><strong>Avoid repeat post passes.</strong> A second pass can help a route reach another post.</li>
-      <li><strong>Reuse anchors.</strong> Prefer fewer new start and end clips.</li>
-      <li><strong>Use less strand.</strong> Among the remaining ties, minimize total route length.</li>
-    </ol>
-    <h4>With three sets, extra cable can light the other faces of the posts</h4>
-    <p>I first try for full outer-frame coverage and all three G8 left faces for this setup. The solver first tries to cover each outer-frame edge exactly once. If Gurobi proves that impossible, the model tries covering the full frame with the least possible repetition. It can then relax full coverage and maximize the reachable frame length. Once overlap is settled, the model prefers lighting the G5 centre-facing pair. It then adds opposite faces to posts where possible, with the two G5 outer faces paired. Finally, it minimizes repeat post passes, new anchors and cable length.</p>
-    <p id="three-set-result"></p>
-  <details class="equation-details"><summary>See the one- and two-set objective in LaTeX notation</summary>
-      <math display="block"><semantics><mrow><mi>lex max</mi><mo>(</mo><mi>G</mi><mo>,</mo><munder><mo>∑</mo><mi>e</mi></munder><msub><mi>ℓ</mi><mi>e</mi></msub><msub><mi>y</mi><mi>e</mi></msub><mo>,</mo><msub><mi>P</mi><mi>R</mi></msub><mo>+</mo><msub><mi>P</mi><mi>L</mi></msub><mo>,</mo><mo>−</mo><mi>D</mi><mo>,</mo><mo>−</mo><mi>N</mi><mo>,</mo><mo>−</mo><munder><mo>∑</mo><mi>k,r</mi></munder><msub><mi>L</mi><mi>r</mi></msub><msub><mi>x</mi><mi>kr</mi></msub><mo>)</mo></mrow><annotation encoding="application/x-tex">\operatorname{lex\,max}\left(G,\sum_e \ell_e y_e,P_R+P_L,-D,-N,-\sum_{k,r}L_r x_{kr}\right)</annotation></semantics></math>
-      <p><em>G</em> counts lit G8 posts, <em>P</em><sub>R</sub> and <em>P</em><sub>L</sub> indicate the two G5 centre-facing post faces, which are selected together, <em>D</em> counts repeat post passes, and <em>N</em> counts endpoints needing a new clip. The model uses integer weights large enough to preserve the priority order.</p>
-    </details>
-  </section>
-
-  <section class="article-section" aria-labelledby="results-title">
-    <h3 id="results-title">How long did Gurobi take?</h3>
-    <p id="benchmark-settings">Loading solver measurements…</p>
-    <div class="benchmark-table"><table>
-      <thead><tr><th scope="col">Setup</th><th scope="col">G8 posts</th><th scope="col">Dark frame</th><th scope="col">Solve time</th><th scope="col">Final gap</th></tr></thead>
-      <tbody id="benchmark-results"></tbody>
-    </table></div>
-    <figure class="gap-figure">
-      <div class="gap-heading">
-        <h4>Optimality gap over time</h4>
-        <button type="button" id="gap-budget" aria-pressed="false">Zoom in on early progress</button>
-      </div>
-      <div id="gap-chart"></div>
-      <figcaption id="gap-caption"></figcaption>
-    </figure>
-    <p>The gap compares the best route combination Gurobi has found with its bound on the best possible objective. A zero final gap certifies optimality for the modeled routes and priorities. The table and chart show how far each run got within its time limit. The gap is about the weighted objective, so a 1% gap does not mean 1% of the frame is dark. <a href="https://docs.gurobi.com/projects/optimizer/en/current/concepts/logging/mip.html">Gurobi’s guide to reading the MIP log</a>.</p>
-    <p>The two-set route is the one I can install. Its result depends on the measured distances and the assumed outlet positions, so I’ll dry-fit the plug, splitter and first LED before attaching the clips.</p>
-  </section>
-</article>
+  <figure class="measurement-figure">
+    <h3>All four windows · vertical distances</h3>
+    <div id="vertical-measurements"></div>
+    <figcaption>The three measured spans are vertical. The total is 219 cm for the straight path and about 238 cm when the cable follows the profile around the two horizontal dividers.</figcaption>
+  </figure>
+  <p><a href="#hybrid">G5 curtain diagram</a> · 3 m wide × 2 m high, with a separate 3 m lead. The diagram shows all 20 drops and 400 LEDs.</p>
+  <div id="measurements"></div>
+  <button type="button" id="copy-measurements">Copy verification notes</button>
+  <p id="measurement-status" role="status"></p>
+</section>
 </main>
 </body>
 </html>

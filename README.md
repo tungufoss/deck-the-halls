@@ -4,11 +4,11 @@
 
 ## Update the plan
 
-1. Edit `measurements.json` with the installed dimensions, outlet positions and set scenarios. Coordinates are metres along the unfolded inside walls. `floorY` is the distance down from the top of the frames to the floor. Each set uses a 90 cm mains lead to its splitter and 140 cm of unlit lead per branch.
+1. Edit `measurements.json` with the installed dimensions, outlet positions and set scenarios. Coordinates are metres along the unfolded inside walls. `floorY` is the distance down from the top of the frames to the floor. Each set uses a 90 cm lead to its splitter and 140 cm of measured unlit lead per branch.
 2. Run `node solve.mjs` with a Gurobi license and `gurobi_cl` on PATH. The solver regenerates `site/plan.js` with branch routes, anchor coordinates, remaining dark frame sections using the supplied leads.
 3. Run `python check_plan.py` to validate the generated plans without Gurobi.
 4. Open `site/index.html` and dry-fit the plan. GitHub Actions deploys the `site` directory on pushes to `main`.
 
 Repeated post passes are allowed and penalized. G5 matches the number of passes across the centre pane. The centre-facing post faces are selected together, and any outer faces are also paired.
 
-The [About tab](https://tungufoss.github.io/twinkly/#about) has a schematic of the fixed frame, route and anchors, plus the measurements, equations, objective priorities and measured Gurobi times. The solver uses a one-hour time limit per scenario and keeps a feasible incumbent when it reaches the limit. Set `TWINKLY_SOLVER_LOG=1` to print full Gurobi logs. The architectural source PDF stays outside the public guide.
+[About](https://tungufoss.github.io/twinkly/#about) lists measurements to verify. The default is three Dots sets. [G5 Curtain](https://tungufoss.github.io/twinkly/#hybrid) uses two Dots sets on the G8s and one Curtain 400 on G5. Use Show anchors to see the four planned corner clips on each frame and any horizontal or vertical branch clips. The solver favours a corner when that saves an extra start or end clip. Centre post use requires left–right symmetry of the lit frame. The one- and two-set solves prioritise outer-frame coverage. Solver runs charts log observations from fresh solves. The house drawings stay outside the public guide.

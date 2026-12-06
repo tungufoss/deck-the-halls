@@ -112,6 +112,38 @@ def check_scenario(plan, scenario):
     print(f"{sets} set(s): {len(routes)} branches passed | {scenario['uncovered']:.2f} m dark frame")
 
 
+def check_symmetric_frames(plan, scenario):
+    def merged(intervals):
+        union = []
+        for lo, hi in sorted(intervals):
+            if union and lo <= union[-1][1]:
+                union[-1] = (union[-1][0], max(hi, union[-1][1]))
+            else:
+                union.append((lo, hi))
+        return union
+
+    routes = scenario["routes"]
+    for window in plan["windows"]:
+        name = window["name"]
+        if not any(post == name or post.startswith(name + " ") for route in routes for post in route["posts"]):
+            continue
+        intervals = {label: [] for label in ("Top rail", "Bottom rail", "Left jamb", "Right jamb")}
+        for route in routes:
+            for step in route["steps"]:
+                label = step["label"]
+                if step["window"] != name or label not in intervals:
+                    continue
+                axis = "x" if label.endswith(" rail") else "y"
+                intervals[label].append(tuple(sorted((step["from"][axis], step["to"][axis]))))
+        axis = round(1000 * (2 * window["x"] + window["width"]))
+        for label in ("Top rail", "Bottom rail"):
+            lit = merged(intervals[label])
+            require(lit == sorted((axis - hi, axis - lo) for lo, hi in lit),
+                    f"{name}: centre post on a frame with asymmetric {label.lower()} coverage")
+        require(merged(intervals["Left jamb"]) == merged(intervals["Right jamb"]),
+                f"{name}: centre post on a frame with asymmetric jamb coverage")
+
+
 def main():
     source = (ROOT / "site" / "plan.js").read_text(encoding="utf-8").strip()
     prefix = "window.twinklyPlan = "
@@ -124,8 +156,43 @@ def main():
             "scenario counts disagree with measurements.json")
     require(plan["defaultSets"] in {scenario["sets"] for scenario in plan["scenarios"]},
             "default scenario is missing")
+    corner_anchors = plan["cornerAnchors"]
+    inset = plan["frameInset"]
+    expected_corners = {
+        (w["name"], round((w["x"] + x) * 1000), round(y * 1000))
+        for w in plan["windows"]
+        for x in (inset, w["width"] - inset)
+        for y in (inset, w["height"] - inset)
+    }
+    require(len(corner_anchors) == len(expected_corners) and
+            {(a["window"], a["x"], a["y"]) for a in corner_anchors} == expected_corners,
+            "four planned anchors are required on every frame")
+    for scenario in [*plan["scenarios"], plan["hybrid"]]:
+        check_symmetric_frames(plan, scenario)
+        for route in scenario["routes"]:
+            for anchor in route["anchors"]:
+                require("existing" not in anchor and
+                        anchor["corner"] == ((anchor["window"], anchor["x"], anchor["y"]) in expected_corners),
+                        "branch clip must use the planned corner classification")
     for scenario in plan["scenarios"]:
         check_scenario(plan, scenario)
+    hybrid = plan["hybrid"]
+    check_scenario(plan, hybrid)
+    g5 = plan["windows"][-1]["name"]
+    require(all(step["window"] != g5 for route in hybrid["routes"] for step in route["steps"]),
+            "hybrid Dots routes must stay on the G8 side")
+    curtain = hybrid["curtain"]
+    spec = plan["curtain"]
+    require(len(curtain["drops"]) == spec["drops"] and
+            all(len(drop["leds"]) == spec["ledsPerDrop"] for drop in curtain["drops"]),
+            "curtain LED count mismatch")
+    require(all(close((b["x"] - a["x"]) / 1000, spec["dropSpacing"])
+                for a, b in zip(curtain["drops"], curtain["drops"][1:])), "curtain drop spacing mismatch")
+    require(all(close((b - a) / 1000, spec["ledSpacing"])
+                for drop in curtain["drops"] for a, b in zip(drop["leds"], drop["leds"][1:])), "curtain LED spacing mismatch")
+    require(close(path_length(curtain["leadPath"]), curtain["required"]) and
+            close(max(0, curtain["required"] - spec["lead"]), curtain["shortage"]),
+            "curtain lead length mismatch")
 
 
 if __name__ == "__main__":

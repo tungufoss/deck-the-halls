@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const config = JSON.parse(readFileSync(join(root, 'measurements.json'), 'utf8'));
-const { windows, outlets, branchLength, unlitReach, reserve } = config;
+const { windows, outlets, branchLength, reserve } = config;
 const mm = (metres) => Math.round(metres * 1000);
 const m = (millimetres) => millimetres / 1000;
 const point = (x, y, name = '') => ({ x: mm(x), y: mm(y), name });
@@ -52,6 +52,10 @@ const frames = windows.map((window) => {
     [bl, ...bottomCuts, br].slice(1).forEach((node, i) =>
       connect([bl, ...bottomCuts][i], node, 'Bottom rail', name, 'frame'));
     access.push(...topCuts, ...bottomCuts);
+    for (const [i, position] of (window.optionalPosts ?? []).entries()) {
+      const railIndex = window.railCuts.indexOf(position);
+      connect(topCuts[railIndex], bottomCuts[railIndex], i === 0 ? 'Left post' : 'Right post', name, 'post');
+    }
   } else {
     const tc = corner(window, post, 0, 'top of post'), bc = corner(window, post, height, 'bottom of post');
     connect(tl, tc, 'Top rail', name, 'frame');
@@ -98,20 +102,8 @@ function candidates(outlet, owner) {
   for (const frame of frames) {
     for (const start of [frame.tl, frame.tr, frame.bl, frame.br, ...frame.access]) {
       const bend = { x: controller.x, y: start.y };
-      const reach = mm(unlitReach);
-      const vertical = distance(controller, bend);
-      const horizontal = distance(bend, start);
-      const lead = Math.min(reach, vertical + horizontal);
-      const firstLight = lead < vertical
-        ? { x: controller.x, y: controller.y + lead * Math.sign(bend.y - controller.y) }
-        : { x: controller.x + (lead - vertical) * Math.sign(start.x - controller.x), y: start.y };
-      const leadPoints = lead < vertical ? [plug, controller, firstLight] : [plug, controller, bend, firstLight];
-      const excess = vertical + horizontal - lead;
-      const steps = excess ? [{
-        from: firstLight, via: lead < vertical ? [bend] : [], to: start,
-        label: 'Lit approach to frame', window: '', length: excess,
-      }] : [];
-      walk(start, 0n, excess, steps, leadPoints, lead);
+      const lead = distance(controller, bend) + distance(bend, start);
+      walk(start, 0n, 0, [], [plug, controller, bend, start], lead);
     }
   }
   return [...options.values()];
@@ -120,27 +112,40 @@ function candidates(outlet, owner) {
 const options = outlets.flatMap(candidates);
 const variables = options.map((_, i) => 'r' + i);
 const rules = [];
-function constrain(name, predicate, relation) {
+function constrain(name, predicate, relation, indicator = '') {
   const terms = options.flatMap((option, i) => predicate(option) ? [variables[i]] : []);
-  if (terms.length) rules.push(' ' + name + ': ' + terms.join(' + ') + ' ' + relation);
+  if (terms.length) rules.push(' ' + name + ': ' + terms.join(' + ') + indicator + ' ' + relation);
   else if (relation !== '<= 1') throw new Error('No branch can meet ' + name + '.');
 }
 outlets.forEach((_, i) => constrain('controller_' + i, (o) => o.owner === i, '= 2'));
-for (const [i, edge] of edges.entries()) {
-  if (edge.kind !== 'wall') {
-    constrain('segment_' + i, (o) => o.mask & edge.bit, edge.kind === 'frame' ? '>= 1' : '<= 1');
+const frameEdges = edges.filter((edge) => edge.kind === 'frame');
+const postEdges = edges.filter((edge) => edge.kind === 'post');
+const frameIndicators = frameEdges.map((edge, i) => 'f' + i);
+for (const [i, edge] of frameEdges.entries()) {
+  const name = frameIndicators[i];
+  if (options.some((option) => option.mask & edge.bit)) {
+    constrain('covered_' + i, (option) => option.mask & edge.bit, '>= 0', ' - ' + name);
+  } else {
+    rules.push(' uncovered_' + i + ': ' + name + ' = 0');
   }
 }
-const postEdges = edges.filter((e) => e.kind === 'post');
-const postPriority = 4 * (mm(branchLength) * 100 + mm(unlitReach)) + 1;
+for (const [i, edge] of postEdges.entries()) {
+  constrain('post_' + i, (option) => option.mask & edge.bit, edge.label === 'Post' ? '= 1' : '<= 1');
+}
+const maxLead = Math.max(...options.map((o) => o.lead));
+const litBound = 4 * (mm(branchLength) * 100 + maxLead) + 1;
+const coveragePriority = 4 * litBound;
 const objective = options.map((option, i) => {
-  const value = option.score - postPriority * postEdges.filter((e) => e.bit & option.mask).length;
+  const optionalScore = postEdges.filter((edge) => edge.bit & option.mask)
+    .reduce((sum, edge) => sum + (edge.label === 'Right post' ? 2 : edge.label === 'Left post' ? 1 : 0), 0);
+  const value = option.score - litBound * optionalScore;
   return (value < 0 ? '- ' : '+ ') + Math.abs(value) + ' ' + variables[i];
 });
+objective.push(...frameEdges.map((edge, i) => '- ' + edge.length * coveragePriority + ' ' + frameIndicators[i]));
 const model = [
   'Minimize', ' route_cost: ' + objective.join('\n  '), 'Subject To',
   ...rules.flatMap((line) => line.match(/.{1,170}(?:\s|$)/g)),
-  'Binary', ...variables.map((name) => ' ' + name), 'End', '',
+  'Binary', ...[...variables, ...frameIndicators].map((name) => ' ' + name), 'End', '',
 ].join('\n');
 
 const folder = mkdtempSync(join(tmpdir(), 'twinkly-'));
@@ -151,7 +156,7 @@ try {
   const run = spawnSync('gurobi_cl', ['LogFile=', 'MIPGap=0', 'ResultFile=' + resultFile, modelFile], { encoding: 'utf8' });
   if (run.error) throw run.error;
   if (run.status !== 0 || !run.stdout.includes('Optimal solution found')) {
-    throw new Error('Gurobi did not find an optimal full-coverage route. Check lengths and reach.\n' +
+    throw new Error('Gurobi did not find an optimal route covering all three G8 posts. Check lengths and reach.\n' +
       (run.stdout + run.stderr).split('\n').slice(-18).join('\n'));
   }
   selected = readFileSync(resultFile, 'utf8').split(/\r?\n/).flatMap((line) => {
@@ -163,16 +168,20 @@ try {
 }
 
 if (outlets.some((_, i) => selected.filter((r) => r.owner === i).length !== 2) ||
-    edges.some((e) => e.kind === 'frame' && !selected.some((r) => r.mask & e.bit)) ||
-    postEdges.some((e) => selected.filter((r) => r.mask & e.bit).length > 1)) {
+    postEdges.some((e) => {
+      const visits = selected.filter((r) => r.mask & e.bit).length;
+      return e.label === 'Post' ? visits !== 1 : visits > 1;
+    })) {
   throw new Error('The selected branches failed the coverage check.');
 }
 const coords = ({ x, y, name }) => ({ x, y, name });
 const plan = {
   ...config,
+  missing: frameEdges.filter((edge) => !selected.some((route) => route.mask & edge.bit))
+    .map(({ from, to, window, label, length }) => ({ from: coords(from), to: coords(to), window, label, length: m(length) })),
   routes: selected.map(({ owner, length, mask, steps, leadPoints, lead }, i) => ({
     id: String.fromCharCode(65 + i), owner, outlet: outlets[owner].name,
-    posts: postEdges.filter((e) => mask & e.bit).map((e) => e.window),
+    posts: postEdges.filter((e) => mask & e.bit).map((e) => e.label === 'Post' ? e.window : e.window + ' ' + e.label.toLowerCase()),
     length: m(length), spare: m(mm(branchLength) - length), lead: m(lead),
     leadPoints: leadPoints.map(coords),
     steps: steps.map(({ from, via, to, length, label, window }) =>
@@ -185,3 +194,4 @@ for (const route of plan.routes) {
   process.stdout.write(route.id + ' / ' + route.outlet + ': ' + route.length + ' m lit, ' +
     route.spare + ' m spare, ' + route.lead + ' m lead; posts: ' + (route.posts.join(', ') || 'none') + '\n');
 }
+for (const step of plan.missing) process.stdout.write('Unlit: ' + step.window + ' / ' + step.label + ' / ' + step.length + ' m\n');

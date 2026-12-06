@@ -1,0 +1,82 @@
+{
+  "draft": true,
+  "branchLength": 10,
+  "unlitReach": 2.5,
+  "reserve": 0.1,
+  "cornerX": 7.7,
+  "windows": [
+    {
+      "name": "G8 left",
+      "x": 0,
+      "width": 2,
+      "height": 2.3,
+      "post": 1,
+      "rightJambCuts": [
+        0.8,
+        1.5
+      ]
+    },
+    {
+      "name": "G8 middle",
+      "x": 2.45,
+      "width": 2,
+      "height": 2.3,
+      "post": 1,
+      "leftJambCuts": [
+        0.8,
+        1.5
+      ],
+      "rightJambCuts": [
+        0.8,
+        1.5
+      ]
+    },
+    {
+      "name": "G8 right",
+      "x": 4.9,
+      "width": 2,
+      "height": 2.3,
+      "post": 1,
+      "leftJambCuts": [
+        0.8,
+        1.5
+      ],
+      "rightJambCuts": [
+        0.8,
+        1.5
+      ]
+    },
+    {
+      "name": "G5",
+      "x": 8.1,
+      "width": 3,
+      "height": 2.3,
+      "post": null,
+      "skippedPosts": [
+        1,
+        2
+      ],
+      "railCuts": [
+        0.8
+      ],
+      "leftJambCuts": [
+        0.8,
+        1.5
+      ]
+    }
+  ],
+  "outlets": [
+    {
+      "name": "Between middle and right G8",
+      "x": 4.675,
+      "drop": 2.15,
+      "controllerRise": 0.7
+    },
+    {
+      "name": "Right of right G8",
+      "x": 7.3,
+      "drop": 2.15,
+      "controllerRise": 0.7
+    }
+  ]
+}

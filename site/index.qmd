@@ -20,7 +20,7 @@ format:
       - text: Installation guide
         icon: list-check
         href: installation-guide.html
-      - text: Source code and configuration
+      - text: Source code
         icon: github
         href: https://github.com/tungufoss/twinkly
     include-in-header:

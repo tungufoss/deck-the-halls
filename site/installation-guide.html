@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10099F">
+<meta name="description" content="A mobile-friendly installation guide for the Twinkly lights in my living room.">
+<title>Installation guide · Twinkly living-room lights</title>
+<link rel="stylesheet" href="style.css?v=quarto-article-20261207">
+<script defer src="plan.js?v=quarto-article-20261207"></script>
+<script defer src="guide.js?v=quarto-article-20261207"></script>
+</head>
+<body>
+<main>
+<header class="site-header guide-header">
+  <p class="context">TWINKLY DOTS · LIVING ROOM</p>
+  <h1>Installation guide</h1>
+  <p>Choose the lighting plan you are installing, then follow its branch routes below. This guide is designed to use on a phone while working around the room.</p>
+  <p><a href="index.html">← Back to the project article</a></p>
+</header>
+<section class="panel guide-controls" aria-labelledby="map-title">
+  <label class="scenario-select-label" for="scenario-select">Lighting plan</label>
+  <select id="scenario-select" aria-label="Lighting plan"></select>
+  <div class="heading"><h2 id="map-title">Inside view</h2><span class="tag" id="status">Dry-fit first</span></div>
+  <p id="scenario-fit" class="scenario-fit" aria-live="polite"></p>
+  <p id="power-fit" class="power-fit"></p>
+  <p id="curtain-fit" class="power-fit" hidden></p>
+  <div id="filters" class="filters" aria-label="Select a branch"></div>
+  <p id="branch-plug" class="power-fit" aria-live="polite" hidden></p>
+  <figure>
+    <canvas id="map" role="img" aria-label="Window outlines, room corner, outlets and branch paths. The full routes are listed below."></canvas>
+    <figcaption>Viewed from inside, with G5 unfolded to the right. Tap a strand to highlight its path. Arrows show the direction of the LEDs; coloured dashes mark cable that can be bundled into a tie.</figcaption>
+  </figure>
+</section>
+<section class="panel instructions" id="installation-guide" aria-labelledby="steps-title">
+  <h2 id="steps-title">Branch-by-branch instructions</h2>
+  <p>Centre posts are lit only when the outer frame is symmetric from left to right. With one or two Dots sets, the solver prioritises the outer frames.</p>
+  <div id="routes"></div>
+  <div class="gaps"><h3>Frame sections left dark</h3><ul id="gaps"></ul></div>
+</section>
+<footer class="site-footer"><span>Twinkly living-room installation</span><a href="index.html">Project article</a></footer>
+</main>
+</body>
+</html>

@@ -179,3 +179,51 @@ button{background:#fff;color:var(--ink)}
 .filters .branch-pair{background:#fff}
 .step[aria-pressed=true]{background:#e8e6ff}
 canvas{background:#17172a}
+
+/* Quarto article reading layout, using the HÍ article palette. */
+:root{--bg:#fff;--panel:#fff;--line:#d9d9e2;--ink:#262626;--muted:#55545f;--cyan:#10099f;--lime:#2dd2c0;--pink:#d61f69;--amber:#a45a00;color-scheme:light}
+body{background:#fff;color:var(--ink);font:17px/1.68 "Jost",system-ui,sans-serif}
+main{max-width:850px;padding:clamp(18px,4vw,44px)}
+header{border:0;border-bottom:1px solid var(--line);padding:10px 0 24px;margin-bottom:10px}
+h1{max-width:20ch;margin:14px 0 8px;color:var(--hi-blue,var(--cyan));font-size:clamp(2.25rem,5.7vw,3.65rem);line-height:1.08;letter-spacing:-.04em}
+h2{color:var(--cyan);font-size:clamp(1.4rem,3vw,1.9rem);line-height:1.25;letter-spacing:-.025em}
+h3{line-height:1.35;letter-spacing:-.01em}
+.panel{border:0;border-top:1px solid var(--line);border-radius:0;margin:0;padding:clamp(22px,4vw,36px) 0;background:#fff}
+.panel>p,.landing p,.about p{max-width:68ch}
+.landing h3{font-size:1.32rem}
+.context{color:var(--cyan)}
+.guide-nav{display:none}
+.problem-schematic{background:#f5f5f5;border-left-color:var(--lime)}
+.schematic-window rect{fill:#fff;stroke:#10099f;stroke-width:2}
+.schematic-window rect+rect{fill:#b9c8ef;stroke:#10099f;stroke-width:1.5}
+.schematic-window .sash{fill:none;stroke:#737386;stroke-width:1.35;stroke-linecap:square}
+.schematic-window text{fill:#262626;font:700 12px system-ui,sans-serif}
+.schematic-window .post-face{fill:#10099f;font-size:9px;font-weight:850}
+.schematic-dim text{font-size:12px}
+.schematic-note{font-size:10px}
+.results-summary{padding-block:20px 30px}
+.results-summary h2{margin-bottom:7px}
+.results-summary>p{margin:6px 0 12px}
+.layout-results table{border-collapse:collapse;width:100%;font-size:clamp(.76rem,2.2vw,.98rem);font-variant-numeric:tabular-nums}
+.layout-results th{color:var(--cyan);font-weight:750}
+.layout-results th,.layout-results td{padding:9px 7px;border-bottom:1px solid var(--line)}
+.layout-results tbody tr:last-child td{border-bottom:2px solid var(--lime)}
+.results-summary #lead-accounting{font-size:.9rem;margin-top:12px}
+.site-footer{max-width:850px;border-top:1px solid var(--line)}
+.article-cta{display:inline-block;margin:.35rem 0;padding:.3rem 0;border-bottom:2px solid var(--lime);font-weight:700;text-decoration:none}
+.guide-header{padding-top:0}
+.guide-header>p{max-width:66ch}
+.guide-header>p:last-child{margin-top:12px;font-size:.92rem}
+.guide-controls{border-top:0;padding-top:8px}
+.instructions>p{margin:8px 0 18px}
+.route summary{padding:14px 0;grid-template-columns:36px minmax(0,1fr) auto}
+.route ol{padding-left:0}
+.route li{list-style:none}
+.route .step{min-width:0}
+.route .step span:nth-child(2){overflow-wrap:anywhere}
+.anchors ul{line-height:1.5}
+.strand-card{border:1px solid var(--line);border-radius:0}
+.strand-comparison{margin-block:1.5rem}
+.model-article,.model-primer{font-size:1rem}
+.article-section{border-color:var(--line)}
+@media(max-width:560px){body{font-size:16px}.layout-results th,.layout-results td{padding-inline:4px}.problem-schematic{padding:.7rem}.route summary{grid-template-columns:34px minmax(0,1fr) 1rem;gap:7px}.route .step{display:grid;grid-template-columns:1.4rem minmax(0,1fr) auto;padding:9px 4px}.route .step span:last-child{grid-column:auto}}

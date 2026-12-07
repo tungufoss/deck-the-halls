@@ -78,11 +78,17 @@ I want the lights to sit on the fixed window frames rather than on the moving sa
 I compare three ways to expand my installation: another Dots 400 set, a smaller Dots 200 set with one 10 m strand, or a Curtain 400 on the largest window. I assume that the Dots 200 has the same lead reach as a branch of the Dots 400.
 
 <div class="product-comparison" role="region" aria-label="Compare Twinkly products" tabindex="0">
-<div><a href="https://twinkly.com/en-eu/products/dots"><img src="assets/dots-400.webp" alt="Twinkly Dots 400 packaging"></a><strong>Twinkly Dots</strong><p>400 LEDs · <a id="byko-dots400">BYKO</a><br>200 LEDs · <a id="byko-dots200">BYKO</a><br><a href="https://twinkly.com/en-eu/products/dots">Product details at Twinkly</a>.</p></div>
-<div><a href="https://twinkly.com/en-eu/products/curtain"><img src="assets/curtain-400.webp" alt="Twinkly Curtain 400 packaging"></a><strong>Twinkly Curtain 400</strong><p>A different lighting effect for G5. <a id="byko-curtain400">BYKO</a> · <a href="https://twinkly.com/en-eu/products/curtain">Product details at Twinkly</a>.</p></div>
+<div><a href="https://twinkly.com/en-eu/products/dots"><img src="assets/dots-400.webp" alt="Twinkly Dots 400 packaging"></a><strong>Twinkly Dots</strong><p>Available in 200- and 400-LED sets.<br><a href="https://twinkly.com/en-eu/products/dots">Product details at Twinkly</a>.</p></div>
+<div><a href="https://twinkly.com/en-eu/products/curtain"><img src="assets/curtain-400.webp" alt="Twinkly Curtain 400 packaging"></a><strong>Twinkly Curtain 400</strong><p>A different lighting effect for G5.<br> <a href="https://twinkly.com/en-eu/products/curtain">Product details at Twinkly</a>.</p></div>
 </div>
 
-The listed BYKO prices differ by only <span id="price-difference"></span> for the extra 10 m of Dots. Two Dots 200 sets cost <span id="two-200-price"></span>, so the model compares product prices rather than simply counting strands.
+At my local hardware store, the Dots 400 costs only <span id="price-difference"></span> more than the Dots 200, but provides twice the LED length. Buying two Dots 200 sets instead of one Dots 400 costs <span id="two-200-price"></span> more, so the model compares product prices rather than simply counting strands.
+
+For the numerical comparison, I use the following prices listed by BYKO on <span id="purchase-price-date"></span>:
+
+- Curtain 400: <a id="byko-curtain400">Price</a>
+- Dots 200: <a id="byko-dots200">Price</a>
+- Dots 400: <a id="byko-dots400">Price</a>
 
 # Solving the Christmas light problem
 

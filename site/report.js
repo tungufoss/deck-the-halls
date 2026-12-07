@@ -15,12 +15,14 @@ setText('post-wrap-caption',plan.postWidth*100);
 const prices=plan.purchasePrices;
 const isk=value=>new Intl.NumberFormat('is-IS').format(value)+' ISK';
 if(prices){
+  setText('purchase-price-date',new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(prices.date)));
   for(const key of ['dots200','dots400','curtain400']){
     const el=document.getElementById('byko-'+key);el.href=prices[key].url;
-    if(prices[key].isk!=null)el.textContent=isk(prices[key].isk)+' at BYKO';
+    if(prices[key].isk!=null)el.textContent=isk(prices[key].isk);
   }
-  setText('price-difference',isk(prices.dots400.isk-prices.dots200.isk));
-  setText('two-200-price',isk(2*prices.dots200.isk));
+  const premium=(cost,base)=>new Intl.NumberFormat('en',{style:'percent',maximumFractionDigits:0}).format(cost/base-1);
+  setText('price-difference',premium(prices.dots400.isk,prices.dots200.isk));
+  setText('two-200-price',premium(2*prices.dots200.isk,prices.dots400.isk));
 }
 const mixed=plan.scenarios.find(s=>s.id==='mixed');
 if(mixed){

@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -279,7 +279,7 @@ function readBenchmark(log) {
   };
 }
 
-function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).fill(2), id }, mode = sets === 3 ? 'disjoint' : 'standard', budget = timeLimit) {
+function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).fill(2), id, strictOuter = false }, mode = sets === 3 ? 'disjoint' : 'standard', budget = timeLimit) {
   const strandCount = branches.reduce((a,b)=>a+b,0);
   if (!routePools.has(mode)) routePools.set(mode, candidates(mode));
   const options = sources.flatMap((source, owner) => routePools.get(mode)
@@ -331,6 +331,10 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
       linear('coverage_cap_' + i, terms, '- ' + strandCount + ' ' + name + ' <= 0');
     } else rules.push(' covered_' + i + ': ' + name + ' = 0');
     objective.push('- ' + (coverageWeight + repeatWeight) * edge.length + ' ' + name);
+    if (strictOuter) {
+      if (!terms.length) return null;
+      linear('purchase_outer_' + i, terms, '>= 1');
+    }
     if (requireFullFrame) {
       if (!terms.length) return solve({ sets, outlets: sources, g8Only, branches, id }, 'flexible', budget);
       linear('required_coverage_' + i, terms, mode === 'disjoint' ? '= 1' : '>= 1');
@@ -398,7 +402,7 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
     }
   }
   const model = [
-    'Minimize', ' route_cost: ' + objective.join('\n  '), 'Subject To',
+    'Minimize', ' route_cost: ' + (strictOuter?'0 '+variables[0]:objective.join('\n  ')), 'Subject To',
     ...rules.flatMap((line) => line.match(/.{1,170}(?:\s|$)/g)),
     'Bounds', ...bounds, 'Binary', ...binary.map((name) => ' ' + name), 'End', '',
   ].join('\n');
@@ -439,6 +443,8 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
     elapsed = (performance.now() - started) / 1000;
     if (run.error) throw run.error;
     if (process.env.TWINKLY_SOLVER_LOG === '1') process.stdout.write(run.stdout);
+    if (strictOuter && run.stdout.includes('Model is infeasible')) return null;
+    if (strictOuter && (run.status !== 0 || !existsSync(resultFile) || !run.stdout.includes('Optimal solution found') && !run.stdout.includes('Time limit reached'))) return undefined;
     if (run.stdout.includes('Model is infeasible') && requireFullFrame) {
       retry = true;
     } else if (run.status !== 0 || !/Optimal solution found|Time limit reached/.test(run.stdout)) {
@@ -628,6 +634,75 @@ if (process.argv.includes('--geometry-only')) {
   process.stdout.write(JSON.stringify(frameSegments));
   process.exit(0);
 }
+// Discrete purchase master: enumerate product quantities in increasing cost,
+ // using saved feasible route certificates and testing cheaper configurations.
+function optimizePurchase(saved, budget=timeLimit) {
+  const prices=config.purchasePrices, owned=config.purchaseObjective.ownedDots400;
+  const capacity=outlets.reduce((n,o)=>n+(o.receptacles??1),0);
+  const packages=[];
+  for(let a=0;a<=capacity-owned;a++)for(let b=0;b<=capacity-owned-a;b++)for(let c=0;c<=Math.min(1,capacity-owned-a-b);c++)
+    packages.push({dots400:a,dots200:b,curtain400:c,cost:a*prices.dots400.isk+b*prices.dots200.isk+c*prices.curtain400.isk});
+  packages.sort((a,b)=>a.cost-b.cost);
+  const curtain=curtainLayout(), results=[];
+  const quantityMatch=(item,p)=>!item.originalAssumption && !!item.curtain===!!p.curtain400 &&
+    (item.branches??Array(item.sets).fill(2)).filter(b=>b===2).length===owned+p.dots400 &&
+    (item.branches??Array(item.sets).fill(2)).filter(b=>b===1).length===p.dots200;
+  const fitsCurtain=(p)=>!p.curtain400 || (curtain.fullTop && (curtain.shortage<=.001 || config.purchaseObjective.allowCurtainExtension));
+  const all=[...saved.scenarios,saved.hybrid];
+  const known=packages.find(p=>fitsCurtain(p)&&all.some(s=>quantityMatch(s,p)&&s.uncovered<=.001));
+  const witness=known&&all.find(s=>quantityMatch(s,known)&&s.uncovered<=.001);
+  let best=witness?{package:known,routeKey:witness.curtain?'hybrid':witness.id??String(witness.sets)}:null;
+  let unresolved=false;
+  const started=performance.now();
+  for(const p of packages){
+    if(best&&p.cost>=best.package.cost)break;
+    if(!fitsCurtain(p)){results.push({...p,status:'infeasible curtain width or lead'});continue;}
+    const branches=[...Array(owned+p.dots400).fill(2),...Array(p.dots200).fill(1)];
+    const relevant=frameEdges.filter(e=>!p.curtain400||e.window!==g5);
+    if(!routePools.has('standard'))routePools.set('standard',candidates('standard'));
+    const pool=routePools.get('standard');
+    const sourceMasks=outlets.map(o=>pool.filter(r=>Math.abs(r.start.x-mm(o.x))<=mm(powerLead)+r.reach).reduce((mask,r)=>mask|r.mask,0n));
+    const assigns=[];
+    function assign(sources,counts){
+      if(sources.length===branches.length){
+        const mask=sources.reduce((val,source)=>val|sourceMasks[source],0n);
+        if(relevant.every(e=>mask&e.bit))assigns.push(sources);
+        return;
+      }
+      for(let source=0;source<outlets.length;source++){
+        if(sources.length&&branches[sources.length]===branches[sources.length-1]&&source<sources.at(-1))continue;
+        if(counts[source]>=(outlets[source].receptacles??1))continue;
+        counts[source]++;assign([...sources,source],counts);counts[source]--;
+      }
+    }
+    const counts=outlets.map((_,i)=>Number(p.curtain400&&i===curtain.source));
+    assign([],counts);
+    let unknown=0, tested=0, winner=null;
+    for(const sources of assigns){
+      const remaining=budget-(performance.now()-started)/1000;
+      if(remaining<=0){unknown+=assigns.length-tested;break;}
+      tested++;
+      const candidate=solve({sets:branches.length,outlets:sources,branches,g8Only:!!p.curtain400,strictOuter:true,id:'purchase-optimal'},'standard',Math.min(remaining,Math.max(5,budget/Math.max(1,assigns.length))));
+      if(candidate){winner=candidate;break;}
+      if(candidate===undefined)unknown++;
+    }
+    results.push({...p,status:winner?'feasible':unknown?'unresolved':'infeasible',assignments:assigns.length,tested,unknown});
+    if(winner){
+      if(p.curtain400){winner.curtain=curtain;const led=config.curtain.drops*(config.curtain.ledsPerDrop-1)*config.curtain.ledSpacing;winner.totalLightLength+=led;winner.routedLEDLength+=led;winner.leadLength+=config.curtain.lead;winner.totalCableLength=winner.totalLightLength+winner.leadLength;}
+      best={package:p,routeKey:winner.id,route:winner};break;
+    }
+    if(unknown)unresolved=true;
+  }
+  return {best,optimal:Boolean(best&&!unresolved),tested:results,curtain:{fullTop:curtain.fullTop,projectedWidth:curtain.projectedWidth,shortage:curtain.shortage},packages:packages.filter(p=>p.dots400+p.dots200+p.curtain400<=2)};
+}
+if(process.argv.includes('--purchase-only')){
+  const previous=JSON.parse(readFileSync(join(root,'site','plan.js'),'utf8').trim().slice('window.twinklyPlan = '.length,-1));
+  if(JSON.stringify(previous.frameSegments)!==JSON.stringify(frameSegments))throw new Error('Geometry changed; solve all scenarios.');
+  const updated={...previous,...config,scenarios:previous.scenarios,hybrid:{...previous.hybrid,curtain:curtainLayout()}};
+  updated.purchaseOptimization=optimizePurchase(updated);
+  writeFileSync(join(root,'site','plan.js'),'window.twinklyPlan = '+JSON.stringify(updated)+';\n');
+  process.exit(0);
+}
 const onlyId=process.argv[process.argv.indexOf('--scenario-only')+1];
 if(process.argv.includes('--scenario-only')){
   const chosen=config.scenarios.find(s=>String(s.id??s.sets)===onlyId);
@@ -640,6 +715,7 @@ if(process.argv.includes('--scenario-only')){
   if(JSON.stringify(previous.frameSegments)!==JSON.stringify(frameSegments))throw new Error('Geometry changed; solve all scenarios.');
   const plan={...previous,...config,scenarios:config.scenarios.map(s=>results.get(String(s.id??s.sets)))};
   if(plan.scenarios.some(s=>!s))throw new Error('Other unsolved scenario; solve all scenarios.');
+  if(config.purchaseObjective){plan.hybrid={...plan.hybrid,curtain:curtainLayout()};plan.purchaseOptimization=optimizePurchase(plan);}
   writeFileSync(join(root,'site','plan.js'),'window.twinklyPlan = '+JSON.stringify(plan)+';\n');
   process.exit(0);
 }
@@ -657,8 +733,11 @@ const scenarios = config.scenarios.map((scenario) => {
 function curtainLayout() {
   const curtain = config.curtain;
   const window = windows.find(({ name }) => name === curtain.window) ?? windows.at(-1);
-  const left = mm(window.x + (window.width - curtain.width) / 2);
-  const right = left + mm(curtain.width);
+  const projectedWidth = window.width - (window.post == null ? (window.optionalPosts??[]).length : 1)*((window.postWidth??postWidth)-config.postProjection);
+  const fullTop = curtain.width >= projectedWidth - .001;
+  const drawnWidth = fullTop ? window.width : window.width*curtain.width/projectedWidth;
+  const left = mm(window.x + (window.width - drawnWidth) / 2);
+  const right = left + mm(drawnWidth);
   const top = 0;
   const candidates = outlets.flatMap(({ x }, source) => [
     { side: 'left', jamb: mm(window.x), header: left, outlet: mm(x), source },
@@ -676,13 +755,14 @@ function curtainLayout() {
   const [from, to] = leadPath.slice(segment, segment + 2);
   const extensionEnd = { x: from.x + Math.sign(to.x - from.x) * remaining,
     y: from.y + Math.sign(to.y - from.y) * remaining };
-  const x0 = left + (mm(curtain.width) - (curtain.drops - 1) * mm(curtain.dropSpacing)) / 2;
+  const x0 = (mm(curtain.width) - (curtain.drops - 1) * mm(curtain.dropSpacing)) / 2;
   const firstLed = (mm(curtain.height) - (curtain.ledsPerDrop - 1) * mm(curtain.ledSpacing)) / 2;
   return {
-    left, right, top, bottom: mm(curtain.height), source: feed.source, side: feed.side,
+    left, right, top, bottom: mm(curtain.height), projectedWidth, fullTop, source: feed.source, side: feed.side,
     leadPath, extensionEnd, extensionSegment: segment, required: m(feed.length), shortage: m(shortage),
     drops: Array.from({ length: curtain.drops }, (_, i) => ({
-      x: x0 + i * mm(curtain.dropSpacing),
+      x: Math.round(left + (x0 + i * mm(curtain.dropSpacing))*(right-left)/mm(curtain.width)),
+      physicalX: x0 + i * mm(curtain.dropSpacing),
       leds: Array.from({ length: curtain.ledsPerDrop }, (_, j) => top + firstLed + j * mm(curtain.ledSpacing)),
     })),
   };
@@ -697,5 +777,6 @@ hybrid.routedLEDLength += curtainLightedLength;
 const cornerAnchors = nodes.filter((node) => node.frameCorner)
   .map((node) => ({ ...coords(node), window: node.window }));
 const plan = { ...config, benchmark: { timeLimit, displayInterval }, scenarios, hybrid, assumption, cornerAnchors, frameSegments };
+if(config.purchaseObjective)plan.purchaseOptimization=optimizePurchase(plan);
 mkdirSync(join(root, 'site'), { recursive: true });
 writeFileSync(join(root, 'site', 'plan.js'), 'window.twinklyPlan = ' + JSON.stringify(plan) + ';\n');

@@ -7,13 +7,20 @@ const geometry=JSON.parse(execFileSync(process.execPath,['solve.mjs','--geometry
 assert.deepEqual(plan.frameSegments,geometry,'the report geometry must match the current YAML and model');
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
 const total=frameCoverage(plan,null).maximum;
-for(const item of [plan.assumption,...plan.scenarios,plan.hybrid]){
+const purchaseRoute=plan.purchaseOptimization?.best?.route;
+for(const item of [plan.assumption,...plan.scenarios,plan.hybrid,...(purchaseRoute?[purchaseRoute]:[])]){
   const m=frameCoverage(plan,item);
   close(m.dark+m.single+m.multiple,total);
   close(m.covered,m.single+m.multiple);
   close(m.covered+m.excess+m.offFrame+m.spare+m.curtainLED,item.totalLightLength);
-  console.log(item.originalAssumption?'Original assumption':item.curtain?'Dots + Curtain':item.id==='mixed'?'2 Dots 400 + 1 Dots 200':item.sets+' Dots',
+  console.log(item.originalAssumption?'Original assumption':item.curtain?'Dots + Curtain':item.id==='purchase-optimal'?'Minimum-cost configuration':item.id==='mixed'?'2 Dots 400 + 1 Dots 200':item.sets+' Dots',
     `${m.covered.toFixed(3)} m covered / ${total.toFixed(3)} m maximum, ${m.multiple.toFixed(3)} m multiply lit`);
+}
+if(purchaseRoute) close(frameCoverage(plan,purchaseRoute).requiredDark,0);
+if(plan.hybrid.curtain.fullTop) close(frameCoverage(plan,plan.hybrid).requiredDark,plan.hybrid.uncovered);
+if(plan.purchaseOptimization?.best) {
+  const p=plan.purchaseOptimization.best.package;
+  assert.equal(p.cost,['dots200','dots400','curtain400'].reduce((sum,k)=>sum+p[k]*plan.purchasePrices[k].isk,0));
 }
 // Three passes along the same metre count once in the multiply lit total.
 const a={x:0,y:0}, b={x:1000,y:0}, step={from:a,to:b,via:[],length:1};

@@ -186,7 +186,10 @@ def main():
     require(len(corner_anchors) == len(expected_corners) and
             {(a["window"], a["x"], a["y"]) for a in corner_anchors} == expected_corners,
             "four planned anchors are required on every frame")
-    for scenario in [*plan["scenarios"], plan["hybrid"], plan["assumption"]]:
+    purchase = plan.get("purchaseOptimization")
+    best = purchase.get("best") if purchase else None
+    extra = [best["route"]] if best and best.get("route") else []
+    for scenario in [*plan["scenarios"], plan["hybrid"], plan["assumption"], *extra]:
         check_symmetric_frames(plan, scenario)
         for route in scenario["routes"]:
             for anchor in route["anchors"]:
@@ -200,8 +203,23 @@ def main():
                 f"{scenario['sets']} sets: not all LED strand length is accounted for")
         require(close(scenario["spareLEDLength"] + scenario["routedLEDLength"], scenario["totalLightLength"]),
                 f"{scenario['sets']} sets: LED allocation does not sum to the full lighted length")
-    for scenario in plan["scenarios"]:
+    for scenario in [*plan["scenarios"], *extra]:
         check_scenario(plan, scenario)
+    if best:
+        package = best["package"]
+        require(package["cost"] == sum(package[k] * plan["purchasePrices"][k]["isk"]
+                for k in ("dots200", "dots400", "curtain400")), "incorrect purchase objective")
+        winner = best.get("route") or next((s for s in [*plan["scenarios"], plan["hybrid"]]
+            if ("hybrid" if s.get("curtain") else str(s.get("id", s["sets"]))) == best["routeKey"]), None)
+        require(winner is not None and close(winner["uncovered"], 0), "purchase winner does not cover the required frame")
+        branches = winner.get("branches", [2] * winner["sets"])
+        require(branches.count(2) == plan["purchaseObjective"]["ownedDots400"] + package["dots400"]
+                and branches.count(1) == package["dots200"] and bool(winner.get("curtain")) == bool(package["curtain400"]),
+                "purchase count disagrees with the selected routes")
+        if winner.get("curtain"):
+            require(winner["curtain"]["fullTop"] and (winner["curtain"]["shortage"] <= TOLERANCE
+                    or plan["purchaseObjective"]["allowCurtainExtension"]), "curtain does not meet width or lead conditions")
+
     check_scenario(plan, plan["assumption"])
     hybrid = plan["hybrid"]
     check_scenario(plan, hybrid)
@@ -210,10 +228,17 @@ def main():
             "hybrid Dots routes must stay on the G8 side")
     curtain = hybrid["curtain"]
     spec = plan["curtain"]
+    window = next(w for w in plan["windows"] if w["name"] == spec["window"])
+    projected = window["width"] - len(window.get("optionalPosts", [])) * (window.get("postWidth", plan["postWidth"]) - plan["postProjection"])
+    require(close(curtain["projectedWidth"], projected) and curtain["fullTop"] == (spec["width"] >= projected - TOLERANCE),
+            "curtain top-width condition disagrees with physical width")
+    if curtain["fullTop"]:
+        require(close(curtain["left"] / 1000, window["x"]) and close(curtain["right"] / 1000, window["x"] + window["width"]),
+                "full curtain must span the unfolded header")
     require(len(curtain["drops"]) == spec["drops"] and
             all(len(drop["leds"]) == spec["ledsPerDrop"] for drop in curtain["drops"]),
             "curtain LED count mismatch")
-    require(all(close((b["x"] - a["x"]) / 1000, spec["dropSpacing"])
+    require(all(close((b.get("physicalX", b["x"]) - a.get("physicalX", a["x"])) / 1000, spec["dropSpacing"])
                 for a, b in zip(curtain["drops"], curtain["drops"][1:])), "curtain drop spacing mismatch")
     require(all(close((b - a) / 1000, spec["ledSpacing"])
                 for drop in curtain["drops"] for a, b in zip(drop["leds"], drop["leds"][1:])), "curtain LED spacing mismatch")

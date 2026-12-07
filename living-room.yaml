@@ -114,7 +114,11 @@ purchasePrices:
     isk: 26999
     url: https://byko.is/vara/seria-dots-twinkly-400-397898
   curtain400:
+    isk: 31999
     url: https://byko.is/vara/twinkly-seria-gardina-rgb-400-lj-397911
+purchaseObjective:
+  ownedDots400: 2
+  allowCurtainExtension: false
 dotsSpecs:
   ledDiameter: 0.008
   ledSpacing: 0.05

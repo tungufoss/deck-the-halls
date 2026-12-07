@@ -88,7 +88,7 @@ I compare three ways to expand my installation: another Dots 400 set, a smaller 
 <div><a href="https://twinkly.com/en-eu/products/curtain"><img src="assets/curtain-400.webp" alt="Twinkly Curtain 400 packaging"></a><strong>Twinkly Curtain 400</strong><p>A different lighting effect for G5. <a id="byko-curtain400">BYKO</a> · <a href="https://twinkly.com/en-eu/products/curtain">Product details at Twinkly</a>.</p></div>
 </div>
 
-The listed BYKO prices differ by only <span id="price-difference"></span> for the extra 10 m of Dots.
+The listed BYKO prices differ by only <span id="price-difference"></span> for the extra 10 m of Dots. Two Dots 200 sets cost <span id="two-200-price"></span>, so the model compares product prices rather than simply counting strands.
 
 # Solving the Christmas light problem
 
@@ -163,7 +163,21 @@ The maximum across the four windows, including all mullion faces, is **<span id=
 
 For matching mullion faces $e,e'$ on G8 left and right, and matching faces of the two G5 mullions, enforce $y_e=y_{e'}$. G8 middle is independent. Where mullions are illuminated, reflected sections of the outer frame must have equal coverage.
 
-The main objective is to maximise distinct frame coverage while penalising redundant LED passes:
+For the purchase decision, the two Dots 400 sets already owned are sunk costs. Let $q_{200},q_{400} \in\mathbb Z_{\geq 0}$ be the numbers of additional Dots sets and let $q_C\in\{0,1\}$ indicate a Curtain 400. Denote their prices by $p_{200},p_{400},p_C$. The objective is to **minimise additional purchase cost**:
+
+$$
+\min\quad p_{200}q_{200}+p_{400}q_{400}+p_Cq_C.
+$$
+
+For each outer-frame segment $e\in E_{\mathrm{outer}}$, let $g_e=1$ if it belongs to G5 and $0$ otherwise. Let $h_C=1$ only if the Curtain spans the entire projected upper frame and meets the lead-reach rule. Then require
+
+$$
+y_e+g_e h_C q_C\geq 1\qquad\forall e\in E_{\mathrm{outer}}.
+$$
+
+Thus Dots must cover the outer perimeters, while a suitably fitted Curtain substitutes for G5's entire outer frame. Mullion lighting is optional but must respect symmetry. Each socket accepts at most two controllers, including the Curtain. A Dots 400 supplies two branches and a Dots 200 supplies one. The solver enumerates purchase combinations in increasing price order and checks route feasibility; a feasible incumbent eliminates all more expensive combinations. If a cheaper combination has an unresolved feasibility check, the recommendation is not claimed optimal.
+
+To compare given hardware configurations independently of price, I also maximise distinct frame coverage while penalising redundant LED passes:
 
 $$
 \max\quad C-\epsilon R,
@@ -182,11 +196,11 @@ The alternatives are shown together, using the same measured geometry, selected 
 
 # Results at a glance
 
-The frame lengths below are calculated from the union of the actual LED-bearing routes. Clear leads, floor crossings and tucked cable cannot inflate frame coverage. The three columns for no light, one pass and two or more passes partition the theoretical maximum; coverage is the sum of the last two categories.
+The frame lengths below are calculated from the union of the actual LED-bearing routes. These physical frame metres are different from the purchase coverage requirement: a full-width Curtain satisfies G5 without lighting its perimeter. Clear leads, floor crossings and tucked cable cannot inflate frame coverage. The three columns for no light, one pass and two or more passes partition the theoretical maximum; coverage is the sum of the last two categories.
 
 <div class="report-table">
 <table>
-<thead><tr><th>Scenario</th><th>No light (m)</th><th>One pass (m)</th><th>2+ passes (m)</th><th>Coverage (m)</th></tr></thead>
+<thead><tr><th>Scenario</th><th>No light (m)</th><th>One pass (m)</th><th>2+ passes (m)</th><th>Coverage (m)</th><th>Required outer frame dark (m)</th></tr></thead>
 <tbody id="light-allocation"></tbody>
 </table>
 </div>
@@ -201,6 +215,16 @@ The frame lengths below are calculated from the union of the actual LED-bearing 
 The LED cable budget is distinct from the frame length: coverage plus redundant LED cable, off-frame LED cable, spare LED cable and curtain LED drops add up to the available LED length. Clear power and splitter leads can be bundled, and are not included in either table.
 
 <p id="mixed-result"></p>
+
+## Minimum-cost purchase
+
+<div class="report-table"><table><thead><tr><th>Additional purchase</th><th>Price (ISK)</th><th>Outer-frame requirement</th></tr></thead><tbody id="purchase-results"></tbody></table></div>
+
+<p id="purchase-recommendation"></p>
+
+<p id="curtain-eligibility"></p>
+
+The 400-LED Curtain's width is compared with the **projected** width of G5, rather than with the longer unfolded cable path. Its drops are drawn over the full header when the width is sufficient; they are not counted as frame LED metres. Any shortfall in the power lead is reported separately, and a Curtain requiring extra reach is conditional until the reach constraint is resolved.
 
 ## Solver performance
 

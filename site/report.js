@@ -1,5 +1,6 @@
 'use strict';
-const scenariosForReport=[['a','Original assumption',plan.assumption],...plan.scenarios.map((item,i)=>[String.fromCharCode(98+i),scenarioName(item),item]),[String.fromCharCode(98+plan.scenarios.length),'Dots + Curtain',plan.hybrid]];
+const comparedScenarios=[...plan.scenarios,...(plan.purchaseOptimization?.best?.route?[plan.purchaseOptimization.best.route]:[])];
+const scenariosForReport=[['a','Original assumption',plan.assumption],...comparedScenarios.map((item,i)=>[String.fromCharCode(98+i),scenarioName(item),item]),[String.fromCharCode(98+comparedScenarios.length),'Dots + Curtain',plan.hybrid]];
 const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
 const metres=v=>Number(v.toFixed(3)).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:3});
 const socket=socketId;
@@ -19,6 +20,7 @@ if(prices){
     if(prices[key].isk!=null)el.textContent=isk(prices[key].isk)+' at BYKO';
   }
   setText('price-difference',isk(prices.dots400.isk-prices.dots200.isk));
+  setText('two-200-price',isk(2*prices.dots200.isk));
 }
 const mixed=plan.scenarios.find(s=>s.id==='mixed');
 if(mixed){
@@ -57,9 +59,26 @@ for(const [letter,name,item] of scenariosForReport){
   const caption=document.createElement('figcaption');caption.textContent=metres(m.covered)+' m covered · '+metres(m.dark)+' m dark · '+metres(m.multiple)+' m multiply lit'+(item.curtain?' · Curtain drops: '+metres(m.curtainLED)+' m (separate)':'');figure.append(caption);
   document.getElementById('scenario-figures').append(figure);
   const draw=()=>drawMap(map,item,{report:true});new ResizeObserver(draw).observe(map);draw();
-  row('light-allocation',[name,...[m.dark,m.single,m.multiple,m.covered].map(metres)]);
+  row('light-allocation',[name,...[m.dark,m.single,m.multiple,m.covered,m.requiredDark].map(metres)]);
   row('led-allocation',[name,...[totalLED(item,m),m.excess,m.offFrame,m.spare,m.curtainLED].map(metres)]);
   const b=item.benchmark;row('solve-results',[name,b.columns?.toLocaleString('en')??'Path search',b.rows??'—',b.seconds.toFixed(2)+' s',b.finalGap.toFixed(2)+'% · '+b.status]);
+}
+const purchase=plan.purchaseOptimization;
+if(purchase){
+  const name=p=>[[p.dots200,'Dots 200'],[p.dots400,'Dots 400'],[p.curtain400,'Curtain 400']].filter(([n])=>n).map(([n,product])=>n+' × '+product).join(' + ')||'None';
+  const choices=purchase.packages.filter(p=>p.dots200+p.dots400+p.curtain400<=1 || p.dots200===2);
+  const optimum=purchase.best;
+  for(const p of choices){
+    const tested=purchase.tested.find(t=>name(t)===name(p));
+    let status=tested?.status??'Not required to establish a lower cost';
+    if(optimum&&name(optimum.package)===name(p))status='Feasible · '+(purchase.optimal?'minimum cost':'best known');
+    else if(p.curtain400&&purchase.curtain.fullTop&&plan.hybrid.uncovered<=.001)status='Coverage target met'+(purchase.curtain.shortage>0?' · extra lead reach needed':'');
+    else if(p.dots400===1&&actual.uncovered>.001)status='Saved route incomplete; not required at this price';
+    else if(p.dots200===1&&mixed?.uncovered<=.001)status='Feasible';
+    row('purchase-results',[name(p),isk(p.cost),status]);
+  }
+  if(optimum)setText('purchase-recommendation',(purchase.optimal?'Minimum-cost feasible purchase: ':'Best known feasible purchase: ')+name(optimum.package)+' at '+isk(optimum.package.cost)+'. '+(purchase.optimal?'All cheaper configurations were ruled out in the route model.':'A cheaper configuration remains unresolved; optimality has not been established.'));
+  setText('curtain-eligibility','The '+metres(plan.curtain.width)+' m Curtain spans the '+metres(purchase.curtain.projectedWidth)+' m projected G5 header. '+(purchase.curtain.shortage>0?'Its lead needs '+metres(purchase.curtain.shortage)+' m of extra reach; the no-extension purchase model therefore treats it as conditional.':'It meets the lead-reach condition.'));
 }
 if(new URLSearchParams(location.search).get('embed')==='true')document.body.classList.add('embed');
 if(window.parent!==window){let height=0;new ResizeObserver(()=>{const n=Math.ceil(document.documentElement.scrollHeight);if(n!==height){height=n;window.parent.postMessage({type:'twinkly:resize',height:n},'*');}}).observe(document.documentElement);}

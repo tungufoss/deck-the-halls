@@ -12,4 +12,6 @@
 
 Frame coverage counts each distinct rail, jamb and mullion-face section once, whether illuminated once or repeatedly. Leads, tucked crossings and LEDs off the frame are excluded from frame coverage. Curtain drops are separately accounted for in the LED budget.
 
+The purchase decision minimises additional cost subject to coverage of the outer frames, with a full-width Curtain substituting for G5 and socket capacities respected. Run `npm run solve -- --purchase-only` to evaluate the cost objective using existing route certificates and test cheaper configurations.
+
 GitHub Actions validates the committed solver output and renders the Quarto site for Pages on pushes to main. This publishing workflow does not require a commercial solver licence; to update routes, run the solver and commit its new output first.

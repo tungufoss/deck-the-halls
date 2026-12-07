@@ -237,7 +237,8 @@ function dotsInstallationLabel(sets) {
 }
 
 const scenarioKey = item => item.id ?? String(item.sets);
-const scenarioName = item => item.id==='mixed'?'2 Dots 400 + 1 Dots 200':dotsInstallationLabel(item.sets);
+const guideScenarios= [...plan.scenarios,...(plan.purchaseOptimization?.best?.route?[plan.purchaseOptimization.best.route]:[])];
+const scenarioName = item => item.id==='purchase-optimal'?'Minimum-cost configuration':item.id==='mixed'?'2 Dots 400 + 1 Dots 200':dotsInstallationLabel(item.sets);
 
 function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=false, showAnchors=false, dimensions=false, report=false}={}) {
   const w = canvas.clientWidth;
@@ -352,7 +353,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     }
   }
   const metrics = scenario ? frameCoverage(plan,scenario) : null;
-  if(metrics) for(const gap of metrics.segments.filter(s=>!s.count)) path([gap.from,gap.to],'#a6a1ba',1.6,[4,4],'butt');
+  if(metrics) for(const gap of metrics.segments.filter(s=>!s.count&&!(scenario?.curtain?.fullTop&&s.window===plan.curtain.window))) path([gap.from,gap.to],'#a6a1ba',1.6,[4,4],'butt');
   if(dimensions) for(let i=1;i<plan.windows.length;i++){
     const a=plan.windows[i-1], b=plan.windows[i], l=(a.x+a.width)*1000, r=b.x*1000;
     label(Math.round((r-l)/10)+' cm',x((l+r)/2),y(floor)+19,'#10099f',10);
@@ -495,12 +496,12 @@ const option = (value, label) => {
   scenarioSelect.append(item);
 };
 option('original', 'Original assumption · two continuous strands');
-for (const item of plan.scenarios) {
+for (const item of guideScenarios) {
   option(scenarioKey(item), scenarioName(item));
 }
 option('hybrid', 'Dots and Curtain');
 function selectScenario(page) {
-  scenario = page === 'hybrid' ? plan.hybrid : page === 'original' ? plan.assumption : plan.scenarios.find(item => scenarioKey(item) === page);
+  scenario = page === 'hybrid' ? plan.hybrid : page === 'original' ? plan.assumption : guideScenarios.find(item => scenarioKey(item) === page);
   if (!scenario) scenario = plan.scenarios.find(item => scenarioKey(item) === String(plan.defaultSets)) ?? plan.scenarios.at(-1);
   scenarioSelect.value = page;
   renderScenario();
@@ -511,7 +512,7 @@ scenarioSelect.addEventListener('change', () => {
 });
 function openLinkedScenario() {
   const page = location.hash.slice(1);
-  if (!['original', 'hybrid'].includes(page) && !plan.scenarios.some(item => scenarioKey(item) === page)) {
+  if (!['original', 'hybrid'].includes(page) && !guideScenarios.some(item => scenarioKey(item) === page)) {
     selectScenario(String(plan.defaultSets)); return;
   }
   if (page === 'original') selectScenario('original');

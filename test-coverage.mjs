@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import './site/coverage.js';
+const plan=JSON.parse(readFileSync('site/plan.js','utf8').trim().slice('window.twinklyPlan = '.length,-1));
+const geometry=JSON.parse(execFileSync(process.execPath,['solve.mjs','--geometry-only'],{encoding:'utf8'}));
+assert.deepEqual(plan.frameSegments,geometry,'the report geometry must match the current YAML and model');
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+const total=frameCoverage(plan,null).maximum;
+for(const item of [plan.assumption,...plan.scenarios,plan.hybrid]){
+  const m=frameCoverage(plan,item);
+  close(m.dark+m.single+m.multiple,total);
+  close(m.covered,m.single+m.multiple);
+  close(m.covered+m.excess+m.offFrame+m.spare+m.curtainLED,item.totalLightLength);
+  console.log(item.originalAssumption?'Original assumption':item.curtain?'Dots + Curtain':item.sets+' Dots',
+    `${m.covered.toFixed(3)} m covered / ${total.toFixed(3)} m maximum, ${m.multiple.toFixed(3)} m multiply lit`);
+}
+// Three passes along the same metre count once in the multiply lit total.
+const a={x:0,y:0}, b={x:1000,y:0}, step={from:a,to:b,via:[],length:1};
+const sample={frameSegments:[{from:a,to:b,length:1}]};
+const three={routes:Array.from({length:3},()=>({steps:[step],length:1,spare:0,leadPoints:[a,b]}))};
+let m=frameCoverage(sample,three);close(m.covered,1);close(m.multiple,1);close(m.excess,2);
+three.routes[0].steps=[{...step,tucked:true}];three.routes[1].steps=[{...step,tucked:true}];three.routes[2].steps=[{...step,tucked:true}];
+m=frameCoverage(sample,three);close(m.covered,0);close(m.multiple,0);close(m.offFrame,3);close(m.dark,1);

@@ -234,3 +234,7 @@ h3{line-height:1.35;letter-spacing:-.01em}
 .model-article,.model-primer{font-size:1rem}
 .article-section{border-color:var(--line)}
 @media(max-width:560px){body{font-size:16px}.layout-results th,.layout-results td{padding-inline:4px}.problem-schematic{padding:.7rem}.route summary{grid-template-columns:34px minmax(0,1fr) 1rem;gap:7px}.route .step{display:grid;grid-template-columns:1.4rem minmax(0,1fr) auto;padding:9px 4px}.route .step span:last-child{grid-column:auto}}
+
+/* Shared route map: clear light surface, as used in the article. */
+canvas{background:#f5f5f5;border-left:4px solid var(--lime);border-radius:0;height:clamp(170px,26vw,260px)}
+.filters button[aria-pressed=true]{background:#e8e6ff}

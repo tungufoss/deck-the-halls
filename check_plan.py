@@ -67,8 +67,12 @@ def check_scenario(plan, scenario):
             f"{sets} sets: repeat post count disagrees with routes")
     g5 = plan["windows"][-1]["name"]
     for suffix in ("", " (opposite face)"):
-        require(posts[f"{g5} left post{suffix}"] == posts[f"{g5} right post{suffix}"],
+        require(bool(posts[f"{g5} left post{suffix}"]) == bool(posts[f"{g5} right post{suffix}"]),
                 f"{sets} sets: G5 post faces are asymmetric")
+    for group in plan.get("postSymmetryGroups", []):
+        for suffix in ("", " (opposite face)"):
+            require(len({bool(posts[window + suffix]) for window in group}) == 1,
+                    "G8 end-window mullion lighting must match")
     require(close(sum(gap["length"] for gap in scenario["missing"]), scenario["uncovered"]),
             f"{sets} sets: dark frame total disagrees with listed gaps")
     require(0 <= scenario["uncovered"] <= scenario["frameTotal"],
@@ -190,9 +194,9 @@ def main():
         curtain_length = (plan["curtain"]["drops"] * (plan["curtain"]["ledsPerDrop"] - 1)
                           * plan["curtain"]["ledSpacing"] if scenario.get("curtain") else 0)
         require(close(sum(route["length"] for route in scenario["routes"]) + curtain_length,
-                      scenario["totalLightLength"] - scenario["unlit"]),
+                      scenario["routedLEDLength"]),
                 f"{scenario['sets']} sets: not all LED strand length is accounted for")
-        require(close(scenario["unlit"] + scenario["overlit"] + scenario["coverage"], scenario["totalLightLength"]),
+        require(close(scenario["spareLEDLength"] + scenario["routedLEDLength"], scenario["totalLightLength"]),
                 f"{scenario['sets']} sets: LED allocation does not sum to the full lighted length")
     for scenario in plan["scenarios"]:
         check_scenario(plan, scenario)

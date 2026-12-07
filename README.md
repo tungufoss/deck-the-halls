@@ -1,12 +1,15 @@
 # Twinkly window routes
 
-[Open the project](https://tungufoss.github.io/twinkly/). The page follows one continuous story, with a single **Installation guide** link. Use the plan selector in the page to compare the original assumption, two or three Dots 400 sets, and the Dots + Curtain option. The focused guide includes branch routes, anchor locations and dry-fit instructions.
+[Read the article](https://tungufoss.github.io/twinkly/) or open the [mobile installation guide](https://tungufoss.github.io/twinkly/installation-guide.html). The article is a Quarto document using the shared `tungufoss/quarto-hi` article layout (vendored theme and article styles from commit `3eb4c6683cdf78e5766a07061d4774368ee5d571`). The four scenarios, all diagrams and every result are rendered from the same data and JavaScript coverage function; no scenario PNGs are stored.
 
 ## Update and solve a plan
 
-1. Run `npm install` once. Edit `living-room.yaml` to set window geometry, outlets, product specifications, routing constraints and the scenarios to compare. Distances are metres along the unfolded inside walls.
-2. Run `npm run check` to validate the YAML, then `npm run solve` with a Gurobi licence and `gurobi_cl` on PATH. Pass `--config another-room.yaml` for another installation. The solver writes all route and accounting data to `site/plan.js`.
-3. Run `python check_plan.py` to check the generated routes against their YAML source without Gurobi. Use `--config another-room.yaml` when checking a different config.
-4. Open `site/index.html` and dry-fit the plan. Add `?embed=true` to hide the standalone header and footer inside an iframe. The guide reports each complete LED length as unlit, repeated (overlit), or uniquely covered. Power and splitter leads are reported separately because they can be bundled.
+1. Run `npm ci`. Edit `living-room.yaml` to set window geometry, sockets, product specifications, routing constraints and scenarios. Distances are metres along the unfolded inside walls; post wrapping distances are not projected widths.
+2. Run `npm run check` to validate the YAML, then `npm run solve` with a Gurobi licence and `gurobi_cl` on PATH. Pass `--config another-room.yaml` for another installation. The solver writes route data and lightable frame segments to `site/plan.js`.
+3. Optionally use HiGHS: install `highspy` with Python, and run `TWINKLY_SOLVER="$PWD/solve-highs.py" npm run solve`. An optional `TWINKLY_WARM_START=1` passes matching earlier routes to HiGHS; `TWINKLY_TIME_LIMIT` sets seconds per scenario. A time-limited feasible solution is reported honestly with its gap.
+4. Run `npm run test` and `python check_plan.py` to check geometry, routes and coverage accounting. For a different room, pass its config to the validator.
+5. Install Quarto 1.8+ and run `quarto render site`; open `site/_site/index.html`. Add `?embed=true` to the article URL for iframe embedding.
 
-Product descriptions and links use Twinkly's official pages. The Dots 400 package image is supplied for this project. GitHub Actions deploys the `site` directory on pushes to `main`.
+Frame coverage counts each distinct rail, jamb and mullion-face section once, whether illuminated once or repeatedly. Leads, tucked crossings and LEDs off the frame are excluded from frame coverage. Curtain drops are separately accounted for in the LED budget.
+
+GitHub Actions validates the committed solver output and renders the Quarto site for Pages on pushes to main. This publishing workflow does not require a commercial solver licence; to update routes, run the solver and commit its new output first.

@@ -1,0 +1,14 @@
+project:
+  type: default
+  output-dir: _site
+  render:
+    - index.qmd
+  resources:
+    - plan.js
+    - coverage.js
+    - guide.js
+    - report.js
+    - style.css
+    - installation-guide.html
+    - assets/
+    - img/hi/favicon.svg

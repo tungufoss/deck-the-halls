@@ -1,13 +1,14 @@
 'use strict';
 const plan = window.twinklyPlan;
 let scenario;
-const colors = ['#36e6f8', '#aff765', '#ff70d7', '#ffc76a', '#b2a4ff', '#ff8b79'];
+const colors = ['#007f91', '#527f00', '#bd176e', '#a65a00', '#6353ae', '#b73f2e'];
 const canvas = document.getElementById('map');
 const filters = document.getElementById('filters');
 const routeList = document.getElementById('routes');
 const branchPlug = document.getElementById('branch-plug');
 let active = null, activeStep = null, curtainZoom = false, showAnchors = false;
 const format = (value) => Number(value.toFixed(3)).toLocaleString('en', {maximumFractionDigits:3}) + ' m';
+const socketId = (index) => 'S' + String(index+1).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[Number(d)]);
 const plain = (p) => p.name || 'the wall corner';
 function strandText(id) { return id.replace(/_([0-9]+)/g, ' sub $1'); }
 function renderStrandId(host, id) {
@@ -27,7 +28,7 @@ function select(route, step = null) {
   activeStep = step;
   branchPlug.hidden = !route;
   branchPlug.textContent = route
-    ? 'Strand ' + strandText(route.id) + ' → P' + (scenario.controllers[route.owner].source + 1) + ' · ' + route.outlet
+    ? 'Strand ' + strandText(route.id) + ' → ' + socketId(scenario.controllers[route.owner].source) + ' · ' + route.outlet
     : '';
   filters.querySelectorAll('button[data-id]').forEach((b) => b.setAttribute('aria-pressed', String(Boolean(route && b.dataset.id === route.id))));
   routeList.querySelectorAll('.step').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === route?.id && Number(b.dataset.step) === step)));
@@ -56,17 +57,17 @@ function renderScenario() {
   scenario.routes.forEach((route) => { route.steps = combine(route.steps); });
   scenario.controllers.forEach(({ source }, owner) => {
     const pair = scenario.routes.filter((route) => route.owner === owner);
-    const plug = 'P' + (source + 1);
+    const plug = socketId(source);
     const control = document.createElement('div');
     control.className = 'branch-control';
     const plugLabel = document.createElement('span');
     plugLabel.className = 'branch-plug-label';
-    plugLabel.textContent = 'Plug ' + plug;
+    plugLabel.textContent = 'Socket ' + plug;
     const group = document.createElement('div');
     group.className = 'branch-pair';
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', (pair.length === 1 ? 'Strand ' : 'Strands ') +
-      pair.map((route) => strandText(route.id)).join(' and ') + ' · plug ' + plug);
+      pair.map((route) => strandText(route.id)).join(' and ') + ' · socket ' + plug);
     const choose = (route) => {
       select(active === route ? null : route);
       if (active) document.getElementById('route-' + route.id).open = true;
@@ -76,7 +77,7 @@ function renderScenario() {
       button.dataset.id = route.id;
       renderStrandId(button, route.id);
       button.style.setProperty('--route', colors[scenario.routes.indexOf(route)]);
-      button.setAttribute('aria-label', 'Show strand ' + strandText(route.id) + ' from plug ' + plug);
+      button.setAttribute('aria-label', 'Show strand ' + strandText(route.id) + ' from socket ' + plug);
       button.addEventListener('click', () => choose(route));
       group.append(button);
     });
@@ -93,7 +94,7 @@ function renderScenario() {
     control.className = 'branch-control';
     const plugLabel = document.createElement('span');
     plugLabel.className = 'branch-plug-label';
-    plugLabel.textContent = 'Plug P' + (scenario.curtain.source + 1);
+    plugLabel.textContent = 'Socket ' + socketId(scenario.curtain.source);
     const group = document.createElement('div');
     group.className = 'branch-pair';
     const zoom = document.createElement('button');
@@ -137,7 +138,7 @@ function renderScenario() {
   renderStrandId(chip, route.id);
   const title = document.createElement('span');
   title.className = 'route-name';
-  title.textContent = 'P' + (scenario.controllers[route.owner].source + 1) + ' · ' + route.outlet;
+  title.textContent = socketId(scenario.controllers[route.owner].source) + ' · ' + route.outlet;
   const metrics = document.createElement('small');
   metrics.textContent = format(route.length) + ' lit · ' + format(route.spare) + ' spare';
   title.append(metrics);
@@ -179,24 +180,22 @@ function renderScenario() {
   const g8Posts = new Set(postNames.filter((post) => post.startsWith('G8')));
   const g5Posts = new Set(postNames.filter((post) => post.startsWith('G5')));
   const runs = scenario.controllers.map(({ extension }, i) => extension ? 'Set ' + (i + 1) + ' · ' + format(extension) : null).filter(Boolean);
+  const metric=frameCoverage(plan,scenario);
   document.getElementById('scenario-fit').textContent =
-    (scenario.originalAssumption ? 'Hypothetical · two continuous strands' : scenario.routes.length + ' branches') +
-    ' · ' + g8Posts.size + '/3 G8 posts · ' +
-    (scenario.curtain ? format(scenario.uncovered) + ' of G8 frame dark · One curtain on G5' :
-      g5Posts.size + '/2 G5 posts · ' + format(scenario.uncovered) + ' of frame left dark · G5 ' + g5Lighting(scenario)) +
-    (scenario.sets === 3 ? ' · ' + format(scenario.overlap) + ' of frame repeated · ' + scenario.oppositeFaces + ' posts lit on both faces' : '') +
-    (scenario.repeatPosts ? ' · ' + scenario.repeatPosts + ' repeat post passes' : '');
+    (scenario.originalAssumption ? 'Hypothetical · continuous strands' : scenario.routes.length + ' branches') +
+    ' · ' + format(metric.covered) + ' of frame lit · ' + format(metric.dark) + ' dark · ' + format(metric.multiple) + ' multiply lit' +
+    (scenario.curtain ? ' · Curtain on G5 (separate)' : '');
   document.getElementById('power-fit').textContent = runs.length
     ? 'Minimum additional mains reach along the floor: ' + runs.join(', ') + '.'
     : scenario.originalAssumption
       ? format(plan.originalStrand.length) + ' lit cable per strand · up to ' + format(plan.originalStrand.lead) +
-        ' from each plug to the first LED · no splitters.'
+        ' from each socket to the first LED · no splitters.'
       : 'Dots leads modeled at ' + format(plan.powerLead) + ' to the splitter and ' + format(scenario.branchLeadUsed ?? plan.branchLead) + ' per branch.';
   const curtainFit = document.getElementById('curtain-fit');
   curtainFit.hidden = !scenario.curtain;
   if (scenario.curtain) {
     const { required, shortage, side, source } = scenario.curtain;
-    curtainFit.textContent = 'C (Curtain) → P' + (source + 1) + ' · hangs from the fixed top frame. Feed at the ' + side +
+    curtainFit.textContent = 'C (Curtain) → ' + socketId(source) + ' · hangs from the fixed top frame. Feed at the ' + side +
       ' side. Lead path ' + format(required) + ' · ' + format(plan.curtain.lead) + ' supplied' +
       (shortage ? ' · ' + format(shortage) + ' extra reach shown in amber.' : '.');
   }
@@ -231,7 +230,7 @@ function anchorList(route) {
   return details;
 }
 
-function draw() {
+function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=false, showAnchors=false, dimensions=false, report=false}={}) {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if (!w || !h) return;
   const dpr = window.devicePixelRatio || 1;
@@ -248,8 +247,8 @@ function draw() {
   const lower = curtainZoom ? scenario.curtain.left - 300 : active ? Math.max(allStart-300, Math.min(...pointSet.map((p) => p.x))-400) : allStart-180;
   const upper = curtainZoom ? allEnd + 180 : active ? Math.min(allEnd+300, Math.max(...pointSet.map((p) => p.x))+400) : allEnd+180;
   const floor = plan.floorY*1000;
-  const top = 28;
-  const scale = Math.min((w-26)/(upper-lower), (h-top-14)/floor);
+  const top = dimensions ? 48 : 30;
+  const scale = Math.min((w-26)/(upper-lower), (h-top-(dimensions ? 50 : 38))/floor);
   const x = (v) => (w-(upper-lower)*scale)/2 + (v-lower)*scale;
   const y = (v) => top+v*scale;
   const path = (points, color, thickness, dash = [], cap = 'round') => {
@@ -267,17 +266,25 @@ function draw() {
     g.fillStyle=color;g.font='650 '+size+'px system-ui';g.textAlign='center';g.fillText(s,px,py);
   };
 
-  path([{x:lower,y:floor},{x:upper,y:floor}],'#555369',1);
+  path([{x:lower,y:floor},{x:upper,y:floor}],'#9b9ba9',1);
   for (const f of plan.windows) {
     const l=f.x*1000,r=l+f.width*1000,b=f.height*1000;
-    g.fillStyle='#1a2031';g.fillRect(x(l),y(0),x(r)-x(l),y(b)-y(0));
-    g.strokeStyle='#51536c';g.lineWidth=2;g.strokeRect(x(l),y(0),x(r)-x(l),y(b)-y(0));
-    const postLines = f.post ? [f.post] : f.skippedPosts || [];
+    g.fillStyle='#ffffff';g.fillRect(x(l),y(0),x(r)-x(l),y(b)-y(0));
+    g.strokeStyle='#8c8d9a';g.lineWidth=2;g.strokeRect(x(l),y(0),x(r)-x(l),y(b)-y(0));
+    const postLines = f.post != null ? [f.post] : f.optionalPosts || [];
     for (const post of postLines) {
       const halfPost = (f.postWidth ?? plan.postWidth)*500;
       const left = l+post*1000-halfPost;
-      g.fillStyle='#454960';
+      g.fillStyle='#ccd1dc';
       g.fillRect(x(left),y(0),Math.max(1,x(left+2*halfPost)-x(left)),y(b)-y(0));
+      if(dimensions) {
+        for(const rail of [0,b]) {
+          const inset=rail===0?7:-7;
+          g.beginPath(); g.setLineDash([3,2]);g.strokeStyle='#6d6475';g.lineWidth=1.5;
+          g.moveTo(x(left),y(rail));g.lineTo(x(left),y(rail)-inset);
+          g.lineTo(x(left+2*halfPost),y(rail)-inset);g.lineTo(x(left+2*halfPost),y(rail));g.stroke();g.setLineDash([]);
+        }
+      }
     }
     const opening = plan.opening;
     if (opening) {
@@ -287,24 +294,44 @@ function draw() {
       const top = opening.top*1000;
       const bottom = top + opening.height*1000;
       for (const rail of [top, bottom]) {
-        path([{x:openingLeft,y:rail},{x:openingRight,y:rail}],'#60647a',1.3);
+        path([{x:openingLeft,y:rail},{x:openingRight,y:rail}],'#858a99',1.3);
       }
       const inset = Math.min(3, (y(bottom)-y(top))/4);
-      g.strokeStyle='#60647a'; g.lineWidth=1;
+      g.strokeStyle='#858a99'; g.lineWidth=1;
       g.strokeRect(x(openingLeft)+inset,y(top)+inset,x(openingRight)-x(openingLeft)-2*inset,y(bottom)-y(top)-2*inset);
+    }
+    if (dimensions) {
+      const stops=[l,...postLines.flatMap(p=>[l+p*1000-(f.postWidth??plan.postWidth)*500,l+p*1000+(f.postWidth??plan.postWidth)*500]),r];
+      for(let i=1;i<stops.length;i++){
+        const a=stops[i-1], b=stops[i];
+        if(b-a>300)label(Math.round((b-a)/10)+' cm',x((a+b)/2),y(0)-6,'#10099f',10);
+      }
     }
     if (x((l+r)/2) > 30 && x((l+r)/2) < w-30) {
       const parts=f.name.split(' ');
-      label(parts[0],x((l+r)/2),10,'#f5f2ff',13);
-      if(parts[1])label(parts[1],x((l+r)/2),23,'#bfbad2',10);
+      label(parts[0],x((l+r)/2),10,'#262626',13);
+      if(parts[1])label(parts[1],x((l+r)/2),23,'#55545f',10);
     }
   }
-  for (const gap of scenario.missing) path([gap.from, gap.to], '#a6a1ba', 1.6, [5, 5], 'butt');
+  const metrics = scenario ? frameCoverage(plan,scenario) : null;
+  if(metrics) for(const gap of metrics.segments.filter(s=>!s.count)) path([gap.from,gap.to],'#a6a1ba',1.6,[4,4],'butt');
+  if(dimensions) for(let i=1;i<plan.windows.length;i++){
+    const a=plan.windows[i-1], b=plan.windows[i], l=(a.x+a.width)*1000, r=b.x*1000;
+    label(Math.round((r-l)/10)+' cm',x((l+r)/2),y(floor)+19,'#10099f',10);
+    const d=8/scale;
+    path([{x:l,y:floor},{x:l,y:floor+d},{x:r,y:floor+d},{x:r,y:floor}],'#6d6475',1.3,[3,2],'butt');
+  }
+  if(dimensions) {
+    const first=plan.windows[0], last=plan.windows.at(-1);
+    const a=plan.outlets[0].x*1000, b=first.x*1000, c=(last.x+last.width)*1000,d=plan.outlets.at(-1).x*1000;
+    label(Math.round(Math.abs(b-a)/10)+' cm',x((a+b)/2),y(floor)+16,'#10099f',9);
+    label(Math.round(Math.abs(d-c)/10)+' cm',x((c+d)/2),y(floor)+16,'#10099f',10);
+  }
   const corner = plan.cornerX*1000;
-  path([{x:corner,y:-10},{x:corner,y:floor+60}],'#555369',1,[3,5]);
-  if(x(corner)>33 && x(corner)<w-33) label('corner',x(corner),Math.min(h-4,y(floor)+18),'#bfbad2',10);
+  path([{x:corner,y:-10},{x:corner,y:floor+60}],'#9b9ba9',1,[3,5]);
+  if(x(corner)>33 && x(corner)<w-33) label('corner',x(corner),Math.min(h-4,y(floor)+18),'#55545f',10);
 
-  for (const route of active ? [active] : scenario.routes) {
+  for (const route of active ? [active] : scenario?.routes ?? []) {
     const color=colors[scenario.routes.indexOf(route)];
     const alphaStep=(i)=>activeStep===null || activeStep===i ? 1 : .25;
     g.globalAlpha=alphaStep(-1);
@@ -315,11 +342,16 @@ function draw() {
     route.steps.forEach((s,i)=>{
       const points=[s.from,...s.via,s.to];
       g.globalAlpha=alphaStep(i);
-      if (s.tucked) {
-        if (activeStep === i) path(points,'#a6a1ba',2,[],'butt');
+      if(s.tucked) {
+        const sign=s.from.y<floor/2?-1:1;
+        const d=7/scale*sign;
+        path([s.from,{x:s.from.x,y:s.from.y+d},{x:s.to.x,y:s.to.y+d},s.to],color,1.5,[3,2],'butt');
         return;
       }
-      path(points,color,activeStep===i ? 5 : 3,[],'butt');
+      if (s.via.length && !s.window) {
+        const d=8/scale;
+        path([s.from,{x:s.from.x,y:floor+d},{x:s.to.x,y:floor+d},s.to],color,activeStep===i?5:3,[],'butt');
+      } else path(points,color,activeStep===i ? 5 : 3,[],'butt');
       if (active) {
         points.slice(1).forEach((point, j) => arrow(points[j], point, color));
       }
@@ -333,17 +365,20 @@ function draw() {
       endpoint(end, 'End', color, close);
     }
   }
-  if (scenario.curtain && !active) {
+  if (scenario?.curtain && !active) {
     const curtain = scenario.curtain;
-    const color = '#92e2c0';
+    const color = '#16776b';
     path([{x:curtain.left,y:curtain.top},{x:curtain.right,y:curtain.top}], color, 2);
     for (const drop of curtain.drops) {
-      path([{x:drop.x,y:curtain.top},{x:drop.x,y:curtain.bottom}], '#638c82', 0.7);
+      path([{x:drop.x,y:curtain.top},{x:drop.x,y:curtain.bottom}], '#7fa59c', 0.7);
       for (const led of drop.leds) dot({x:drop.x,y:led}, Math.min(2, Math.max(.8, scale*13)), color);
     }
     const split = curtain.extensionSegment + 1;
     path([curtain.extensionEnd, ...curtain.leadPath.slice(split)], color, 2, [4,3]);
     if (curtain.shortage) path([...curtain.leadPath.slice(0, split), curtain.extensionEnd], '#ffc76a', 2.8, [3,2]);
+  }
+  if(report && metrics) for(const seg of metrics.segments.filter(s=>s.count>=2)) {
+    path([seg.from,seg.to],'#762346',2,[2,3],'butt');
   }
   plan.outlets.forEach((outlet, i) => {
     if (active && i !== selectedSource) return;
@@ -351,21 +386,21 @@ function draw() {
     const px = x(plug.x), py = y(plug.y);
     if (active) {
       const color = colors[scenario.routes.indexOf(active)];
-      g.fillStyle = '#10101a';
+      g.fillStyle = '#ffffff';
       g.fillRect(px - 5, py - 5, 10, 10);
       g.strokeStyle = color;
       g.lineWidth = 2;
       g.strokeRect(px - 5, py - 5, 10, 10);
-      label('P' + (i + 1), px, py + 32, color, 12);
+      label(socketId(i), px, py + 32, color, 12);
     } else {
-      dot(plug,6,'#eae7f4','#10101a');
-      label('P' + (i + 1), px, py + 32, '#ded9ed', 11);
+      dot(plug,6,'#10099f','#ffffff');
+      label(socketId(i), px, py + 32, '#262626', 11);
     }
   });
   if (showAnchors) {
     const routeAnchors = (active ? [active] : scenario.routes).flatMap((route) => route.anchors);
     for (const anchor of plan.cornerAnchors) {
-      g.strokeStyle = '#f4f3fa';
+      g.strokeStyle = '#55545f';
       g.lineWidth = 1.25;
       g.strokeRect(x(anchor.x)-4,y(anchor.y)-4,8,8);
     }
@@ -375,7 +410,7 @@ function draw() {
       g.beginPath();
       g.moveTo(x(anchor.x)-dx,y(anchor.y)-dy);
       g.lineTo(x(anchor.x)+dx,y(anchor.y)+dy);
-      g.strokeStyle = '#f4f3fa';
+      g.strokeStyle = '#55545f';
       g.lineWidth = 1.25;
       g.stroke();
     }
@@ -393,15 +428,15 @@ function draw() {
     g.closePath();
     g.fillStyle = color;
     g.fill();
-    g.strokeStyle = '#10101a';
+    g.strokeStyle = '#ffffff';
     g.lineWidth = 1;
     g.stroke();
   }
   function endpoint(point, name, color, below) {
     const px = Math.min(w - 23, Math.max(23, x(point.x)));
     const py = y(point.y) + (below ? 17 : -17);
-    dot(point, 5, name === 'Start' ? color : '#10101a', name === 'Start' ? '#10101a' : color);
-    g.fillStyle = '#10101a';
+    dot(point, 5, name === 'Start' ? color : '#ffffff', name === 'Start' ? '#ffffff' : color);
+    g.fillStyle = '#ffffff';
     g.fillRect(px - 21, py - 10, 42, 16);
     label(name, px, py + 2, color, 11);
   }
@@ -414,6 +449,8 @@ function g5Lighting(scenario) {
   return 'has both posts dark';
 }
 
+function draw() { drawMap(canvas,scenario,{active,activeStep,curtainZoom,showAnchors}); }
+if(canvas) {
 const scenarioSelect = document.getElementById('scenario-select');
 const option = (value, label) => {
   const item = document.createElement('option');
@@ -448,42 +485,18 @@ function openLinkedScenario() {
 }
 window.addEventListener('hashchange', openLinkedScenario);
 openLinkedScenario();
-renderColdRuns();
+
 new ResizeObserver(draw).observe(canvas);
 
+}
 function renderColdRuns() {
   if (!document.getElementById('cold-gap-chart')) return;
   const setups = [['Original assumption', plan.assumption], ...plan.scenarios.map((casePlan) => [casePlan.sets + ' × 400', casePlan]),
     ['G5 Curtain', plan.hybrid]];
-  const runs = setups.filter(([, scenario]) => scenario.benchmark.coldStart);
+  const runs = setups.filter(([, scenario]) => scenario.benchmark);
   const engines = new Set(runs.map(([, {benchmark}]) =>
     [benchmark.solver, benchmark.version].filter(Boolean).join(' ')));
-  document.getElementById('cold-gap-source').textContent = [...engines].join(' · ');
-  const allocation = document.getElementById('light-allocation');
-  const leads = document.getElementById('lead-accounting');
-  if (allocation) {
-    allocation.replaceChildren();
-    const plans = [['Original assumption', plan.assumption],
-      ...plan.scenarios.map((item) => [item.sets + ' Dots sets', item]),
-      ['Dots + Curtain', plan.hybrid]];
-    for (const [name, item] of plans) {
-      const row = document.createElement('tr');
-      const values = [name, item.unlit, item.overlit, item.coverage];
-      values.forEach((value, index) => {
-        const cell = document.createElement(index ? 'td' : 'th');
-        if (!index) cell.scope = 'row';
-        cell.textContent = index ? Number(value ?? 0).toFixed(2) : value;
-        row.append(cell);
-      });
-      allocation.append(row);
-    }
-    if (leads) {
-      const accounting = [['Original assumption', plan.assumption],
-        ...plan.scenarios.map((item) => [item.sets + ' Dots sets', item]), ['Dots + Curtain', plan.hybrid]];
-      const totals = accounting.map(([name, item]) => `${name}: ${item.totalLightLength.toFixed(2)} m LEDs + ${item.leadLength.toFixed(2)} m leads = ${item.totalCableLength.toFixed(2)} m total`).join('; ');
-      leads.textContent = `Leads can be bundled; LED metres are allocated separately as unlit, repeated (overlit), or uniquely covered. ${totals}. Curtain lit length uses 20 drops × 19 LED intervals × 8 cm.`;
-    }
-  }
+  document.getElementById('cold-gap-source').textContent = [...engines].join(' · ') + (runs.some(([,s])=>!s.benchmark.coldStart) ? ' · HiGHS runs were supplied with prior feasible routes where available.' : '');
   const host = document.getElementById('cold-gap-chart');
   const table = document.getElementById('cold-gap-runs');
   host.replaceChildren();
@@ -530,7 +543,7 @@ function renderColdRuns() {
     legendItem.textContent = name;
     legend.append(legendItem);
     const row = document.createElement('tr');
-    for (const cell of [name, benchmark.seconds.toFixed(2)+' s', Number(benchmark.finalGap.toFixed(2))+'%']) {
+    for (const cell of [name, benchmark.seconds.toFixed(2)+' s', Number(benchmark.finalGap.toFixed(2))+'% ('+benchmark.status+')']) {
       const td = document.createElement('td');
       td.textContent = cell;
       row.append(td);

@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "solve": "node solve.mjs",
-    "check": "node solve.mjs --validate-only"
+    "check": "node solve.mjs --validate-only",
+    "test": "node test-coverage.mjs"
   },
   "dependencies": {
     "yaml": "^2.8.1"

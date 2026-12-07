@@ -1,0 +1,212 @@
+---
+title: "Optimising Christmas lights"
+subtitle: "A little operations research for a recurring Christmas tradition"
+author:
+  - name: Helga Ingimundardóttir
+    orcid: 0000-0002-2780-3546
+    affiliation: University of Iceland
+date: 2026-12-07
+date-format: "D MMMM YYYY"
+categories: [Operations research, Christmas]
+lang: en
+language:
+  other-links-title: Krækjur
+format:
+  haskoli-islands-html:
+    toc-title: Contents
+    css: [styles/article.css, styles/report.css]
+    include-after-body: styles/article-meta.html
+    other-links:
+      - text: Installation guide
+        icon: list-check
+        href: installation-guide.html
+      - text: Source code and configuration
+        icon: github
+        href: https://github.com/tungufoss/twinkly
+    include-in-header:
+      - text: |
+          <link rel="icon" type="image/svg+xml" href="img/hi/favicon.svg">
+          <script defer src="plan.js"></script>
+          <script defer src="coverage.js"></script>
+          <script defer src="guide.js"></script>
+          <script defer src="report.js"></script>
+---
+
+::: {.pub-note}
+**Abstract.** I use an optimisation model to compare light routes around four living-room windows, accounting for strand lengths, sockets and symmetry. With three Twinkly Dots sets, spanning <span id="abstract-led">the available</span> metres of LEDs, the coverage is <span id="abstract-coverage">calculated below</span> metres of window frame.
+:::
+
+# Motivation and setup
+
+Christmas is upon us, and every year when I take out my Christmas lights, I find myself trying to remember exactly how I arranged them the year before.
+
+In 2024, I decided to replace my traditional, inexpensive Costco Christmas lights. Several bulbs had given up, leaving quite a few bald spots, and I wanted something more reliable. I decided to splurge on a Twinkly setup.
+
+A 400-LED Dots set was more cost-effective than two 200-LED sets and meant I would not need a multi-socket extension lead (*fjöltengi*). Assuming that each set consisted of one continuous strand, I sketched the windows and possible routes on my reMarkable and worked out that I could get away with two Dots 400 sets.
+
+Upon opening the boxes, I discovered that I had not had all the information up front. Rather than one continuous strand of 400 LEDs, each controller feeds two separate strands of 200 LEDs. This changes a seemingly straightforward routing problem rather substantially: the two shorter strands must both reach their common controller.
+
+<figure class="report-figure hardware-comparison" id="hardware-comparison">
+<div><strong>What I drew</strong><svg viewBox="0 0 340 95" role="img" aria-label="A single continuous strand"><rect x="14" y="34" width="12" height="14" rx="2" fill="#10099f"/><path d="M26 41H72" stroke="#888" stroke-dasharray="4 3" fill="none"/><path d="M72 41H326" stroke="#10099f" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 8"/><text id="original-hardware-label" x="170" y="78" text-anchor="middle"></text></svg></div>
+<div><strong>What came in the box</strong><svg viewBox="0 0 340 95" role="img" aria-label="A shared splitter feeding two shorter strands"><rect x="14" y="39" width="12" height="14" rx="2" fill="#10099f"/><path d="M26 46H89L122 24H154M89 46L122 70H154" stroke="#888" stroke-dasharray="4 3" fill="none"/><circle cx="89" cy="46" r="4" fill="#10099f"/><path d="M154 24H264M154 70H264" stroke="#10099f" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 8"/><text id="actual-hardware-label" x="270" y="27"></text><text id="actual-hardware-label-2" x="270" y="73"></text><text x="89" y="91" text-anchor="middle">Splitter</text></svg></div>
+<figcaption>My original assumption versus the actual hardware. Dashed segments are clear (unlit) leads; dots mark LED cable.</figcaption>
+</figure>
+
+# The room and its constraints
+
+I start with the exterior elevation to identify the windows: G8 left, G8 middle and G8 right along one wall, and the wider G5 around the corner. The technical drawings are slightly outdated; in particular, some of the opening sashes have been mirrored since the drawings were made.
+
+<figure class="exterior-grid">
+<div><img src="assets/exterior-front.jpg" alt="Exterior elevation with three G8 windows"><small>Front elevation</small></div>
+<div><img src="assets/exterior-corner.jpg" alt="Exterior elevation with G5 window"><small>Adjacent elevation</small></div>
+</figure>
+
+The exterior drawing shows projected distances. For routing the lights, I measure the actual path along the inside of the frames and around the recessed wall sections. Similarly, a mullion projects only <span id="post-projection"></span> cm, but tracing the cable around its sides requires <span id="post-wrap"></span> cm. The unfolded drawing below shows those routing distances rather than a simple projected elevation. The small detours indicate where the cable wraps around a post or crosses a recessed section (schematic, not drawn to scale in the depth direction).
+
+<figure class="report-figure">
+<canvas id="room-map" role="img" aria-label="Inside view of all four windows, with measured routing dimensions, mullions, opening sashes and sockets"></canvas>
+<figcaption>Viewed from inside, with G5 unfolded to the right. Dimensions follow the measured route, rather than the exterior projection. S₁, S₂ and S₃ indicate the electrical sockets. The larger middle opening sash is shown between the narrower upper and lower panels.</figcaption>
+</figure>
+
+I keep the following practical and visual constraints in mind:
+
+- Keep LEDs clear of the moving sashes, favouring fixed frames and fixed-pane sides of the mullions.
+- If the G5 mullions are lit, light both; the outer-frame coverage should be symmetric wherever mullions are lit.
+- G8 left and G8 right should have the same mullion lighting pattern. G8 middle can differ without disturbing the symmetry of the wall as a whole.
+- Use the existing electrical sockets S₁, S₂ and S₃, with no multi-socket extension.
+- Respect cable lengths and the reach of both branches from a shared controller.
+
+# Which additional lights should I compare?
+
+I compare two ways to expand my installation: another Dots 400 set, or a Curtain 400 on the largest window.
+
+<figure class="hardware-comparison product-comparison">
+<div><a href="https://twinkly.com/en-eu/products/dots"><img src="assets/dots-400.webp" alt="Twinkly Dots 400 packaging"></a><strong>Twinkly Dots 400</strong><p>Two additional strands. <a href="https://twinkly.com/en-eu/products/dots">Product details at Twinkly</a>.</p></div>
+<div><a href="https://twinkly.com/en-eu/products/curtain"><img src="assets/curtain-400.webp" alt="Twinkly Curtain 400 packaging"></a><strong>Twinkly Curtain 400</strong><p>A different lighting effect for G5. <a href="https://twinkly.com/en-eu/products/curtain">Product details at Twinkly</a>.</p></div>
+</figure>
+
+# Solving the Christmas light problem
+
+My usual approach is a heuristic: a practical rule of thumb for finding a good route. To compare alternatives systematically, I translate the problem into a mixed-integer optimisation model. I enumerate candidate paths through a graph of rails, jambs, mullion faces and floor crossings. Each path fits the available LED length; each controller is assigned to one existing socket.
+
+Let $i$ index light sets and $j\in J_i$ index the candidate routes available to set $i$. The first decision variable is
+
+$$
+x_{ij} =
+\begin{cases}
+1, & \text{if route } j \text{ is selected for set } i,\\
+0, & \text{otherwise.}
+\end{cases}
+$$
+
+Each actual Dots set has two branches, so we choose two routes per controller:
+
+$$
+\sum_{j\in J_i}x_{ij}=2 \qquad \forall i.
+$$
+
+Under my original assumption, the right-hand side is 1 and each route is allowed twice the branch length.
+
+## Sharing a controller
+
+Let $s_i$ be the controller's position along the unfolded floor, $p_i$ the position of its socket, $L_P$ the power-lead length, and $L_B$ the branch-lead length. Route $j$ starts at horizontal coordinate $a_j$ and height $h_j$ above the floor. The controller and unlit cable must be able to reach that start:
+
+$$
+|s_i-p_i|\leq L_P,
+\qquad
+|s_i-a_j|+h_j\leq L_B\quad\text{if }x_{ij}=1.
+$$
+
+The conditional inequality is implemented using auxiliary binary variables and big-$M$ constraints; the leads are not LED-bearing and never contribute to coverage.
+
+## Measuring the frame
+
+Let $E$ be the set of distinct lightable frame segments (including both faces of all mullions), with lengths $\ell_e$. For each candidate route let $a_{ije}$ be the number of illuminated traversals of segment $e$. Tucked crossings, floor runs and clear leads are excluded. The total number of passes is
+
+$$
+n_e=\sum_i\sum_{j\in J_i}a_{ije}x_{ij}.
+$$
+
+Introduce the coverage decision variable
+
+$$
+y_e=
+\begin{cases}
+1,&\text{if }n_e\geq 1,\\
+0,&\text{otherwise.}
+\end{cases}
+$$
+
+Similarly, $z_e=1$ if $n_e\geq2$, and 0 otherwise. These indicators can be linked to the selected routes by linear inequalities using a valid upper bound on the number of passes. The implementation uses a coverage indicator for each segment; $z_e$ is evaluated directly from the selected routes when reporting the results.
+
+The theoretical maximum, dark frame, lit-once frame, and multiply lit frame lengths are therefore:
+
+$$
+\begin{aligned}
+T &= \sum_{e\in E}\ell_e, \\
+D &= \sum_{e\in E}\ell_e(1-y_e),\\
+U &= \sum_{e\in E}\ell_e(y_e-z_e),\\
+M &= \sum_{e\in E}\ell_e z_e.
+\end{aligned}
+$$
+
+Total coverage is $C=U+M=T-D$. A segment lit by three strands contributes its length **once** to $M$, not twice. Excess LED cable on the frame is instead $R=\sum_e\ell_e(n_e-y_e)$. This is useful for optimisation, but is not the same quantity as multiply lit frame length.
+
+The maximum across the four windows, including all mullion faces, is **<span id="theoretical-max"></span>**. Curtain drops light an area rather than the frame, so they are reported separately.
+
+## Symmetry and objective
+
+For matching mullion faces $e,e'$ on G8 left and right, and matching faces of the two G5 mullions, enforce $y_e=y_{e'}$. G8 middle is independent. Where mullions are illuminated, reflected sections of the outer frame must have equal coverage.
+
+The main objective is to maximise distinct frame coverage while penalising redundant LED passes:
+
+$$
+\max\quad C-\epsilon R,
+\qquad \epsilon=\frac{1}{1+L_{\rm available}},
+$$
+
+where lengths in the optimisation model are integer millimetres and $L_{\rm available}$ is the total LED length in millimetres. The small penalty breaks coverage ties in favour of fewer redundant passes. Candidate-route construction also favours paths using more of the strand when their frame coverage is equivalent. The original continuous-strand case is solved by exact path enumeration.
+
+The solver model is written for Gurobi. The reported runs were calculated with the open-source HiGHS alternative where Gurobi was unavailable. A nonzero optimality gap indicates a feasible route for which optimality was not proven within the allotted time.
+
+# Different scenarios
+
+The four alternatives are shown together, using the same measured geometry, selected routes and coverage calculation as the results table. Each coloured line represents a strand; dashed coloured lines are clear or tucked cable. Dashed grey segments show frame left dark, and dark magenta dashed segments mark multiply lit frame sections.
+
+<div id="scenario-figures"></div>
+
+# Results at a glance
+
+The frame lengths below are calculated from the union of the actual LED-bearing routes. Clear leads, floor crossings and tucked cable cannot inflate frame coverage. The three columns for no light, one pass and two or more passes partition the theoretical maximum; coverage is the sum of the last two categories.
+
+<div class="report-table">
+<table>
+<thead><tr><th>Scenario</th><th>No light (m)</th><th>One pass (m)</th><th>2+ passes (m)</th><th>Coverage (m)</th></tr></thead>
+<tbody id="light-allocation"></tbody>
+</table>
+</div>
+
+<div class="report-table">
+<table>
+<thead><tr><th>Scenario</th><th>LEDs available (m)</th><th>Redundant LED (m)</th><th>Off-frame LED (m)</th><th>Spare LED (m)</th><th>Curtain drops (m)</th></tr></thead>
+<tbody id="led-allocation"></tbody>
+</table>
+</div>
+
+The LED cable budget is distinct from the frame length: coverage plus redundant LED cable, off-frame LED cable, spare LED cable and curtain LED drops add up to the available LED length. Clear power and splitter leads can be bundled, and are not included in either table.
+
+## Solver performance
+
+The original assumption and individual split-strand models differ in the number of candidate decisions and in the requirement for the strands to share a controller. The comparison below comes directly from the solver results. Solver time and gap refer to the actual runs, rather than a theoretical complexity estimate.
+
+<div class="report-table"><table><thead><tr><th>Scenario</th><th>Candidate model columns</th><th>Constraints</th><th>Solver time</th><th>Final gap / status</th></tr></thead><tbody id="solve-results"></tbody></table></div>
+
+# What I ended up hanging
+
+I preferred the Curtain for G5, so I went to my local hardware shop during the Christmas sale. The Curtain was sold out, and I came home with the runner-up: another Dots 400 set. Regardless, I’m happy with how the layout turned out, and this little research project can be reused year after year, with a handy little [installation guide](installation-guide.html) to help me remember.
+
+By the way, if you’re interested in doing this for yourself, the code is open source and freely available on my [GitHub repository](https://github.com/tungufoss/twinkly). You can edit the data configuration to suit your own windows. Depending on the size of your problem, you might get away with the free Gurobi licence, or you could contribute a pull request with a SCIP implementation.
+
+Merry Christmas!
+
+Helga

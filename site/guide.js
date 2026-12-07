@@ -240,7 +240,7 @@ const scenarioKey = item => item.id ?? String(item.sets);
 const guideScenarios= [...plan.scenarios,...(plan.purchaseOptimization?.best?.route?[plan.purchaseOptimization.best.route]:[])];
 const scenarioName = item => item.id==='purchase-optimal'?'Minimum-cost configuration':item.id==='mixed'?'2 Dots 400 + 1 Dots 200':dotsInstallationLabel(item.sets);
 
-function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=false, showAnchors=false, dimensions=false, report=false}={}) {
+function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=false, showAnchors=false, dimensions=false, report=false, preferences=false, symmetryExample=null}={}) {
   const w = canvas.clientWidth;
   if (!w) return;
   const dpr = window.devicePixelRatio || 1;
@@ -302,7 +302,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
       if(dimensions) {
         for(const rail of [0,b]) {
           const inset=rail===0?7:-7;
-          g.beginPath(); g.setLineDash([3,2]);g.strokeStyle='#6d6475';g.lineWidth=1.5;
+          g.beginPath(); g.setLineDash([3,2]);g.strokeStyle=preferences?'#b42318':'#6d6475';g.lineWidth=1.5;
           g.moveTo(x(left),y(rail));g.lineTo(x(left),y(rail)-inset);
           g.lineTo(x(left+2*halfPost),y(rail)-inset);g.lineTo(x(left+2*halfPost),y(rail));g.stroke();g.setLineDash([]);
           if(rail===0 && w>=460)label(Math.round(2*halfPost/10)+' cm',x(left+halfPost),y(rail)+13,'#10099f',8);
@@ -329,15 +329,20 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
             const d=5/scale*sign;
             path([{x:edge,y:rail-railHalf},{x:edge+d,y:rail-railHalf},
               {x:edge+d,y:rail+railHalf},{x:edge,y:rail+railHalf}],
-              '#6d6475',1.3,[3,2],'butt');
+              preferences?'#b42318':'#6d6475',1.3,[3,2],'butt');
+            if(w>=460) {
+              g.save();g.translate(x(edge)-sign*10,y(rail));g.rotate(-Math.PI/2);
+              label(Math.round(2*railHalf/10)+' cm',0,0,'#10099f',8);g.restore();
+            }
           }
-          if(w>=460)label(Math.round(2*railHalf/10)+' cm',x((openingLeft+openingRight)/2),y(rail)+(rail===top?-7:14),'#10099f',8);
         }
       }
-      const inset = Math.min(3, (y(bottom)-y(top))/4);
+      const inset = Math.min(preferences ? 6 : 3, (y(bottom)-y(top))/4);
       const sashRailHalf=(f.postWidth??plan.postWidth)*500;
-      g.strokeStyle='#858a99'; g.lineWidth=1;
+      g.strokeStyle=preferences?'#b42318':'#858a99'; g.lineWidth=preferences?1.6:1;
+      if(preferences)g.setLineDash([3,2]);
       g.strokeRect(x(openingLeft)+inset,y(top+sashRailHalf)+inset,x(openingRight)-x(openingLeft)-2*inset,Math.max(1,y(bottom-sashRailHalf)-y(top+sashRailHalf)-2*inset));
+      g.setLineDash([]);
     }
     if (dimensions) {
       const stops=[l,...postLines.flatMap(p=>[l+p*1000-(f.postWidth??plan.postWidth)*500,l+p*1000+(f.postWidth??plan.postWidth)*500]),r];
@@ -352,13 +357,37 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
       if(parts[1])label(parts[1],x((l+r)/2),y(0)-(dimensions?19:5),'#55545f',10);
     }
   }
+  // Use the same lightable segments as the coverage calculation. These
+  // explanatory overlays are not candidate LED routes or solver results.
+  if(preferences || symmetryExample) {
+    const g5=plan.pairedPostWindow;
+    const group=plan.postSymmetryGroups[0];
+    for(const seg of plan.frameSegments) {
+      const opposite=seg.label.includes('(opposite face)');
+      if(preferences) {
+        if(seg.kind==='frame')path([seg.from,seg.to],'#167746',2.5,[],'butt');
+        else path([seg.from,seg.to],opposite?'#84a68b':'#39965e',1.8,opposite?[1,3]:[4,2],'butt');
+      } else {
+        const valid=symmetryExample==='valid';
+        if(seg.kind==='frame') {
+          const missing=!valid && seg.window===group[0] && seg.label==='Right jamb';
+          path([seg.from,seg.to],missing?'#b42318':'#167746',2.4,missing?[3,3]:[],'butt');
+        } else if(!opposite) {
+          const lit=valid?(group.includes(seg.window)||seg.window===g5):
+            (seg.window===group[0]||(seg.window===g5 && seg.label==='Left post'));
+          if(lit || !valid && (seg.window===group[1] || seg.window===g5))
+            path([seg.from,seg.to],lit?'#167746':'#b42318',2.4,lit?[]:[3,3],'butt');
+        }
+      }
+    }
+  }
   const metrics = scenario ? frameCoverage(plan,scenario) : null;
   if(metrics) for(const gap of metrics.segments.filter(s=>!s.count&&!(scenario?.curtain?.fullTop&&s.window===plan.curtain.window))) path([gap.from,gap.to],'#a6a1ba',1.6,[4,4],'butt');
   if(dimensions) for(let i=1;i<plan.windows.length;i++){
     const a=plan.windows[i-1], b=plan.windows[i], l=(a.x+a.width)*1000, r=b.x*1000;
     label(Math.round((r-l)/10)+' cm',x((l+r)/2),y(floor)+19,'#10099f',10);
     const d=8/scale;
-    path([{x:l,y:floor},{x:l,y:floor+d},{x:r,y:floor+d},{x:r,y:floor}],'#6d6475',1.3,[3,2],'butt');
+    path([{x:l,y:floor},{x:l,y:floor+d},{x:r,y:floor+d},{x:r,y:floor}],preferences?'#b42318':'#6d6475',1.3,[3,2],'butt');
   }
   if(dimensions) {
     const first=plan.windows[0], last=plan.windows.at(-1);
@@ -366,7 +395,12 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     label(Math.round(Math.abs(b-a)/10)+' cm',x((a+b)/2),y(floor)+16,'#10099f',9);
     label(Math.round(Math.abs(d-c)/10)+' cm',x((c+d)/2),y(floor)+16,'#10099f',10);
   }
-  const corner = plan.cornerX*1000;
+  // The divider is illustrative: place it two-thirds of the way across the
+  // gap towards G5, without moving any window or changing route distances.
+  const cornerWindow=plan.windows.findIndex(f=>f.x===plan.cornerX);
+  const previous=plan.windows[cornerWindow-1];
+  const gapStart=previous ? (previous.x+previous.width)*1000 : plan.cornerX*1000;
+  const corner=gapStart+2/3*(plan.cornerX*1000-gapStart);
   path([{x:corner,y:-8/scale},{x:corner,y:floor+6/scale}],'#6d6475',1.3,[3,4]);
   if(x(corner)>33 && x(corner)<w-33) {
     g.save();g.translate(x(corner)-8,y(floor/2));g.rotate(-Math.PI/2);

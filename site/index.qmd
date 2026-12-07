@@ -57,11 +57,11 @@ Upon opening the boxes, I discovered that I had not had all the information up f
 I start with the exterior elevation to identify the windows: G8 left, G8 middle and G8 right along one wall, and the wider G5 around the corner. The technical drawings are slightly outdated; in particular, some of the opening sashes have been mirrored since the drawings were made.
 
 <figure class="exterior-grid">
-<svg viewBox="0 0 548 133" role="img" aria-label="Front elevation with three G8 windows and adjacent elevation with G5, aligned at a common window height">
-<svg x="0" y="0" width="369" height="133" viewBox="17 15 369 133"><image href="assets/exterior-front.jpg" width="393" height="162"/></svg>
-<svg x="381" y="0" width="167" height="133" viewBox="12 14 164 131"><image href="assets/exterior-corner.jpg" width="192" height="157"/></svg>
+<svg viewBox="0 0 548 133" role="img" aria-label="Exterior view with G5 on the left and the three G8 windows on the right, aligned at a common window height">
+<svg x="0" y="0" width="167" height="133" viewBox="12 14 164 131"><image href="assets/exterior-corner.jpg" width="192" height="157"/></svg>
+<svg x="179" y="0" width="369" height="133" viewBox="17 15 369 133"><image href="assets/exterior-front.jpg" width="393" height="162"/></svg>
 </svg>
-<figcaption>Exterior view of the windows: front (G8) and adjacent (G5) elevations, from the technical drawings.</figcaption>
+<figcaption>Exterior view from the technical drawings: adjacent elevation (G5) on the left and front elevation (G8) on the right.</figcaption>
 </figure>
 
 The exterior drawing shows projected distances. For routing the lights, I measure the actual path along the inside of the frames and around the recessed wall sections. Similarly, a mullion projects only <span id="post-projection"></span> cm, but tracing the cable around its sides requires <span id="post-wrap"></span> cm. The unfolded drawing below shows those routing distances rather than a simple projected elevation. The small detours indicate where the cable wraps around a post or crosses a recessed section (schematic, not drawn to scale in the depth direction).
@@ -71,13 +71,7 @@ The exterior drawing shows projected distances. For routing the lights, I measur
 <figcaption>Viewed from inside, with G5 unfolded to the right. Dimensions follow the measured route, rather than the exterior projection. S₁, S₂ and S₃ indicate the electrical sockets. The larger middle opening sash is shown between the narrower upper and lower panels. Each post or sash-rail wrap marker represents <span id="post-wrap-caption"></span> cm of cable.</figcaption>
 </figure>
 
-I keep the following practical and visual constraints in mind:
-
-- Keep LEDs clear of the moving sashes, favouring fixed frames and fixed-pane sides of the mullions.
-- If the G5 mullions are lit, light both; the outer-frame coverage should be symmetric wherever mullions are lit.
-- G8 left and G8 right should have the same mullion lighting pattern. G8 middle can differ without disturbing the symmetry of the wall as a whole.
-- Use the existing double electrical sockets S₁, S₂ and S₃, with no multi-socket extension.
-- Respect cable lengths and the reach of both branches from a shared controller.
+I want the lights to sit on the fixed window frames, rather than on the moving sashes. Cable can pass between the windows or around the posts, but these are not places I want to illuminate. I also want to use the existing double sockets S₁, S₂ and S₃, without a multi-socket extension. This limits where I can place the controllers and how far their branches can reach.
 
 # Which additional lights should I compare?
 
@@ -159,9 +153,37 @@ Total coverage is $C=U+M=T-D$. A segment lit by three strands contributes its le
 
 The maximum across the four windows, including all mullion faces, is **<span id="theoretical-max"></span>**. Curtain drops light an area rather than the frame, so they are reported separately.
 
+Not every position is equally desirable. My first priority is the outer frame, followed by the mullion faces if there is enough cable to illuminate them symmetrically. I favour the fixed-pane sides of the mullions before their opposite faces. The opening sashes and the crossings between windows are not lighting targets.
+
+<figure class="report-figure">
+<canvas id="placement-map" role="img" aria-label="Measured window layout showing preferred outer frames in solid green, optional mullion faces in dashed green, and discouraged sash and floor crossings in dashed red"></canvas>
+<div class="placement-key"><span><i class="preferred"></i> 1. Outer frame</span><span><i class="optional"></i> 2. Mullion faces</span><span><i class="discouraged"></i> Avoid: sashes and crossings</span></div>
+<figcaption>Placement preferences on the measured interior layout. The lighter dotted green marks the opposite mullion faces. The red dashed areas are not lighting targets, although a cable may need to cross them.</figcaption>
+</figure>
+
 ## Symmetry and objective
 
-For matching mullion faces $e,e'$ on G8 left and right, and matching faces of the two G5 mullions, enforce $y_e=y_{e'}$. G8 middle is independent. Where mullions are illuminated, reflected sections of the outer frame must have equal coverage.
+I also want the lighting to look balanced when viewed from across the room. On G5, lighting just one of its two mullions would look lopsided. On the other wall, I can leave the centre post of a G8 window unlit or light one of its faces, but G8 left and G8 right must follow the same pattern. G8 middle can differ. For every corresponding pair of mullion faces $e,e'$ in these groups, I require
+
+$$
+y_e=y_{e'}.
+$$
+
+If a mullion is illuminated, I want the outer frame of that window to be symmetric as well. Let $p$ denote the designated mullion face and $e,e'$ a pair of reflected outer-frame segments in the same window. Then
+
+$$
+|y_e-y_{e'}|\leq 1-y_p.
+$$
+
+This inequality imposes equal coverage on reflected segments when $y_p=1$; when $y_p=0$, it permits an asymmetric outer frame. The absolute value is implemented as two linear inequalities. The model also permits lighting an opposite mullion face only when its designated first face is lit.
+
+<figure class="report-figure symmetry-examples">
+<strong>(a) Symmetric</strong>
+<canvas id="symmetry-valid-map" role="img" aria-label="Valid symmetry example: G8 left and right have matching lit mullions, G8 middle has none, and G5 has its paired mullions lit"></canvas>
+<strong>(b) Asymmetric</strong>
+<canvas id="symmetry-invalid-map" role="img" aria-label="Invalid symmetry example: one G8 end has a lit mullion and the other does not, one G5 mullion is lit without its partner, and the right jamb of G8 left is missing"></canvas>
+<figcaption>Green shows lit frame and mullion faces; dashed red in (b) shows the missing counterparts that violate symmetry. These examples illustrate the constraints, not complete strand routes. The middle G8 can have its own pattern.</figcaption>
+</figure>
 
 For the purchase decision, the two Dots 400 sets already owned are sunk costs. Let $q_{200},q_{400} \in\mathbb Z_{\geq 0}$ be the numbers of additional Dots sets and let $q_C\in\{0,1\}$ indicate a Curtain 400. Denote their prices by $p_{200},p_{400},p_C$. The objective is to **minimise additional purchase cost**:
 

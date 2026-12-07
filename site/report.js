@@ -38,6 +38,16 @@ setText('actual-hardware-length-2',plan.branchLength+' m');
 const room=document.getElementById('room-map');
 const drawRoom=()=>drawMap(room,null,{dimensions:true,report:true});
 new ResizeObserver(drawRoom).observe(room);drawRoom();
+for(const [id,options] of [
+  ['placement-map',{dimensions:true,preferences:true}],
+  ['symmetry-valid-map',{symmetryExample:'valid'}],
+  ['symmetry-invalid-map',{symmetryExample:'invalid'}]
+]){
+  const canvas=document.getElementById(id);
+  if(!canvas)continue;
+  const draw=()=>drawMap(canvas,null,{report:true,...options});
+  new ResizeObserver(draw).observe(canvas);draw();
+}
 function row(id, cells){
   const tr=document.createElement('tr');
   cells.forEach((value,i)=>{const cell=document.createElement(i?'td':'th');if(!i)cell.scope='row';cell.textContent=value;tr.append(cell);});

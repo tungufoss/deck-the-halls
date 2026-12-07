@@ -47,9 +47,9 @@ A 400-LED Dots set was more cost-effective than two 200-LED sets and meant I wou
 Upon opening the boxes, I discovered that I had not had all the information up front. Rather than one continuous strand of 400 LEDs, each controller feeds two separate strands of 200 LEDs. This changes a seemingly straightforward routing problem rather substantially: the two shorter strands must both reach their common controller.
 
 <figure class="report-figure hardware-comparison" id="hardware-comparison">
-<div><strong>What I drew</strong><svg viewBox="0 0 340 95" role="img" aria-label="A single continuous strand"><rect x="14" y="34" width="12" height="14" rx="2" fill="#10099f"/><path d="M26 41H72" stroke="#888" stroke-dasharray="4 3" fill="none"/><path d="M72 41H326" stroke="#10099f" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 8"/><text id="original-hardware-label" x="170" y="78" text-anchor="middle"></text></svg></div>
-<div><strong>What came in the box</strong><svg viewBox="0 0 340 95" role="img" aria-label="A shared splitter feeding two shorter strands"><rect x="14" y="39" width="12" height="14" rx="2" fill="#10099f"/><path d="M26 46H89L122 24H154M89 46L122 70H154" stroke="#888" stroke-dasharray="4 3" fill="none"/><circle cx="89" cy="46" r="4" fill="#10099f"/><path d="M154 24H264M154 70H264" stroke="#10099f" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 8"/><text id="actual-hardware-label" x="270" y="27"></text><text id="actual-hardware-label-2" x="270" y="73"></text><text x="89" y="91" text-anchor="middle">Splitter</text></svg></div>
-<figcaption>My original assumption versus the actual hardware. Dashed segments are clear (unlit) leads; dots mark LED cable.</figcaption>
+<div><strong>What I drew</strong><svg viewBox="0 0 340 115" role="img" aria-label="One continuous 400-LED strand, 20 metres"><rect x="14" y="41" width="12" height="14" rx="2" fill="#10099f"/><path d="M26 48H50" stroke="#888" stroke-dasharray="4 3" fill="none"/><path d="M50 48H264" stroke="#10099f" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 8"/><text id="original-hardware-label" x="275" y="45"></text><text id="original-hardware-length" x="275" y="61"></text></svg></div>
+<div><strong>What came in the box</strong><svg viewBox="0 0 340 115" role="img" aria-label="A shared splitter feeding two 200-LED strands, 10 metres each"><rect x="14" y="43" width="12" height="14" rx="2" fill="#10099f"/><path d="M26 50H89L122 24H154M89 50L122 77H154" stroke="#888" stroke-dasharray="4 3" fill="none"/><circle cx="89" cy="50" r="4" fill="#10099f"/><path d="M154 24H264M154 77H264" stroke="#10099f" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 8"/><text id="actual-hardware-label" x="275" y="21"></text><text id="actual-hardware-length" x="275" y="37"></text><text id="actual-hardware-label-2" x="275" y="74"></text><text id="actual-hardware-length-2" x="275" y="90"></text><text x="89" y="105" text-anchor="middle">Splitter</text></svg></div>
+<figcaption>My original assumption versus the actual hardware, per Dots set. Each box contains two 10 m LED strands, not one 20 m strand; my two boxes contained 40 m of LEDs in total. Dashed segments are clear (unlit) leads; dots mark LED cable.</figcaption>
 </figure>
 
 # The room and its constraints
@@ -57,15 +57,18 @@ Upon opening the boxes, I discovered that I had not had all the information up f
 I start with the exterior elevation to identify the windows: G8 left, G8 middle and G8 right along one wall, and the wider G5 around the corner. The technical drawings are slightly outdated; in particular, some of the opening sashes have been mirrored since the drawings were made.
 
 <figure class="exterior-grid">
-<div><img src="assets/exterior-front.jpg" alt="Exterior elevation with three G8 windows"><small>Front elevation</small></div>
-<div><img src="assets/exterior-corner.jpg" alt="Exterior elevation with G5 window"><small>Adjacent elevation</small></div>
+<svg viewBox="0 0 548 133" role="img" aria-label="Front elevation with three G8 windows and adjacent elevation with G5, aligned at a common window height">
+<svg x="0" y="0" width="369" height="133" viewBox="17 15 369 133"><image href="assets/exterior-front.jpg" width="393" height="162"/></svg>
+<svg x="381" y="0" width="167" height="133" viewBox="12 14 164 131"><image href="assets/exterior-corner.jpg" width="192" height="157"/></svg>
+</svg>
+<figcaption>Exterior view of the windows: front (G8) and adjacent (G5) elevations, from the technical drawings.</figcaption>
 </figure>
 
 The exterior drawing shows projected distances. For routing the lights, I measure the actual path along the inside of the frames and around the recessed wall sections. Similarly, a mullion projects only <span id="post-projection"></span> cm, but tracing the cable around its sides requires <span id="post-wrap"></span> cm. The unfolded drawing below shows those routing distances rather than a simple projected elevation. The small detours indicate where the cable wraps around a post or crosses a recessed section (schematic, not drawn to scale in the depth direction).
 
 <figure class="report-figure">
 <canvas id="room-map" role="img" aria-label="Inside view of all four windows, with measured routing dimensions, mullions, opening sashes and sockets"></canvas>
-<figcaption>Viewed from inside, with G5 unfolded to the right. Dimensions follow the measured route, rather than the exterior projection. S₁, S₂ and S₃ indicate the electrical sockets. The larger middle opening sash is shown between the narrower upper and lower panels.</figcaption>
+<figcaption>Viewed from inside, with G5 unfolded to the right. Dimensions follow the measured route, rather than the exterior projection. S₁, S₂ and S₃ indicate the electrical sockets. The larger middle opening sash is shown between the narrower upper and lower panels. Each post or sash-rail wrap marker represents <span id="post-wrap-caption"></span> cm of cable.</figcaption>
 </figure>
 
 I keep the following practical and visual constraints in mind:
@@ -73,17 +76,19 @@ I keep the following practical and visual constraints in mind:
 - Keep LEDs clear of the moving sashes, favouring fixed frames and fixed-pane sides of the mullions.
 - If the G5 mullions are lit, light both; the outer-frame coverage should be symmetric wherever mullions are lit.
 - G8 left and G8 right should have the same mullion lighting pattern. G8 middle can differ without disturbing the symmetry of the wall as a whole.
-- Use the existing electrical sockets S₁, S₂ and S₃, with no multi-socket extension.
+- Use the existing double electrical sockets S₁, S₂ and S₃, with no multi-socket extension.
 - Respect cable lengths and the reach of both branches from a shared controller.
 
 # Which additional lights should I compare?
 
-I compare two ways to expand my installation: another Dots 400 set, or a Curtain 400 on the largest window.
+I compare three ways to expand my installation: another Dots 400 set, a smaller Dots 200 set with one 10 m strand, or a Curtain 400 on the largest window. I assume that the Dots 200 has the same lead reach as a branch of the Dots 400.
 
 <div class="product-comparison" role="region" aria-label="Compare Twinkly products" tabindex="0">
-<div><a href="https://twinkly.com/en-eu/products/dots"><img src="assets/dots-400.webp" alt="Twinkly Dots 400 packaging"></a><strong>Twinkly Dots 400</strong><p>Two additional strands. <a href="https://twinkly.com/en-eu/products/dots">Product details at Twinkly</a>.</p></div>
-<div><a href="https://twinkly.com/en-eu/products/curtain"><img src="assets/curtain-400.webp" alt="Twinkly Curtain 400 packaging"></a><strong>Twinkly Curtain 400</strong><p>A different lighting effect for G5. <a href="https://twinkly.com/en-eu/products/curtain">Product details at Twinkly</a>.</p></div>
+<div><a href="https://twinkly.com/en-eu/products/dots"><img src="assets/dots-400.webp" alt="Twinkly Dots 400 packaging"></a><strong>Twinkly Dots</strong><p>400 LEDs · <a id="byko-dots400">BYKO</a><br>200 LEDs · <a id="byko-dots200">BYKO</a><br><a href="https://twinkly.com/en-eu/products/dots">Product details at Twinkly</a>.</p></div>
+<div><a href="https://twinkly.com/en-eu/products/curtain"><img src="assets/curtain-400.webp" alt="Twinkly Curtain 400 packaging"></a><strong>Twinkly Curtain 400</strong><p>A different lighting effect for G5. <a id="byko-curtain400">BYKO</a> · <a href="https://twinkly.com/en-eu/products/curtain">Product details at Twinkly</a>.</p></div>
 </div>
+
+The listed BYKO prices differ by only <span id="price-difference"></span> for the extra 10 m of Dots.
 
 # Solving the Christmas light problem
 
@@ -99,13 +104,13 @@ x_{ij} =
 \end{cases}
 $$
 
-Each actual Dots set has two branches, so we choose two routes per controller:
+A Dots 400 set has two branches, whereas a Dots 200 has one. Let $b_i$ denote the number of branches of set $i$, so we choose $b_i$ routes per controller:
 
 $$
-\sum_{j\in J_i}x_{ij}=2 \qquad \forall i.
+\sum_{j\in J_i}x_{ij}=b_i \qquad \forall i.
 $$
 
-Under my original assumption, the right-hand side is 1 and each route is allowed twice the branch length.
+Under my original assumption, $b_i=1$ and each route is allowed twice the usual branch length.
 
 ## Sharing a controller
 
@@ -171,7 +176,7 @@ The solver model is written for Gurobi. The reported runs were calculated with t
 
 # Different scenarios
 
-The four alternatives are shown together, using the same measured geometry, selected routes and coverage calculation as the results table. Each coloured line represents a strand; dashed coloured lines are clear or tucked cable. Dashed grey segments show frame left dark, and dark magenta dashed segments mark multiply lit frame sections.
+The alternatives are shown together, using the same measured geometry, selected routes and coverage calculation as the results table. Each coloured line represents a strand; dashed coloured lines are clear or tucked cable. Dashed grey segments show frame left dark, and dark magenta dashed segments mark multiply lit frame sections.
 
 <div id="scenario-figures"></div>
 
@@ -194,6 +199,8 @@ The frame lengths below are calculated from the union of the actual LED-bearing 
 </div>
 
 The LED cable budget is distinct from the frame length: coverage plus redundant LED cable, off-frame LED cable, spare LED cable and curtain LED drops add up to the available LED length. Clear power and splitter leads can be bundled, and are not included in either table.
+
+<p id="mixed-result"></p>
 
 ## Solver performance
 

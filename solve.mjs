@@ -41,6 +41,10 @@ function validateConfig(data) {
   }
   for (const [index, scenario] of (data.scenarios ?? []).entries()) {
     if (!Number.isInteger(scenario.sets) || scenario.sets < 1 || !Array.isArray(scenario.outlets) || scenario.outlets.length !== scenario.sets || scenario.outlets.some((i) => !Number.isInteger(i) || i < 0 || i >= (data.outlets ?? []).length)) errors.push(`scenarios[${index}] must assign one valid outlet per set`);
+    if (scenario.branches && (!Array.isArray(scenario.branches) || scenario.branches.length !== scenario.sets || scenario.branches.some(n=>![1,2].includes(n)))) errors.push(`scenarios[${index}] needs one branch count (1 or 2) per set`);
+    if (Array.isArray(scenario.outlets)) for (const source of new Set(scenario.outlets)) {
+      if (scenario.outlets.filter(x=>x===source).length > (data.outlets[source]?.receptacles ?? 1)) errors.push(`scenarios[${index}] exceeds socket capacity`);
+    }
   }
   if (errors.length) throw new Error('Invalid installation configuration:\n- ' + errors.join('\n- '));
 }
@@ -275,7 +279,8 @@ function readBenchmark(log) {
   };
 }
 
-function solve({ sets, outlets: sources, g8Only = false }, mode = sets === 3 ? 'disjoint' : 'standard', budget = timeLimit) {
+function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).fill(2), id }, mode = sets === 3 ? 'disjoint' : 'standard', budget = timeLimit) {
+  const strandCount = branches.reduce((a,b)=>a+b,0);
   if (!routePools.has(mode)) routePools.set(mode, candidates(mode));
   const options = sources.flatMap((source, owner) => routePools.get(mode)
     .filter(({ start, reach, mask }) => Math.abs(start.x - mm(outlets[source].x)) <= mm(powerLead) + reach && !(g8Only && (mask & g5Mask)))
@@ -291,7 +296,7 @@ function solve({ sets, outlets: sources, g8Only = false }, mode = sets === 3 ? '
   for (const [owner, source] of sources.entries()) {
     const outlet = mm(outlets[source].x);
     const split = 's' + owner;
-    linear('controller_' + owner, term((o) => o.owner === owner), '= 2');
+    linear('controller_' + owner, term((o) => o.owner === owner), '= ' + branches[owner]);
     bounds.push(' ' + (outlet - mm(powerLead)) + ' <= ' + split + ' <= ' + (outlet + mm(powerLead)));
     const starts = new Map();
     options.forEach((option, i) => {
@@ -302,14 +307,14 @@ function solve({ sets, outlets: sources, g8Only = false }, mode = sets === 3 ? '
     for (const [start, { reach, vars }] of starts) {
       const use = 'u' + owner + '_' + start.id;
       binary.push(use);
-      linear('starts_' + owner + '_' + start.id, vars, '- 2 ' + use + ' <= 0');
+      linear('starts_' + owner + '_' + start.id, vars, '- ' + branches[owner] + ' ' + use + ' <= 0');
       rules.push(' right_' + owner + '_' + start.id + ': ' + split + ' + ' + bigM + ' ' + use + ' <= ' + (start.x + reach + bigM));
       rules.push(' left_' + owner + '_' + start.id + ': - ' + split + ' + ' + bigM + ' ' + use + ' <= ' + (reach - start.x + bigM));
     }
   }
   const targetFrames = g8Only ? frameEdges.filter((edge) => edge.window !== g5) : frameEdges;
   const requireFullFrame = mode === 'disjoint' || mode === 'minimize';
-  const totalLightLength = 2 * sets * mm(branchLength);
+  const totalLightLength = strandCount * mm(branchLength);
   // Maximise frame coverage, then minimise redundant LED length on frame
   // segments. Lengths are integer mm. Candidate construction favours deployment.
   const repeatWeight = 1 / (totalLightLength + 1);
@@ -323,11 +328,11 @@ function solve({ sets, outlets: sources, g8Only = false }, mode = sets === 3 ? '
     binary.push(name);
     if (terms.length) {
       linear('coverage_flag_' + i, terms, '- ' + name + ' >= 0');
-      linear('coverage_cap_' + i, terms, '- ' + (2 * sets) + ' ' + name + ' <= 0');
+      linear('coverage_cap_' + i, terms, '- ' + strandCount + ' ' + name + ' <= 0');
     } else rules.push(' covered_' + i + ': ' + name + ' = 0');
     objective.push('- ' + (coverageWeight + repeatWeight) * edge.length + ' ' + name);
     if (requireFullFrame) {
-      if (!terms.length) return solve({ sets, outlets: sources, g8Only }, 'flexible', budget);
+      if (!terms.length) return solve({ sets, outlets: sources, g8Only, branches, id }, 'flexible', budget);
       linear('required_coverage_' + i, terms, mode === 'disjoint' ? '= 1' : '>= 1');
       continue;
     }
@@ -337,12 +342,12 @@ function solve({ sets, outlets: sources, g8Only = false }, mode = sets === 3 ? '
     const seen = 'p' + i;
     binary.push(seen);
     if (!terms.length) {
-      if (requireFullFrame && edge.label === 'Post') return solve({ sets, outlets: sources, g8Only }, 'flexible', budget);
+      if (requireFullFrame && edge.label === 'Post') return solve({ sets, outlets: sources, g8Only, branches, id }, 'flexible', budget);
       rules.push(' dark_post_' + i + ': ' + seen + ' = 0');
       continue;
     }
     linear('lit_post_' + i, terms, '- ' + seen + ' >= 0');
-    linear('visit_post_' + i, terms, '- ' + 2 * sets + ' ' + seen + ' <= 0');
+    linear('visit_post_' + i, terms, '- ' + strandCount + ' ' + seen + ' <= 0');
     if (requireFullFrame && edge.label === 'Post') rules.push(' required_post_' + i + ': ' + seen + ' = 1');
     const opposite = edge.label.includes('(opposite face)');
     if (opposite) {
@@ -406,7 +411,7 @@ function solve({ sets, outlets: sources, g8Only = false }, mode = sets === 3 ? '
     writeFileSync(modelFile, model);
     if (process.env.TWINKLY_WARM_START) {
       const previous = JSON.parse(readFileSync(join(root,'site','plan.js'),'utf8').trim().slice('window.twinklyPlan = '.length,-1));
-      const prior = g8Only ? previous.hybrid : previous.scenarios.find(item=>item.sets===sets);
+      const prior = g8Only ? previous.hybrid : previous.scenarios.find(item=>id ? item.id===id : item.sets===sets && !item.id);
       if(prior){
         const warm={};
         for(const route of prior.routes){
@@ -450,7 +455,7 @@ function solve({ sets, outlets: sources, g8Only = false }, mode = sets === 3 ? '
   }
   if (retry) {
     if (elapsed >= budget) throw new Error('No time remains for the overlap fallback.');
-    return solve({ sets, outlets: sources, g8Only }, mode === 'disjoint' ? 'minimize' : 'flexible', budget - elapsed);
+    return solve({ sets, outlets: sources, g8Only, branches, id }, mode === 'disjoint' ? 'minimize' : 'flexible', budget - elapsed);
   }
   const selected = options.filter((_, i) => values.get(variables[i]) > .5)
     .sort((a, b) => a.owner - b.owner || a.start.x - b.start.x || a.steps.at(-1).to.x - b.steps.at(-1).to.x);
@@ -461,7 +466,7 @@ function solve({ sets, outlets: sources, g8Only = false }, mode = sets === 3 ? '
     return { source, x, plug, extension: m(Math.abs(plug - outlet)) };
   });
   if (controllers.some((controller, owner) => controller.extension > 0 ||
-      selected.filter((route) => route.owner === owner).length !== 2)) {
+      selected.filter((route) => route.owner === owner).length !== branches[owner])) {
     throw new Error('Gurobi returned an invalid selection.');
   }
   const missing = targetFrames.filter((edge) => !selected.some((route) => route.mask & edge.bit))
@@ -471,7 +476,7 @@ function solve({ sets, outlets: sources, g8Only = false }, mode = sets === 3 ? '
     const { x, source } = controllers[owner];
     if (Math.abs(start.x - x) > reach) throw new Error('Branch lead is too short.');
     const route = {
-      id: String.fromCharCode(65 + owner) + '_' + ((branchIndexes.get(owner) ?? 0) + 1), owner, outlet: outlets[source].name,
+      id: String.fromCharCode(65 + owner) + (branches[owner]===1?'':'_' + ((branchIndexes.get(owner) ?? 0) + 1)), owner, outlet: outlets[source].name,
       posts: postEdges.flatMap((edge, index) => Array(visits[index]).fill(edge.label === 'Post'
         ? edge.window : edge.window + ' ' + edge.label.toLowerCase())),
       length: m(length), spare: m(mm(branchLength) - length), anchors: branchAnchors(steps),
@@ -494,8 +499,8 @@ function solve({ sets, outlets: sources, g8Only = false }, mode = sets === 3 ? '
   const oppositeFaces = postEdges.filter((edge) => edge.label.includes('(opposite face)') && counts[edge.postIndex]).length;
   const repeatPosts = counts.reduce((sum, count) => sum + Math.max(0, count - 1), 0);
   process.stdout.write('Repeated outer frame ' + overlap + ' m; posts lit on both faces: ' + oppositeFaces + '\n');
-  const usage = accountLighting(routes, 2 * sets * branchLength, sets * (powerLead + 2 * branchLead));
-  return { sets, controllers, routes, missing, uncovered, overlap, oppositeFaces, repeatPosts, mode, ...usage,
+  const usage = accountLighting(routes, strandCount * branchLength, sets * powerLead + strandCount * branchLead);
+  return { sets, ...(id?{id}:{}), branches, controllers, routes, missing, uncovered, overlap, oppositeFaces, repeatPosts, mode, ...usage,
     frameTotal: m(targetFrames.reduce((sum, edge) => sum + edge.length, 0)), benchmark };
 }
 
@@ -621,6 +626,21 @@ function solveOriginalStrand() {
 
 if (process.argv.includes('--geometry-only')) {
   process.stdout.write(JSON.stringify(frameSegments));
+  process.exit(0);
+}
+const onlyId=process.argv[process.argv.indexOf('--scenario-only')+1];
+if(process.argv.includes('--scenario-only')){
+  const chosen=config.scenarios.find(s=>String(s.id??s.sets)===onlyId);
+  if(!chosen)throw new Error('Unknown scenario: '+onlyId);
+  const result=solve(chosen,chosen.mode??'standard');
+  const previous=JSON.parse(readFileSync(join(root,'site','plan.js'),'utf8').trim().slice('window.twinklyPlan = '.length,-1));
+  const results=new Map(previous.scenarios.map(s=>[String(s.id??s.sets),s]));
+  results.set(onlyId,result);
+  // Retain other solved scenarios only if their geometry is identical.
+  if(JSON.stringify(previous.frameSegments)!==JSON.stringify(frameSegments))throw new Error('Geometry changed; solve all scenarios.');
+  const plan={...previous,...config,scenarios:config.scenarios.map(s=>results.get(String(s.id??s.sets)))};
+  if(plan.scenarios.some(s=>!s))throw new Error('Other unsolved scenario; solve all scenarios.');
+  writeFileSync(join(root,'site','plan.js'),'window.twinklyPlan = '+JSON.stringify(plan)+';\n');
   process.exit(0);
 }
 const assumption = solveOriginalStrand();

@@ -236,6 +236,9 @@ function dotsInstallationLabel(sets) {
   return period ? name+' – installation '+period : name;
 }
 
+const scenarioKey = item => item.id ?? String(item.sets);
+const scenarioName = item => item.id==='mixed'?'2 Dots 400 + 1 Dots 200':dotsInstallationLabel(item.sets);
+
 function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=false, showAnchors=false, dimensions=false, report=false}={}) {
   const w = canvas.clientWidth;
   if (!w) return;
@@ -255,7 +258,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
   const horizontalPadding = report ? 26 : Math.min(88, w*.12);
   const widthScale = (w-horizontalPadding)/(upper-lower);
   const topSpace = report ? (dimensions ? 43 : 29) : 53;
-  const bottomSpace = report ? (dimensions ? 38 : 32) : 53;
+  const bottomSpace = report ? (dimensions ? 25 : 20) : 53;
   if (report) {
     const height = Math.ceil(topSpace + widthScale*floor + bottomSpace);
     if (canvas.style.height !== height+'px') canvas.style.height=height+'px';
@@ -301,6 +304,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
           g.beginPath(); g.setLineDash([3,2]);g.strokeStyle='#6d6475';g.lineWidth=1.5;
           g.moveTo(x(left),y(rail));g.lineTo(x(left),y(rail)-inset);
           g.lineTo(x(left+2*halfPost),y(rail)-inset);g.lineTo(x(left+2*halfPost),y(rail));g.stroke();g.setLineDash([]);
+          if(rail===0 && w>=460)label(Math.round(2*halfPost/10)+' cm',x(left+halfPost),y(rail)+13,'#10099f',8);
         }
       }
     }
@@ -317,6 +321,17 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
         const railHalf=(f.postWidth??plan.postWidth)*500;
         g.fillStyle='#ccd1dc';
         g.fillRect(x(openingLeft),y(rail-railHalf),x(openingRight)-x(openingLeft),y(rail+railHalf)-y(rail-railHalf));
+        if(dimensions) {
+          // At each end of both sash rails, the cable wraps around the
+          // raised member instead of taking the projected straight line.
+          for(const [edge,sign] of [[openingLeft,-1],[openingRight,1]]) {
+            const d=5/scale*sign;
+            path([{x:edge,y:rail-railHalf},{x:edge+d,y:rail-railHalf},
+              {x:edge+d,y:rail+railHalf},{x:edge,y:rail+railHalf}],
+              '#6d6475',1.3,[3,2],'butt');
+          }
+          if(w>=460)label(Math.round(2*railHalf/10)+' cm',x((openingLeft+openingRight)/2),y(rail)+(rail===top?-7:14),'#10099f',8);
+        }
       }
       const inset = Math.min(3, (y(bottom)-y(top))/4);
       const sashRailHalf=(f.postWidth??plan.postWidth)*500;
@@ -351,8 +366,11 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     label(Math.round(Math.abs(d-c)/10)+' cm',x((c+d)/2),y(floor)+16,'#10099f',10);
   }
   const corner = plan.cornerX*1000;
-  path([{x:corner,y:-10},{x:corner,y:floor+60}],'#9b9ba9',1,[3,5]);
-  if(x(corner)>33 && x(corner)<w-33) label('corner',x(corner),Math.min(h-4,y(floor)+18),'#55545f',10);
+  path([{x:corner,y:-8/scale},{x:corner,y:floor+6/scale}],'#6d6475',1.3,[3,4]);
+  if(x(corner)>33 && x(corner)<w-33) {
+    g.save();g.translate(x(corner)-8,y(floor/2));g.rotate(-Math.PI/2);
+    label('corner',0,0,'#55545f',10);g.restore();
+  }
 
   for (const route of active ? [active] : scenario?.routes ?? []) {
     const color=colors[scenario.routes.indexOf(route)];
@@ -407,18 +425,13 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     if (active && i !== selectedSource) return;
     const plug = { x: outlet.x * 1000, y: floor };
     const px = x(plug.x), py = y(plug.y);
-    if (active) {
-      const color = colors[scenario.routes.indexOf(active)];
-      g.fillStyle = '#ffffff';
-      g.fillRect(px - 5, py - 5, 10, 10);
-      g.strokeStyle = color;
-      g.lineWidth = 2;
-      g.strokeRect(px - 5, py - 5, 10, 10);
-      label(socketId(i), px, py + 32, color, 12);
-    } else {
-      dot(plug,6,'#10099f','#ffffff');
-      label(socketId(i), px, py + (report ? (dimensions ? 32 : 25) : 32), '#262626', 11);
+    const count=outlet.receptacles??1;
+    for(let n=0;n<count;n++) {
+      const shift=(n-(count-1)/2)*8;
+      const mark={x:plug.x+shift/scale,y:plug.y};
+      dot(mark,4,active?colors[scenario.routes.indexOf(active)]:'#10099f','#ffffff');
     }
+    label(socketId(i),px,py-10,'#10099f',11);
   });
   if (showAnchors) {
     const routeAnchors = (active ? [active] : scenario.routes).flatMap((route) => route.anchors);
@@ -483,12 +496,12 @@ const option = (value, label) => {
 };
 option('original', 'Original assumption · two continuous strands');
 for (const item of plan.scenarios) {
-  option(String(item.sets), dotsInstallationLabel(item.sets));
+  option(scenarioKey(item), scenarioName(item));
 }
 option('hybrid', 'Dots and Curtain');
 function selectScenario(page) {
-  scenario = page === 'hybrid' ? plan.hybrid : page === 'original' ? plan.assumption : plan.scenarios.find(({ sets }) => sets === Number(page));
-  if (!scenario) scenario = plan.scenarios.find(({ sets }) => sets === plan.defaultSets) ?? plan.scenarios.at(-1);
+  scenario = page === 'hybrid' ? plan.hybrid : page === 'original' ? plan.assumption : plan.scenarios.find(item => scenarioKey(item) === page);
+  if (!scenario) scenario = plan.scenarios.find(item => scenarioKey(item) === String(plan.defaultSets)) ?? plan.scenarios.at(-1);
   scenarioSelect.value = page;
   renderScenario();
 }
@@ -498,7 +511,7 @@ scenarioSelect.addEventListener('change', () => {
 });
 function openLinkedScenario() {
   const page = location.hash.slice(1);
-  if (!['original', 'hybrid'].includes(page) && !plan.scenarios.some(({ sets }) => String(sets) === page)) {
+  if (!['original', 'hybrid'].includes(page) && !plan.scenarios.some(item => scenarioKey(item) === page)) {
     selectScenario(String(plan.defaultSets)); return;
   }
   if (page === 'original') selectScenario('original');
@@ -513,7 +526,7 @@ new ResizeObserver(draw).observe(canvas);
 }
 function renderColdRuns() {
   if (!document.getElementById('cold-gap-chart')) return;
-  const setups = [['Original assumption', plan.assumption], ...plan.scenarios.map((casePlan) => [casePlan.sets + ' × 400', casePlan]),
+  const setups = [['Original assumption', plan.assumption], ...plan.scenarios.map((casePlan) => [scenarioName(casePlan), casePlan]),
     ['G5 Curtain', plan.hybrid]];
   const runs = setups.filter(([, scenario]) => scenario.benchmark);
   const engines = new Set(runs.map(([, {benchmark}]) =>

@@ -58,8 +58,10 @@ def check_scenario(plan, scenario):
     original = scenario.get("originalAssumption", False)
     lit_limit = plan["originalStrand"]["length"] if original else plan["branchLength"]
     lead_limit = plan["originalStrand"]["lead"] if original else plan["branchLead"]
+    for source, count in Counter(c["source"] for c in controllers).items():
+        require(count <= plan["outlets"][source].get("receptacles", 1), "socket capacity exceeded")
     require(len(controllers) == sets, f"{sets} sets: incorrect controller count")
-    require(Counter(route["owner"] for route in routes) == {owner: (1 if original else 2) for owner in range(sets)},
+    require(Counter(route["owner"] for route in routes) == {owner: count for owner, count in enumerate(scenario.get("branches", [1 if original else 2] * sets))},
             f"{sets} sets: incorrect number of strands per controller")
     require(len({route["id"] for route in routes}) == len(routes), f"{sets} sets: duplicate branch ID")
     posts = Counter(post for route in routes for post in route["posts"])
@@ -169,7 +171,7 @@ def main():
     config = json.loads(config_text)
     require(all(plan.get(key) == value for key, value in config.items() if key != "scenarios"),
             f"generated plan is stale relative to {args.config}")
-    require([entry["sets"] for entry in plan["scenarios"]] == [entry["sets"] for entry in config["scenarios"]],
+    require([(entry.get("id"), entry["sets"], entry.get("branches", [2] * entry["sets"])) for entry in plan["scenarios"]] == [(entry.get("id"), entry["sets"], entry.get("branches", [2] * entry["sets"])) for entry in config["scenarios"]],
             "scenario counts disagree with measurements.json")
     require(plan["defaultSets"] in {scenario["sets"] for scenario in plan["scenarios"]},
             "default scenario is missing")

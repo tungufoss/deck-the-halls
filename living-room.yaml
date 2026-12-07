@@ -78,10 +78,13 @@ windows:
 outlets:
   - name: Left of the blue G8
     x: -0.225
+    receptacles: 2
   - name: Between middle and right G8
     x: 5.14
+    receptacles: 2
   - name: Right of G5
     x: 12.5
+    receptacles: 2
 powerLead: 0.9
 branchLead: 1.4
 defaultSets: 3
@@ -91,12 +94,27 @@ scenarios:
     outlets:
       - 0
       - 1
+  - id: mixed
+    sets: 3
+    branches: [2, 2, 1]
+    mode: standard
+    outlets: [0, 1, 2]
   - sets: 3
     mode: standard
     outlets:
       - 0
       - 1
       - 2
+purchasePrices:
+  date: "2026-12-07"
+  dots200:
+    isk: 22999
+    url: https://byko.is/vara/seria-dots-twinkly-200-397896
+  dots400:
+    isk: 26999
+    url: https://byko.is/vara/seria-dots-twinkly-400-397898
+  curtain400:
+    url: https://byko.is/vara/twinkly-seria-gardina-rgb-400-lj-397911
 dotsSpecs:
   ledDiameter: 0.008
   ledSpacing: 0.05

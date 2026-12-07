@@ -12,7 +12,7 @@ for(const item of [plan.assumption,...plan.scenarios,plan.hybrid]){
   close(m.dark+m.single+m.multiple,total);
   close(m.covered,m.single+m.multiple);
   close(m.covered+m.excess+m.offFrame+m.spare+m.curtainLED,item.totalLightLength);
-  console.log(item.originalAssumption?'Original assumption':item.curtain?'Dots + Curtain':item.sets+' Dots',
+  console.log(item.originalAssumption?'Original assumption':item.curtain?'Dots + Curtain':item.id==='mixed'?'2 Dots 400 + 1 Dots 200':item.sets+' Dots',
     `${m.covered.toFixed(3)} m covered / ${total.toFixed(3)} m maximum, ${m.multiple.toFixed(3)} m multiply lit`);
 }
 // Three passes along the same metre count once in the multiply lit total.

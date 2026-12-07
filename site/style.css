@@ -19,7 +19,7 @@ button{background:#222234;color:var(--ink);border:1px solid var(--line);border-r
 button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 .filters button{min-width:44px;padding:0 11px;color:var(--route,var(--ink));font-weight:700}
 .filters button[aria-pressed=true]{background:#32324b;border-color:var(--route,#aaa5c1)}
-canvas{display:block;width:100%;height:clamp(224px,42vw,360px);border-radius:11px;background:#10101a}
+canvas{display:block;width:100%;height:clamp(116px,20vw,220px);border-radius:11px;background:#10101a}
 figcaption{font-size:.82rem;margin-top:10px}
 .route{border-top:1px solid var(--line)}
 .route summary{display:grid;grid-template-columns:35px 1fr auto;gap:8px;align-items:center;padding:12px 0;cursor:pointer;min-height:60px}
@@ -143,7 +143,8 @@ header{border-bottom:3px solid var(--lime);padding-bottom:1.25rem}
 .linkedin-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:6px;background:#0a66c2;color:#fff}
 .linkedin-mark svg{display:block;width:23px;height:23px;fill:currentColor}
 .linkedin-mark:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
-.strand-id sub{font-size:.68em;line-height:0;vertical-align:sub}
+.strand-id{white-space:nowrap}
+.strand-id sub{font-size:.68em;line-height:1;vertical-align:baseline;position:relative;top:.2em}
 .site-footer{max-width:950px;margin:2rem auto 0;padding:1rem clamp(16px,5vw,56px) 2rem;border-top:3px solid var(--lime);display:flex;justify-content:space-between;gap:1rem;font-size:.9rem}
 .site-footer a{color:var(--cyan)}
 .problem-schematic{margin:1.25rem 0;background:#f5f5f5;border-left:4px solid var(--lime);padding:1rem;overflow-x:auto}
@@ -211,6 +212,11 @@ h3{line-height:1.35;letter-spacing:-.01em}
 .results-summary #lead-accounting{font-size:.9rem;margin-top:12px}
 .site-footer{max-width:850px;border-top:1px solid var(--line)}
 .article-cta{display:inline-block;margin:.35rem 0;padding:.3rem 0;border-bottom:2px solid var(--lime);font-weight:700;text-decoration:none}
+.article-abstract{margin:1rem 0 1.5rem;padding:1rem 1.25rem;background:#f5f5f5;border-left:4px solid var(--lime)}
+.article-abstract h2{margin:0 0 .45rem;font-size:1.1rem;letter-spacing:0;text-transform:uppercase}
+.article-abstract p{max-width:74ch;margin:0}
+.chip.strand-id{display:inline-flex;align-items:center;justify-content:center;gap:1px}
+.chip.strand-id sub{top:.16em}
 .guide-header{padding-top:0}
 .guide-header>p{max-width:66ch}
 .guide-header>p:last-child{margin-top:12px;font-size:.92rem}

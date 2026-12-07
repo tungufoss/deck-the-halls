@@ -248,9 +248,10 @@ function draw() {
   const lower = curtainZoom ? scenario.curtain.left - 300 : active ? Math.max(allStart-300, Math.min(...pointSet.map((p) => p.x))-400) : allStart-180;
   const upper = curtainZoom ? allEnd + 180 : active ? Math.min(allEnd+300, Math.max(...pointSet.map((p) => p.x))+400) : allEnd+180;
   const floor = plan.floorY*1000;
-  const scale = Math.min((w-26)/(upper-lower), (h-90)/floor);
+  const top = 28;
+  const scale = Math.min((w-26)/(upper-lower), (h-top-14)/floor);
   const x = (v) => (w-(upper-lower)*scale)/2 + (v-lower)*scale;
-  const y = (v) => 52+v*scale;
+  const y = (v) => top+v*scale;
   const path = (points, color, thickness, dash = [], cap = 'round') => {
     g.beginPath(); g.setLineDash(dash); g.strokeStyle=color; g.lineWidth=thickness;
     g.lineCap=cap; g.lineJoin='round';
@@ -294,14 +295,14 @@ function draw() {
     }
     if (x((l+r)/2) > 30 && x((l+r)/2) < w-30) {
       const parts=f.name.split(' ');
-      label(parts[0],x((l+r)/2),21,'#f5f2ff',13);
-      if(parts[1])label(parts[1],x((l+r)/2),36,'#bfbad2',10);
+      label(parts[0],x((l+r)/2),10,'#f5f2ff',13);
+      if(parts[1])label(parts[1],x((l+r)/2),23,'#bfbad2',10);
     }
   }
   for (const gap of scenario.missing) path([gap.from, gap.to], '#a6a1ba', 1.6, [5, 5], 'butt');
   const corner = plan.cornerX*1000;
   path([{x:corner,y:-10},{x:corner,y:floor+60}],'#555369',1,[3,5]);
-  if(x(corner)>33 && x(corner)<w-33) label('corner',x(corner),y(floor)+18,'#bfbad2',10);
+  if(x(corner)>33 && x(corner)<w-33) label('corner',x(corner),Math.min(h-4,y(floor)+18),'#bfbad2',10);
 
   for (const route of active ? [active] : scenario.routes) {
     const color=colors[scenario.routes.indexOf(route)];

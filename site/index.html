@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#10099F">
 <meta name="description" content="An operations research model for routing Twinkly lights around a living room.">
 <title>Twinkly window routes</title>
-<link rel="stylesheet" href="style.css?v=quarto-article-20261207">
+<link rel="stylesheet" href="style.css?v=public-paper-20261207">
 <script defer src="plan.js?v=flow-header-20261206"></script>
-<script defer src="guide.js?v=flow-header-20261206"></script>
+<script defer src="guide.js?v=compact-map-20261207"></script>
 </head>
 <body>
 <main>
@@ -22,6 +22,11 @@
   <h1>Optimising Christmas lights</h1>
   <p>A little operations research for a recurring Christmas tradition.</p>
 </header>
+
+<section class="article-abstract" aria-labelledby="abstract-title">
+  <h2 id="abstract-title">Abstract</h2>
+  <p>This paper compares ways to route Twinkly lights around four living-room windows. Each 400-LED set contains two separate 10 m branches, and the outlets are not placed symmetrically. I encode possible routes, frame geometry, leads, and a visual symmetry rule in a mixed-integer optimisation model. I compare the existing two-set layout with adding a third Dots set or using a Curtain on the largest window. Results distinguish LED length left unlit, repeated on the frame, and covering a unique frame section. In the three-set scenario, all 60 m of LEDs are used: 20.74 m is repeated and 39.26 m gives unique coverage.</p>
+</section>
 <details class="panel facade notes" open>
 <summary>Window names: G8 × 3 · G5 × 1</summary><p>The three matching front windows are G8 left, G8 middle and G8 right. The wider window around the corner is G5.</p>
 <div class="facade-grid">
@@ -30,38 +35,13 @@
 </div>
 </details>
 <section class="panel landing" id="home-panel">
-  <h2>Making the most of my Christmas lights</h2>
+  <h2>Motivation and setup</h2>
   <p>Christmas is upon us, and every year when I take out my Christmas lights, I find myself trying to remember exactly how I arranged them the year before.</p>
-  <p>Over the years, I have developed my own heuristic for making the most of the available light strands. It works reasonably well, but it always falls a little short. Ideally, I would like my windows to look symmetrical, or at least as visually consistent as possible. Unfortunately, the placement of the electrical sockets does not follow the same symmetry.</p>
-  <p>It is a small but surprisingly interesting optimisation problem.</p>
-  <h3>Starting with the geometry</h3>
-  <p>I use the original architectural drawings as a starting point, then measure the cable route along the inside of the frames. This dimensioned schematic records the corrected routing distances; frame sections and floor gaps are shown separately.</p>
-  <figure class="problem-schematic">
-    <svg viewBox="0 0 820 205" role="img" aria-labelledby="schematic-title schematic-desc">
-      <title id="schematic-title">Dimensioned living-room window schematic</title>
-      <desc id="schematic-desc">Four inside-view windows with opening sashes shown by diagonal lines. L and R identify the left and right faces of the central posts. The three G8 frames each have two 91 centimetre sections; G5 has sections of 91, 92 and 91 centimetres. The floor gaps are 80 centimetres and the final outlet run is 91 centimetres.</desc>
-      <g class="schematic-window"><rect x="40" y="46" width="120" height="92"/><rect x="91" y="46" width="18" height="92"/><path class="sash" d="M46 54h39v76H46z M85 54 46 130 M115 54h39v76h-39z M115 54l39 76"/><text x="100" y="18" text-anchor="middle">G8 left</text><text x="87" y="58" text-anchor="end" class="post-face">L</text><text x="113" y="58" text-anchor="start" class="post-face">R</text><text x="67" y="42" text-anchor="middle">91</text><text x="133" y="42" text-anchor="middle">91</text></g>
-      <g class="schematic-window"><rect x="208" y="46" width="120" height="92"/><rect x="259" y="46" width="18" height="92"/><path class="sash" d="M214 54h39v76h-39z M253 54l-39 76 M283 54h39v76h-39z M283 54l39 76"/><text x="268" y="18" text-anchor="middle">G8 middle</text><text x="255" y="58" text-anchor="end" class="post-face">L</text><text x="281" y="58" text-anchor="start" class="post-face">R</text><text x="235" y="42" text-anchor="middle">91</text><text x="301" y="42" text-anchor="middle">91</text></g>
-      <g class="schematic-window"><rect x="376" y="46" width="120" height="92"/><rect x="427" y="46" width="18" height="92"/><path class="sash" d="M382 54h39v76h-39z M421 54l-39 76 M451 54h39v76h-39z M451 54l39 76"/><text x="436" y="18" text-anchor="middle">G8 right</text><text x="423" y="58" text-anchor="end" class="post-face">L</text><text x="449" y="58" text-anchor="start" class="post-face">R</text><text x="403" y="42" text-anchor="middle">91</text><text x="469" y="42" text-anchor="middle">91</text></g>
-      <g class="schematic-window"><rect x="549" y="46" width="186" height="92"/><rect x="600" y="46" width="18" height="92"/><rect x="665" y="46" width="18" height="92"/><path class="sash" d="M555 54h39v76h-39z M594 54l-39 76 M624 54h35v76h-35z M624 54l35 76 M689 54h40v76h-40z M689 54l40 76"/><text x="642" y="18" text-anchor="middle">G5</text><text x="598" y="58" text-anchor="end" class="post-face">L</text><text x="620" y="58" text-anchor="start" class="post-face">R</text><text x="663" y="58" text-anchor="end" class="post-face">L</text><text x="685" y="58" text-anchor="start" class="post-face">R</text><text x="576" y="42" text-anchor="middle">91</text><text x="642" y="42" text-anchor="middle">92</text><text x="708" y="42" text-anchor="middle">91</text></g>
-      <g class="schematic-dim"><path d="M160 159h48m120 0h48m120 0h53m186 0h55"/><text x="184" y="178" text-anchor="middle">80 cm</text><text x="352" y="178" text-anchor="middle">80 cm</text><text x="522" y="178" text-anchor="middle">89 cm</text><text x="763" y="178" text-anchor="middle">91 cm to P3</text></g>
-      <text x="410" y="198" text-anchor="middle" class="schematic-note">Opening sashes shown diagonally · L / R mark each post face · frame widths in cm</text>
-    </svg>
-    <figcaption>Inside view, unfolded at the room corner. Frame widths are the top numbers; floor gaps and the final outlet run are dimensioned below.</figcaption>
-  </figure>
-  <h3>Not all routes are equally desirable</h3>
-  <p>The window geometry alone does not determine where the lights should go. There are also practical and aesthetic considerations:</p>
-  <ul>
-    <li>Avoid interfering with opening sashes; route the lights around them along the fixed frame above and below.</li>
-    <li>Prefer fixed window frames and mullions when routing vertical sections, on the fixed-pane side where possible.</li>
-    <li>Illuminate both mullions surrounding the central pane of a three-panel window to preserve symmetry.</li>
-    <li>Maintain a similar appearance across windows wherever possible.</li>
-    <li>Make use of the existing electrical sockets.</li>
-  </ul>
-  <h3>From specifications to reality</h3>
-  <p>A few years ago, when I first decided to invest in Twinkly lights, I looked up the product specifications online. Using my reMarkable, I began sketching possible configurations to determine which products to buy and how many I would need.</p>
-  <p>I originally planned to buy two sets of 400 LEDs, assuming each would be a single continuous 20 m strand. However, when I opened the boxes, I discovered that each set actually consisted of two branches of 200 LEDs sharing a common controller.</p>
-  <p>My assumption was wrong, and the configurations I had sketched were no longer directly applicable. I had to adapt my original plan to the hardware I actually had.</p>
+  <p>Over time, I developed a rule of thumb for arranging the strands. It usually looks balanced, but the windows and electrical outlets do not line up symmetrically. Each year I have to trade off even-looking windows against the places where the power is available.</p>
+  <p>That makes this a routing problem: choose where each strand runs while meeting the physical limits and keeping the overall display balanced.</p>
+  <h3>First, understand the hardware</h3>
+  <p>When I first looked up the Twinkly specifications, I assumed a 400-LED set was one continuous 20 m strand. Opening the box revealed a different arrangement: one controller feeds two separate branches, each 10 m long.</p>
+  <p>That distinction matters. The model must place every branch separately, pair two branches with their shared controller, and account for the cable leads between the outlet, splitter, and first LED.</p>
   <figure class="strand-comparison">
     <div class="strand-card">
       <h3>What I drew</h3>
@@ -84,20 +64,43 @@
         <text x="93" y="103" text-anchor="middle">Splitter</text>
       </svg>
     </div>
-    <figcaption>My original plan used two continuous 20 m strands; my first installation used four 10 m branches, paired at two splitters. The diagrams compare the wiring of one set.</figcaption>
+    <figcaption>My original sketch treated each set as one 20 m strand. In reality, each set has two 10 m branches connected to one controller.</figcaption>
   </figure>
-  <h3>From heuristic to optimisation</h3>
-  <p>Over the years, I have internalised a heuristic for routing the light strands around my windows. It works reasonably well, but there is room for improvement.</p>
-  <p>Rather than relying on trial and error every Christmas, I wanted to investigate a few questions:</p>
+  <h3>The room and its constraints</h3>
+  <p>I use the architectural drawing to name the windows, then measure the route along the inside of each frame. The top numbers are frame-section widths. The lower measurements mark the gaps across the floor and the final run to outlet P3. G5 is unfolded around the room corner so the four windows fit in one view.</p>
+  <figure class="problem-schematic">
+    <svg viewBox="0 0 820 205" role="img" aria-labelledby="schematic-title schematic-desc">
+      <title id="schematic-title">Dimensioned living-room window schematic</title>
+      <desc id="schematic-desc">Four inside-view windows with opening sashes shown by diagonal lines. L and R identify the left and right faces of the central posts. The three G8 frames each have two 91 centimetre sections; G5 has sections of 91, 92 and 91 centimetres. The floor gaps are 80 centimetres and the final outlet run is 91 centimetres.</desc>
+      <g class="schematic-window"><rect x="40" y="46" width="120" height="92"/><rect x="91" y="46" width="18" height="92"/><path class="sash" d="M46 54h39v76H46z M85 54 46 130 M115 54h39v76h-39z M115 54l39 76"/><text x="100" y="18" text-anchor="middle">G8 left</text><text x="87" y="58" text-anchor="end" class="post-face">L</text><text x="113" y="58" text-anchor="start" class="post-face">R</text><text x="67" y="42" text-anchor="middle">91</text><text x="133" y="42" text-anchor="middle">91</text></g>
+      <g class="schematic-window"><rect x="208" y="46" width="120" height="92"/><rect x="259" y="46" width="18" height="92"/><path class="sash" d="M214 54h39v76h-39z M253 54l-39 76 M283 54h39v76h-39z M283 54l39 76"/><text x="268" y="18" text-anchor="middle">G8 middle</text><text x="255" y="58" text-anchor="end" class="post-face">L</text><text x="281" y="58" text-anchor="start" class="post-face">R</text><text x="235" y="42" text-anchor="middle">91</text><text x="301" y="42" text-anchor="middle">91</text></g>
+      <g class="schematic-window"><rect x="376" y="46" width="120" height="92"/><rect x="427" y="46" width="18" height="92"/><path class="sash" d="M382 54h39v76h-39z M421 54l-39 76 M451 54h39v76h-39z M451 54l39 76"/><text x="436" y="18" text-anchor="middle">G8 right</text><text x="423" y="58" text-anchor="end" class="post-face">L</text><text x="449" y="58" text-anchor="start" class="post-face">R</text><text x="403" y="42" text-anchor="middle">91</text><text x="469" y="42" text-anchor="middle">91</text></g>
+      <g class="schematic-window"><rect x="549" y="46" width="186" height="92"/><rect x="600" y="46" width="18" height="92"/><rect x="665" y="46" width="18" height="92"/><path class="sash" d="M555 54h39v76h-39z M594 54l-39 76 M624 54h35v76h-35z M624 54l35 76 M689 54h40v76h-40z M689 54l40 76"/><text x="642" y="18" text-anchor="middle">G5</text><text x="598" y="58" text-anchor="end" class="post-face">L</text><text x="620" y="58" text-anchor="start" class="post-face">R</text><text x="663" y="58" text-anchor="end" class="post-face">L</text><text x="685" y="58" text-anchor="start" class="post-face">R</text><text x="576" y="42" text-anchor="middle">91</text><text x="642" y="42" text-anchor="middle">92</text><text x="708" y="42" text-anchor="middle">91</text></g>
+      <g class="schematic-dim"><path d="M160 159h48m120 0h48m120 0h53m186 0h55"/><text x="184" y="178" text-anchor="middle">80 cm</text><text x="352" y="178" text-anchor="middle">80 cm</text><text x="522" y="178" text-anchor="middle">89 cm</text><text x="763" y="178" text-anchor="middle">91 cm to P3</text></g>
+      <text x="410" y="198" text-anchor="middle" class="schematic-note">Opening sashes shown diagonally · L / R mark each post face · frame widths in cm</text>
+    </svg>
+    <figcaption>Inside view, unfolded at the room corner. Frame widths are the top numbers; floor gaps and the final outlet run are dimensioned below.</figcaption>
+  </figure>
+  <p>A sash is the part of a window that opens. I keep the lights clear of opening sashes and route along the fixed frame. I also treat each narrow vertical frame bar (a mullion) as a possible route, while keeping the two sides visually balanced:</p>
   <ul>
-    <li>Is my existing heuristic actually optimal?</li>
+    <li>Keep the LEDs clear of the moving sash.</li>
+    <li>Prefer fixed frames and, where possible, the fixed-pane side of a mullion.</li>
+    <li>Light both sides of a centre post together, and only when the outer frame is symmetric.</li>
+    <li>Maintain a similar appearance across windows wherever possible.</li>
+    <li>Make use of the existing electrical sockets.</li>
+  </ul>
+  <h3>From a rule of thumb to an optimisation model</h3>
+  <p>My usual approach is a heuristic: a practical rule of thumb for finding a good route. To see whether I can improve it, I list the possible paths a branch can take and let a computer compare combinations that obey the room and hardware constraints. The model uses yes-or-no choices—for example, whether a branch uses a particular path.</p>
+  <p>I use the model to answer four questions:</p>
+  <ul>
+    <li>Is my usual layout the best one under these rules?</li>
     <li>Could I achieve better symmetry with the lights I already own?</li>
     <li>Could I reduce unnecessary overlaps or unlit sections?</li>
     <li>Would purchasing an additional set of lights meaningfully improve the overall configuration?</li>
   </ul>
-  <p>What started as a recurring Christmas chore has turned into a small, real-world operations research problem — balancing physical constraints, available resources and aesthetic preferences.</p>
-  <h3>What should I buy next?</h3>
-  <p>I felt I could splurge on one additional set. Would another Dots 400 give me the flexibility I needed, or would the slightly more expensive, rather fascinating Curtain 400 make more sense for my largest window?</p>
+  <p>This is an operations research problem: use a mathematical model to compare feasible choices against practical and visual goals.</p>
+  <h3>Which additional lights should I compare?</h3>
+  <p>I compare two ways to expand the installation: add another Dots set, or use a Curtain on the largest window. The product images link to Twinkly’s official product pages.</p>
   <div class="strand-comparison" style="margin-block:1rem">
     <figure class="strand-card">
       <a href="https://twinkly.com/en-eu/products/dots"><picture><source srcset="assets/dots-400.webp" type="image/webp"><img src="assets/dots-400.png" alt="Twinkly Dots Generation II 400 package with multicolour lights" loading="lazy"></picture></a>
@@ -142,7 +145,7 @@
 </div>
 <section class="panel" id="solver-panel">
   <h2>Solving the Christmas light problem</h2>
-  <p>I formulated the problem as a mixed-integer programming model and solved it with Gurobi. I already have an academic licence, so why not use it? I wanted to compare the two Dots sets I originally owned with adding a third set or hanging a Curtain 400 on G5 while keeping the Dots on the three G8 windows.</p>
+  <p>I translate the route choices into a mixed-integer optimisation model: each candidate route has a yes-or-no decision, and every chosen combination must obey the measured room and hardware rules. I solve it with Gurobi, an optimisation solver. I compare my original two Dots sets with adding a third set or hanging a Curtain 400 on G5 while keeping the Dots on the three G8 windows.</p>
   <section class="model-primer" aria-labelledby="model-heading">
     <h3 id="model-heading">From a window sketch to a model</h3>
     <p>Imagine marking on the sketch everywhere a strand can start, turn, or stop. Join those marks along the rails, jambs, posts, and floor crossings the cable can follow. We now have a map of possible paths. In maths, a map like this is called a <strong>graph</strong>.</p>

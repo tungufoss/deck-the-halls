@@ -29,3 +29,9 @@ const three={routes:Array.from({length:3},()=>({steps:[step],length:1,spare:0,le
 let m=frameCoverage(sample,three);close(m.covered,1);close(m.multiple,1);close(m.excess,2);
 three.routes[0].steps=[{...step,tucked:true}];three.routes[1].steps=[{...step,tucked:true}];three.routes[2].steps=[{...step,tucked:true}];
 m=frameCoverage(sample,three);close(m.covered,0);close(m.multiple,0);close(m.offFrame,3);close(m.dark,1);
+
+// A partially lit required segment contributes only its dark subinterval.
+const partialPlan={frameSegments:[{from:a,to:b,length:1,kind:"frame",window:"W"}]};
+const halfway={x:500,y:0};
+const partial={routes:[{steps:[{from:a,to:halfway,via:[],length:.5}],length:.5,spare:0}]};
+close(frameCoverage(partialPlan,partial).requiredDark,.5);

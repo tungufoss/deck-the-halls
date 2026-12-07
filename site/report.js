@@ -1,6 +1,6 @@
 'use strict';
-const comparedScenarios=[...plan.scenarios,...(plan.purchaseOptimization?.best?.route?[plan.purchaseOptimization.best.route]:[])];
-const scenariosForReport=[['a','Original assumption',plan.assumption],...comparedScenarios.map((item,i)=>[String.fromCharCode(98+i),scenarioName(item),item]),[String.fromCharCode(98+comparedScenarios.length),'Dots + Curtain',plan.hybrid]];
+const comparedScenarios=[...plan.scenarios,...(plan.purchaseOptimization?.best?.route?[plan.purchaseOptimization.best.route]:[]),...(plan.coverageAlternatives??[])];
+const scenariosForReport=[['a','Original assumption',plan.assumption],...comparedScenarios.map((item,i)=>[String.fromCharCode(98+i),item.id?.startsWith('coverage-')?item.sets+' Dots · coverage-optimised alternative':scenarioName(item),item]),[String.fromCharCode(98+comparedScenarios.length),'Dots + Curtain',plan.hybrid]];
 const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
 const metres=v=>Number(v.toFixed(3)).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:3});
 const socket=socketId;
@@ -28,7 +28,7 @@ const mixed=plan.scenarios.find(s=>s.id==='mixed');
 if(mixed){
   const m=frameCoverage(plan,mixed), a=frameCoverage(plan,actual);
   const outerDark=metres(mixed.uncovered);
-  setText('mixed-result','Would a Dots 200 suffice? The five-strand plan covers '+metres(m.covered)+' m of frame, with '+outerDark+' m of the outer frame left dark and '+metres(m.dark)+' m dark when all mullion faces are included. The saved three-Dots-400 installation covers '+metres(a.covered)+' m. The two runs have different nonzero solver gaps, so this comparison establishes a feasible alternative, not that five strands are inherently superior to six.');
+  setText('mixed-result','Would a Dots 200 suffice? The five-strand plan covers '+metres(m.covered)+' m of frame, with '+outerDark+' m of the outer frame left dark and '+metres(m.dark)+' m dark when all mullion faces are included. The saved three-Dots-400 installation covers '+metres(a.covered)+' m. The saved installation and the coverage-optimised alternative are different routes. The cost–coverage comparison below uses the best saved route for each hardware configuration.');
 }
 const leds=Math.round(plan.dotsSpecs.lightedLength/plan.dotsSpecs.ledSpacing);
 setText('original-hardware-label',leds+' LEDs');
@@ -78,18 +78,25 @@ for(const [letter,name,item] of scenariosForReport){
 const purchase=plan.purchaseOptimization;
 if(purchase){
   const name=p=>[[p.dots200,'Dots 200'],[p.dots400,'Dots 400'],[p.curtain400,'Curtain 400']].filter(([n])=>n).map(([n,product])=>n+' × '+product).join(' + ')||'None';
-  const choices=purchase.packages.filter(p=>p.dots200+p.dots400+p.curtain400<=1 || p.dots200===2);
   const optimum=purchase.best;
-  for(const p of choices){
-    const tested=purchase.tested.find(t=>name(t)===name(p));
-    let status=tested?.status??'Not required to establish a lower cost';
-    if(optimum&&name(optimum.package)===name(p))status='Feasible · '+(purchase.optimal?'minimum cost':'best known');
-    else if(p.curtain400&&purchase.curtain.fullTop&&plan.hybrid.uncovered<=.001)status='Coverage target met'+(purchase.curtain.shortage>0?' · extra lead reach needed':'');
-    else if(p.dots400===1&&actual.uncovered>.001)status='Saved route incomplete; not required at this price';
-    else if(p.dots200===1&&mixed?.uncovered<=.001)status='Feasible';
-    row('purchase-results',[name(p),isk(p.cost),status]);
+  const alternatives=purchaseTradeoffs(plan);
+  const signed=(n,format)=> (n>0?'+':n<0?'−':'')+format(Math.abs(n));
+  for(const option of alternatives){
+    const status=option.conditional?'Conditional · curtain lead':!option.eligible?'Outer frame incomplete':option.dominated?'Dominated incumbent':'Non-dominated incumbent';
+    row('purchase-results',[name(option.packageCounts),isk(option.cost),metres(option.covered),metres(option.effective),
+      option.incrementalCost==null?'—':signed(option.incrementalCost,isk),
+      option.incrementalCoverage==null?'—':signed(option.incrementalCoverage,metres),status]);
   }
-  if(optimum)setText('purchase-recommendation',(purchase.optimal?'Minimum-cost feasible purchase: ':'Best known feasible purchase: ')+name(optimum.package)+' at '+isk(optimum.package.cost)+'. '+(purchase.optimal?'All cheaper configurations were ruled out in the route model.':'A cheaper configuration remains unresolved; optimality has not been established.'));
+  if(optimum)setText('purchase-recommendation',(purchase.optimal?'Minimum additional cost: ':'Best known feasible purchase: ')+name(optimum.package)+' at '+isk(optimum.package.cost)+'. '+(purchase.optimal?'This meets the outer-frame requirement, but does not necessarily maximise coverage.':'A cheaper configuration remains unresolved; optimality has not been established.'));
+  const d200=alternatives.find(o=>o.key==='dots200'),d400=alternatives.find(o=>o.key==='dots400'),curtain=alternatives.find(o=>o.key==='curtain400');
+  if(d200&&d400){
+    const ceiling=plan.frameSegments.filter(e=>e.kind==='frame'||!e.label.includes('(opposite face)')).reduce((n,e)=>n+e.length,0);
+    const gain=d400.effective-d200.effective;
+    const maxText=d400.route.mode==='standard'&&Math.abs(d400.covered-ceiling)<.001?' The Dots 400 alternative reaches the '+metres(ceiling)+' m standard-route coverage ceiling (excluding opposite mullion faces).':'';
+    setText('tradeoff-summary','Moving from a Dots 200 to a Dots 400 costs '+isk(d400.cost-d200.cost)+' more and '+(gain>=0?'adds ':'loses ')+metres(Math.abs(gain))+' m of coverage in the best routes found.'+maxText+
+      (curtain?' The Curtain costs '+isk(curtain.cost-d400.cost)+' more than the Dots 400 and offers a different lighting effect'+(curtain.conditional?', provided the lead-reach issue is resolved.':'.'):'')+
+      ' Whether the extra expenditure is worthwhile depends on my preference for that visual effect and the extra coverage.');
+  }
   setText('curtain-eligibility','The '+metres(plan.curtain.width)+' m Curtain spans the '+metres(purchase.curtain.projectedWidth)+' m projected G5 header. '+(purchase.curtain.shortage>0?'Its lead needs '+metres(purchase.curtain.shortage)+' m of extra reach; the no-extension purchase model therefore treats it as conditional.':'It meets the lead-reach condition.'));
 }
 if(new URLSearchParams(location.search).get('embed')==='true')document.body.classList.add('embed');

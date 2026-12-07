@@ -42,5 +42,41 @@
       offFrame:Math.max(0,deployed-(single+multiple+excess)/1000),
       spare:(scenario?.routes??[]).reduce((sum,r)=>sum+r.spare,0),curtainLED,segments};
   }
+  // Compare price and coverage independently. Treat a full-width Curtain as
+  // satisfying the otherwise-dark outer G5 frame, not as physical frame LEDs.
+  function purchaseTradeoffs(plan) {
+    const prices=plan.purchasePrices, owned=plan.purchaseObjective.ownedDots400;
+    const candidates=[...plan.scenarios,plan.hybrid,...(plan.coverageAlternatives??[])];
+    if(plan.purchaseOptimization?.best?.route)candidates.push(plan.purchaseOptimization.best.route);
+    const best=new Map();
+    for(const route of candidates) {
+      const branches=route.branches??Array(route.sets).fill(2);
+      const packageCounts={dots200:branches.filter(n=>n===1).length,
+        dots400:branches.filter(n=>n===2).length-owned,curtain400:Number(Boolean(route.curtain))};
+      if(Object.values(packageCounts).some(n=>n<0)||Object.values(packageCounts).reduce((a,b)=>a+b,0)>1)continue;
+      const key=Object.keys(packageCounts).find(k=>packageCounts[k])??'none';
+      const cost=Object.entries(packageCounts).reduce((total,[k,n])=>total+n*prices[k].isk,0);
+      const m=coverage(plan,route);
+      const credit=route.curtain?.fullTop?m.segments.filter(e=>!e.count&&e.kind==='frame'&&e.window===plan.curtain.window)
+        .reduce((n,e)=>n+Math.abs(e.to.x-e.from.x)+Math.abs(e.to.y-e.from.y),0)/1000:0;
+      const conditional=Boolean(route.curtain&&(!route.curtain.fullTop||
+        (route.curtain.shortage>.001&&!plan.purchaseObjective.allowCurtainExtension)));
+      const effective=m.covered+credit;
+      const eligible=!conditional&&m.requiredDark<=.001;
+      const row={key,packageCounts,cost,covered:m.covered,credit,effective,requiredDark:m.requiredDark,conditional,eligible,route};
+      const prior=best.get(key);
+      if(!prior||eligible&&!prior.eligible||eligible===prior.eligible&&(effective>prior.effective+1e-6||Math.abs(effective-prior.effective)<=1e-6&&m.excess<coverage(plan,prior.route).excess))best.set(key,row);
+    }
+    const rows=[...best.values()].sort((a,b)=>a.cost-b.cost);
+    for(const row of rows) {
+      row.dominated=row.eligible&&rows.some(other=>other.eligible&&other.cost<=row.cost&&other.effective>=row.effective-1e-6&&
+        (other.cost<row.cost||other.effective>row.effective+1e-6));
+      const cheaper=rows.filter(other=>other.eligible&&other.cost<row.cost);
+      const reference=cheaper.at(-1);
+      if(reference){row.incrementalCost=row.cost-reference.cost;row.incrementalCoverage=row.effective-reference.effective;}
+    }
+    return rows;
+  }
   root.frameCoverage=coverage;
+  root.purchaseTradeoffs=purchaseTradeoffs;
 })(typeof window==='undefined'?globalThis:window);

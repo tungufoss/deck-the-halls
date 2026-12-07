@@ -279,7 +279,7 @@ function readBenchmark(log) {
   };
 }
 
-function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).fill(2), id, strictOuter = false }, mode = sets === 3 ? 'disjoint' : 'standard', budget = timeLimit) {
+function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).fill(2), id, strictOuter = false, warmFrom }, mode = sets === 3 ? 'disjoint' : 'standard', budget = timeLimit) {
   const strandCount = branches.reduce((a,b)=>a+b,0);
   if (!routePools.has(mode)) routePools.set(mode, candidates(mode));
   const options = sources.flatMap((source, owner) => routePools.get(mode)
@@ -415,7 +415,7 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
     writeFileSync(modelFile, model);
     if (process.env.TWINKLY_WARM_START) {
       const previous = JSON.parse(readFileSync(join(root,'site','plan.js'),'utf8').trim().slice('window.twinklyPlan = '.length,-1));
-      const prior = g8Only ? previous.hybrid : previous.scenarios.find(item=>id ? item.id===id : item.sets===sets && !item.id);
+      const prior = warmFrom ? previous.scenarios.find(item=>String(item.id??item.sets)===warmFrom) : g8Only ? previous.hybrid : previous.scenarios.find(item=>id ? item.id===id : item.sets===sets && !item.id);
       if(prior){
         const warm={};
         for(const route of prior.routes){
@@ -701,6 +701,19 @@ if(process.argv.includes('--purchase-only')){
   const updated={...previous,...config,scenarios:previous.scenarios,hybrid:{...previous.hybrid,curtain:curtainLayout()}};
   updated.purchaseOptimization=optimizePurchase(updated);
   writeFileSync(join(root,'site','plan.js'),'window.twinklyPlan = '+JSON.stringify(updated)+';\n');
+  process.exit(0);
+}
+// Keep new coverage-seeking routes separate from the historical installation.
+if(process.argv.includes('--coverage-alternative')){
+  const key=process.argv[process.argv.indexOf('--coverage-alternative')+1];
+  const chosen=config.scenarios.find(s=>String(s.id??s.sets)===key);
+  if(!chosen)throw new Error('Unknown scenario: '+key);
+  const previous=JSON.parse(readFileSync(join(root,'site','plan.js'),'utf8').trim().slice('window.twinklyPlan = '.length,-1));
+  if(JSON.stringify(previous.frameSegments)!==JSON.stringify(frameSegments))throw new Error('Geometry changed; solve all scenarios.');
+  const warmFrom=process.argv.includes('--warm-from')?process.argv[process.argv.indexOf('--warm-from')+1]:undefined;
+  const result=solve({...chosen,id:'coverage-'+key,warmFrom},chosen.mode??'standard');
+  previous.coverageAlternatives=[...(previous.coverageAlternatives??[]).filter(s=>s.id!==result.id),result];
+  writeFileSync(join(root,'site','plan.js'),'window.twinklyPlan = '+JSON.stringify(previous)+';\n');
   process.exit(0);
 }
 const onlyId=process.argv[process.argv.indexOf('--scenario-only')+1];

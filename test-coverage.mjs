@@ -8,7 +8,7 @@ assert.deepEqual(plan.frameSegments,geometry,'the report geometry must match the
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
 const total=frameCoverage(plan,null).maximum;
 const purchaseRoute=plan.purchaseOptimization?.best?.route;
-for(const item of [plan.assumption,...plan.scenarios,plan.hybrid,...(purchaseRoute?[purchaseRoute]:[])]){
+for(const item of [plan.assumption,...plan.scenarios,plan.hybrid,...(plan.coverageAlternatives??[]),...(purchaseRoute?[purchaseRoute]:[])]){
   const m=frameCoverage(plan,item);
   close(m.dark+m.single+m.multiple,total);
   close(m.covered,m.single+m.multiple);
@@ -35,3 +35,13 @@ const partialPlan={frameSegments:[{from:a,to:b,length:1,kind:"frame",window:"W"}
 const halfway={x:500,y:0};
 const partial={routes:[{steps:[{from:a,to:halfway,via:[],length:.5}],length:.5,spare:0}]};
 close(frameCoverage(partialPlan,partial).requiredDark,.5);
+
+// The trade-off table is derived from route certificates and configured prices.
+const options=purchaseTradeoffs(plan);
+for(const option of options){
+  assert.equal(option.cost,Object.entries(option.packageCounts).reduce((sum,[k,n])=>sum+n*plan.purchasePrices[k].isk,0));
+  close(option.effective,option.covered+option.credit);
+  assert.ok(!option.credit||option.route.curtain?.fullTop);
+  if(option.conditional)assert.ok(!option.eligible&&!option.dominated);
+  console.log(option.key,option.cost,option.covered,option.effective,option.eligible?'eligible':'conditional or incomplete',option.dominated?'dominated':'');
+}

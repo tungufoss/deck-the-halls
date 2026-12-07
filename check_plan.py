@@ -188,7 +188,7 @@ def main():
             "four planned anchors are required on every frame")
     purchase = plan.get("purchaseOptimization")
     best = purchase.get("best") if purchase else None
-    extra = [best["route"]] if best and best.get("route") else []
+    extra = ([best["route"]] if best and best.get("route") else []) + plan.get("coverageAlternatives", [])
     for scenario in [*plan["scenarios"], plan["hybrid"], plan["assumption"], *extra]:
         check_symmetric_frames(plan, scenario)
         for route in scenario["routes"]:

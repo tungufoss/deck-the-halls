@@ -191,10 +191,10 @@ This inequality imposes equal coverage on reflected segments when $y_p=1$; when 
 <figcaption>Green shows lit frame and mullion faces; dashed red in (b) shows the missing counterparts that violate symmetry. These examples illustrate the constraints, not complete strand routes. The middle G8 can have its own pattern.</figcaption>
 </figure>
 
-For the purchase decision, the two Dots 400 sets already owned are sunk costs. Let $q_{200},q_{400} \in\mathbb Z_{\geq 0}$ be the numbers of additional Dots sets and let $q_C\in\{0,1\}$ indicate a Curtain 400. Denote their prices by $p_{200},p_{400},p_C$. The objective is to **minimise additional purchase cost**:
+For the purchase decision, the two Dots 400 sets already owned are sunk costs. Let $q_{200},q_{400} \in\mathbb Z_{\geq 0}$ be the numbers of additional Dots sets and let $q_C\in\{0,1\}$ indicate a Curtain 400. Denote their prices by $p_{200},p_{400},p_C$. Additional purchase cost is
 
 $$
-\min\quad p_{200}q_{200}+p_{400}q_{400}+p_Cq_C.
+P=p_{200}q_{200}+p_{400}q_{400}+p_Cq_C.
 $$
 
 For each outer-frame segment $e\in E_{\mathrm{outer}}$, let $g_e=1$ if it belongs to G5 and $0$ otherwise. Let $h_C=1$ only if the Curtain spans the entire projected upper frame and meets the lead-reach rule. Then require
@@ -203,7 +203,15 @@ $$
 y_e+g_e h_C q_C\geq 1\qquad\forall e\in E_{\mathrm{outer}}.
 $$
 
-Thus Dots must cover the outer perimeters, while a suitably fitted Curtain substitutes for G5's entire outer frame. Mullion lighting is optional but must respect symmetry. Each socket accepts at most two controllers, including the Curtain. A Dots 400 supplies two branches and a Dots 200 supplies one. The solver enumerates purchase combinations in increasing price order and checks route feasibility; a feasible incumbent eliminates all more expensive combinations. If a cheaper combination has an unresolved feasibility check, the recommendation is not claimed optimal.
+Thus Dots must cover the outer perimeters, while a suitably fitted Curtain substitutes for G5's entire outer frame. Mullion lighting is optional but must respect symmetry. Each socket accepts at most two controllers, including the Curtain. A Dots 400 supplies two branches and a Dots 200 supplies one. Minimising $P$ subject to this coverage requirement is one useful question: what is the least I need to spend to light the outer frames? But I am also willing to spend a little more for a better-looking setup. That is a **multi-objective optimisation** problem rather than a lexicographic one, since an extra króna is not necessarily more important to me than every possible improvement in coverage.
+
+To compare the Dots and Curtain on the same preference scale, define $C^*=C+\sum_{e\in E_{\mathrm{outer}}} \ell_e g_e h_C q_C(1-y_e)$. A full-width, reachable Curtain receives credit for otherwise unlit outer-frame segments on G5, not for optional mullions. This is a frame-equivalent measure of preference satisfaction; it is not a claim that the curtain physically lights those metres. The two objectives are
+
+$$
+\min P, \qquad \max C^*.
+$$
+
+Rather than assigning arbitrary weights to money and light, I first find the minimum-cost feasible configuration, then maximise coverage for each hardware alternative within my intended budget of at most one additional set. This approximates an $\epsilon$-constraint approach: in the full model, for each spending limit $B$, maximise $C^*$ subject to $P\leq B$. Here I evaluate the discrete choices individually, including the existing no-purchase solution, rather than claiming globally optimal coverage over all socket assignments. A configuration is dominated if another feasible configuration costs no more and provides at least as much coverage, with a strict improvement in at least one. A Curtain requiring extra lead reach is shown conditionally, outside the feasible trade-off set. The trade-off between non-dominated configurations is a decision for me, not for the solver.
 
 To compare given hardware configurations independently of price, I also maximise distinct frame coverage while penalising redundant LED passes:
 
@@ -244,11 +252,17 @@ The LED cable budget is distinct from the frame length: coverage plus redundant 
 
 <p id="mixed-result"></p>
 
-## Minimum-cost purchase
+## Cost versus coverage
 
-<div class="report-table"><table><thead><tr><th>Additional purchase</th><th>Price (ISK)</th><th>Outer-frame requirement</th></tr></thead><tbody id="purchase-results"></tbody></table></div>
+The least-cost solution and the coverage-seeking solutions answer different questions. The table compares the best saved routes for each purchase option, without prescribing what the additional coverage is worth to me. The incremental cost and coverage columns compare each option against the next cheaper eligible option. Curtain coverage credit is conditional on the lead requirement being met.
+
+<div class="report-table"><table><thead><tr><th>Additional purchase</th><th>Price (ISK)</th><th>Frame lit (m)</th><th>Frame-equivalent (m)</th><th>Extra cost (ISK)</th><th>Extra coverage (m)</th><th>Trade-off status</th></tr></thead><tbody id="purchase-results"></tbody></table></div>
 
 <p id="purchase-recommendation"></p>
+
+<p id="tradeoff-summary"></p>
+
+A second Dots 200 would use another socket and could offer different routing flexibility, but costs more than a single Dots 400; I restrict this comparison to at most one additional product. The displayed trade-off is based on feasible incumbents, not a certified global Pareto frontier when solver gaps remain.
 
 <p id="curtain-eligibility"></p>
 

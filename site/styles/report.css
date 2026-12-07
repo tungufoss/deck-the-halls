@@ -1,11 +1,16 @@
-.report-figure{margin:1.25rem 0;padding:.8rem 1rem;background:#f5f5f5;border-left:4px solid #2dd2c0}
-.report-figure canvas{display:block;width:100%;height:clamp(145px,25vw,230px);background:transparent}
-.report-figure #room-map{height:clamp(180px,30vw,270px)}
+.report-figure{box-sizing:border-box;max-width:600px;margin:1rem auto;padding:.6rem .75rem;background:#f5f5f5;border-left:4px solid #2dd2c0}
+.report-figure canvas{display:block;width:100%;height:140px;background:transparent}
 .report-figure figcaption,.scenario-label{font-size:.88rem;color:#55545f}
-.exterior-grid,.hardware-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0;align-items:start}
+.exterior-grid,.hardware-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:1rem auto;align-items:start}
+.exterior-grid{max-width:440px}
+.hardware-comparison{max-width:560px}
 .exterior-grid>div:first-child{align-self:end}
 .exterior-grid img,.product-comparison img{width:100%;height:auto;object-fit:contain}
-.product-comparison img{height:200px;background:#fff}
+.product-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;max-width:560px;margin:1rem auto}
+.product-comparison>div{min-width:0;border:1px solid #d9d9e2;background:#f5f5f5;padding:.65rem}
+.product-comparison img{display:block;height:145px;background:#fff}
+.product-comparison strong{display:block;margin-top:.5rem}
+.product-comparison p{margin:.25rem 0 0;font-size:.88rem}
 .hardware-comparison svg{display:block;width:100%;height:auto}
 .hardware-comparison svg text{font:12px system-ui,sans-serif;fill:#262626}
 .hardware-comparison figcaption{grid-column:1/-1}
@@ -22,6 +27,6 @@
 body.embed #title-block-header,body.embed #quarto-margin-sidebar{display:none!important}
 body.embed #quarto-content{display:block!important;max-width:850px;margin:auto;padding:0 1rem}
 body.embed main{max-width:850px;margin:auto}
-@media(max-width:550px){.hardware-comparison{grid-template-columns:1fr}.report-figure{padding:.65rem .35rem}.report-table table{font-size:.78rem}.product-comparison img{height:170px}}
+@media(max-width:550px){.hardware-comparison{grid-template-columns:1fr}.report-figure{padding:.65rem .35rem}.report-table table{font-size:.78rem}.product-comparison{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:86%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding-bottom:.4rem}.product-comparison>div{scroll-snap-align:start}.product-comparison img{height:145px}}
 
 .strand-id sub{position:relative;top:.18em;font-size:.72em;line-height:0}

@@ -10,7 +10,7 @@ date-format: "D MMMM YYYY"
 categories: [Operations research, Christmas]
 lang: en
 language:
-  other-links-title: Krækjur
+  other-links-title: Links
 format:
   haskoli-islands-html:
     toc-title: Contents
@@ -42,7 +42,7 @@ Christmas is upon us, and every year when I take out my Christmas lights, I find
 
 In 2024, I decided to replace my traditional, inexpensive Costco Christmas lights. Several bulbs had given up, leaving quite a few bald spots, and I wanted something more reliable. I decided to splurge on a Twinkly setup.
 
-A 400-LED Dots set was more cost-effective than two 200-LED sets and meant I would not need a multi-socket extension lead (*fjöltengi*). Assuming that each set consisted of one continuous strand, I sketched the windows and possible routes on my reMarkable and worked out that I could get away with two Dots 400 sets.
+A 400-LED Dots set was more cost-effective than two 200-LED sets and meant I would not need a multi-socket extension lead. Assuming that each set consisted of one continuous strand, I sketched the windows and possible routes on my reMarkable and worked out that I could get away with two Dots 400 sets.
 
 Upon opening the boxes, I discovered that I had not had all the information up front. Rather than one continuous strand of 400 LEDs, each controller feeds two separate strands of 200 LEDs. This changes a seemingly straightforward routing problem rather substantially: the two shorter strands must both reach their common controller.
 
@@ -80,10 +80,10 @@ I keep the following practical and visual constraints in mind:
 
 I compare two ways to expand my installation: another Dots 400 set, or a Curtain 400 on the largest window.
 
-<figure class="hardware-comparison product-comparison">
+<div class="product-comparison" role="region" aria-label="Compare Twinkly products" tabindex="0">
 <div><a href="https://twinkly.com/en-eu/products/dots"><img src="assets/dots-400.webp" alt="Twinkly Dots 400 packaging"></a><strong>Twinkly Dots 400</strong><p>Two additional strands. <a href="https://twinkly.com/en-eu/products/dots">Product details at Twinkly</a>.</p></div>
 <div><a href="https://twinkly.com/en-eu/products/curtain"><img src="assets/curtain-400.webp" alt="Twinkly Curtain 400 packaging"></a><strong>Twinkly Curtain 400</strong><p>A different lighting effect for G5. <a href="https://twinkly.com/en-eu/products/curtain">Product details at Twinkly</a>.</p></div>
-</figure>
+</div>
 
 # Solving the Christmas light problem
 

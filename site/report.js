@@ -1,5 +1,5 @@
 'use strict';
-const scenariosForReport=[['a','Original assumption',plan.assumption],...plan.scenarios.map((item,i)=>[String.fromCharCode(98+i),item.sets+' Dots sets',item]),['d','Dots + Curtain',plan.hybrid]];
+const scenariosForReport=[['a','Original assumption',plan.assumption],...plan.scenarios.map((item,i)=>[String.fromCharCode(98+i),dotsInstallationLabel(item.sets),item]),['d','Dots + Curtain',plan.hybrid]];
 const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
 const metres=v=>Number(v.toFixed(3)).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:3});
 const socket=socketId;

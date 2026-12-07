@@ -230,13 +230,16 @@ function anchorList(route) {
   return details;
 }
 
+function dotsInstallationLabel(sets) {
+  const name=sets+' Dots '+(sets===1?'set':'sets');
+  const period=({2:'2024–2025',3:'2026–'})[sets];
+  return period ? name+' – installation '+period : name;
+}
+
 function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=false, showAnchors=false, dimensions=false, report=false}={}) {
-  const w = canvas.clientWidth, h = canvas.clientHeight;
-  if (!w || !h) return;
+  const w = canvas.clientWidth;
+  if (!w) return;
   const dpr = window.devicePixelRatio || 1;
-  canvas.width = w * dpr; canvas.height = h * dpr;
-  const g = canvas.getContext('2d');
-  g.scale(dpr, dpr);
   const allEnd = Math.max(plan.windows.at(-1).x + plan.windows.at(-1).width, ...plan.outlets.map((o) => o.x))*1000;
   const allStart = Math.min(0, ...plan.outlets.map((o) => o.x))*1000;
   const selectedSource = active ? scenario.controllers[active.owner].source : null;
@@ -247,8 +250,23 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
   const lower = curtainZoom ? scenario.curtain.left - 300 : active ? Math.max(allStart-300, Math.min(...pointSet.map((p) => p.x))-400) : allStart-180;
   const upper = curtainZoom ? allEnd + 180 : active ? Math.min(allEnd+300, Math.max(...pointSet.map((p) => p.x))+400) : allEnd+180;
   const floor = plan.floorY*1000;
-  const top = dimensions ? 48 : 30;
-  const scale = Math.min((w-26)/(upper-lower), (h-top-(dimensions ? 50 : 38))/floor);
+  // Article figures fit the actual drawing; the guide keeps a comfortable,
+  // evenly balanced margin around its interactive map.
+  const horizontalPadding = report ? 26 : Math.min(88, w*.12);
+  const widthScale = (w-horizontalPadding)/(upper-lower);
+  const topSpace = report ? (dimensions ? 43 : 29) : 53;
+  const bottomSpace = report ? (dimensions ? 38 : 32) : 53;
+  if (report) {
+    const height = Math.ceil(topSpace + widthScale*floor + bottomSpace);
+    if (canvas.style.height !== height+'px') canvas.style.height=height+'px';
+  }
+  const h = canvas.clientHeight;
+  if (!h) return;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  const g = canvas.getContext('2d');
+  g.scale(dpr, dpr);
+  const scale = Math.min(widthScale, Math.max(1,h-topSpace-bottomSpace)/floor);
+  const top = topSpace + Math.max(0, h-topSpace-bottomSpace-floor*scale)/2;
   const x = (v) => (w-(upper-lower)*scale)/2 + (v-lower)*scale;
   const y = (v) => top+v*scale;
   const path = (points, color, thickness, dash = [], cap = 'round') => {
@@ -294,11 +312,16 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
       const top = opening.top*1000;
       const bottom = top + opening.height*1000;
       for (const rail of [top, bottom]) {
-        path([{x:openingLeft,y:rail},{x:openingRight,y:rail}],'#858a99',1.3);
+        // Draw the horizontal sash rails as frame members, using the
+        // same fill as the vertical posts. They are not route segments.
+        const railHalf=(f.postWidth??plan.postWidth)*500;
+        g.fillStyle='#ccd1dc';
+        g.fillRect(x(openingLeft),y(rail-railHalf),x(openingRight)-x(openingLeft),y(rail+railHalf)-y(rail-railHalf));
       }
       const inset = Math.min(3, (y(bottom)-y(top))/4);
+      const sashRailHalf=(f.postWidth??plan.postWidth)*500;
       g.strokeStyle='#858a99'; g.lineWidth=1;
-      g.strokeRect(x(openingLeft)+inset,y(top)+inset,x(openingRight)-x(openingLeft)-2*inset,y(bottom)-y(top)-2*inset);
+      g.strokeRect(x(openingLeft)+inset,y(top+sashRailHalf)+inset,x(openingRight)-x(openingLeft)-2*inset,Math.max(1,y(bottom-sashRailHalf)-y(top+sashRailHalf)-2*inset));
     }
     if (dimensions) {
       const stops=[l,...postLines.flatMap(p=>[l+p*1000-(f.postWidth??plan.postWidth)*500,l+p*1000+(f.postWidth??plan.postWidth)*500]),r];
@@ -309,8 +332,8 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     }
     if (x((l+r)/2) > 30 && x((l+r)/2) < w-30) {
       const parts=f.name.split(' ');
-      label(parts[0],x((l+r)/2),10,'#262626',13);
-      if(parts[1])label(parts[1],x((l+r)/2),23,'#55545f',10);
+      label(parts[0],x((l+r)/2),y(0)-(dimensions?32:18),'#262626',13);
+      if(parts[1])label(parts[1],x((l+r)/2),y(0)-(dimensions?19:5),'#55545f',10);
     }
   }
   const metrics = scenario ? frameCoverage(plan,scenario) : null;
@@ -394,7 +417,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
       label(socketId(i), px, py + 32, color, 12);
     } else {
       dot(plug,6,'#10099f','#ffffff');
-      label(socketId(i), px, py + 32, '#262626', 11);
+      label(socketId(i), px, py + (report ? (dimensions ? 32 : 25) : 32), '#262626', 11);
     }
   });
   if (showAnchors) {
@@ -460,8 +483,7 @@ const option = (value, label) => {
 };
 option('original', 'Original assumption · two continuous strands');
 for (const item of plan.scenarios) {
-  const name = item.sets + ' Dots ' + (item.sets === 1 ? 'set' : 'sets');
-  option(String(item.sets), name + (item.sets === plan.defaultSets ? ' · My installation' : ''));
+  option(String(item.sets), dotsInstallationLabel(item.sets));
 }
 option('hybrid', 'Dots and Curtain');
 function selectScenario(page) {

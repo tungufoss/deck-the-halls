@@ -256,7 +256,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
   const floor = plan.floorY*1000;
   // Article figures fit the actual drawing; the guide keeps a comfortable,
   // evenly balanced margin around its interactive map.
-  const horizontalPadding = report ? 26 : Math.min(88, w*.12);
+  const horizontalPadding = report ? (dimensions ? 52 : 26) : Math.min(88, w*.12);
   const widthScale = (w-horizontalPadding)/(upper-lower);
   const topSpace = report ? (dimensions ? 43 : 29) : 53;
   const bottomSpace = report ? (dimensions ? 25 : 20) : 53;
@@ -288,6 +288,31 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     g.fillStyle=color;g.font='650 '+size+'px system-ui';g.textAlign='center';g.fillText(s,px,py);
   };
 
+  // Dimension annotations use the measured clear pane/sash spans. The
+  // difference between their sum and the straight height is the combined
+  // projected height of the two sash rails, not their cable-wrap lengths.
+  const clearSpans=plan.verticalRun?.spans?.map(v=>v*1000);
+  const measuredHeight=plan.verticalRun?.straight*1000;
+  const railGap=clearSpans?.length===3
+    ? (measuredHeight-clearSpans.reduce((sum,v)=>sum+v,0))/2 : NaN;
+  const measuredSash=f=>Number.isFinite(railGap)&&railGap>=0&&Math.abs(f.height*1000-measuredHeight)<1;
+  const verticalDim=(px,a,b,side=1)=>{
+    const mid=(y(a)+y(b))/2, color='#10099f';
+    g.save();g.strokeStyle=color;g.lineWidth=.9;g.setLineDash([]);
+    g.beginPath();g.moveTo(px,y(a));g.lineTo(px,y(b));
+    for(const v of [a,b]){g.moveTo(px-3,y(v));g.lineTo(px+3,y(v));}
+    g.stroke();
+    const text=Math.round((b-a)/10)+' cm';
+    if(w<460&&side===1){
+      g.fillStyle=color;g.font='650 8px system-ui';g.textAlign='left';
+      g.fillText(text,px+5,mid+3);
+    } else {
+      g.translate(px+side*5,mid);g.rotate(side===1?Math.PI/2:-Math.PI/2);
+      label(text,0,-2,color,w>=460?9:8);
+    }
+    g.restore();
+  };
+
   path([{x:lower,y:floor},{x:upper,y:floor}],'#9b9ba9',1);
   for (const f of plan.windows) {
     const l=f.x*1000,r=l+f.width*1000,b=f.height*1000;
@@ -314,12 +339,14 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
       const opensRight = (f.openingSide ?? opening.side) === 'right';
       const openingLeft = opensRight ? r - opening.width * 1000 : l;
       const openingRight = opensRight ? r : l + opening.width * 1000;
-      const top = opening.top*1000;
-      const bottom = top + opening.height*1000;
+      const useMeasured=measuredSash(f);
+      const wrapHalf=(f.postWidth??plan.postWidth)*500;
+      const railHalf=useMeasured?railGap/2:wrapHalf;
+      const top = useMeasured?clearSpans[0]+railHalf:opening.top*1000;
+      const bottom = useMeasured?top+railGap+clearSpans[1]:top+opening.height*1000;
       for (const rail of [top, bottom]) {
         // Draw the horizontal sash rails as frame members, using the
         // same fill as the vertical posts. They are not route segments.
-        const railHalf=(f.postWidth??plan.postWidth)*500;
         g.fillStyle='#ccd1dc';
         g.fillRect(x(openingLeft),y(rail-railHalf),x(openingRight)-x(openingLeft),y(rail+railHalf)-y(rail-railHalf));
         if(dimensions) {
@@ -332,13 +359,13 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
               preferences?'#b42318':'#6d6475',1.3,[3,2],'butt');
             if(w>=460) {
               g.save();g.translate(x(edge)-sign*10,y(rail));g.rotate(-Math.PI/2);
-              label(Math.round(2*railHalf/10)+' cm',0,0,'#10099f',8);g.restore();
+              label(Math.round(2*wrapHalf/10)+' cm',0,0,'#10099f',8);g.restore();
             }
           }
         }
       }
       const inset = Math.min(preferences ? 6 : 3, (y(bottom)-y(top))/4);
-      const sashRailHalf=(f.postWidth??plan.postWidth)*500;
+      const sashRailHalf=railHalf;
       g.strokeStyle=preferences?'#b42318':'#858a99'; g.lineWidth=preferences?1.6:1;
       if(preferences)g.setLineDash([3,2]);
       g.strokeRect(x(openingLeft)+inset,y(top+sashRailHalf)+inset,x(openingRight)-x(openingLeft)-2*inset,Math.max(1,y(bottom-sashRailHalf)-y(top+sashRailHalf)-2*inset));
@@ -394,6 +421,20 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     const a=plan.outlets[0].x*1000, b=first.x*1000, c=(last.x+last.width)*1000,d=plan.outlets.at(-1).x*1000;
     label(Math.round(Math.abs(b-a)/10)+' cm',x((a+b)/2),y(floor)+16,'#10099f',9);
     label(Math.round(Math.abs(d-c)/10)+' cm',x((c+d)/2),y(floor)+16,'#10099f',10);
+  }
+  if(dimensions) {
+    const first=plan.windows[0], last=plan.windows.at(-1);
+    // Full straight height at the left; clear pane/sash/pane dimensions
+    // immediately to the right of G5. Individual rail gaps stay unlabelled.
+    verticalDim(x(first.x*1000)-9,0,first.height*1000,-1);
+    if(measuredSash(last)) {
+      const px=x((last.x+last.width)*1000)+9;
+      let start=0;
+      clearSpans.forEach((span,i)=>{
+        verticalDim(px,start,start+span,1);
+        start+=span+(i<clearSpans.length-1?railGap:0);
+      });
+    }
   }
   // The divider is illustrative: place it two-thirds of the way across the
   // gap towards G5, without moving any window or changing route distances.

@@ -68,7 +68,7 @@ The exterior drawing shows projected distances. For routing the lights, I measur
 
 <figure class="report-figure">
 <canvas id="room-map" role="img" aria-label="Inside view of all four windows, with measured routing dimensions, mullions, opening sashes and sockets"></canvas>
-<figcaption>Viewed from inside, with G5 unfolded to the right. Dimensions follow the measured route, rather than the exterior projection. S₁, S₂ and S₃ indicate the electrical sockets. The larger middle opening sash is shown between the narrower upper and lower panels. Each post or sash-rail wrap marker represents <span id="post-wrap-caption"></span> cm of cable.</figcaption>
+<figcaption>Viewed from inside, with G5 unfolded to the right. Dimensions follow the measured route, rather than the exterior projection. S₁, S₂ and S₃ indicate the electrical sockets. The straight height is shown on the left, and the clear upper pane, opening sash and lower pane heights on the right, excluding the two horizontal rails. Each post or sash-rail wrap marker represents <span id="post-wrap-caption"></span> cm of cable.</figcaption>
 </figure>
 
 I want the lights to sit on the fixed window frames rather than on the moving sashes: opening the windows, particularly in strong winds, could put extra strain on the strands. Cable can pass between the windows or around the posts, but I prefer not to illuminate these crossings. I also want to use the existing double sockets S₁, S₂ and S₃, without a multi-socket extension. This limits where I can place the controllers and how far their branches can reach.

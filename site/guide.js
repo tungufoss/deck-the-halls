@@ -285,8 +285,8 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     g.fillStyle=color; g.fill();
     if (ring) {g.strokeStyle=ring;g.lineWidth=2;g.stroke();}
   };
-  const label = (s, px, py, color, size = 12) => {
-    g.fillStyle=color;g.font='650 '+size+'px system-ui';g.textAlign='center';g.fillText(s,px,py);
+  const label = (s, px, py, color, size = 12, align = 'center') => {
+    g.fillStyle=color;g.font='650 '+size+'px system-ui';g.textAlign=align;g.fillText(s,px,py);
   };
 
   // Dimension annotations use the measured clear pane/sash spans. The
@@ -403,9 +403,12 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
       const right=(seg.from.x+seg.to.x)/2>mid;
       path([seg.from,seg.to],right?'#167746':'#8c8d9a',3,right?[]:[5,4],'butt');
     }
-    const left=(f.x+f.width/4)*1000, right=(f.x+3*f.width/4)*1000;
-    label('x₁₁ = 0',x(left),y(floor)+17,'#666675',11);
-    label('x₁₂ = 1',x(right),y(floor)+17,'#167746',11);
+    const left=segments.find(e=>e.label==='Left jamb').from.x;
+    const right=segments.find(e=>e.label==='Right jamb').from.x;
+    // Place each variable immediately inside its own vertical route edge.
+    const labelY=y(floor*.20);
+    label('x₁₁ = 0',x(left)+7,labelY,'#666675',11,'left');
+    label('x₁₂ = 1',x(right)-7,labelY,'#167746',11,'right');
     return;
   }
   // Use the same lightable segments as the coverage calculation. These

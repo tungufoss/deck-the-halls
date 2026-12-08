@@ -87,7 +87,7 @@ function row(id, cells){
 for(const [letter,name,item] of scenariosForReport){
   const m=frameCoverage(plan,item);
   const priorityViolations=mullionPriorityViolations(plan,item,m);
-  const figure=document.createElement('figure');figure.className='report-figure scenario-figure';figure.id=item.originalAssumption?'original':item.curtain?'hybrid':scenarioKey(item);
+  const figure=document.createElement('figure');figure.className='report-figure scenario-figure';figure.setAttribute('data-article-figure','');figure.id=item.originalAssumption?'original':item.curtain?'hybrid':scenarioKey(item);
   const title=document.createElement('strong');title.textContent='('+letter+') '+name;figure.append(title);
   const map=document.createElement('canvas');map.setAttribute('role','img');map.setAttribute('aria-label',name+': '+metres(m.covered)+' metres covered, '+metres(m.dark)+' metres dark and '+metres(m.multiple)+' metres multiply lit');figure.append(map);
   const legend=document.createElement('div');legend.className='strand-legend';
@@ -100,7 +100,7 @@ for(const [letter,name,item] of scenariosForReport){
   figure.append(legend);
   const caption=document.createElement('figcaption');caption.textContent=metres(m.covered)+' m covered · '+metres(m.dark)+' m dark · '+metres(m.multiple)+' m multiply lit'+(item.curtain?' · Curtain drops: '+metres(m.curtainLED)+' m (separate)':'');figure.append(caption);
   if(priorityViolations.length){
-    const warning=document.createElement('figcaption');
+    const warning=document.createElement('p');warning.className='scenario-label';
     warning.textContent='Historical route — does not meet the revised outer-frame priority rule: '+priorityViolations.map(v=>v.window+' ('+metres(v.dark)+' m dark; must be less than '+metres(v.limit)+' m)').join('; ')+'.';
     figure.append(warning);
   }
@@ -110,6 +110,21 @@ for(const [letter,name,item] of scenariosForReport){
   row('led-allocation',[name,...[totalLED(item,m),m.excess,m.offFrame,m.spare,m.curtainLED].map(metres)]);
   const b=item.benchmark;row('solve-results',[name,b.columns?.toLocaleString('en')??'Path search',b.rows??'—',b.seconds.toFixed(2)+' s',b.finalGap.toFixed(2)+'% · '+b.status]);
 }
+// Number every article figure in document order, including dynamically
+// generated scenarios. Keep linked in-text references in sync.
+const figureNumbers=new Map();
+document.querySelectorAll('figure[data-article-figure]').forEach((figure,index)=>{
+  const number=index+1,caption=figure.querySelector('figcaption');
+  figureNumbers.set(figure.id,number);
+  if(!caption)return;
+  let label=caption.querySelector('.figure-number');
+  if(!label){label=document.createElement('span');label.className='figure-number';caption.prepend(label,document.createTextNode(' '));}
+  label.textContent='Figure '+number+'.';
+});
+document.querySelectorAll('a[data-figure-ref]').forEach(link=>{
+  const number=figureNumbers.get(link.getAttribute('href').slice(1));
+  if(number)link.textContent='Figure '+number;
+});
 const purchase=plan.purchaseOptimization;
 if(purchase){
   const name=p=>[[p.dots200,'Dots 200'],[p.dots400,'Dots 400'],[p.curtain400,'Curtain 400']].filter(([n])=>n).map(([n,product])=>n+' × '+product).join(' + ')||'None';

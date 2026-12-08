@@ -29,8 +29,8 @@ format:
           <script defer src="plan.js"></script>
           <script defer src="graph.js?v=2"></script>
           <script defer src="coverage.js?v=3"></script>
-          <script defer src="guide.js?v=3"></script>
-          <script defer src="report.js?v=5"></script>
+          <script defer src="guide.js?v=4"></script>
+          <script defer src="report.js?v=6"></script>
 ---
 
 ::: {.pub-note}
@@ -45,33 +45,33 @@ In 2024, I decided to replace my traditional, inexpensive Costco Christmas light
 
 A 400-LED Dots set was more cost-effective than two 200-LED sets and meant I would not need a multi-socket extension lead. Assuming that each set consisted of one continuous strand, I sketched the windows and possible routes on my reMarkable and worked out that I could get away with two Dots 400 sets.
 
-Upon opening the boxes, I discovered that I had not had all the information up front. Rather than one continuous strand of 400 LEDs, each controller feeds two separate strands of 200 LEDs. This changes a seemingly straightforward routing problem rather substantially: the two shorter strands must both reach their common controller.
+As illustrated in <a href="#hardware-comparison" data-figure-ref>Figure 1</a>, upon opening the boxes I discovered that I had not had all the information up front. Rather than one continuous strand of 400 LEDs, each controller feeds two separate strands of 200 LEDs. This changes a seemingly straightforward routing problem rather substantially: the two shorter strands must both reach their common controller.
 
-<figure class="report-figure hardware-comparison" id="hardware-comparison">
+<figure class="report-figure hardware-comparison" id="hardware-comparison" data-article-figure>
 <div><strong>What I drew</strong><svg viewBox="0 0 340 115" role="img" aria-label="One continuous 400-LED strand, 20 metres"><rect x="14" y="41" width="12" height="14" rx="2" fill="#10099f"/><path d="M26 48H50" stroke="#888" stroke-dasharray="4 3" fill="none"/><path d="M50 48H264" stroke="#10099f" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 8"/><text id="original-hardware-label" x="275" y="45"></text><text id="original-hardware-length" x="275" y="61"></text></svg></div>
 <div><strong>What came in the box</strong><svg viewBox="0 0 340 115" role="img" aria-label="A shared splitter feeding two 200-LED strands, 10 metres each"><rect x="14" y="43" width="12" height="14" rx="2" fill="#10099f"/><path d="M26 50H89L122 24H154M89 50L122 77H154" stroke="#888" stroke-dasharray="4 3" fill="none"/><circle cx="89" cy="50" r="4" fill="#10099f"/><path d="M154 24H264M154 77H264" stroke="#10099f" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 8"/><text id="actual-hardware-label" x="275" y="21"></text><text id="actual-hardware-length" x="275" y="37"></text><text id="actual-hardware-label-2" x="275" y="74"></text><text id="actual-hardware-length-2" x="275" y="90"></text><text x="89" y="105" text-anchor="middle">Splitter</text></svg></div>
-<figcaption>My original assumption versus the actual hardware, per Dots set. Each box contains two 10 m LED strands, not one 20 m strand; my two boxes contained 40 m of LEDs in total. Dashed segments are clear (unlit) leads; dots mark LED cable.</figcaption>
+<figcaption><span class="figure-number">Figure 1.</span> My original assumption versus the actual hardware, per Dots set. Each box contains two 10 m LED strands, not one 20 m strand; my two boxes contained 40 m of LEDs in total. Dashed segments are clear (unlit) leads; dots mark LED cable.</figcaption>
 </figure>
 
 # The room and its constraints
 
-I start with the exterior elevation to identify the windows: G8 left, G8 middle and G8 right along one wall, and the wider G5 around the corner. The technical drawings are slightly outdated; in particular, some of the opening sashes have been mirrored since the drawings were made.
+I start with the exterior elevation in <a href="#fig-exterior" data-figure-ref>Figure 2</a> to identify the windows: G8 left, G8 middle and G8 right along one wall, and the wider G5 around the corner. The technical drawings are slightly outdated; in particular, some of the opening sashes have been mirrored since the drawings were made.
 
-<figure class="exterior-grid">
+<figure class="exterior-grid" id="fig-exterior" data-article-figure>
 <svg viewBox="0 0 548 133" role="img" aria-label="Exterior view with G5 on the left and the three G8 windows on the right, aligned at a common window height">
 <svg x="0" y="0" width="167" height="133" viewBox="12 14 164 131"><image href="assets/exterior-corner.jpg" width="192" height="157"/></svg>
 <svg x="179" y="0" width="369" height="133" viewBox="17 15 369 133"><image href="assets/exterior-front.jpg" width="393" height="162"/></svg>
 </svg>
-<figcaption>Exterior view from the technical drawings: adjacent elevation (G5) on the left and front elevation (G8) on the right.</figcaption>
+<figcaption><span class="figure-number">Figure 2.</span> Exterior view from the technical drawings: adjacent elevation (G5) on the left and front elevation (G8) on the right.</figcaption>
 </figure>
 
-The exterior drawing shows projected distances. For routing the lights, I measure the actual path along the inside of the frames and around the recessed wall sections. Similarly, a mullion projects only <span id="post-projection"></span> cm, but tracing the cable around its sides requires <span id="post-wrap"></span> cm. The unfolded drawing below shows those routing distances rather than a simple projected elevation. The small detours indicate where the cable wraps around a post or crosses a recessed section (schematic, not drawn to scale in the depth direction).
+The exterior drawing shows projected distances. For routing the lights, I measure the actual path along the inside of the frames and around the recessed wall sections. Similarly, a mullion projects only <span id="post-projection"></span> cm, but tracing the cable around its sides requires <span id="post-wrap"></span> cm. <a href="#fig-room" data-figure-ref>Figure 3</a> shows those routing distances rather than a simple projected elevation. The small detours indicate where the cable wraps around a post or crosses a recessed section (schematic, not drawn to scale in the depth direction).
 
-The measured interior schematic below shows G5 unfolded to the right. The dimensions follow the measured route rather than the exterior projection. S₁, S₂ and S₃ indicate the double electrical sockets. The straight height is shown on the left, and the clear upper pane, opening sash and lower pane heights on the right, excluding the horizontal rails. Each post or sash-rail wrap marker represents <span id="post-wrap-caption"></span> cm of cable.
+The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 3</a> shows G5 unfolded to the right. The dimensions follow the measured route rather than the exterior projection. S₁, S₂ and S₃ indicate the double electrical sockets. The straight height is shown on the left, and the clear upper pane, opening sash and lower pane heights on the right, excluding the horizontal rails. Each post or sash-rail wrap marker represents <span id="post-wrap-caption"></span> cm of cable.
 
-<figure class="report-figure">
+<figure class="report-figure" id="fig-room" data-article-figure>
 <canvas id="room-map" role="img" aria-label="Inside view of all four windows, with measured routing dimensions, mullions, opening sashes and sockets"></canvas>
-<figcaption>Measured interior window layout.</figcaption>
+<figcaption><span class="figure-number">Figure 3.</span> Measured interior window layout.</figcaption>
 </figure>
 
 I want the lights to sit on the fixed window frames rather than on the moving sashes: opening the windows, particularly in strong winds, could put extra strain on the strands. Let $J$ be the set of all frame members. I partition it into three sets according to my lighting preferences. The first, $J_1$, contains the outer frame (the perimeter rails and jambs), which I want to illuminate first. The second, $J_2$, contains the internal members of the opening sashes, excluding the side along the outer frame. Each of the <span id="sash-count"></span> opening sashes has three such members (two horizontal rails and one vertical jamb), giving $|J_2|=$ <span id="sash-member-count"></span>. These are the parts I want to keep dark. The remaining fixed internal mullions belong to $J_3$; I would like to illuminate these too, provided the result is symmetric.
@@ -97,10 +97,13 @@ Cable can pass between the windows or around the posts, but these transitions ar
 
 I compare three ways to expand my installation: another Dots 400 set, a smaller Dots 200 set with one 10 m strand, or a Curtain 400 on the largest window. I assume that the Dots 200 has the same lead reach as a branch of the Dots 400.
 
+<figure class="product-comparison-figure" id="fig-products" data-article-figure>
 <div class="product-comparison" role="region" aria-label="Compare Twinkly products" tabindex="0">
 <div><a href="https://twinkly.com/en-eu/products/dots"><img src="assets/dots-400.webp" alt="Twinkly Dots 400 packaging"></a><strong>Twinkly Dots</strong><p>Available in 200- and 400-LED sets.<br><a href="https://twinkly.com/en-eu/products/dots">Product details at Twinkly</a>.</p></div>
 <div><a href="https://twinkly.com/en-eu/products/curtain"><img src="assets/curtain-400.webp" alt="Twinkly Curtain 400 packaging"></a><strong>Twinkly Curtain 400</strong><p>A different lighting effect for G5.<br> <a href="https://twinkly.com/en-eu/products/curtain">Product details at Twinkly</a>.</p></div>
 </div>
+<figcaption><span class="figure-number">Figure 4.</span> Twinkly Dots and Curtain products considered for the additional purchase.</figcaption>
+</figure>
 
 At my local hardware store, buying one Dots 400 set is <span id="two-200-saving"></span> cheaper than buying two Dots 200 sets, even though both options provide the same number of LEDs. This is why I originally chose the Dots 400, and why I account for product prices rather than simply counting strands.
 
@@ -126,14 +129,14 @@ $$
 
 Choose $M_d$ larger than the longest available strand (for example, <span id="distance-big-m"></span> here), so such an edge can never fit the cable budget. This is the big-$M$ idea; the sparse graph implementation simply omits these inadmissible edges, which is equivalent.
 
-<figure class="report-figure">
+<figure class="report-figure" id="fig-routing" data-article-figure>
 <div class="indexed-graph"><img src="graph.svg" alt="Numbered vertices of the routing graph for all four windows"></div>
-<figcaption>Indexed routing graph, viewed from inside.</figcaption>
+<figcaption><span class="figure-number">Figure 5.</span> Indexed routing graph, viewed from inside.</figcaption>
 </figure>
 
-Each number identifies a vertex; the grey dashed edges show connections between lightable segments. For example, the distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing vertex pairs <span id="graph-wrap-pairs"></span> in the indexed graph above.
+Each number identifies a vertex; the grey dashed edges show connections between lightable segments. For example, the distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing vertex pairs <span id="graph-wrap-pairs"></span> in <a href="#fig-routing" data-figure-ref>Figure 5</a>.
 
-Let $k$ index light sets and $r\in R_k$ index candidate routes available to set $k$. Each candidate is a path through the numbered graph above, with length obtained by summing $d_{ij}$ over its traversed edges. The first decision variable is
+Let $k$ index light sets and $r\in R_k$ index candidate routes available to set $k$. Each candidate is a path through the numbered graph in <a href="#fig-routing" data-figure-ref>Figure 5</a>, with length obtained by summing $d_{ij}$ over its traversed edges. The first decision variable is
 
 $$
 x_{kr} =
@@ -143,11 +146,11 @@ x_{kr} =
 \end{cases}
 $$
 
-For example, if the solution sets $x_{11}=0$ and $x_{12}=1$, the first candidate route for set 1 is not selected, while the second is selected and its LEDs light the corresponding frame segments. The schematic shows just those two routes on G8 left; a segment on the unselected route could still be lit by some other selected route.
+For example, if the solution sets $x_{11}=0$ and $x_{12}=1$, the first candidate route for set 1 is not selected, while the second is selected and its LEDs light the corresponding frame segments. <a href="#fig-decision" data-figure-ref>Figure 6</a> shows just those two routes on G8 left; a segment on the unselected route could still be lit by some other selected route.
 
-<figure class="report-figure decision-example">
+<figure class="report-figure decision-example" id="fig-decision" data-article-figure>
 <canvas id="decision-example-map" role="img" aria-label="G8 left: dashed grey candidate route 1 is not selected, x11 equals zero; solid green candidate route 2 is selected, x12 equals one"></canvas>
-<figcaption>Reading a binary route decision: grey dashed is not selected; solid green is selected. Only illustrative portions of two candidate routes are shown: route 1 follows <span id="decision-path-1"></span>, and route 2 follows <span id="decision-path-2"></span>, using the vertex indices in the routing graph above.</figcaption>
+<figcaption><span class="figure-number">Figure 6.</span> Reading a binary route decision: grey dashed is not selected; solid green is selected. Only illustrative portions of two candidate routes are shown: route 1 follows <span id="decision-path-1"></span>, and route 2 follows <span id="decision-path-2"></span>, using the vertex indices in <a href="#fig-routing" data-figure-ref>Figure 5</a>.</figcaption>
 </figure>
 
 A Dots 400 set has two branches, whereas a Dots 200 has one. Let $b_k$ denote the number of branches of set $k$, so we choose $b_k$ routes per controller:
@@ -205,12 +208,12 @@ Total coverage is $C=U+M=T-D$. A segment lit by three strands contributes its le
 
 The three coverage benchmarks were calculated from the measured geometry above. Curtain drops light an area rather than the frame, so they are reported separately.
 
-The three sets introduced above encode where I want the lights: $J_1$ is my first priority, $J_3$ is my second, and $J_2$ is excluded. Within $J_3$, I prefer the mullion face towards the fixed pane. The symmetry examples show this physical preference; the recorded routes retain the model’s original designation of the first G8 mullion face.
+The three sets illustrated in <a href="#fig-placement" data-figure-ref>Figure 7</a> encode where I want the lights: $J_1$ is my first priority, $J_3$ is my second, and $J_2$ is excluded. Within $J_3$, I prefer the mullion face towards the fixed pane. The symmetry examples in <a href="#fig-symmetry" data-figure-ref>Figure 8</a> show this physical preference; the recorded routes retain the model’s original designation of the first G8 mullion face.
 
-<figure class="report-figure">
+<figure class="report-figure" id="fig-placement" data-article-figure>
 <canvas id="placement-map" role="img" aria-label="Window layout showing preferred outer frames in solid green, optional fixed internal mullion faces in dashed green, and three interior sides of each sash in dashed red"></canvas>
 <div class="placement-key"><span><i class="preferred"></i> J₁: Outer frame (first)</span><span><i class="optional"></i> J₃: Fixed internal mullions (second)</span><span><i class="discouraged"></i> J₂: Moving sash members (avoid)</span></div>
-<figcaption>Placement preferences on the interior layout. The three interior members of each opening sash are marked in dashed red, separate from the adjacent fixed frame. The lighter dotted green marks opposite fixed mullion faces.</figcaption>
+<figcaption><span class="figure-number">Figure 7.</span> Placement preferences on the interior layout. The three interior members of each opening sash are marked in dashed red, separate from the adjacent fixed frame. The lighter dotted green marks opposite fixed mullion faces.</figcaption>
 </figure>
 
 ## Symmetry and objective
@@ -253,12 +256,12 @@ $$
 
 It counts the length of mismatched reflected pairs once. I assign a high penalty to $H$ even when no mullion is lit, so asymmetry is not a desirable way to gain extra coverage. The model also permits lighting an opposite mullion face only when its designated first face is lit.
 
-<figure class="report-figure symmetry-examples">
+<figure class="report-figure symmetry-examples" id="fig-symmetry" data-article-figure>
 <strong>(a) Symmetric</strong>
 <canvas id="symmetry-valid-map" role="img" aria-label="Valid symmetry example: G8 left and right have matching lit mullions, G8 middle has none, and G5 has its paired mullions lit"></canvas>
 <strong>(b) Asymmetric</strong>
 <canvas id="symmetry-invalid-map" role="img" aria-label="Invalid symmetry example: one G8 end has a lit mullion and the other does not, one G5 mullion is lit without its partner, and the right jamb of G8 left is missing"></canvas>
-<figcaption>Green shows lit frame and mullion faces; dashed red in (b) shows the missing counterparts that violate symmetry. These examples illustrate the constraints, not complete strand routes. The middle G8 can have its own pattern.</figcaption>
+<figcaption><span class="figure-number">Figure 8.</span> Green shows lit frame and mullion faces; dashed red in (b) shows the missing counterparts that violate symmetry. These examples illustrate the constraints, not complete strand routes. The middle G8 can have its own pattern.</figcaption>
 </figure>
 
 For the purchase decision, the two Dots 400 sets already owned are sunk costs. Index the products by $m\in\{1,2,3\}$: Dots 200, Dots 400 and Curtain 400, respectively. Let $p_m$ be the unit price and $q_m$ the number of additional sets purchased, where $q_1,q_2\in\mathbb Z_{\geq 0}$ and $q_3\in\{0,1\}$. Additional purchase cost is

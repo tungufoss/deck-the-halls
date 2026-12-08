@@ -26,11 +26,11 @@ format:
     include-in-header:
       - text: |
           <link rel="icon" type="image/svg+xml" href="img/hi/favicon.svg">
-          <script defer src="plan.js?v=4"></script>
-          <script defer src="graph.js?v=2"></script>
-          <script defer src="coverage.js?v=9"></script>
+          <script defer src="plan.js?v=5"></script>
+          <script defer src="graph.js?v=3"></script>
+          <script defer src="coverage.js?v=10"></script>
           <script defer src="guide.js?v=10"></script>
-          <script defer src="report.js?v=14"></script>
+          <script defer src="report.js?v=15"></script>
 ---
 
 ::: {.pub-note}
@@ -122,7 +122,7 @@ Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}
 | Preferred maximum: $\sum_{(i,j)\in J_1\cup J_3}d_{ij}$ | <span id="fixed-frame-max"></span> |
 | Absolute maximum: $\sum_{(i,j)\in J_1\cup J_2\cup J_3}d_{ij}$ | <span id="absolute-max"></span> |
 
-The intermediate benchmark adds five uninterrupted mullion faces of <span id="full-face-height"></span> cm each (one in each G8 and two in G5), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it. The saved routing model uses complete vertical mullion faces and does not enumerate the two fixed horizontal rails per sash; its separate route-coverage benchmark is <span id="routing-frame-max"></span>.
+The intermediate benchmark adds five uninterrupted mullion faces of <span id="full-face-height"></span> cm each (one in each G8 and two in G5), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it. The numerical routing model uses only one uninterrupted fixed-pane face per mullion and excludes the sash-facing full-height routes. It does not enumerate the smaller fixed internal members around the sashes. Accounting for the frame inset, its separate route-coverage benchmark is <span id="routing-frame-max"></span>.
 
 I also want to use the existing double sockets S₁, S₂ and S₃, without a multi-socket extension. This limits where I can place the controllers and how far their branches can reach.
 
@@ -178,7 +178,7 @@ $$
 
 The partial interval must extend from the adjacent junction to the strand endpoint; a strand entirely within one edge instead has two endpoints on that edge. Its illuminated length is $f_{kb,ij}d_{ij}$. Fractions alone do not determine overlap, so we count the union of the actual illuminated intervals along each edge. Connections in $J_0$ still consume cable but are not lighting targets.
 
-The saved numerical routes use a simplified graph with discrete stopping points and complete mullion faces; the endpoint-fraction formulation describes the refined physical graph, not a new solver run.
+The saved numerical routes use a simplified graph with discrete stopping points and one uninterrupted fixed-pane face per mullion; the endpoint-fraction formulation describes the refined physical graph, not a new solver run.
 
 Let $k$ index light sets and $r\in R_k$ index candidate routes available to set $k$. Each candidate comprises a path of complete edges and, where applicable, partial endpoint edges, with length obtained by summing the traversed distances. The first decision variable is
 
@@ -219,7 +219,7 @@ The conditional inequality is implemented using auxiliary binary variables and b
 
 ## Measuring the frame
 
-Let $E$ be the set of distinct lightable segments in the saved routing graph (outer frames and complete vertical mullion faces). This graph is a simplified representation of the physical placement preferences in Figure 4; the fixed horizontal rails are not enumerated. The moving sash members in $J_2$ are excluded from the candidate routes by construction. Each segment has length $\ell_e=d_{ij}$ for segment $e=(i,j)$. For each candidate route let $a_{kre}$ be the number of illuminated traversals of segment $e$. Connections in $J_0$ (tucked crossings, floor runs and socket links), and clear leads, are excluded from frame coverage and multiply lit frame length. The total number of passes is
+Let $E$ be the set of distinct lightable segments in the saved routing graph (outer frames and one uninterrupted fixed-pane face per mullion). This graph is a simplified representation of the physical placement preferences in Figure 4; the fixed horizontal rails are not enumerated. The moving sash members in $J_2$ are excluded from the candidate routes by construction. In particular, the full-height sash-facing face of each G8 mullion is not a routing edge: only the opposite, fixed-pane face can be lit. G5 uses the two faces bordering its centre pane. Each segment has length $\ell_e=d_{ij}$ for segment $e=(i,j)$. For each candidate route let $a_{kre}$ be the number of illuminated traversals of segment $e$. Connections in $J_0$ (tucked crossings, floor runs and socket links), and clear leads, are excluded from frame coverage and multiply lit frame length. The total number of passes is
 
 $$
 n_e=\sum_k\sum_{r\in R_k}a_{kre}x_{kr}.
@@ -252,11 +252,11 @@ Total coverage is $C=U+M=T-D$. A segment lit by three strands contributes its le
 
 The coverage benchmarks were calculated from the measured geometry above. Curtain drops light an area rather than the frame, so they are reported separately.
 
-Within $J_3$, I prefer the mullion face towards the fixed pane. The symmetry examples in <a href="#fig-symmetry" data-figure-ref>Figure 8</a> show this physical preference; the recorded routes retain the model’s original designation of the first G8 mullion face.
+Within $J_3$, I restrict the full-height mullion routes to the fixed-pane side, as shown in the symmetry examples in <a href="#fig-symmetry" data-figure-ref>Figure 8</a>.
 
 ## Symmetry and objective
 
-I also want the lighting to look balanced when viewed from across the room. On G5, lighting just one of its two mullions would look lopsided. On the other wall, I can leave the centre post of a G8 window unlit or light one of its faces, but G8 left and G8 right must follow the same pattern. G8 middle can differ. For every corresponding pair of mullion faces $e,e'$ in these groups, I require
+I also want the lighting to look balanced when viewed from across the room. On G5, lighting just one of its two mullions would look lopsided. On the other wall, I can leave the centre post of a G8 window unlit or light its fixed-pane face, but G8 left and G8 right must follow the same pattern. G8 middle can differ. For every corresponding pair of mullion faces $e,e'$ in these groups, I require
 
 $$
 y_e=y_{e'}.
@@ -296,7 +296,7 @@ $$
 H=\sum_{(e,e')\in\mathcal R} w_{ee'}t_{ee'}.
 $$
 
-It counts the length of mismatched reflected pairs once. I assign a high penalty to $H$ even when no mullion is lit, so asymmetry is not a desirable way to gain extra coverage. The model also permits lighting an opposite mullion face only when its designated first face is lit.
+It counts the length of mismatched reflected pairs once. I assign a high penalty to $H$ even when no mullion is lit, so asymmetry is not a desirable way to gain extra coverage. The sash-facing mullion routes are excluded, rather than merely penalised.
 
 <figure class="report-figure symmetry-examples" id="fig-symmetry" data-article-figure>
 <strong>(a) Symmetric</strong>
@@ -353,7 +353,7 @@ The alternatives are shown together, using the same measured geometry, selected 
 
 # Results at a glance
 
-The frame lengths below are calculated from the union of the actual LED-bearing routes. These physical frame metres are different from the purchase coverage requirement: a full-width Curtain satisfies G5 without lighting its perimeter. Clear leads, floor crossings and tucked cable cannot inflate frame coverage. Coverage is unique illuminated frame length, including portions with multiple passes. The percentage uses the routing-graph maximum for the corresponding window group. Overlit means two or more LED passes, counted once; underlit means no LED passes. In the Curtain scenario the G5 percentages describe physical frame lighting, not the illumination provided by the Curtain.
+The frame lengths below are calculated from the union of the actual LED-bearing routes. These physical frame metres are different from the purchase coverage requirement: a full-width Curtain satisfies G5 without lighting its perimeter. Clear leads, floor crossings and tucked cable cannot inflate frame coverage. Coverage is unique illuminated frame length, including portions with multiple passes. The percentage uses the routing-graph maximum for the corresponding window group (outer frames and preferred fixed-pane mullion faces only). Overlit means two or more LED passes, counted once; underlit means no LED passes. In the Curtain scenario the G5 percentages describe physical frame lighting, not the illumination provided by the Curtain.
 
 <div class="report-table">
 <table>

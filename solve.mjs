@@ -126,12 +126,15 @@ const frames = windows.map((window) => {
     return faces;
   });
   centers.forEach((position, i) => {
-    const side = post === null && i === 0 ? 'rightFace' : 'leftFace';
+    // Route only on the uninterrupted fixed-pane face. G8's opening is
+    // on the left (unless explicitly mirrored); G5 uses its inward faces.
+    const openingSide = window.openingSide ?? config.opening?.side;
+    const side = post === null ? (i === 0 ? 'rightFace' : 'leftFace')
+      : openingSide === 'right' ? 'leftFace' : 'rightFace';
     const label = post === null ? (i === 0 ? 'Left post' : 'Right post') : 'Post';
     connect(rails[0].get(position)[side], rails[1].get(position)[side], label, name, 'post');
-    const opposite = side === 'leftFace' ? 'rightFace' : 'leftFace';
-    connect(rails[0].get(position)[opposite], rails[1].get(position)[opposite],
-      label + ' (opposite face)', name, 'post');
+    // Do not create a full-height route on the other face: it would run
+    // over the moving sash (J2), or violate the inward-face G5 preference.
     access.push(rails[1].get(position).leftFace, rails[1].get(position).rightFace);
   });
   return { tl, tr, bl, br, access };
@@ -420,7 +423,7 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
   for (const [groupIndex, group] of (config.postSymmetryGroups ?? []).entries()) {
     const windowsInGroup = group.map((name) => windows.find((window) => window.name === name));
     if (windowsInGroup.some((window) => !window)) throw new Error(`postSymmetryGroups[${groupIndex}] names an unknown window`);
-    for (const face of ['Post', 'Post (opposite face)']) {
+    for (const face of ['Post']) {
       const matched = windowsInGroup.map((window) => postEdges.find((edge) => edge.window === window.name && edge.label === face));
       if (matched.some((edge) => !edge)) throw new Error(`postSymmetryGroups[${groupIndex}] requires matching centre posts (${face})`);
       for (const edge of matched.slice(1)) {
@@ -549,7 +552,7 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
       leadPoints: [floor(x), floor(start.x), start].map(coords),
       steps: steps.map(({ from, via, to, length, label, window, tucked }) =>
         ({ from: coords(from), via: via.map(coords), to: coords(to), length: m(length),
-          label: label === 'Post' ? (to.y >= from.y ? 'Down' : 'Up') + ' the left face of the post' : label, window, tucked })),
+          label: label === 'Post' ? (to.y >= from.y ? 'Down' : 'Up') + ' the fixed-pane face of the post' : label, window, tucked })),
     };
     branchIndexes.set(owner, (branchIndexes.get(owner) ?? 0) + 1);
     return route;
@@ -595,7 +598,7 @@ function solveOriginalStrand() {
   }
   const [left, right] = postEdges.filter((edge) => edge.window === g5 && !edge.label.includes('(opposite face)'));
   const matchedPostFaces = (config.postSymmetryGroups ?? []).flatMap((group, groupIndex) =>
-    ['Post', 'Post (opposite face)'].map((face) => {
+    ['Post'].map((face) => {
       const matches = group.map((name) => postEdges.find((edge) => edge.window === name && edge.label === face));
       if (matches.some((edge) => !edge)) throw new Error(`postSymmetryGroups[${groupIndex}] requires matching centre posts (${face})`);
       return matches;

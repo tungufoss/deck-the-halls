@@ -122,35 +122,9 @@
   // extra stopping points. A sash-facing mullion has an upper and a lower
   // fixed edge, and the two horizontal fixed rails face away from the sash.
   function placementMembers(plan,w){
-    const outer=plan.frameSegments.filter(e=>e.window===w.name&&e.kind==='frame');
-    const mullions=plan.frameSegments.filter(e=>e.window===w.name&&e.kind==='post');
-    const posts=w.post!=null?[w.post]:w.optionalPosts??[];
-    const opening=plan.opening;
-    const fixed=[];
-    const add=(from,to)=>fixed.push({from,to,window:w.name,length:(Math.abs(to.x-from.x)+Math.abs(to.y-from.y))/1000});
-    if(!opening||!mullions.length) {
-      fixed.push(...mullions);
-    } else {
-      const opensRight=(w.openingSide??opening.side)==='right';
-      const sashFaceX=opensRight?Math.max(...mullions.map(e=>e.from.x)):Math.min(...mullions.map(e=>e.from.x));
-      const face=mullions.find(e=>e.from.x===sashFaceX);
-      const outerX=opensRight?Math.max(...outer.flatMap(e=>[e.from.x,e.to.x])):Math.min(...outer.flatMap(e=>[e.from.x,e.to.x]));
-      const top=Math.min(face.from.y,face.to.y),bottom=Math.max(face.from.y,face.to.y);
-      const measured=plan.verticalRun?.spans?.length===3&&Math.abs(w.height-plan.verticalRun.straight)<1e-9;
-      const upper=1000*(measured?plan.verticalRun.spans[0]:opening.top);
-      const lower=1000*(measured?w.height-plan.verticalRun.spans[2]:opening.top+opening.height);
-      fixed.push(...mullions.filter(e=>e!==face));
-      add({x:sashFaceX,y:top},{x:sashFaceX,y:upper});
-      add({x:sashFaceX,y:lower},{x:sashFaceX,y:bottom});
-      for(const y of [upper,lower])add({x:outerX,y},{x:sashFaceX,y});
-    }
-    const sashHeight=opening?(plan.verticalRun?.spans?.length===3&&Math.abs(w.height-plan.verticalRun.straight)<1e-9?plan.verticalRun.spans[1]:opening.height):0;
-    return {
-      outer, fixed, movingLength:opening?2*opening.width+sashHeight:0,
-      // Top and bottom are divided by the mullions; the outer jamb next
-      // to the opening has three panel sections and the other jamb one.
-      counts:[2*(posts.length+1)+(opening?4:2),opening?3:0,fixed.length]
-    };
+    const local=physicalGraph(plan).edges.filter(e=>e.window===w.name);
+    const outer=local.filter(e=>e.set===1),fixed=local.filter(e=>e.set===3),moving=local.filter(e=>e.set===2);
+    return {outer,fixed,movingLength:moving.reduce((n,e)=>n+e.length,0),counts:[outer.length,moving.length,fixed.length]};
   }
   // J0 represents physical connections, not frame-lighting targets.
   // Socket links join each socket to its immediately adjacent window(s).

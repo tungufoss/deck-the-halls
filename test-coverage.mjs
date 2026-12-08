@@ -100,7 +100,8 @@ assert.equal(connections.count,33);
 assert.equal(connections.count+targets.counts.reduce((a,b)=>a+b,0),101);
 assert.deepEqual(connections.links.filter(e=>e.socket===1).map(e=>e.windows[0]),['G8 middle','G8 right']);
 close(targets.sash,plan.windows.length*(2*plan.opening.width+plan.verticalRun.spans[1]));
-assert.ok(targets.outer<targets.preferred && targets.preferred<targets.maximum);
+assert.ok(targets.outer<targets.preferred && targets.maximum<targets.physicalPreferred);
+close(targets.maximum,plan.frameSegments.filter(e=>e.kind==="frame").reduce((n,e)=>n+e.length,0)+plan.windows.reduce((n,w)=>n+(w.post!=null?1:w.optionalPosts.length)*(w.height-2*plan.frameInset),0));
 close(frameCoverage(plan,plan.assumption).requiredDark,0);
 close(outerAsymmetry(plan,plan.assumption),0);
 assert.equal(mullionPriorityViolations(plan,plan.assumption).length,0);
@@ -124,3 +125,40 @@ for(const route of threeDots.routes)
 const g5Posts=threeDots.routes.filter(r=>r.owner===dedicated).flatMap(r=>r.posts);
 assert.ok(g5Posts.includes('G5 left post')&&g5Posts.includes('G5 right post'));
 for(const item of [...plan.scenarios,plan.hybrid])close(frameCoverage(plan,item).requiredDark,0);
+
+// Audit actual route coordinates against J2, not merely their labels.
+function collinearOverlap(a,b,c,d){
+  if(a.x===b.x&&c.x===d.x&&a.x===c.x)return Math.min(Math.max(a.y,b.y),Math.max(c.y,d.y))-Math.max(Math.min(a.y,b.y),Math.min(c.y,d.y));
+  if(a.y===b.y&&c.y===d.y&&a.y===c.y)return Math.min(Math.max(a.x,b.x),Math.max(c.x,d.x))-Math.max(Math.min(a.x,b.x),Math.min(c.x,d.x));
+  return 0;
+}
+for(const edge of plan.frameSegments.filter(e=>e.kind==='post')){
+  const w=plan.windows.find(w=>w.name===edge.window);
+  if(w.post!=null){
+    const fixedX=Math.round(1000*(w.x+w.post+((w.openingSide??plan.opening.side)==='right'?-1:1)*(w.postWidth??plan.postWidth)/2));
+    assert.equal(edge.from.x,fixedX,'G8 mullion must border the fixed pane');
+  }
+}
+for(const item of [plan.assumption,...plan.scenarios,plan.hybrid,...(plan.coverageAlternatives??[]),...(purchaseRoute?[purchaseRoute]:[])])
+  for(const route of item.routes)for(const step of route.steps){
+    const pts=[step.from,...step.via,step.to];
+    for(let i=1;i<pts.length;i++)for(const e of physical.edges.filter(e=>e.set===2))
+      assert.ok(collinearOverlap(pts[i-1],pts[i],e.from,e.to)<=0,route.id+' traverses a moving sash');
+  }
+// Every saved route must use an edge of the actual generated admissible
+// routing graph; a stale route on the removed face cannot pass this check.
+const vertices=new Map(graph.vertices.map(v=>[v.id,v]));
+const samePoint=(a,b)=>a.x===b.x&&a.y===b.y;
+for(const item of [plan.assumption,...plan.scenarios,plan.hybrid,...(plan.coverageAlternatives??[]),...(purchaseRoute?[purchaseRoute]:[])])
+  for(const route of item.routes)for(const step of route.steps)
+    assert.ok(graph.edges.some(e=>{
+      const a=vertices.get(e.i),b=vertices.get(e.j);
+      return Math.abs(e.length-step.length)<1e-9&&
+        ((samePoint(a,step.from)&&samePoint(b,step.to))||(samePoint(b,step.from)&&samePoint(a,step.to)));
+    }),route.id+' uses a non-admissible routing edge');
+// Clear leads must also avoid moving member paths; do not create a
+// mechanically unsafe route merely because its lead has no LEDs.
+for(const item of [plan.assumption,...plan.scenarios,plan.hybrid,...(purchaseRoute?[purchaseRoute]:[])])
+  for(const route of item.routes)for(let i=1;i<route.leadPoints.length;i++)
+    for(const e of physical.edges.filter(e=>e.set===2))
+      assert.ok(collinearOverlap(route.leadPoints[i-1],route.leadPoints[i],e.from,e.to)<=0,route.id+' has a lead across a moving sash');

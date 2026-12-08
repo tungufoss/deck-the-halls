@@ -46,7 +46,7 @@ const mixed=plan.scenarios.find(s=>s.id==='mixed');
 if(mixed){
   const m=frameCoverage(plan,mixed), a=frameCoverage(plan,actual);
   const outerDark=metres(mixed.uncovered);
-  setText('mixed-result','Would a Dots 200 suffice? The five-strand plan covers '+metres(m.covered)+' m of frame, with '+outerDark+' m of the outer frame left dark and '+metres(m.dark)+' m dark when all mullion faces are included. The saved three-Dots-400 installation covers '+metres(a.covered)+' m. The cost–coverage comparison below uses the best saved route for each hardware configuration.');
+  setText('mixed-result','Would a Dots 200 suffice? The five-strand plan covers '+metres(m.covered)+' m of frame, with '+outerDark+' m of the outer frame left dark and '+metres(m.dark)+' m dark when the preferred fixed-pane mullion faces are included. The saved three-Dots-400 installation covers '+metres(a.covered)+' m. The cost–coverage comparison below uses the best saved route for each hardware configuration.');
 }
 const leds=Math.round(plan.dotsSpecs.lightedLength/plan.dotsSpecs.ledSpacing);
 setText('original-hardware-label',leds+' LEDs');
@@ -157,7 +157,7 @@ if(purchase){
   if(d200&&d400){
     const ceiling=plan.frameSegments.filter(e=>e.kind==='frame'||!e.label.includes('(opposite face)')).reduce((n,e)=>n+e.length,0);
     const gain=d400.effective-d200.effective;
-    const maxText=d400.route.mode==='standard'&&Math.abs(d400.covered-ceiling)<.001?' The Dots 400 alternative reaches the '+metres(ceiling)+' m standard-route coverage ceiling (excluding opposite mullion faces).':'';
+    const maxText=d400.route.mode==='standard'&&Math.abs(d400.covered-ceiling)<.001?' The Dots 400 alternative reaches the '+metres(ceiling)+' m fixed-pane routing coverage ceiling.':'';
     setText('tradeoff-summary','Moving from a Dots 200 to a Dots 400 costs '+isk(d400.cost-d200.cost)+' more and '+(gain>=0?'adds ':'loses ')+metres(Math.abs(gain))+' m of coverage in the best routes found.'+maxText+
       (curtain?' The Curtain costs '+isk(curtain.cost-d400.cost)+' more than the Dots 400 and offers a different lighting effect'+(curtain.conditional?', provided the lead-reach issue is resolved.':'.'):'')+
       ' Whether the extra expenditure is worthwhile depends on my preference for that visual effect and the extra coverage.');

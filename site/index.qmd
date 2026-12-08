@@ -29,7 +29,7 @@ format:
           <script defer src="plan.js"></script>
           <script defer src="graph.js?v=2"></script>
           <script defer src="coverage.js?v=3"></script>
-          <script defer src="guide.js?v=4"></script>
+          <script defer src="guide.js?v=5"></script>
           <script defer src="report.js?v=6"></script>
 ---
 
@@ -211,9 +211,9 @@ The three coverage benchmarks were calculated from the measured geometry above. 
 The three sets illustrated in <a href="#fig-placement" data-figure-ref>Figure 7</a> encode where I want the lights: $J_1$ is my first priority, $J_3$ is my second, and $J_2$ is excluded. Within $J_3$, I prefer the mullion face towards the fixed pane. The symmetry examples in <a href="#fig-symmetry" data-figure-ref>Figure 8</a> show this physical preference; the recorded routes retain the model’s original designation of the first G8 mullion face.
 
 <figure class="report-figure" id="fig-placement" data-article-figure>
-<canvas id="placement-map" role="img" aria-label="Window layout showing preferred outer frames in solid green, optional fixed internal mullion faces in dashed green, and three interior sides of each sash in dashed red"></canvas>
+<canvas id="placement-map" role="img" aria-label="Window layout showing preferred outer frames in solid green, one preferred fixed-pane face per mullion in dashed green, and three interior sides of each sash in dashed red"></canvas>
 <div class="placement-key"><span><i class="preferred"></i> J₁: Outer frame (first)</span><span><i class="optional"></i> J₃: Fixed internal mullions (second)</span><span><i class="discouraged"></i> J₂: Moving sash members (avoid)</span></div>
-<figcaption><span class="figure-number">Figure 7.</span> Placement preferences on the interior layout. The three interior members of each opening sash are marked in dashed red, separate from the adjacent fixed frame. The lighter dotted green marks opposite fixed mullion faces.</figcaption>
+<figcaption><span class="figure-number">Figure 7.</span> Placement preferences on the interior layout. The three interior members of each opening sash are marked in dashed red, separate from the adjacent fixed frame. The dashed green lines show one preferred face per mullion, on the fixed-pane side.</figcaption>
 </figure>
 
 ## Symmetry and objective

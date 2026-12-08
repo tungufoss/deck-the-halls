@@ -19,9 +19,9 @@ for(const [i,count] of targets.counts.entries())setText('j'+(i+1)+'-count',count
 const connections=connectionMembers(plan);
 const frameCount=targets.counts.reduce((a,b)=>a+b,0);
 setText('j0-wrap-count',connections.wraps.length);
-setText('j0-link-count',connections.links.length);
+setText('j0-window-link-count',connections.links.filter(e=>e.kind==='window-link').length);
+setText('j0-socket-link-count',connections.links.filter(e=>e.kind==='socket-link').length);
 setText('j0-count',connections.count);
-setText('j-frame-count',frameCount);
 setText('j-total-count',frameCount+connections.count);
 setText('absolute-max',metres(targets.absolute)+' m');
 setText('distance-big-m',metres(Math.max(plan.originalStrand.length,plan.branchLength)+1)+' m');
@@ -31,7 +31,6 @@ setText('post-wrap',plan.postWidth*100);
 setText('post-wrap-caption',plan.postWidth*100);
 const sashCount=plan.opening?plan.windows.length:0;
 setText('sash-count',sashCount);
-setText('sash-member-count',3*sashCount);
 const prices=plan.purchasePrices;
 const isk=value=>new Intl.NumberFormat('is-IS').format(value)+' ISK';
 if(prices){
@@ -62,8 +61,6 @@ if(graph){
   const nodes=graph.vertices;
   setText('physical-vertices',nodes.length);
   setText('physical-edges',graph.edges.length);
-  const faceX=Math.round((plan.windows[0].x+plan.windows[0].post-(plan.windows[0].postWidth??plan.postWidth)/2)*1000);
-  setText('sash-face-path',nodes.filter(v=>v.window===plan.windows[0].name&&v.x===faceX).sort((a,b)=>a.y-b.y).map(v=>v.id).join(' → '));
   const crossing=graph.edges.find(e=>e.kind==='mullion-wrap');
   if(crossing){
     setText('graph-wrap-length',Math.round(crossing.length*100));

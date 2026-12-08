@@ -30,7 +30,7 @@ format:
           <script defer src="graph.js?v=2"></script>
           <script defer src="coverage.js?v=7"></script>
           <script defer src="guide.js?v=9"></script>
-          <script defer src="report.js?v=11"></script>
+          <script defer src="report.js?v=12"></script>
 ---
 
 ::: {.pub-note}
@@ -76,13 +76,21 @@ The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 3<
 
 Let $J$ be the set of physical frame edges and the connections between them and the sockets. I partition it into four sets according to their role in the lighting layout, as shown in <a href="#fig-placement" data-figure-ref>Figure 4</a>.
 
-The first lighting set, $J_1$, contains the outer frame (the perimeter rails and jambs), which I want to illuminate first and foremost. There are eight perimeter edges on each G8 and ten on G5, giving $|J_1|=$ <span id="j1-count"></span>.
+The first lighting set, $J_1$, contains the outer frame (the perimeter rails and jambs), which I want to illuminate first and foremost. There are eight perimeter edges on each G8 and ten on G5.
 
-The second, $J_2$, contains the internal members of the opening sashes, excluding the side along the outer frame. Each of the <span id="sash-count"></span> opening sashes has three such members (two horizontal rails and one vertical jamb), giving $|J_2|=$ <span id="sash-member-count"></span>. These are the parts I want to keep dark because they are on the moving sashes: opening the windows, particularly in strong winds, could put extra strain on the strands.
+The second, $J_2$, contains the internal members of the opening sashes, excluding the side along the outer frame. Each of the <span id="sash-count"></span> opening sashes has three such members (two horizontal rails and one vertical jamb). These are the parts I want to keep dark because they are on the moving sashes: opening the windows, particularly in strong winds, could put extra strain on the strands.
 
-The third set, $J_3$, contains the fixed internal frame edges: the mullion faces bordering fixed panes, and the fixed horizontal rails above and below each opening sash. I would like to illuminate these if there is sufficient strand length left, preferably in a symmetric arrangement. There are five such edges in each G8 and seven in G5, giving $|J_3|=$ <span id="j3-count"></span>.
+The third set, $J_3$, contains the fixed internal frame edges: the mullion faces bordering fixed panes, and the fixed horizontal rails above and below each opening sash. I would like to illuminate these if there is sufficient strand length left, preferably in a symmetric arrangement. There are five such edges in each G8 and seven in G5.
 
-Finally, $J_0$ contains connections rather than lighting targets: crossing the ends of the mullions and both ends of the horizontal sash rails (six per G8 and eight for G5, or <span id="j0-wrap-count"></span> in total). It also includes the three window-to-window connections, S₁ to G8 left, G5 to S₃, and S₂ to both G8 middle and G8 right. These <span id="j0-link-count"></span> links bring $|J_0|$ to <span id="j0-count"></span>. They consume cable length when traversed, but are not illuminated-frame coverage or overlit frame, even when traversed more than once.
+Finally, $J_0$ contains cable connections rather than lighting targets:
+
+- **<span id="j0-wrap-count"></span> post crossings:** six per G8 and eight for G5.
+- **<span id="j0-window-link-count"></span> connections between adjacent windows.**
+- **<span id="j0-socket-link-count"></span> socket-to-window connections:** S₁ to G8 left, S₂ to G8 middle and right, and S₃ to G5.
+
+These consume cable length when traversed, but are not counted as illuminated or multiply lit frame length.
+
+The complete partition is
 
 $$
 J=J_0\cup J_1\cup J_2\cup J_3,
@@ -95,7 +103,15 @@ $$
 <figcaption><span class="figure-number">Figure 4.</span> Placement preferences on the interior layout. The three interior members of each opening sash are marked in dashed red, separate from the adjacent fixed frame. The dashed green lines show optional fixed internal edges. Dashed grey marks the cable connections, including post wraps and links between windows and sockets.</figcaption>
 </figure>
 
-In total, $|J_1|+|J_2|+|J_3|=$ <span id="j-frame-count"></span> physical frame edges and $|J|=|J_0|+|J_1|+|J_2|+|J_3|=$ <span id="j-total-count"></span> edges including the connections. The physical graph uses only the frame junctions, rather than adding arbitrary stopping points along an edge.
+| Set | Description | Edges |
+|:---|:---|---:|
+| $J_0$ | Cable connections | <span id="j0-count"></span> |
+| $J_1$ | Outer frames — first priority | <span id="j1-count"></span> |
+| $J_2$ | Moving sashes — avoid | <span id="j2-count"></span> |
+| $J_3$ | Fixed internal edges — optional | <span id="j3-count"></span> |
+| **Total** | | **<span id="j-total-count"></span>** |
+
+The physical graph uses only the frame junctions, rather than adding arbitrary stopping points along an edge.
 
 Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}$; the routing indices are introduced below. Counting each member once, the coverage benchmarks are:
 
@@ -106,7 +122,7 @@ Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}
 | Preferred maximum: $\sum_{(i,j)\in J_1\cup J_3}d_{ij}$ | <span id="fixed-frame-max"></span> |
 | Absolute maximum: $\sum_{(i,j)\in J_1\cup J_2\cup J_3}d_{ij}$ | <span id="absolute-max"></span> |
 
-The intermediate benchmark adds five uninterrupted mullion faces of <span id="full-face-height"></span> cm each (one in each G8 and two in G5), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members (two horizontal members and one vertical member per sash, using the measured sash width and height). I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it. The saved routing model uses complete vertical mullion faces and does not enumerate the two fixed horizontal rails per sash; its separate route-coverage benchmark is <span id="routing-frame-max"></span>.
+The intermediate benchmark adds five uninterrupted mullion faces of <span id="full-face-height"></span> cm each (one in each G8 and two in G5), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it. The saved routing model uses complete vertical mullion faces and does not enumerate the two fixed horizontal rails per sash; its separate route-coverage benchmark is <span id="routing-frame-max"></span>.
 
 I also want to use the existing double sockets S₁, S₂ and S₃, without a multi-socket extension. This limits where I can place the controllers and how far their branches can reach.
 
@@ -151,7 +167,7 @@ Choose $M_d$ larger than the longest available strand (for example, <span id="di
 <figcaption><span class="figure-number">Figure 6.</span> Numbered physical junctions on the interior window schematic.</figcaption>
 </figure>
 
-Each blue dot marks an exact routing vertex and the adjacent number is its index. The window outlines provide context; not every pair of vertices is connected by an admissible edge. The physical graph has <span id="physical-vertices"></span> vertices and <span id="physical-edges"></span> edges. The four intermediate vertices on the sash-facing mullion of G8 left distinguish the two fixed sections, the two rail wraps, and the moving sash edge: <span id="sash-face-path"></span>. The moving sash edge itself is excluded from admissible lighting routes. For example, the measured route distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing pair $(i,j)=$ <span id="graph-wrap-pairs"></span> in <a href="#fig-routing" data-figure-ref>Figure 6</a>.
+Each blue dot marks an exact routing vertex and the adjacent number is its index. The window outlines provide context; not every pair of vertices is connected by an admissible edge. The physical graph has <span id="physical-vertices"></span> vertices and <span id="physical-edges"></span> edges. For example, the measured route distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing pair $(i,j)=$ <span id="graph-wrap-pairs"></span> in <a href="#fig-routing" data-figure-ref>Figure 6</a>.
 
 A strand need not cover a complete edge at its beginning or end. For branch $b$ of set $k$, let $f_{kb,ij}\in[0,1]$ be the fraction of edge $(i,j)$ that it illuminates. A full traversal of a lightable edge has $f_{kb,ij}=1$, an unused edge has $f_{kb,ij}=0$, and
 

@@ -420,10 +420,18 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
         else path([seg.from,seg.to],opposite?'#84a68b':'#39965e',1.8,opposite?[1,3]:[4,2],'butt');
       } else {
         const valid=symmetryExample==='valid';
+        const f=plan.windows.find(w=>w.name===seg.window);
+        // For G8, the illustrative mullion strand must sit on the fixed
+        // pane's side, opposite the opening sash. Retain G5's paired faces.
+        const fixedFace=f?.post!=null
+          ? ((f.openingSide??plan.opening?.side)==='right'
+              ? seg.from.x<(f.x+f.post)*1000
+              : seg.from.x>(f.x+f.post)*1000)
+          : !opposite;
         if(seg.kind==='frame') {
           const missing=!valid && seg.window===group[0] && seg.label==='Right jamb';
           path([seg.from,seg.to],missing?'#b42318':'#167746',2.4,missing?[3,3]:[],'butt');
-        } else if(!opposite) {
+        } else if(fixedFace) {
           const lit=valid?(group.includes(seg.window)||seg.window===g5):
             (seg.window===group[0]||(seg.window===g5 && seg.label==='Left post'));
           if(lit || !valid && (seg.window===group[1] || seg.window===g5))

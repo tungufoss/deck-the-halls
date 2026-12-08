@@ -77,6 +77,29 @@
     }
     return rows;
   }
+  // Length of reflected outer-frame pairs whose lighting states differ,
+  // counted just once per pair, including partial graph intervals.
+  function outerAsymmetry(plan,scenario,measured=coverage(plan,scenario)){
+    let mm=0;
+    const overlap=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
+    for(const window of plan.windows){
+      const segments=measured.segments.filter(e=>e.window===window.name&&e.kind==='frame');
+      const axis=Math.round(1000*(2*window.x+window.width));
+      for(let i=0;i<segments.length;i++)for(let j=i+1;j<segments.length;j++){
+        const a=segments[i],b=segments[j];
+        if(Boolean(a.count)===Boolean(b.count))continue;
+        if(a.label===b.label&&a.label.endsWith(' rail')) {
+          const [al,ah]=span(a.from,a.to),[bl,bh]=span(b.from,b.to);
+          mm+=overlap(axis-ah,axis-al,bl,bh);
+        } else if(a.label.endsWith(' jamb')&&b.label.endsWith(' jamb')&&a.label!==b.label){
+          const [al,ah]=span(a.from,a.to),[bl,bh]=span(b.from,b.to);
+          mm+=overlap(al,ah,bl,bh);
+        }
+      }
+    }
+    return mm/1000;
+  }
+  root.outerAsymmetry=outerAsymmetry;
   root.frameCoverage=coverage;
   root.purchaseTradeoffs=purchaseTradeoffs;
 })(typeof window==='undefined'?globalThis:window);

@@ -224,8 +224,10 @@ def main():
     hybrid = plan["hybrid"]
     check_scenario(plan, hybrid)
     g5 = plan["windows"][-1]["name"]
-    require(all(step["window"] != g5 for route in hybrid["routes"] for step in route["steps"]),
-            "hybrid Dots routes must stay on the G8 side")
+    require(all(step["window"] != g5 or step["label"] == "Bottom rail" or
+                (step.get("tucked") and "bottom end" in step["label"])
+                for route in hybrid["routes"] for step in route["steps"]),
+            "Curtain excludes Dots on the top rail, side jambs and mullions")
     curtain = hybrid["curtain"]
     spec = plan["curtain"]
     window = next(w for w in plan["windows"] if w["name"] == spec["window"])

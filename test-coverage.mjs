@@ -50,3 +50,14 @@ for(const option of options){
   if(option.conditional)assert.ok(!option.eligible&&!option.dominated);
   console.log(option.key,option.cost,option.covered,option.effective,option.eligible?'eligible':'conditional or incomplete',option.dominated?'dominated':'');
 }
+
+// Asymmetry counts mismatched reflected intervals once, not excess LED passes.
+const l={x:0,y:0}, lb={x:0,y:1000}, r={x:2000,y:0}, rb={x:2000,y:1000};
+const reflectedPlan={windows:[{name:'W',x:0,width:2}],frameSegments:[
+  {from:l,to:lb,length:1,kind:'frame',window:'W',label:'Left jamb'},
+  {from:r,to:rb,length:1,kind:'frame',window:'W',label:'Right jamb'}]};
+const pass=(from,to)=>({steps:[{from,to,via:[],length:1}],length:1,spare:0});
+close(outerAsymmetry(reflectedPlan,{routes:[pass(l,lb)]}),1);
+close(outerAsymmetry(reflectedPlan,{routes:[pass(l,lb),pass(l,lb),pass(r,rb)]}),0);
+for(const e of frameCoverage(plan,plan.hybrid).segments)
+  if(e.window===plan.curtain.window && e.label!=='Bottom rail') assert.equal(e.count,0,'Curtain excludes Dots on sides, top and mullions');

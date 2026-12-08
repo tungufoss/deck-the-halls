@@ -28,9 +28,9 @@ format:
           <link rel="icon" type="image/svg+xml" href="img/hi/favicon.svg">
           <script defer src="plan.js"></script>
           <script defer src="graph.js?v=2"></script>
-          <script defer src="coverage.js"></script>
-          <script defer src="guide.js?v=2"></script>
-          <script defer src="report.js?v=3"></script>
+          <script defer src="coverage.js?v=2"></script>
+          <script defer src="guide.js?v=3"></script>
+          <script defer src="report.js?v=4"></script>
 ---
 
 ::: {.pub-note}
@@ -140,10 +140,10 @@ Under my original assumption, $b_k=1$ and each route is allowed twice the usual 
 
 ## Sharing a controller
 
-Let $s_k$ be the controller's position along the unfolded floor, $p_k$ the position of its socket, $L_P$ the power-lead length, and $L_B$ the branch-lead length. Route $r$ starts at horizontal coordinate $a_r$ and height $h_r$ above the floor. The controller and unlit cable must be able to reach that start:
+Let $s_k$ be the controller's position along the unfolded floor, $o_k$ the position of its socket, $L_P$ the power-lead length, and $L_B$ the branch-lead length. Route $r$ starts at horizontal coordinate $a_r$ and height $h_r$ above the floor. The controller and unlit cable must be able to reach that start:
 
 $$
-|s_k-p_k|\leq L_P,
+|s_k-o_k|\leq L_P,
 \qquad
 |s_k-a_r|+h_r\leq L_B\quad\text{if }x_{kr}=1.
 $$
@@ -185,7 +185,7 @@ Total coverage is $C=U+M=T-D$. A segment lit by three strands contributes its le
 
 The maximum across the four windows, including all mullion faces, is **<span id="theoretical-max"></span>**. Curtain drops light an area rather than the frame, so they are reported separately.
 
-The three sets introduced above encode where I want the lights: $J_1$ is my first priority, $J_3$ is my second, and $J_2$ is excluded. Within $J_3$, I favour the designated fixed-pane faces of the mullions before their opposite faces.
+The three sets introduced above encode where I want the lights: $J_1$ is my first priority, $J_3$ is my second, and $J_2$ is excluded. Within $J_3$, I prefer the mullion face towards the fixed pane. The symmetry examples show this physical preference; the recorded routes retain the model’s original designation of the first G8 mullion face.
 
 <figure class="report-figure">
 <canvas id="placement-map" role="img" aria-label="Window layout showing preferred outer frames in solid green, optional fixed internal mullion faces in dashed green, and three interior sides of each sash in dashed red"></canvas>
@@ -207,7 +207,20 @@ $$
 |y_e-y_{e'}|\leq 1-y_p.
 $$
 
-This inequality imposes equal coverage on reflected segments when $y_p=1$; when $y_p=0$, it permits an asymmetric outer frame. The absolute value is implemented as two linear inequalities. The model also permits lighting an opposite mullion face only when its designated first face is lit.
+This is a hard symmetry constraint when $y_p=1$. Even without a lit mullion, I strongly prefer a symmetric outer frame. For every pair $(e,e')\in\mathcal R$ of reflected outer-frame sections, I introduce a binary asymmetry indicator $t_{ee'}$:
+
+$$
+t_{ee'}\geq y_e-y_{e'},\qquad
+t_{ee'}\geq y_{e'}-y_e.
+$$
+
+If $w_{ee'}$ is the length of the overlapping reflected interval, the penalty measure is
+
+$$
+H=\sum_{(e,e')\in\mathcal R} w_{ee'}t_{ee'}.
+$$
+
+It counts the length of mismatched reflected pairs once. I assign a high penalty to $H$ even when no mullion is lit, so asymmetry is not a desirable way to gain extra coverage. The model also permits lighting an opposite mullion face only when its designated first face is lit.
 
 <figure class="report-figure symmetry-examples">
 <strong>(a) Symmetric</strong>
@@ -217,21 +230,27 @@ This inequality imposes equal coverage on reflected segments when $y_p=1$; when 
 <figcaption>Green shows lit frame and mullion faces; dashed red in (b) shows the missing counterparts that violate symmetry. These examples illustrate the constraints, not complete strand routes. The middle G8 can have its own pattern.</figcaption>
 </figure>
 
-For the purchase decision, the two Dots 400 sets already owned are sunk costs. Let $q_{200},q_{400} \in\mathbb Z_{\geq 0}$ be the numbers of additional Dots sets and let $q_C\in\{0,1\}$ indicate a Curtain 400. Denote their prices by $p_{200},p_{400},p_C$. Additional purchase cost is
+For the purchase decision, the two Dots 400 sets already owned are sunk costs. Index the products by $m\in\{1,2,3\}$: Dots 200, Dots 400 and Curtain 400, respectively. Let $p_m$ be the unit price and $q_m$ the number of additional sets purchased, where $q_1,q_2\in\mathbb Z_{\geq 0}$ and $q_3\in\{0,1\}$. Additional purchase cost is
 
 $$
-P=p_{200}q_{200}+p_{400}q_{400}+p_Cq_C.
+P=\sum_{m=1}^{3}p_mq_m.
 $$
 
 For each segment $e\in E_{\mathrm{outer}}$ belonging to $J_1$, let $g_e=1$ if it belongs to G5 and $0$ otherwise. Let $h_C=1$ only if the Curtain spans the entire projected upper frame and meets the lead-reach rule. Then require
 
 $$
-y_e+g_e h_C q_C\geq 1\qquad\forall e\in E_{\mathrm{outer}}.
+y_e+g_e h_C q_3\geq 1\qquad\forall e\in E_{\mathrm{outer}}.
 $$
 
-Thus Dots must cover the outer perimeters, while a suitably fitted Curtain substitutes for G5's entire outer frame. Mullion lighting is optional but must respect symmetry. Each socket accepts at most two controllers, including the Curtain. A Dots 400 supplies two branches and a Dots 200 supplies one. Minimising $P$ subject to this coverage requirement is one useful question: what is the least I need to spend to light the outer frames? But I am also willing to spend a little more for a better-looking setup. That is a **multi-objective optimisation** problem rather than a lexicographic one, since an extra króna is not necessarily more important to me than every possible improvement in coverage.
+Thus Dots must cover the outer perimeters of windows without a Curtain. A suitably fitted Curtain substitutes for the entire G5 lighting requirement. It also excludes Dots on the upper rail, side jambs and mullions of G5. Let $E_C$ be those segments; then
 
-To compare the Dots and Curtain on the same preference scale, define $C^*=C+\sum_{e\in E_{\mathrm{outer}}} \ell_e g_e h_C q_C(1-y_e)$. A full-width, reachable Curtain receives credit for otherwise unlit outer-frame segments on G5, not for optional mullions. This is a frame-equivalent measure of preference satisfaction; it is not a claim that the curtain physically lights those metres. The two objectives are
+$$
+y_e\leq 1-q_3\qquad\forall e\in E_C.
+$$
+
+The bottom rail lies below the curtain drops and may optionally carry Dots, but it is not required. Mullion lighting on windows without a Curtain is optional and must respect symmetry. Each socket accepts at most two controllers, including the Curtain. A Dots 400 supplies two branches and a Dots 200 supplies one. Minimising $P$ subject to this coverage requirement is one useful question: what is the least I need to spend to light the outer frames? But I am also willing to spend a little more for a better-looking setup. That is a **multi-objective optimisation** problem rather than a lexicographic one, since an extra króna is not necessarily more important to me than every possible improvement in coverage.
+
+To compare the Dots and Curtain on the same preference scale, define $C^*=C+\sum_{e\in E_{\mathrm{outer}}} \ell_e g_e h_C q_3(1-y_e)$. A full-width, reachable Curtain receives credit for otherwise unlit outer-frame segments on G5, not for optional mullions. Lighting the bottom rail with Dots does not earn additional credit because the Curtain already satisfies the outer-frame requirement. This is a frame-equivalent measure of preference satisfaction; it is not a claim that the curtain physically lights those metres. The two objectives are
 
 $$
 \min P, \qquad \max C^*.
@@ -239,14 +258,14 @@ $$
 
 Rather than assigning arbitrary weights to money and light, I first find the minimum-cost feasible configuration, then maximise coverage for each hardware alternative within my intended budget of at most one additional set. This approximates an $\epsilon$-constraint approach: in the full model, for each spending limit $B$, maximise $C^*$ subject to $P\leq B$. Here I evaluate the discrete choices individually, including the existing no-purchase solution, rather than claiming globally optimal coverage over all socket assignments. A configuration is dominated if another feasible configuration costs no more and provides at least as much coverage, with a strict improvement in at least one. A Curtain requiring extra lead reach is shown conditionally, outside the feasible trade-off set. The trade-off between non-dominated configurations is a decision for me, not for the solver.
 
-To compare given hardware configurations independently of price, I also maximise distinct frame coverage while penalising redundant LED passes:
+To compare given hardware configurations independently of price, I maximise distinct frame coverage while strongly penalising asymmetric outer frames and lightly penalising redundant LED passes:
 
 $$
-\max\quad C-\epsilon R,
+\max\quad C-\lambda H-\epsilon R,
 \qquad \epsilon=\frac{1}{1+L_{\rm available}},
 $$
 
-where lengths in the optimisation model are integer millimetres and $L_{\rm available}$ is the total LED length in millimetres. The small penalty breaks coverage ties in favour of fewer redundant passes. Candidate-route construction also favours paths using more of the strand when their frame coverage is equivalent. The original continuous-strand case is solved by exact path enumeration.
+where lengths in the optimisation model are integer millimetres and $L_{\rm available}$ is the total LED length in millimetres. I use $\lambda=$ <span id="outer-asymmetry-weight"></span>: one metre of unmatched outer-frame coverage costs the same in the objective as that many metres of additional frame coverage. The small $\epsilon$ penalty breaks coverage ties in favour of fewer redundant passes. Candidate-route construction also favours paths using more of the strand when their frame coverage is equivalent. The original continuous-strand case is solved by exact path enumeration. Historical installation routes and earlier coverage runs are retained as recorded; their solver gaps refer to the objectives used at the time. A separate symmetry-penalised route illustrates the updated objective.
 
 The solver model is written for Gurobi. The reported runs were calculated with the open-source HiGHS alternative where Gurobi was unavailable. A nonzero optimality gap indicates a feasible route for which optimality was not proven within the allotted time.
 
@@ -262,7 +281,7 @@ The frame lengths below are calculated from the union of the actual LED-bearing 
 
 <div class="report-table">
 <table>
-<thead><tr><th>Scenario</th><th>No light (m)</th><th>One pass (m)</th><th>2+ passes (m)</th><th>Coverage (m)</th><th>Required outer frame dark (m)</th></tr></thead>
+<thead><tr><th>Scenario</th><th>No light (m)</th><th>One pass (m)</th><th>2+ passes (m)</th><th>Coverage (m)</th><th>Required outer frame dark (m)</th><th>Outer asymmetry (m)</th></tr></thead>
 <tbody id="light-allocation"></tbody>
 </table>
 </div>

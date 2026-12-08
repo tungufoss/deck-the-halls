@@ -24,6 +24,7 @@ const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 const floor = (x) => ({ x, y: mm(floorY) });
 function validateConfig(data) {
   const errors = [];
+  if(data.outerAsymmetryWeight!==undefined&&(!Number.isFinite(data.outerAsymmetryWeight)||data.outerAsymmetryWeight<=0))errors.push('outerAsymmetryWeight must be positive');
   if (!data || typeof data !== 'object') throw new Error('Configuration must be a YAML mapping.');
   for (const key of ['windows', 'outlets', 'scenarios']) {
     if (!Array.isArray(data[key]) || data[key].length === 0) errors.push(`${key} must be a non-empty list`);
@@ -216,9 +217,10 @@ for (const [index, edge] of postEdges.entries()) {
   edge.postIndex = index;
   edge.g5Signature = edge.window === g5 ? 8 ** g5PostIndex++ : 0;
 }
-const inWindow = (window) => [...frameEdges, ...postEdges]
-  .filter((edge) => edge.window === window).reduce((mask, edge) => mask | edge.bit, 0n);
-const g5Mask = inWindow(g5);
+// A curtain supersedes the upper rail, sides and mullions; the bottom rail is optional.
+const curtainExclusionMask = [...frameEdges, ...postEdges]
+  .filter(edge => edge.window === config.curtain.window && edge.label !== 'Bottom rail')
+  .reduce((mask, edge) => mask | edge.bit, 0n);
 const routePools = new Map();
 const coords = ({ x, y, name }) => ({ x, y, name });
 function accountLighting(routes, totalLightLength, leadLength = 0) {
@@ -301,7 +303,7 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
   const strandCount = branches.reduce((a,b)=>a+b,0);
   if (!routePools.has(mode)) routePools.set(mode, candidates(mode));
   const options = sources.flatMap((source, owner) => routePools.get(mode)
-    .filter(({ start, reach, mask }) => Math.abs(start.x - mm(outlets[source].x)) <= mm(powerLead) + reach && !(g8Only && (mask & g5Mask)))
+    .filter(({ start, reach, mask }) => Math.abs(start.x - mm(outlets[source].x)) <= mm(powerLead) + reach && !(g8Only && (mask & curtainExclusionMask)))
     .map((route) => ({ ...route, owner })));
   const variables = options.map((_, i) => 'r' + i);
   const rules = [], bounds = [], binary = [...variables];
@@ -396,9 +398,10 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
     }
   }
   // If a post is lit, reflected parts of the frame must have the same coverage.
-  // Comparing overlapping intervals also handles different breakpoints on the two sides.
+  // Otherwise, penalise mismatched reflected lengths at the configured rate.
+  // Comparing overlapping intervals handles different breakpoints on the two sides.
   if (!requireFullFrame) {
-    const overlaps = (a, b, c, d) => Math.min(b, d) > Math.max(a, c);
+    const overlapLength = (a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
     for (const window of windows) {
       const post = postEdges.find((edge) => edge.window === window.name &&
         (edge.label === 'Post' || edge.label === 'Left post'));
@@ -408,11 +411,17 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
       for (const {edge: a, i} of frame) {
         for (const {edge: b, i: j} of frame) {
           if (j <= i) continue;
-          const rails = a.label === b.label && a.label.endsWith(' rail') &&
-            overlaps(axis - a.to.x, axis - a.from.x, b.from.x, b.to.x);
-          const jambs = a.label.endsWith(' jamb') && b.label.endsWith(' jamb') && a.label !== b.label &&
-            overlaps(a.from.y, a.to.y, b.from.y, b.to.y);
-          if (!rails && !jambs) continue;
+          const rails = a.label === b.label && a.label.endsWith(' rail')
+            ? overlapLength(axis - a.to.x, axis - a.from.x, b.from.x, b.to.x):0;
+          const jambs = a.label.endsWith(' jamb') && b.label.endsWith(' jamb') && a.label !== b.label
+            ? overlapLength(a.from.y, a.to.y, b.from.y, b.to.y):0;
+          const reflectedLength=rails+jambs;
+          if (!reflectedLength) continue;
+          const asymmetric='asym_'+i+'_'+j;
+          binary.push(asymmetric);
+          rules.push(' asym_left_'+i+'_'+j+': f'+i+' - f'+j+' - '+asymmetric+' <= 0');
+          rules.push(' asym_right_'+i+'_'+j+': f'+j+' - f'+i+' - '+asymmetric+' <= 0');
+          objective.push('+ '+((config.outerAsymmetryWeight??10)*reflectedLength)+' '+asymmetric);
           rules.push(' symmetrical_left_' + i + '_' + j + ': f' + i + ' - f' + j + ' + p' + post.postIndex + ' <= 1');
           rules.push(' symmetrical_right_' + i + '_' + j + ': f' + j + ' - f' + i + ' + p' + post.postIndex + ' <= 1');
         }
@@ -524,7 +533,7 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
   const repeatPosts = counts.reduce((sum, count) => sum + Math.max(0, count - 1), 0);
   process.stdout.write('Repeated outer frame ' + overlap + ' m; posts lit on both faces: ' + oppositeFaces + '\n');
   const usage = accountLighting(routes, strandCount * branchLength, sets * powerLead + strandCount * branchLead);
-  return { sets, ...(id?{id}:{}), branches, controllers, routes, missing, uncovered, overlap, oppositeFaces, repeatPosts, mode, ...usage,
+  return { sets, ...(id?{id}:{}), branches, controllers, routes, missing, uncovered, overlap, oppositeFaces, repeatPosts, mode, outerAsymmetryWeight: config.outerAsymmetryWeight??10, ...usage,
     frameTotal: m(targetFrames.reduce((sum, edge) => sum + edge.length, 0)), benchmark };
 }
 
@@ -730,6 +739,8 @@ if(process.argv.includes('--coverage-alternative')){
   if(JSON.stringify(previous.frameSegments)!==JSON.stringify(frameSegments))throw new Error('Geometry changed; solve all scenarios.');
   const warmFrom=process.argv.includes('--warm-from')?process.argv[process.argv.indexOf('--warm-from')+1]:undefined;
   const result=solve({...chosen,id:'coverage-'+key,warmFrom},chosen.mode??'standard');
+  previous.outerAsymmetryWeight=config.outerAsymmetryWeight;
+  result.outerAsymmetryWeight=config.outerAsymmetryWeight;
   previous.coverageAlternatives=[...(previous.coverageAlternatives??[]).filter(s=>s.id!==result.id),result];
   writeFileSync(join(root,'site','plan.js'),'window.twinklyPlan = '+JSON.stringify(previous)+';\n');
   process.exit(0);
@@ -748,6 +759,18 @@ if(process.argv.includes('--scenario-only')){
   if(plan.scenarios.some(s=>!s))throw new Error('Other unsolved scenario; solve all scenarios.');
   if(config.purchaseObjective){plan.hybrid={...plan.hybrid,curtain:curtainLayout()};plan.purchaseOptimization=optimizePurchase(plan);}
   writeFileSync(join(root,'site','plan.js'),'window.twinklyPlan = '+JSON.stringify(plan)+';\n');
+  process.exit(0);
+}
+if(process.argv.includes('--hybrid-only')){
+  const previous=JSON.parse(readFileSync(join(root,'site','plan.js'),'utf8').trim().slice('window.twinklyPlan = '.length,-1));
+  if(JSON.stringify(previous.frameSegments)!==JSON.stringify(frameSegments))throw new Error('Geometry changed; solve all scenarios.');
+  const result=solve({...config.hybridScenario,g8Only:true},config.hybridScenario.mode??'standard');
+  const curtain=curtainLayout();
+  const led=config.curtain.drops*(config.curtain.ledsPerDrop-1)*config.curtain.ledSpacing;
+  result.curtain=curtain;result.totalLightLength+=led;result.routedLEDLength+=led;
+  result.leadLength+=config.curtain.lead;result.totalCableLength=result.totalLightLength+result.leadLength;
+  previous.hybrid=result;
+  writeFileSync(join(root,'site','plan.js'),'window.twinklyPlan = '+JSON.stringify(previous)+';\n');
   process.exit(0);
 }
 const assumption = solveOriginalStrand();

@@ -1,6 +1,6 @@
 'use strict';
 const comparedScenarios=[...plan.scenarios,...(plan.purchaseOptimization?.best?.route?[plan.purchaseOptimization.best.route]:[]),...(plan.coverageAlternatives??[])];
-const scenariosForReport=[['a','Original assumption',plan.assumption],...comparedScenarios.map((item,i)=>[String.fromCharCode(98+i),item.id?.startsWith('coverage-')?item.sets+' Dots · coverage-optimised alternative':scenarioName(item),item]),[String.fromCharCode(98+comparedScenarios.length),'Dots + Curtain',plan.hybrid]];
+const scenariosForReport=[['a','Original assumption',plan.assumption],...comparedScenarios.map((item,i)=>[String.fromCharCode(98+i),item.id?.startsWith('coverage-')?item.sets+' Dots · '+(item.outerAsymmetryWeight?'symmetry-penalised alternative':'coverage-optimised alternative'):scenarioName(item),item]),[String.fromCharCode(98+comparedScenarios.length),'Dots + Curtain',plan.hybrid]];
 const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
 const metres=v=>Number(v.toFixed(3)).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:3});
 const socket=socketId;
@@ -9,6 +9,7 @@ const actual=plan.scenarios.find(s=>scenarioKey(s)===String(plan.defaultSets));
 setText('abstract-led',Number(totalLED(actual,frameCoverage(plan,actual)).toFixed(3)).toLocaleString('en'));
 setText('abstract-coverage',metres(frameCoverage(plan,actual).covered));
 setText('theoretical-max',metres(frameCoverage(plan,null).maximum)+' m');
+setText('outer-asymmetry-weight',plan.outerAsymmetryWeight??10);
 setText('post-projection',plan.postProjection*100);
 setText('post-wrap',plan.postWidth*100);
 setText('post-wrap-caption',plan.postWidth*100);
@@ -95,7 +96,7 @@ for(const [letter,name,item] of scenariosForReport){
   const caption=document.createElement('figcaption');caption.textContent=metres(m.covered)+' m covered · '+metres(m.dark)+' m dark · '+metres(m.multiple)+' m multiply lit'+(item.curtain?' · Curtain drops: '+metres(m.curtainLED)+' m (separate)':'');figure.append(caption);
   document.getElementById('scenario-figures').append(figure);
   const draw=()=>drawMap(map,item,{report:true});new ResizeObserver(draw).observe(map);draw();
-  row('light-allocation',[name,...[m.dark,m.single,m.multiple,m.covered,m.requiredDark].map(metres)]);
+  row('light-allocation',[name,...[m.dark,m.single,m.multiple,m.covered,m.requiredDark,outerAsymmetry(plan,item,m)].map(metres)]);
   row('led-allocation',[name,...[totalLED(item,m),m.excess,m.offFrame,m.spare,m.curtainLED].map(metres)]);
   const b=item.benchmark;row('solve-results',[name,b.columns?.toLocaleString('en')??'Path search',b.rows??'—',b.seconds.toFixed(2)+' s',b.finalGap.toFixed(2)+'% · '+b.status]);
 }

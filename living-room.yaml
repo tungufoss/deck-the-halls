@@ -11,6 +11,7 @@ opening:
   height: 0.78
   side: left
 cornerX: 8.49
+outerAsymmetryWeight: 10
 pairedPostWindow: G5
 postSymmetryGroups:
   - [G8 left, G8 right]

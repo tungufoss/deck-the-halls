@@ -39,3 +39,6 @@ body.embed main{max-width:850px;margin:auto}
 .placement-key .discouraged{border-top:2px dashed #b42318}
 .symmetry-examples strong{display:block;font-size:.85rem;color:#55545f}
 .symmetry-examples canvas+strong{margin-top:.5rem}
+
+.decision-example{max-width:360px}
+.decision-example canvas{max-width:200px;margin:0 auto}

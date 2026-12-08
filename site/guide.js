@@ -240,7 +240,7 @@ const scenarioKey = item => item.id ?? String(item.sets);
 const guideScenarios= [...plan.scenarios,...(plan.purchaseOptimization?.best?.route?[plan.purchaseOptimization.best.route]:[])];
 const scenarioName = item => item.id==='purchase-optimal'?'Minimum-cost configuration':item.id==='mixed'?'2 Dots 400 + 1 Dots 200':dotsInstallationLabel(item.sets);
 
-function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=false, showAnchors=false, dimensions=false, report=false, preferences=false, symmetryExample=null}={}) {
+function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=false, showAnchors=false, dimensions=false, report=false, preferences=false, symmetryExample=null, decisionExample=false}={}) {
   const w = canvas.clientWidth;
   if (!w) return;
   const dpr = window.devicePixelRatio || 1;
@@ -251,15 +251,16 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     { x: plan.outlets[selectedSource].x * 1000 }, ...active.leadPoints,
     ...active.steps.flatMap((s) => [s.from, s.to])
   ] : [];
-  const lower = curtainZoom ? scenario.curtain.left - 300 : active ? Math.max(allStart-300, Math.min(...pointSet.map((p) => p.x))-400) : allStart-180;
-  const upper = curtainZoom ? allEnd + 180 : active ? Math.min(allEnd+300, Math.max(...pointSet.map((p) => p.x))+400) : allEnd+180;
+  const shownWindows=decisionExample?plan.windows.slice(0,1):plan.windows;
+  const lower = decisionExample ? shownWindows[0].x*1000-120 : curtainZoom ? scenario.curtain.left - 300 : active ? Math.max(allStart-300, Math.min(...pointSet.map((p) => p.x))-400) : allStart-180;
+  const upper = decisionExample ? (shownWindows[0].x+shownWindows[0].width)*1000+120 : curtainZoom ? allEnd + 180 : active ? Math.min(allEnd+300, Math.max(...pointSet.map((p) => p.x))+400) : allEnd+180;
   const floor = plan.floorY*1000;
   // Article figures fit the actual drawing; the guide keeps a comfortable,
   // evenly balanced margin around its interactive map.
   const horizontalPadding = report ? (dimensions ? 52 : 26) : Math.min(88, w*.12);
   const widthScale = (w-horizontalPadding)/(upper-lower);
   const topSpace = report ? (dimensions ? 43 : 29) : 53;
-  const bottomSpace = report ? (dimensions ? 25 : 20) : 53;
+  const bottomSpace = report ? (decisionExample ? 28 : dimensions ? 25 : 20) : 53;
   if (report) {
     const height = Math.ceil(topSpace + widthScale*floor + bottomSpace);
     if (canvas.style.height !== height+'px') canvas.style.height=height+'px';
@@ -314,7 +315,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
   };
 
   path([{x:lower,y:floor},{x:upper,y:floor}],'#9b9ba9',1);
-  for (const f of plan.windows) {
+  for (const f of shownWindows) {
     const l=f.x*1000,r=l+f.width*1000,b=f.height*1000;
     g.fillStyle='#ffffff';g.fillRect(x(l),y(0),x(r)-x(l),y(b)-y(0));
     g.strokeStyle='#8c8d9a';g.lineWidth=2;g.strokeRect(x(l),y(0),x(r)-x(l),y(b)-y(0));
@@ -383,6 +384,21 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
       label(parts[0],x((l+r)/2),y(0)-(dimensions?32:18),'#262626',13);
       if(parts[1])label(parts[1],x((l+r)/2),y(0)-(dimensions?19:5),'#55545f',10);
     }
+  }
+  if(decisionExample) {
+    // Illustrative candidate fragments, on opposite sides of the real G8
+    // geometry. They explain the binary route decision, not a solved layout.
+    const f=shownWindows[0], mid=(f.x+f.width/2)*1000;
+    const segments=plan.frameSegments.filter(e=>e.window===f.name&&e.kind==='frame');
+    for(const seg of segments) {
+      if(!['Left jamb','Right jamb','Top rail'].includes(seg.label))continue;
+      const right=(seg.from.x+seg.to.x)/2>mid;
+      path([seg.from,seg.to],right?'#167746':'#8c8d9a',3,right?[]:[5,4],'butt');
+    }
+    const left=(f.x+f.width/4)*1000, right=(f.x+3*f.width/4)*1000;
+    label('x₁₁ = 0',x(left),y(floor)+17,'#666675',11);
+    label('x₁₂ = 1',x(right),y(floor)+17,'#167746',11);
+    return;
   }
   // Use the same lightable segments as the coverage calculation. These
   // explanatory overlays are not candidate LED routes or solver results.

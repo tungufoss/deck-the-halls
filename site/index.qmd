@@ -104,6 +104,13 @@ x_{ij} =
 \end{cases}
 $$
 
+For example, if the solution sets $x_{11}=0$ and $x_{12}=1$, the first candidate route for set 1 is not selected, while the second is selected and its LEDs light the corresponding frame segments. The schematic shows just those two routes on G8 left; a segment on the unselected route could still be lit by some other selected route.
+
+<figure class="report-figure decision-example">
+<canvas id="decision-example-map" role="img" aria-label="G8 left: dashed grey candidate route 1 is not selected, x11 equals zero; solid green candidate route 2 is selected, x12 equals one"></canvas>
+<figcaption>Reading a binary route decision: grey dashed is not selected; solid green is selected. Only illustrative portions of two candidate routes are shown.</figcaption>
+</figure>
+
 A Dots 400 set has two branches, whereas a Dots 200 has one. Let $b_i$ denote the number of branches of set $i$, so we choose $b_i$ routes per controller:
 
 $$

@@ -99,19 +99,50 @@
     }
     return mm/1000;
   }
-  // Coverage benchmarks use the fixed-frame graph and measured sash dimensions.
+  // The physical placement categories are independent of the routing graph's
+  // extra stopping points. A sash-facing mullion has an upper and a lower
+  // fixed edge, and the two horizontal fixed rails face away from the sash.
+  function placementMembers(plan,w){
+    const outer=plan.frameSegments.filter(e=>e.window===w.name&&e.kind==='frame');
+    const mullions=plan.frameSegments.filter(e=>e.window===w.name&&e.kind==='post');
+    const posts=w.post!=null?[w.post]:w.optionalPosts??[];
+    const opening=plan.opening;
+    const fixed=[];
+    const add=(from,to)=>fixed.push({from,to,window:w.name,length:(Math.abs(to.x-from.x)+Math.abs(to.y-from.y))/1000});
+    if(!opening||!mullions.length) {
+      fixed.push(...mullions);
+    } else {
+      const opensRight=(w.openingSide??opening.side)==='right';
+      const sashFaceX=opensRight?Math.max(...mullions.map(e=>e.from.x)):Math.min(...mullions.map(e=>e.from.x));
+      const face=mullions.find(e=>e.from.x===sashFaceX);
+      const outerX=opensRight?Math.max(...outer.flatMap(e=>[e.from.x,e.to.x])):Math.min(...outer.flatMap(e=>[e.from.x,e.to.x]));
+      const top=Math.min(face.from.y,face.to.y),bottom=Math.max(face.from.y,face.to.y);
+      const measured=plan.verticalRun?.spans?.length===3&&Math.abs(w.height-plan.verticalRun.straight)<1e-9;
+      const upper=1000*(measured?plan.verticalRun.spans[0]:opening.top);
+      const lower=1000*(measured?w.height-plan.verticalRun.spans[2]:opening.top+opening.height);
+      fixed.push(...mullions.filter(e=>e!==face));
+      add({x:sashFaceX,y:top},{x:sashFaceX,y:upper});
+      add({x:sashFaceX,y:lower},{x:sashFaceX,y:bottom});
+      for(const y of [upper,lower])add({x:outerX,y},{x:sashFaceX,y});
+    }
+    const sashHeight=opening?(plan.verticalRun?.spans?.length===3&&Math.abs(w.height-plan.verticalRun.straight)<1e-9?plan.verticalRun.spans[1]:opening.height):0;
+    return {
+      outer, fixed, movingLength:opening?2*opening.width+sashHeight:0,
+      // Top and bottom are divided by the mullions; the outer jamb next
+      // to the opening has three panel sections and the other jamb one.
+      counts:[2*(posts.length+1)+(opening?4:2),opening?3:0,fixed.length]
+    };
+  }
   function coverageTargets(plan){
-    const outer=plan.frameSegments.filter(e=>e.kind==='frame').reduce((n,e)=>n+e.length,0);
-    const preferred=plan.frameSegments.filter(e=>e.kind==='post'&&!e.label.includes('(opposite face)')).reduce((n,e)=>n+e.length,0);
-    const maximum=plan.frameSegments.reduce((n,e)=>n+e.length,0);
-    // J2 is excluded from the routing graph, but its three moving members
-    // per sash still have physical lengths for the absolute benchmark.
-    const sash=plan.opening?plan.windows.reduce((sum,w)=>{
-      const spans=plan.verticalRun?.spans;
-      const height=spans?.length===3&&Math.abs(w.height-plan.verticalRun.straight)<1e-9?spans[1]:plan.opening.height;
-      return sum+2*plan.opening.width+height;
-    },0):0;
-    return {outer,preferred:outer+preferred,maximum,sash,absolute:maximum+sash};
+    const members=plan.windows.map(w=>placementMembers(plan,w));
+    const sum=edges=>edges.reduce((n,e)=>n+e.length,0);
+    const outer=members.reduce((n,m)=>n+sum(m.outer),0);
+    const preferred=outer+sum(plan.frameSegments.filter(e=>e.kind==='post'&&!e.label.includes('(opposite face)')));
+    const maximum=sum(plan.frameSegments); // The existing routing model only.
+    const fixed=members.reduce((n,m)=>n+sum(m.fixed),0);
+    const sash=members.reduce((n,m)=>n+m.movingLength,0);
+    const counts=members.reduce((a,m)=>a.map((n,i)=>n+m.counts[i]),[0,0,0]);
+    return {outer,preferred,maximum,fixed,sash,physicalPreferred:outer+fixed,absolute:outer+fixed+sash,counts};
   }
   // If any mullion is lit, each non-curtain window must have less than
   // one complete side dark, measured using the shortest side.
@@ -129,6 +160,7 @@
       return dark>=limit?[{window:w.name,dark:dark/1000,limit:limit/1000}]:[];
     });
   }
+  root.placementMembers=placementMembers;
   root.coverageTargets=coverageTargets;
   root.mullionPriorityViolations=mullionPriorityViolations;
   root.outerAsymmetry=outerAsymmetry;

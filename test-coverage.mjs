@@ -65,7 +65,10 @@ for(const e of frameCoverage(plan,plan.hybrid).segments)
 // Recompute the geometry-based coverage benchmarks and audit saved routes.
 const targets=coverageTargets(plan);
 close(targets.maximum,total);
-close(targets.absolute,targets.maximum+targets.sash);
+close(targets.absolute,targets.physicalPreferred+targets.sash);
+close(targets.physicalPreferred,targets.outer+targets.fixed);
+assert.deepEqual(plan.windows.map(w=>placementMembers(plan,w).counts),[[8,3,5],[8,3,5],[8,3,5],[10,3,7]]);
+assert.deepEqual(targets.counts,[34,12,22]);
 close(targets.sash,plan.windows.length*(2*plan.opening.width+plan.verticalRun.spans[1]));
 assert.ok(targets.outer<targets.preferred && targets.preferred<targets.maximum);
 close(frameCoverage(plan,plan.assumption).requiredDark,0);

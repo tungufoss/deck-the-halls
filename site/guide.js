@@ -431,7 +431,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
         : !opposite;
       if(preferences) {
         if(seg.kind==='frame')path([seg.from,seg.to],'#167746',2.5,[],'butt');
-        else if(fixedFace)path([seg.from,seg.to],'#39965e',1.8,[4,2],'butt');
+        // J3 is drawn separately from its physical member geometry.
       } else {
         const valid=symmetryExample==='valid';
         if(seg.kind==='frame') {
@@ -446,6 +446,8 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
       }
     }
   }
+  if(preferences) for(const f of shownWindows) for(const seg of placementMembers(plan,f).fixed)
+    path([seg.from,seg.to],'#39965e',1.8,[4,2],'butt');
   const metrics = scenario ? frameCoverage(plan,scenario) : null;
   if(metrics) for(const gap of metrics.segments.filter(s=>!s.count&&!(scenario?.curtain?.fullTop&&s.window===plan.curtain.window))) path([gap.from,gap.to],'#a6a1ba',1.6,[4,4],'butt');
   if(dimensions) for(let i=1;i<plan.windows.length;i++){

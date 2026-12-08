@@ -27,10 +27,10 @@ format:
       - text: |
           <link rel="icon" type="image/svg+xml" href="img/hi/favicon.svg">
           <script defer src="plan.js"></script>
-          <script defer src="graph.js"></script>
+          <script defer src="graph.js?v=2"></script>
           <script defer src="coverage.js"></script>
-          <script defer src="guide.js"></script>
-          <script defer src="report.js"></script>
+          <script defer src="guide.js?v=2"></script>
+          <script defer src="report.js?v=2"></script>
 ---
 
 ::: {.pub-note}
@@ -70,13 +70,27 @@ The exterior drawing shows projected distances. For routing the lights, I measur
 To describe the possible light routes, I represent the fixed frames and crossings as an undirected graph $G=(V,A)$. Each numbered vertex $i\in V$ is a possible junction or stopping point. For a connected pair $(i,j)\in A$, let $d_{ij}=d_{ji}$ denote the measured cable distance along that edge, rather than the straight-line distance between the two points.
 
 <figure class="report-figure">
-<div id="indexed-graph" class="indexed-graph" tabindex="0" role="img" aria-label="Numbered vertices of the routing graph for the four windows"></div>
-<figcaption>(a) Indexed routing graph, viewed from inside. Each number identifies a vertex; grey dashed edges are connections between lightable segments.</figcaption>
-<canvas id="room-map" role="img" aria-label="Inside view of all four windows, with measured routing dimensions, mullions, opening sashes and sockets"></canvas>
-<figcaption>(b) Viewed from inside, with G5 unfolded to the right. Dimensions follow the measured route, rather than the exterior projection. S₁, S₂ and S₃ indicate the electrical sockets. The straight height is shown on the left, and the clear upper pane, opening sash and lower pane heights on the right, excluding the two horizontal rails. Each post or sash-rail wrap marker represents <span id="post-wrap-caption"></span> cm of cable. For the mullion crossings in (a), $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the vertex pairs <span id="graph-wrap-pairs"></span>. </figcaption>
+<div class="indexed-graph"><img src="graph.svg" alt="Numbered vertices of the routing graph for all four windows"></div>
+<figcaption>Indexed routing graph, viewed from inside.</figcaption>
 </figure>
 
-I want the lights to sit on the fixed window frames rather than on the moving sashes: opening the windows, particularly in strong winds, could put extra strain on the strands. Cable can pass between the windows or around the posts, but I prefer not to illuminate these crossings. I also want to use the existing double sockets S₁, S₂ and S₃, without a multi-socket extension. This limits where I can place the controllers and how far their branches can reach.
+Each number identifies a vertex; the grey dashed edges show connections between lightable segments. For example, the distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing vertex pairs <span id="graph-wrap-pairs"></span> in the indexed graph above.
+
+The measured interior schematic below shows G5 unfolded to the right. The dimensions follow the measured route rather than the exterior projection. S₁, S₂ and S₃ indicate the double electrical sockets. The straight height is shown on the left, and the clear upper pane, opening sash and lower pane heights on the right, excluding the horizontal rails. Each post or sash-rail wrap marker represents <span id="post-wrap-caption"></span> cm of cable.
+
+<figure class="report-figure">
+<canvas id="room-map" role="img" aria-label="Inside view of all four windows, with measured routing dimensions, mullions, opening sashes and sockets"></canvas>
+<figcaption>Measured interior window layout.</figcaption>
+</figure>
+
+I want the lights to sit on the fixed window frames rather than on the moving sashes: opening the windows, particularly in strong winds, could put extra strain on the strands. Let $J$ be the set of all frame members. I partition it into three sets according to my lighting preferences. The first, $J_1$, contains the outer frame (the perimeter rails and jambs), which I want to illuminate first. The second, $J_2$, contains the internal members of the opening sashes, excluding the side along the outer frame. Each of the <span id="sash-count"></span> opening sashes has three such members (two horizontal rails and one vertical jamb), giving $|J_2|=$ <span id="sash-member-count"></span>. These are the parts I want to keep dark. The remaining fixed internal mullions belong to $J_3$; I would like to illuminate these too, provided the result is symmetric.
+
+$$
+J=J_1\cup J_2\cup J_3,
+\qquad J_a\cap J_b=\varnothing\quad(a\ne b).
+$$
+
+Cable can pass between the windows or around the posts, but these transitions are not themselves frame members or lighting targets. I also want to use the existing double sockets S₁, S₂ and S₃, without a multi-socket extension. This limits where I can place the controllers and how far their branches can reach.
 
 # Which additional lights should I compare?
 
@@ -113,7 +127,7 @@ For example, if the solution sets $x_{11}=0$ and $x_{12}=1$, the first candidate
 
 <figure class="report-figure decision-example">
 <canvas id="decision-example-map" role="img" aria-label="G8 left: dashed grey candidate route 1 is not selected, x11 equals zero; solid green candidate route 2 is selected, x12 equals one"></canvas>
-<figcaption>Reading a binary route decision: grey dashed is not selected; solid green is selected. Only illustrative portions of two candidate routes are shown: route 1 follows <span id="decision-path-1"></span>, and route 2 follows <span id="decision-path-2"></span>, using the vertex indices in (a) above.</figcaption>
+<figcaption>Reading a binary route decision: grey dashed is not selected; solid green is selected. Only illustrative portions of two candidate routes are shown: route 1 follows <span id="decision-path-1"></span>, and route 2 follows <span id="decision-path-2"></span>, using the vertex indices in the routing graph above.</figcaption>
 </figure>
 
 A Dots 400 set has two branches, whereas a Dots 200 has one. Let $b_k$ denote the number of branches of set $k$, so we choose $b_k$ routes per controller:
@@ -138,7 +152,7 @@ The conditional inequality is implemented using auxiliary binary variables and b
 
 ## Measuring the frame
 
-Let $E$ be the set of distinct lightable frame segments (including both faces of all mullions), with lengths $\ell_e=d_{ij}$ for segment $e=(i,j)$. For each candidate route let $a_{kre}$ be the number of illuminated traversals of segment $e$. Tucked crossings, floor runs and clear leads are excluded. The total number of passes is
+Let $E$ be the set of distinct lightable graph segments belonging to $J_1$ or $J_3$ (including both faces of the fixed mullions). The moving sash members in $J_2$ are excluded from the candidate routes by construction. Each segment has length $\ell_e=d_{ij}$ for segment $e=(i,j)$. For each candidate route let $a_{kre}$ be the number of illuminated traversals of segment $e$. Tucked crossings, floor runs and clear leads are excluded. The total number of passes is
 
 $$
 n_e=\sum_k\sum_{r\in R_k}a_{kre}x_{kr}.
@@ -171,12 +185,12 @@ Total coverage is $C=U+M=T-D$. A segment lit by three strands contributes its le
 
 The maximum across the four windows, including all mullion faces, is **<span id="theoretical-max"></span>**. Curtain drops light an area rather than the frame, so they are reported separately.
 
-Not every position is equally desirable. My first priority is the outer frame, followed by the mullion faces if there is enough cable to illuminate them symmetrically. I favour the fixed-pane sides of the mullions before their opposite faces. The opening sashes and the crossings between windows are not lighting targets.
+The three sets introduced above encode where I want the lights: $J_1$ is my first priority, $J_3$ is my second, and $J_2$ is excluded. Within $J_3$, I favour the designated fixed-pane faces of the mullions before their opposite faces.
 
 <figure class="report-figure">
-<canvas id="placement-map" role="img" aria-label="Measured window layout showing preferred outer frames in solid green, optional mullion faces in dashed green, and discouraged sash and floor crossings in dashed red"></canvas>
-<div class="placement-key"><span><i class="preferred"></i> 1. Outer frame</span><span><i class="optional"></i> 2. Mullion faces</span><span><i class="discouraged"></i> Avoid: sashes and crossings</span></div>
-<figcaption>Placement preferences on the measured interior layout. The lighter dotted green marks the opposite mullion faces. The red dashed areas are not lighting targets, although a cable may need to cross them.</figcaption>
+<canvas id="placement-map" role="img" aria-label="Measured window layout showing preferred outer frames in solid green, optional fixed internal mullion faces in dashed green, and three interior sides of each sash in dashed red"></canvas>
+<div class="placement-key"><span><i class="preferred"></i> J₁: Outer frame (first)</span><span><i class="optional"></i> J₃: Fixed internal mullions (second)</span><span><i class="discouraged"></i> J₂: Moving sash members (avoid)</span></div>
+<figcaption>Placement preferences on the measured interior layout. The three interior members of each opening sash are marked in dashed red, separate from the adjacent fixed frame. The lighter dotted green marks opposite fixed mullion faces. Grey dashed markers show cable transitions, which are not frame members.</figcaption>
 </figure>
 
 ## Symmetry and objective
@@ -209,7 +223,7 @@ $$
 P=p_{200}q_{200}+p_{400}q_{400}+p_Cq_C.
 $$
 
-For each outer-frame segment $e\in E_{\mathrm{outer}}$, let $g_e=1$ if it belongs to G5 and $0$ otherwise. Let $h_C=1$ only if the Curtain spans the entire projected upper frame and meets the lead-reach rule. Then require
+For each segment $e\in E_{\mathrm{outer}}$ belonging to $J_1$, let $g_e=1$ if it belongs to G5 and $0$ otherwise. Let $h_C=1$ only if the Curtain spans the entire projected upper frame and meets the lead-reach rule. Then require
 
 $$
 y_e+g_e h_C q_C\geq 1\qquad\forall e\in E_{\mathrm{outer}}.

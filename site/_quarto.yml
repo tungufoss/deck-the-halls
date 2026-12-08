@@ -6,6 +6,7 @@ project:
   resources:
     - plan.js
     - graph.js
+    - graph.svg
     - coverage.js
     - guide.js
     - report.js

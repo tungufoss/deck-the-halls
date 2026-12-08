@@ -328,7 +328,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
       if(dimensions) {
         for(const rail of [0,b]) {
           const inset=rail===0?7:-7;
-          g.beginPath(); g.setLineDash([3,2]);g.strokeStyle=preferences?'#b42318':'#6d6475';g.lineWidth=1.5;
+          g.beginPath(); g.setLineDash([3,2]);g.strokeStyle='#6d6475';g.lineWidth=1.5;
           g.moveTo(x(left),y(rail));g.lineTo(x(left),y(rail)-inset);
           g.lineTo(x(left+2*halfPost),y(rail)-inset);g.lineTo(x(left+2*halfPost),y(rail));g.stroke();g.setLineDash([]);
           if(rail===0 && w>=460)label(Math.round(2*halfPost/10)+' cm',x(left+halfPost),y(rail)+13,'#10099f',8);
@@ -357,7 +357,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
             const d=5/scale*sign;
             path([{x:edge,y:rail-railHalf},{x:edge+d,y:rail-railHalf},
               {x:edge+d,y:rail+railHalf},{x:edge,y:rail+railHalf}],
-              preferences?'#b42318':'#6d6475',1.3,[3,2],'butt');
+              '#6d6475',1.3,[3,2],'butt');
             if(w>=460) {
               g.save();g.translate(x(edge)-sign*10,y(rail));g.rotate(-Math.PI/2);
               label(Math.round(2*wrapHalf/10)+' cm',0,0,'#10099f',8);g.restore();
@@ -369,7 +369,15 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
       const sashRailHalf=railHalf;
       g.strokeStyle=preferences?'#b42318':'#858a99'; g.lineWidth=preferences?1.6:1;
       if(preferences)g.setLineDash([3,2]);
-      g.strokeRect(x(openingLeft)+inset,y(top+sashRailHalf)+inset,x(openingRight)-x(openingLeft)-2*inset,Math.max(1,y(bottom-sashRailHalf)-y(top+sashRailHalf)-2*inset));
+      const sx=x(openingLeft)+inset, ex=x(openingRight)-inset;
+      const sy=y(top+sashRailHalf)+inset, ey=Math.max(sy+1,y(bottom-sashRailHalf)-inset);
+      if(preferences){
+        // J2 contains only the three non-perimeter sides of the moving
+        // sash. The stationary exterior jamb belongs to J1 instead.
+        const outside=opensRight?ex:sx, inside=opensRight?sx:ex;
+        g.beginPath();g.moveTo(outside,sy);g.lineTo(inside,sy);
+        g.lineTo(inside,ey);g.lineTo(outside,ey);g.stroke();
+      } else g.strokeRect(sx,sy,ex-sx,ey-sy);
       g.setLineDash([]);
     }
     if (dimensions) {
@@ -430,7 +438,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     const a=plan.windows[i-1], b=plan.windows[i], l=(a.x+a.width)*1000, r=b.x*1000;
     label(Math.round((r-l)/10)+' cm',x((l+r)/2),y(floor)+19,'#10099f',10);
     const d=8/scale;
-    path([{x:l,y:floor},{x:l,y:floor+d},{x:r,y:floor+d},{x:r,y:floor}],preferences?'#b42318':'#6d6475',1.3,[3,2],'butt');
+    path([{x:l,y:floor},{x:l,y:floor+d},{x:r,y:floor+d},{x:r,y:floor}],'#6d6475',1.3,[3,2],'butt');
   }
   if(dimensions) {
     const first=plan.windows[0], last=plan.windows.at(-1);

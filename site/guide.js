@@ -274,6 +274,9 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
   const top = topSpace + Math.max(0, h-topSpace-bottomSpace-floor*scale)/2;
   const x = (v) => (w-(upper-lower)*scale)/2 + (v-lower)*scale;
   const y = (v) => top+v*scale;
+  // Room diagram only: leave more space next to the 219 cm annotation.
+  // This is a visual displacement; the measured socket distance is unchanged.
+  const firstSocketShift = dimensions ? 18 : 0;
   const path = (points, color, thickness, dash = [], cap = 'round') => {
     g.beginPath(); g.setLineDash(dash); g.strokeStyle=color; g.lineWidth=thickness;
     g.lineCap=cap; g.lineJoin='round';
@@ -454,7 +457,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
   if(dimensions) {
     const first=plan.windows[0], last=plan.windows.at(-1);
     const a=plan.outlets[0].x*1000, b=first.x*1000, c=(last.x+last.width)*1000,d=plan.outlets.at(-1).x*1000;
-    label(Math.round(Math.abs(b-a)/10)+' cm',x((a+b)/2),y(floor)+16,'#10099f',9);
+    label(Math.round(Math.abs(b-a)/10)+' cm',x((a+b)/2)-firstSocketShift/2,y(floor)+16,'#10099f',9);
     label(Math.round(Math.abs(d-c)/10)+' cm',x((c+d)/2),y(floor)+16,'#10099f',10);
   }
   if(dimensions) {
@@ -534,7 +537,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
   }
   plan.outlets.forEach((outlet, i) => {
     if (active && i !== selectedSource) return;
-    const plug = { x: outlet.x * 1000, y: floor };
+    const plug = { x: outlet.x * 1000 - (i===0?firstSocketShift/scale:0), y: floor };
     const px = x(plug.x), py = y(plug.y);
     const count=outlet.receptacles??1;
     for(let n=0;n<count;n++) {

@@ -1,39 +1,61 @@
-// Draw a vector schematic directly from the solver's graph.
-export function graphSvg(graph,windows){
-  const width=600, padding=24, top=47;
-  const nodes=graph.vertices, minX=Math.min(...nodes.map(v=>v.x)), maxX=Math.max(...nodes.map(v=>v.x));
-  const minY=Math.min(...nodes.map(v=>v.y)), maxY=Math.max(...nodes.map(v=>v.y));
+// Draw the numbered vertices from the solver's graph on the measured window
+// schematic. The neutral window members are context, not additional edges.
+export function graphSvg(graph,windows,config){
+  const width=900, padding=25, top=28;
+  const nodes=graph.vertices, minY=Math.min(...nodes.map(v=>v.y)), maxY=Math.max(...nodes.map(v=>v.y));
+  const minX=Math.min(...windows.map(w=>w.x))*1000;
+  const maxX=Math.max(...windows.map(w=>w.x+w.width))*1000;
   const scale=(width-2*padding)/(maxX-minX);
-  const X=v=>padding+(v.x-minX)*scale, Y=v=>top+(v.y-minY)*scale;
-  const bottom=top+(maxY-minY)*scale;
-  const height=Math.ceil(bottom+49);
+  const X=x=>padding+(x-minX)*scale, Y=y=>top+y*scale;
+  const height=Math.ceil(Y(Math.max(...windows.map(w=>w.height))*1000)+30);
   const elements=[];
   const el=(tag,attrs,value)=>{
     elements.push('<'+tag+' '+Object.entries(attrs).map(([k,v])=>k+'="'+v+'"').join(' ')+'>'+ (value??'')+'</'+tag+'>');
   };
-  const byId=new Map(nodes.map(v=>[v.id,v]));
-  for(const edge of graph.edges){
-    const pts=[byId.get(edge.i),...edge.via,byId.get(edge.j)];
-    el('polyline',{points:pts.map(v=>X(v)+','+Y(v)).join(' '),fill:'none',stroke:'#a0a2ad','stroke-width':'1.3',
-      'stroke-dasharray':['crossing','wall'].includes(edge.kind)?'3 2':'none'});
+  const rect=(l,t,r,b,attrs)=>el('rect',{x:X(l),y:Y(t),width:(r-l)*scale,height:(b-t)*scale,...attrs});
+  for(const f of windows) {
+    const l=f.x*1000,r=l+f.width*1000,b=f.height*1000;
+    rect(l,0,r,b,{fill:'#fff',stroke:'#8c8d9a','stroke-width':1.5});
+    const half=(f.postWidth??config.postWidth)*500;
+    for(const post of f.post!=null?[f.post]:f.optionalPosts??[]){
+      const center=l+post*1000;
+      rect(center-half,0,center+half,b,{fill:'#ccd1dc'});
+    }
+    const opening=config.opening;
+    if(opening){
+      const right=(f.openingSide??opening.side)==='right';
+      const a=right?r-opening.width*1000:l, z=right?r:l+opening.width*1000;
+      const spans=config.verticalRun?.spans?.map(v=>v*1000);
+      const railGap=spans?.length===3?(config.verticalRun.straight*1000-spans.reduce((s,v)=>s+v,0))/2:NaN;
+      const measured=Number.isFinite(railGap)&&railGap>=0&&Math.abs(b-config.verticalRun.straight*1000)<1;
+      const railHalf=measured?railGap/2:half;
+      const upper=measured?spans[0]+railHalf:opening.top*1000;
+      const lower=measured?upper+railGap+spans[1]:upper+opening.height*1000;
+      for(const rail of [upper,lower])rect(a,rail-railHalf,z,rail+railHalf,{fill:'#ccd1dc'});
+      const inset=3/scale;
+      rect(a+inset,upper+railHalf+inset,z-inset,lower-railHalf-inset,{fill:'none',stroke:'#858a99','stroke-width':1});
+    }
   }
-  for(const node of nodes)el('circle',{cx:X(node),cy:Y(node),r:2.1,fill:'#10099f'});
+  const number=(node,x,y,anchor='middle')=>el('text',{x,y,'text-anchor':anchor,fill:'#10099f','font-size':11,'font-weight':650,stroke:'#f5f5f5','stroke-width':2.5,'paint-order':'stroke'},node.id);
+  // Closely spaced vertices alternate labels above and below the rail,
+  // without moving the vertices or introducing leader lines.
   for(const [level,sign] of [[minY,-1],[maxY,1]]){
-    const tiers=[];
+    const last=[];
     for(const node of nodes.filter(v=>v.y===level).sort((a,b)=>a.x-b.x)){
-      const px=X(node), py=Y(node);
-      let tier=tiers.findIndex(last=>px-last>=19);
-      if(tier<0)tier=tiers.length;
-      tiers[tier]=px;
-      const dy=11+12*tier, textY=py+sign*dy;
-      el('line',{x1:px,y1:py+sign*3,x2:px,y2:textY+(sign<0?2:-8),stroke:'#b0b2bd','stroke-width':'.8'});
-      el('text',{x:px,y:textY,'text-anchor':'middle',fill:'#10099f','font-size':'10','font-weight':'600',stroke:'#f5f5f5','stroke-width':'2.2','paint-order':'stroke'},node.id);
+      const px=X(node.x),py=Y(node.y);
+      let tier=last.findIndex(x=>px-x>=17);
+      if(tier<0)tier=last.length;
+      last[tier]=px;
+      const outward=tier%2===0?sign:-sign;
+      const dy=9+Math.floor(tier/2)*13;
+      number(node,px,py+outward*dy+(outward>0?4:0));
     }
   }
   for(const node of nodes.filter(v=>v.y!==minY&&v.y!==maxY)){
     const window=windows.find(w=>w.name===node.window);
     const left=node.x<(window.x+window.width/2)*1000;
-    el('text',{x:X(node)+(left?-6:6),y:Y(node)+3,'text-anchor':left?'end':'start',fill:'#10099f','font-size':'10','font-weight':'600',stroke:'#f5f5f5','stroke-width':'2.2','paint-order':'stroke'},node.id);
+    number(node,X(node.x)+(left?-6:6),Y(node.y)+4,left?'end':'start');
   }
-  return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Indexed routing graph" viewBox="0 0 '+width+' '+height+'" font-family="system-ui,sans-serif">'+elements.join('')+'</svg>\n';
+  for(const node of nodes)el('circle',{cx:X(node.x),cy:Y(node.y),r:2.5,fill:'#10099f'});
+  return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Numbered routing vertices on the measured interior window schematic" viewBox="0 0 '+width+' '+height+'" font-family="system-ui,sans-serif">'+elements.join('')+'</svg>\n';
 }

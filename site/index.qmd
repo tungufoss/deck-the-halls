@@ -29,8 +29,8 @@ format:
           <script defer src="plan.js"></script>
           <script defer src="graph.js?v=2"></script>
           <script defer src="coverage.js?v=3"></script>
-          <script defer src="guide.js?v=5"></script>
-          <script defer src="report.js?v=6"></script>
+          <script defer src="guide.js?v=6"></script>
+          <script defer src="report.js?v=7"></script>
 ---
 
 ::: {.pub-note}
@@ -71,15 +71,27 @@ The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 3<
 
 <figure class="report-figure" id="fig-room" data-article-figure>
 <canvas id="room-map" role="img" aria-label="Inside view of all four windows, with measured routing dimensions, mullions, opening sashes and sockets"></canvas>
-<figcaption><span class="figure-number">Figure 3.</span> Measured interior window layout.</figcaption>
+<figcaption><span class="figure-number">Figure 3.</span> Measured interior window layout. S₁ is drawn slightly further to the left for clarity; the labelled distance is the measured distance.</figcaption>
 </figure>
 
-I want the lights to sit on the fixed window frames rather than on the moving sashes: opening the windows, particularly in strong winds, could put extra strain on the strands. Let $J$ be the set of all frame members. I partition it into three sets according to my lighting preferences. The first, $J_1$, contains the outer frame (the perimeter rails and jambs), which I want to illuminate first. The second, $J_2$, contains the internal members of the opening sashes, excluding the side along the outer frame. Each of the <span id="sash-count"></span> opening sashes has three such members (two horizontal rails and one vertical jamb), giving $|J_2|=$ <span id="sash-member-count"></span>. These are the parts I want to keep dark. The remaining fixed internal mullions belong to $J_3$; I would like to illuminate these too, provided the result is symmetric.
+Let $J$ be the set of all frame members. I partition it into three sets according to my lighting preferences, as shown in <a href="#fig-placement" data-figure-ref>Figure 4</a>.
+
+The first, $J_1$, contains the outer frame (the perimeter rails and jambs), which I want to illuminate first and foremost.
+
+The second, $J_2$, contains the internal members of the opening sashes, excluding the side along the outer frame. Each of the <span id="sash-count"></span> opening sashes has three such members (two horizontal rails and one vertical jamb), giving $|J_2|=$ <span id="sash-member-count"></span>. These are the parts I want to keep dark because they are on the moving sashes: opening the windows, particularly in strong winds, could put extra strain on the strands.
+
+The third set, $J_3$, contains the fixed internal mullions, which I would like to illuminate if there is sufficient strand length left, preferably in a symmetric arrangement.
 
 $$
 J=J_1\cup J_2\cup J_3,
 \qquad J_a\cap J_b=\varnothing\quad(a\ne b).
 $$
+
+<figure class="report-figure" id="fig-placement" data-article-figure>
+<canvas id="placement-map" role="img" aria-label="Window layout showing preferred outer frames in solid green, one preferred fixed-pane face per mullion in dashed green, and three interior sides of each sash in dashed red"></canvas>
+<div class="placement-key"><span><i class="preferred"></i> J₁: Outer frame (first priority)</span><span><i class="discouraged"></i> J₂: Moving sash members (keep dark)</span><span><i class="optional"></i> J₃: Fixed internal mullions (if symmetric)</span></div>
+<figcaption><span class="figure-number">Figure 4.</span> Placement preferences on the interior layout. The three interior members of each opening sash are marked in dashed red, separate from the adjacent fixed frame. The dashed green lines show one preferred face per mullion, on the fixed-pane side.</figcaption>
+</figure>
 
 From the measured lightable segments, I obtain three coverage benchmarks:
 
@@ -102,7 +114,7 @@ I compare three ways to expand my installation: another Dots 400 set, a smaller 
 <div><a href="https://twinkly.com/en-eu/products/dots"><img src="assets/dots-400.webp" alt="Twinkly Dots 400 packaging"></a><strong>Twinkly Dots</strong><p>Available in 200- and 400-LED sets.<br><a href="https://twinkly.com/en-eu/products/dots">Product details at Twinkly</a>.</p></div>
 <div><a href="https://twinkly.com/en-eu/products/curtain"><img src="assets/curtain-400.webp" alt="Twinkly Curtain 400 packaging"></a><strong>Twinkly Curtain 400</strong><p>A different lighting effect for G5.<br> <a href="https://twinkly.com/en-eu/products/curtain">Product details at Twinkly</a>.</p></div>
 </div>
-<figcaption><span class="figure-number">Figure 4.</span> Twinkly Dots and Curtain products considered for the additional purchase.</figcaption>
+<figcaption><span class="figure-number">Figure 5.</span> Twinkly Dots and Curtain products considered for the additional purchase.</figcaption>
 </figure>
 
 At my local hardware store, buying one Dots 400 set is <span id="two-200-saving"></span> cheaper than buying two Dots 200 sets, even though both options provide the same number of LEDs. This is why I originally chose the Dots 400, and why I account for product prices rather than simply counting strands.
@@ -130,13 +142,13 @@ $$
 Choose $M_d$ larger than the longest available strand (for example, <span id="distance-big-m"></span> here), so such an edge can never fit the cable budget. This is the big-$M$ idea; the sparse graph implementation simply omits these inadmissible edges, which is equivalent.
 
 <figure class="report-figure" id="fig-routing" data-article-figure>
-<div class="indexed-graph"><img src="graph.svg" alt="Numbered vertices of the routing graph for all four windows"></div>
-<figcaption><span class="figure-number">Figure 5.</span> Indexed routing graph, viewed from inside.</figcaption>
+<div class="indexed-graph" role="region" aria-label="Numbered window schematic; scroll horizontally to inspect" tabindex="0"><img src="graph.svg?v=2" alt="Numbered routing vertices on the interior window schematic"></div>
+<figcaption><span class="figure-number">Figure 6.</span> Numbered routing vertices on the interior window schematic.</figcaption>
 </figure>
 
-Each number identifies a vertex; the grey dashed edges show connections between lightable segments. For example, the distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing vertex pairs <span id="graph-wrap-pairs"></span> in <a href="#fig-routing" data-figure-ref>Figure 5</a>.
+Each blue dot marks an exact routing vertex and the adjacent number is its index. The window outlines provide context; not every pair of vertices is connected by an admissible edge. For example, the measured route distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing pair $(i,j)=$ <span id="graph-wrap-pairs"></span> in <a href="#fig-routing" data-figure-ref>Figure 6</a>.
 
-Let $k$ index light sets and $r\in R_k$ index candidate routes available to set $k$. Each candidate is a path through the numbered graph in <a href="#fig-routing" data-figure-ref>Figure 5</a>, with length obtained by summing $d_{ij}$ over its traversed edges. The first decision variable is
+Let $k$ index light sets and $r\in R_k$ index candidate routes available to set $k$. Each candidate is a path through the numbered graph in <a href="#fig-routing" data-figure-ref>Figure 6</a>, with length obtained by summing $d_{ij}$ over its traversed edges. The first decision variable is
 
 $$
 x_{kr} =
@@ -146,11 +158,11 @@ x_{kr} =
 \end{cases}
 $$
 
-For example, if the solution sets $x_{11}=0$ and $x_{12}=1$, the first candidate route for set 1 is not selected, while the second is selected and its LEDs light the corresponding frame segments. <a href="#fig-decision" data-figure-ref>Figure 6</a> shows just those two routes on G8 left; a segment on the unselected route could still be lit by some other selected route.
+For example, if the solution sets $x_{11}=0$ and $x_{12}=1$, the first candidate route for set 1 is not selected, while the second is selected and its LEDs light the corresponding frame segments. <a href="#fig-decision" data-figure-ref>Figure 7</a> shows just those two routes on G8 left; a segment on the unselected route could still be lit by some other selected route.
 
 <figure class="report-figure decision-example" id="fig-decision" data-article-figure>
 <canvas id="decision-example-map" role="img" aria-label="G8 left: dashed grey candidate route 1 is not selected, x11 equals zero; solid green candidate route 2 is selected, x12 equals one"></canvas>
-<figcaption><span class="figure-number">Figure 6.</span> Reading a binary route decision: grey dashed is not selected; solid green is selected. Only illustrative portions of two candidate routes are shown: route 1 follows <span id="decision-path-1"></span>, and route 2 follows <span id="decision-path-2"></span>, using the vertex indices in <a href="#fig-routing" data-figure-ref>Figure 5</a>.</figcaption>
+<figcaption><span class="figure-number">Figure 7.</span> Reading a binary route decision: grey dashed is not selected; solid green is selected. Only illustrative portions of two candidate routes are shown: route 1 follows <span id="decision-path-1"></span>, and route 2 follows <span id="decision-path-2"></span>, using the vertex indices in <a href="#fig-routing" data-figure-ref>Figure 6</a>.</figcaption>
 </figure>
 
 A Dots 400 set has two branches, whereas a Dots 200 has one. Let $b_k$ denote the number of branches of set $k$, so we choose $b_k$ routes per controller:
@@ -208,13 +220,7 @@ Total coverage is $C=U+M=T-D$. A segment lit by three strands contributes its le
 
 The three coverage benchmarks were calculated from the measured geometry above. Curtain drops light an area rather than the frame, so they are reported separately.
 
-The three sets illustrated in <a href="#fig-placement" data-figure-ref>Figure 7</a> encode where I want the lights: $J_1$ is my first priority, $J_3$ is my second, and $J_2$ is excluded. Within $J_3$, I prefer the mullion face towards the fixed pane. The symmetry examples in <a href="#fig-symmetry" data-figure-ref>Figure 8</a> show this physical preference; the recorded routes retain the model’s original designation of the first G8 mullion face.
-
-<figure class="report-figure" id="fig-placement" data-article-figure>
-<canvas id="placement-map" role="img" aria-label="Window layout showing preferred outer frames in solid green, one preferred fixed-pane face per mullion in dashed green, and three interior sides of each sash in dashed red"></canvas>
-<div class="placement-key"><span><i class="preferred"></i> J₁: Outer frame (first)</span><span><i class="optional"></i> J₃: Fixed internal mullions (second)</span><span><i class="discouraged"></i> J₂: Moving sash members (avoid)</span></div>
-<figcaption><span class="figure-number">Figure 7.</span> Placement preferences on the interior layout. The three interior members of each opening sash are marked in dashed red, separate from the adjacent fixed frame. The dashed green lines show one preferred face per mullion, on the fixed-pane side.</figcaption>
-</figure>
+Within $J_3$, I prefer the mullion face towards the fixed pane. The symmetry examples in <a href="#fig-symmetry" data-figure-ref>Figure 8</a> show this physical preference; the recorded routes retain the model’s original designation of the first G8 mullion face.
 
 ## Symmetry and objective
 

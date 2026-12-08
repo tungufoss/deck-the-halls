@@ -48,10 +48,11 @@ setText('actual-hardware-length-2',plan.branchLength+' m');
 const graph=window.twinklyGraph;
 if(graph){
   const nodes=graph.vertices;
-  const crossings=graph.edges.filter(e=>e.kind==='crossing');
-  const commonWrap=graph.edges.find(e=>e.kind==='crossing')?.length;
-  setText('graph-wrap-length',Math.round(commonWrap*100));
-  setText('graph-wrap-pairs','{'+crossings.filter(e=>Math.abs(e.length-commonWrap)<1e-9).map(e=>'('+e.i+', '+e.j+')').join(', ')+'}');
+  const crossing=graph.edges.find(e=>e.kind==='crossing');
+  if(crossing){
+    setText('graph-wrap-length',Math.round(crossing.length*100));
+    setText('graph-wrap-pairs','('+crossing.i+', '+crossing.j+')');
+  }
   // The demonstration in drawMap uses the left and right jamb and top
   // rail fragments of the first window; read their node sequences from
   // the same indexed graph rather than embedding fixed vertex numbers.

@@ -156,7 +156,7 @@ if(process.argv.includes('--graph-only')){
 }
 if(process.argv.includes('--write-graph')){
   writeFileSync(join(root,'site','graph.js'),graphScript);
-  writeFileSync(join(root,'site','graph.svg'),graphSvg(graphData,windows));
+  writeFileSync(join(root,'site','graph.svg'),graphSvg(graphData,windows,config));
   process.exit(0);
 }
 
@@ -873,4 +873,4 @@ if(config.purchaseObjective)plan.purchaseOptimization=optimizePurchase(plan);
 mkdirSync(join(root, 'site'), { recursive: true });
 writeFileSync(join(root, 'site', 'plan.js'), 'window.twinklyPlan = ' + JSON.stringify(plan) + ';\n');
 writeFileSync(join(root,'site','graph.js'),graphScript);
-  writeFileSync(join(root,'site','graph.svg'),graphSvg(graphData,windows));
+  writeFileSync(join(root,'site','graph.svg'),graphSvg(graphData,windows,config));

@@ -8,7 +8,7 @@ const geometry=JSON.parse(execFileSync(process.execPath,['solve.mjs','--geometry
 assert.deepEqual(plan.frameSegments,geometry,'the report geometry must match the current YAML and model');
 const graph=JSON.parse(readFileSync('site/graph.js','utf8').trim().slice('window.twinklyGraph = '.length,-1));
 assert.deepEqual(graph,JSON.parse(execFileSync(process.execPath,['solve.mjs','--graph-only'],{encoding:'utf8'})),'the numbered graph must match the model');
-assert.equal(readFileSync('site/graph.svg','utf8'),graphSvg(graph,plan.windows),'the indexed SVG must match the solver graph');
+assert.equal(readFileSync('site/graph.svg','utf8'),graphSvg(graph,plan.windows,plan),'the indexed SVG must match the solver graph');
 assert.ok(graph.edges.every(e=>graph.vertices.some(v=>v.id===e.i)&&graph.vertices.some(v=>v.id===e.j)&&e.length>0));
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
 const total=frameCoverage(plan,null).maximum;

@@ -93,6 +93,25 @@ for(const [id,options] of [
   const draw=()=>drawMap(canvas,null,{report:true,...options});
   new ResizeObserver(draw).observe(canvas);draw();
 }
+function coverageRow(name,groups){
+  const tr=document.createElement('tr');
+  const label=document.createElement('th');label.scope='row';label.textContent=name;tr.append(label);
+  for(const metric of ['covered','multiple','dark']){
+    for(const [i,group] of groups.entries()){
+      const cell=document.createElement('td');
+      cell.className='heat-'+metric+(i===0?' metric-start':'');
+      const share=group.maximum?Math.max(0,Math.min(1,group[metric]/group.maximum)):0;
+      cell.style.setProperty('--heat',share);
+      cell.textContent=metres(group[metric]);
+      if(metric==='covered'){
+        const pct=document.createElement('span');pct.className='heat-percent';
+        pct.textContent=group.percent.toFixed(1)+'%';cell.append(pct);
+      }
+      tr.append(cell);
+    }
+  }
+  document.getElementById('light-allocation').append(tr);
+}
 function row(id, cells){
   const tr=document.createElement('tr');
   cells.forEach((value,i)=>{const cell=document.createElement(i?'td':'th');if(!i)cell.scope='row';cell.textContent=value;tr.append(cell);});
@@ -120,7 +139,7 @@ for(const [letter,name,item] of scenariosForReport){
   }
   document.getElementById('scenario-figures').append(figure);
   const draw=()=>drawMap(map,item,{report:true});new ResizeObserver(draw).observe(map);draw();
-  for(const group of coverageByGroup(plan,m)) row('light-allocation',[name,group.name,metres(group.covered),group.percent.toFixed(1)+'%',metres(group.multiple),metres(group.dark)]);
+  coverageRow(name,coverageByGroup(plan,m));
   row('priority-allocation',[name,metres(m.requiredDark),metres(outerAsymmetry(plan,item,m)),priorityViolations.length?'Fails rule':'Meets rule']);
   row('led-allocation',[name,availableLEDCount(plan,item).toLocaleString('en'),...[totalLED(item,m),m.excess,m.offFrame,m.spare,m.curtainLED].map(metres)]);
   const b=item.benchmark;row('solve-results',[name,b.columns?.toLocaleString('en')??'Path search',b.rows??'—',b.seconds.toFixed(2)+' s',(b.finalGap>0&&b.finalGap<.01?'<0.01%':b.finalGap.toFixed(2)+'%')+' · '+b.status]);

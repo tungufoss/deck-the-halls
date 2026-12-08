@@ -30,7 +30,7 @@ format:
           <script defer src="graph.js?v=3"></script>
           <script defer src="coverage.js?v=10"></script>
           <script defer src="guide.js?v=10"></script>
-          <script defer src="report.js?v=15"></script>
+          <script defer src="report.js?v=16"></script>
 ---
 
 ::: {.pub-note}
@@ -355,12 +355,19 @@ The alternatives are shown together, using the same measured geometry, selected 
 
 The frame lengths below are calculated from the union of the actual LED-bearing routes. These physical frame metres are different from the purchase coverage requirement: a full-width Curtain satisfies G5 without lighting its perimeter. Clear leads, floor crossings and tucked cable cannot inflate frame coverage. Coverage is unique illuminated frame length, including portions with multiple passes. The percentage uses the routing-graph maximum for the corresponding window group (outer frames and preferred fixed-pane mullion faces only). Overlit means two or more LED passes, counted once; underlit means no LED passes. In the Curtain scenario the G5 percentages describe physical frame lighting, not the illumination provided by the Curtain.
 
-<div class="report-table">
-<table>
-<thead><tr><th>Scenario</th><th>Windows</th><th>Coverage (m)</th><th>Coverage (%)</th><th>Overlit (m)</th><th>Underlit (m)</th></tr></thead>
+<div class="report-table coverage-heatmap">
+<table aria-label="Frame coverage by scenario and window group">
+<thead>
+<tr><th rowspan="2" scope="col">Scenario</th><th colspan="3" scope="colgroup" class="metric-start">Coverage (m / %)</th><th colspan="3" scope="colgroup" class="metric-start">Overlit (m)</th><th colspan="3" scope="colgroup" class="metric-start">Underlit (m)</th></tr>
+<tr><th scope="col" class="metric-start">All</th><th scope="col">G8</th><th scope="col">G5</th><th scope="col" class="metric-start">All</th><th scope="col">G8</th><th scope="col">G5</th><th scope="col" class="metric-start">All</th><th scope="col">G8</th><th scope="col">G5</th></tr>
+</thead>
 <tbody id="light-allocation"></tbody>
 </table>
 </div>
+
+<div class="heatmap-key"><span><i class="coverage-key"></i> Higher coverage</span><span><i class="overlit-key"></i> More overlap</span><span><i class="underlit-key"></i> More dark frame</span></div>
+
+The colour intensity shows the proportion of the corresponding group's frame length, so green is desirable and orange or red indicates overlap or unlit frame. All combines the three G8 windows and G5.
 
 <div class="report-table">
 <table>

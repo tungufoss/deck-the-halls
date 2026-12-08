@@ -16,6 +16,10 @@ const purchaseRoute=plan.purchaseOptimization?.best?.route;
 for(const item of [plan.assumption,...plan.scenarios,plan.hybrid,...(plan.coverageAlternatives??[]),...(purchaseRoute?[purchaseRoute]:[])]){
   const m=frameCoverage(plan,item);
   close(m.dark+m.single+m.multiple,total);
+  const [all,g8,g5]=coverageByGroup(plan,m);
+  for(const k of ["covered","dark","multiple","maximum"]) {close(all[k],m[k]);close(g8[k]+g5[k],all[k]);}
+  close(all.percent,100*m.covered/m.maximum);
+  assert.equal(availableLEDCount(plan,item),item.originalAssumption?800:item.curtain?1200:(item.branches??Array(item.sets).fill(2)).reduce((sum,n)=>sum+200*n,0));
   close(m.covered,m.single+m.multiple);
   close(m.covered+m.excess+m.offFrame+m.spare+m.curtainLED,item.totalLightLength);
   console.log(item.originalAssumption?'Original assumption':item.curtain?'Dots + Curtain':item.id==='purchase-optimal'?'Minimum-cost configuration':item.id==='mixed'?'2 Dots 400 + 1 Dots 200':item.sets+' Dots',
@@ -50,6 +54,18 @@ for(const option of options){
   if(option.conditional)assert.ok(!option.eligible&&!option.dominated);
   console.log(option.key,option.cost,option.covered,option.effective,option.eligible?'eligible':'conditional or incomplete',option.dominated?'dominated':'');
 }
+
+// A curtain's fixed baseline credit is independent of optional bottom-rail LEDs.
+const railPlan={...plan, frameSegments:[{from:a,to:b,length:1,kind:'frame',window:plan.curtain.window,label:'Bottom rail'}],
+  scenarios:[],coverageAlternatives:[],purchaseOptimization:null};
+const curtainOnly={sets:2,branches:[2,2],curtain:{fullTop:true,shortage:0},routes:[]};
+const withBottom={...curtainOnly,routes:[{steps:[step],length:1,spare:0}]};
+const withOverlap={...withBottom,routes:[...withBottom.routes,...withBottom.routes]};
+const preference=route=>purchaseTradeoffs({...railPlan,hybrid:route})[0];
+close(preference(curtainOnly).credit,1);
+close(preference(withBottom).credit,1);
+close(preference(withBottom).effective-preference(curtainOnly).effective,1);
+close(preference(withOverlap).effective,preference(withBottom).effective);
 
 // Asymmetry counts mismatched reflected intervals once, not excess LED passes.
 const l={x:0,y:0}, lb={x:0,y:1000}, r={x:2000,y:0}, rb={x:2000,y:1000};
@@ -88,8 +104,23 @@ assert.ok(targets.outer<targets.preferred && targets.preferred<targets.maximum);
 close(frameCoverage(plan,plan.assumption).requiredDark,0);
 close(outerAsymmetry(plan,plan.assumption),0);
 assert.equal(mullionPriorityViolations(plan,plan.assumption).length,0);
-for(const item of [plan.assumption,plan.hybrid,...plan.coverageAlternatives,...plan.scenarios.filter(s=>s.sets!==2),...(purchaseRoute?[purchaseRoute]:[])])
+for(const item of [plan.assumption,plan.hybrid,...(plan.coverageAlternatives??[]),...plan.scenarios,...(purchaseRoute?[purchaseRoute]:[])])
   assert.equal(mullionPriorityViolations(plan,item).length,0,'updated and compliant routes must satisfy outer-first rule');
-// A historical route is allowed to be displayed, but its failure is visible.
-const historical=plan.scenarios.find(s=>s.sets===2);
-assert.ok(mullionPriorityViolations(plan,historical).some(v=>v.window==='G5'));
+// Two-Dots configuration must not sacrifice the G5 outer frame for mullions.
+const twoDots=plan.scenarios.find(s=>s.sets===2&&!s.id);
+close(frameCoverage(plan,twoDots).requiredDark,0);
+assert.equal(mullionPriorityViolations(plan,twoDots).length,0);
+assert.equal(twoDots.benchmark.finalGap,0);
+
+// The 2026 installation dedicates both strands of one Dots 400 to G5.
+const threeDots=plan.scenarios.find(s=>s.sets===3&&!s.id);
+close(frameCoverage(plan,threeDots).requiredDark,0);
+const dedicated=threeDots.dedicatedG5Owner;
+assert.equal(threeDots.controllers[dedicated].source,2);
+assert.equal(threeDots.routes.filter(r=>r.owner===dedicated).length,2);
+for(const route of threeDots.routes)
+  assert.ok(route.steps.every(s=>route.owner===dedicated?s.window===plan.curtain.window:s.window!==plan.curtain.window));
+
+const g5Posts=threeDots.routes.filter(r=>r.owner===dedicated).flatMap(r=>r.posts);
+assert.ok(g5Posts.includes('G5 left post')&&g5Posts.includes('G5 right post'));
+for(const item of [...plan.scenarios,plan.hybrid])close(frameCoverage(plan,item).requiredDark,0);

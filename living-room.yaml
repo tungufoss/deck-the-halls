@@ -92,6 +92,7 @@ defaultSets: 3
 scenarios:
   - sets: 2
     mode: standard
+    requireOuter: true
     outlets:
       - 0
       - 1
@@ -99,9 +100,12 @@ scenarios:
     sets: 3
     branches: [2, 2, 1]
     mode: standard
+    requireOuter: true
     outlets: [0, 1, 2]
   - sets: 3
     mode: standard
+    requireOuter: true
+    dedicatedG5Owner: 2
     outlets:
       - 0
       - 1
@@ -139,6 +143,7 @@ curtain:
 hybridScenario:
   sets: 2
   mode: standard
+  requireOuter: true
   outlets: [0, 1]
 verticalRun:
   spans:

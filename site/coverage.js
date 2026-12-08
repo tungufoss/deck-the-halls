@@ -42,8 +42,27 @@
       offFrame:Math.max(0,deployed-(single+multiple+excess)/1000),
       spare:(scenario?.routes??[]).reduce((sum,r)=>sum+r.spare,0),curtainLED,segments};
   }
+  // Summarise the same disjoint physical intervals by window group.
+  function coverageByGroup(plan, measured) {
+    const g5=plan.curtain.window;
+    return [['All windows',()=>true],['G8 windows',e=>e.window!==g5],['G5',e=>e.window===g5]].map(([name,include])=>{
+      const totals={name,maximum:0,covered:0,multiple:0,dark:0};
+      for(const e of measured.segments.filter(include)){
+        const length=(Math.abs(e.to.x-e.from.x)+Math.abs(e.to.y-e.from.y))/1000;
+        totals.maximum+=length;
+        if(e.count)totals.covered+=length;else totals.dark+=length;
+        if(e.count>1)totals.multiple+=length;
+      }
+      return {...totals,percent:totals.maximum?100*totals.covered/totals.maximum:0};
+    });
+  }
+  function availableLEDCount(plan, scenario) {
+    return Math.round(scenario.routes.reduce((n,r)=>n+r.length+r.spare,0)/plan.dotsSpecs.ledSpacing)
+      +(scenario.curtain?plan.curtain.drops*plan.curtain.ledsPerDrop:0);
+  }
   // Compare price and coverage independently. Treat a full-width Curtain as
-  // satisfying the otherwise-dark outer G5 frame, not as physical frame LEDs.
+  // satisfying the outer-frame requirement, with optional bottom-rail LEDs
+  // additionally counted as distinct physical coverage.
   function purchaseTradeoffs(plan) {
     const prices=plan.purchasePrices, owned=plan.purchaseObjective.ownedDots400;
     const candidates=[...plan.scenarios,plan.hybrid,...(plan.coverageAlternatives??[])];
@@ -57,7 +76,7 @@
       const key=Object.keys(packageCounts).find(k=>packageCounts[k])??'none';
       const cost=Object.entries(packageCounts).reduce((total,[k,n])=>total+n*prices[k].isk,0);
       const m=coverage(plan,route);
-      const credit=route.curtain?.fullTop?m.segments.filter(e=>!e.count&&e.kind==='frame'&&e.window===plan.curtain.window)
+      const credit=route.curtain?.fullTop?m.segments.filter(e=>e.kind==='frame'&&e.window===plan.curtain.window)
         .reduce((n,e)=>n+Math.abs(e.to.x-e.from.x)+Math.abs(e.to.y-e.from.y),0)/1000:0;
       const conditional=Boolean(route.curtain&&(!route.curtain.fullTop||
         (route.curtain.shortage>.001&&!plan.purchaseObjective.allowCurtainExtension)));
@@ -267,5 +286,7 @@
   root.mullionPriorityViolations=mullionPriorityViolations;
   root.outerAsymmetry=outerAsymmetry;
   root.frameCoverage=coverage;
+  root.coverageByGroup=coverageByGroup;
+  root.availableLEDCount=availableLEDCount;
   root.purchaseTradeoffs=purchaseTradeoffs;
 })(typeof window==='undefined'?globalThis:window);

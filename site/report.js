@@ -1,5 +1,5 @@
 'use strict';
-const comparedScenarios=[...plan.scenarios,...(plan.purchaseOptimization?.best?.route?[plan.purchaseOptimization.best.route]:[]),...(plan.coverageAlternatives??[])];
+const comparedScenarios=plan.scenarios;
 const scenariosForReport=[['a','Original assumption',plan.assumption],...comparedScenarios.map((item,i)=>[String.fromCharCode(98+i),item.id?.startsWith('coverage-')?item.sets+' Dots · '+(item.outerAsymmetryWeight?'symmetry-penalised alternative':'coverage-optimised alternative'):scenarioName(item),item]),[String.fromCharCode(98+comparedScenarios.length),'Dots + Curtain',plan.hybrid]];
 const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
 const metres=v=>Number(v.toFixed(3)).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:3});
@@ -46,7 +46,7 @@ const mixed=plan.scenarios.find(s=>s.id==='mixed');
 if(mixed){
   const m=frameCoverage(plan,mixed), a=frameCoverage(plan,actual);
   const outerDark=metres(mixed.uncovered);
-  setText('mixed-result','Would a Dots 200 suffice? The five-strand plan covers '+metres(m.covered)+' m of frame, with '+outerDark+' m of the outer frame left dark and '+metres(m.dark)+' m dark when all mullion faces are included. The saved three-Dots-400 installation covers '+metres(a.covered)+' m. The saved installation and the coverage-optimised alternative are different routes. The cost–coverage comparison below uses the best saved route for each hardware configuration.');
+  setText('mixed-result','Would a Dots 200 suffice? The five-strand plan covers '+metres(m.covered)+' m of frame, with '+outerDark+' m of the outer frame left dark and '+metres(m.dark)+' m dark when all mullion faces are included. The saved three-Dots-400 installation covers '+metres(a.covered)+' m. The cost–coverage comparison below uses the best saved route for each hardware configuration.');
 }
 const leds=Math.round(plan.dotsSpecs.lightedLength/plan.dotsSpecs.ledSpacing);
 setText('original-hardware-label',leds+' LEDs');
@@ -115,14 +115,15 @@ for(const [letter,name,item] of scenariosForReport){
   const caption=document.createElement('figcaption');caption.textContent=metres(m.covered)+' m covered · '+metres(m.dark)+' m dark · '+metres(m.multiple)+' m multiply lit'+(item.curtain?' · Curtain drops: '+metres(m.curtainLED)+' m (separate)':'');figure.append(caption);
   if(priorityViolations.length){
     const warning=document.createElement('p');warning.className='scenario-label';
-    warning.textContent='Historical route — does not meet the revised outer-frame priority rule: '+priorityViolations.map(v=>v.window+' ('+metres(v.dark)+' m dark; must be less than '+metres(v.limit)+' m)').join('; ')+'.';
+    warning.textContent='Candidate route — does not meet the outer-frame priority rule: '+priorityViolations.map(v=>v.window+' ('+metres(v.dark)+' m dark; must be less than '+metres(v.limit)+' m)').join('; ')+'.';
     figure.append(warning);
   }
   document.getElementById('scenario-figures').append(figure);
   const draw=()=>drawMap(map,item,{report:true});new ResizeObserver(draw).observe(map);draw();
-  row('light-allocation',[name,...[m.dark,m.single,m.multiple,m.covered,m.requiredDark,outerAsymmetry(plan,item,m)].map(metres),priorityViolations.length?'Fails updated rule':'Meets rule']);
-  row('led-allocation',[name,...[totalLED(item,m),m.excess,m.offFrame,m.spare,m.curtainLED].map(metres)]);
-  const b=item.benchmark;row('solve-results',[name,b.columns?.toLocaleString('en')??'Path search',b.rows??'—',b.seconds.toFixed(2)+' s',b.finalGap.toFixed(2)+'% · '+b.status]);
+  for(const group of coverageByGroup(plan,m)) row('light-allocation',[name,group.name,metres(group.covered),group.percent.toFixed(1)+'%',metres(group.multiple),metres(group.dark)]);
+  row('priority-allocation',[name,metres(m.requiredDark),metres(outerAsymmetry(plan,item,m)),priorityViolations.length?'Fails rule':'Meets rule']);
+  row('led-allocation',[name,availableLEDCount(plan,item).toLocaleString('en'),...[totalLED(item,m),m.excess,m.offFrame,m.spare,m.curtainLED].map(metres)]);
+  const b=item.benchmark;row('solve-results',[name,b.columns?.toLocaleString('en')??'Path search',b.rows??'—',b.seconds.toFixed(2)+' s',(b.finalGap>0&&b.finalGap<.01?'<0.01%':b.finalGap.toFixed(2)+'%')+' · '+b.status]);
 }
 // Number every article figure in document order, including dynamically
 // generated scenarios. Keep linked in-text references in sync.

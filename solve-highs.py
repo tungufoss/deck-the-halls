@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Optional open-source fallback for the Gurobi LP command-line interface."""
+"""Open-source HiGHS solver with a compatible LP command-line interface."""
 import sys
 import time
 import json

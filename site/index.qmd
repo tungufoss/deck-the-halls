@@ -26,11 +26,11 @@ format:
     include-in-header:
       - text: |
           <link rel="icon" type="image/svg+xml" href="img/hi/favicon.svg">
-          <script defer src="plan.js"></script>
+          <script defer src="plan.js?v=4"></script>
           <script defer src="graph.js?v=2"></script>
-          <script defer src="coverage.js?v=7"></script>
-          <script defer src="guide.js?v=9"></script>
-          <script defer src="report.js?v=12"></script>
+          <script defer src="coverage.js?v=9"></script>
+          <script defer src="guide.js?v=10"></script>
+          <script defer src="report.js?v=14"></script>
 ---
 
 ::: {.pub-note}
@@ -271,7 +271,11 @@ $$
 \qquad \forall w
 $$
 
-where $\delta$ is one millimetre, the resolution of the model. Thus, if any mullion is illuminated, the total unlit perimeter of **each** window must be strictly less than one complete side. Small partial gaps are allowed, but a complete side cannot be left dark. A window served by a Curtain is exempt.
+where $\delta$ is one millimetre, the resolution of the model. Thus, if any mullion is illuminated, the total unlit perimeter of **each** window must be strictly less than one complete side. Small partial gaps are allowed, but a complete side cannot be left dark. A window served by a Curtain is exempt. For the split-strand scenarios below, I further require complete coverage of each non-Curtain outer frame, since the two sets already make this feasible:
+
+$$
+y_e=1\qquad\forall e\in E_{\mathrm{outer}}\text{ on a window without a Curtain}.
+$$
 
 If a mullion is illuminated, I want the outer frame of that window to be symmetric as well. Let $p$ denote the designated mullion face and $e,e'$ a pair of reflected outer-frame segments in the same window. Then
 
@@ -322,7 +326,7 @@ $$
 
 The bottom rail lies below the curtain drops and may optionally carry Dots, but it is not required. Mullion lighting on windows without a Curtain is optional and must respect symmetry. Each socket accepts at most two controllers, including the Curtain. A Dots 400 supplies two branches and a Dots 200 supplies one. Minimising $P$ subject to this coverage requirement is one useful question: what is the least I need to spend to light the outer frames? But I am also willing to spend a little more for a better-looking setup. That is a **multi-objective optimisation** problem rather than a lexicographic one, since an extra ISK is not necessarily more important to me than every possible improvement in coverage.
 
-To compare the Dots and Curtain on the same preference scale, define $C^*=C+\sum_{e\in E_{\mathrm{outer}}} \ell_e g_e h_C q_3(1-y_e)$. A full-width, reachable Curtain receives credit for otherwise unlit outer-frame segments on G5, not for optional mullions. Lighting the bottom rail with Dots does not earn additional credit because the Curtain already satisfies the outer-frame requirement. This is a frame-equivalent measure of preference satisfaction; it is not a claim that the curtain physically lights those metres. The two objectives are
+To compare the Dots and Curtain on the same preference scale, define $C^*=C+h_Cq_3\sum_{e\in E_{\mathrm{outer}}}\ell_e g_e$. A full-width, reachable Curtain receives a fixed frame-equivalent credit for satisfying the G5 outer-frame requirement. The bottom rail is then optional coverage, counted in $C$ if illuminated by Dots. I would rather light this rail than overlap an already lit segment, although it is not a first priority. The credit represents preference satisfaction, not physical frame metres illuminated by the Curtain. The two objectives are
 
 $$
 \min P, \qquad \max C^*.
@@ -337,9 +341,9 @@ $$
 \qquad \epsilon=\frac{1}{1+L_{\rm available}},
 $$
 
-where lengths in the optimisation model are integer millimetres and $L_{\rm available}$ is the total LED length in millimetres. I use $\lambda=$ <span id="outer-asymmetry-weight"></span>: one metre of unmatched outer-frame coverage costs the same in the objective as that many metres of additional frame coverage. The small $\epsilon$ penalty breaks coverage ties in favour of fewer redundant passes. Candidate-route construction also favours paths using more of the strand when their frame coverage is equivalent. The original continuous-strand case is solved by exact path enumeration. Historical installation routes and earlier coverage runs are retained as recorded; their solver gaps refer to the objectives used at the time. Routes that violate the revised mullion priority are flagged, rather than silently rewriting the historical installation. A separate symmetry-penalised route illustrates the updated objective.
+where lengths in the optimisation model are integer millimetres and $L_{\rm available}$ is the total LED length in millimetres. I use $\lambda=$ <span id="outer-asymmetry-weight"></span>: one metre of unmatched outer-frame coverage costs the same in the objective as that many metres of additional frame coverage. The small $\epsilon$ penalty breaks coverage ties in favour of fewer redundant passes. Candidate-route construction also favours paths using more of the strand when their frame coverage is equivalent. The original continuous-strand case is solved by exact path enumeration. The two-set configuration for 2024–2025 uses the outer-frame-first solution: all four outer frames are covered before any optional mullion lighting. For the three-set installation from 2026, I dedicate one complete Dots 400, connected to $S_3$, to G5, covering its outer frame and both mullions, and use the other two sets for the three G8 windows. For the latter scenario, the candidate routes of that controller are restricted to G5, while all other controllers are restricted to the G8 windows. The diagrams are modelled routes for the corresponding hardware configurations; solver gaps refer to the objectives used for each run.
 
-The solver model is written for Gurobi. The reported runs were calculated with the open-source HiGHS alternative where Gurobi was unavailable. A nonzero optimality gap indicates a feasible route for which optimality was not proven within the allotted time.
+The mixed-integer model is solved with [HiGHS](https://highs.dev/), an open-source mathematical optimisation solver for linear and mixed-integer programming. The solver and the implementation are freely available; no commercial licence is required. A zero optimality gap certifies optimality for the solved model; a nonzero gap means that a feasible route was found but optimality was not proven within the allotted time.
 
 # Different scenarios
 
@@ -349,22 +353,24 @@ The alternatives are shown together, using the same measured geometry, selected 
 
 # Results at a glance
 
-The frame lengths below are calculated from the union of the actual LED-bearing routes. These physical frame metres are different from the purchase coverage requirement: a full-width Curtain satisfies G5 without lighting its perimeter. Clear leads, floor crossings and tucked cable cannot inflate frame coverage. The three columns for no light, one pass and two or more passes partition the routing-graph maximum; coverage is the sum of the last two categories.
+The frame lengths below are calculated from the union of the actual LED-bearing routes. These physical frame metres are different from the purchase coverage requirement: a full-width Curtain satisfies G5 without lighting its perimeter. Clear leads, floor crossings and tucked cable cannot inflate frame coverage. Coverage is unique illuminated frame length, including portions with multiple passes. The percentage uses the routing-graph maximum for the corresponding window group. Overlit means two or more LED passes, counted once; underlit means no LED passes. In the Curtain scenario the G5 percentages describe physical frame lighting, not the illumination provided by the Curtain.
 
 <div class="report-table">
 <table>
-<thead><tr><th>Scenario</th><th>No light (m)</th><th>One pass (m)</th><th>2+ passes (m)</th><th>Coverage (m)</th><th>Required outer frame dark (m)</th><th>Outer asymmetry (m)</th><th>Mullion priority</th></tr></thead>
+<thead><tr><th>Scenario</th><th>Windows</th><th>Coverage (m)</th><th>Coverage (%)</th><th>Overlit (m)</th><th>Underlit (m)</th></tr></thead>
 <tbody id="light-allocation"></tbody>
 </table>
 </div>
 
 <div class="report-table">
 <table>
-<thead><tr><th>Scenario</th><th>LEDs available (m)</th><th>Redundant LED (m)</th><th>Off-frame LED (m)</th><th>Spare LED (m)</th><th>Curtain drops (m)</th></tr></thead>
+<thead><tr><th rowspan="2">Scenario</th><th colspan="2">LEDs available</th><th rowspan="2">Redundant LED (m)</th><th rowspan="2">Off-frame LED (m)</th><th rowspan="2">Spare LED (m)</th><th rowspan="2">Curtain drops (m)</th></tr><tr><th>#</th><th>m</th></tr></thead>
 <tbody id="led-allocation"></tbody>
 </table>
 </div>
 
+<div class="report-table"><table>
+<thead><tr><th>Scenario</th><th>Required outer frame dark (m)</th><th>Outer asymmetry (m)</th><th>Mullion priority</th></tr></thead><tbody id="priority-allocation"></tbody></table></div>
 The LED cable budget is distinct from the frame length: coverage plus redundant LED cable, off-frame LED cable, spare LED cable and curtain LED drops add up to the available LED length. Clear power and splitter leads can be bundled, and are not included in either table.
 
 <p id="mixed-result"></p>
@@ -395,7 +401,7 @@ The original assumption and individual split-strand models differ in the number 
 
 I preferred the Curtain for G5, so I went to my local hardware shop during the Christmas sale. The Curtain was sold out, and I came home with the runner-up: another Dots 400 set. Regardless, I’m happy with how the layout turned out, and this little research project can be reused year after year, with a handy little [installation guide](installation-guide.html) to help me remember.
 
-By the way, if you’re interested in doing this for yourself, the code is open source and freely available on my [GitHub repository](https://github.com/tungufoss/twinkly). You can edit the data configuration to suit your own windows. Depending on the size of your problem, you might get away with the free Gurobi licence, or you could contribute a pull request with a SCIP implementation.
+By the way, if you’re interested in doing this for yourself, the code is open source and freely available on my [GitHub repository](https://github.com/tungufoss/twinkly). You can edit the data configuration to suit your own windows. The model uses the open-source HiGHS solver, so you can reproduce the analysis without a commercial licence.
 
 Merry Christmas!
 

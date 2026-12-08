@@ -1,4 +1,4 @@
-"""Check generated routes against the YAML source without rerunning Gurobi."""
+"""Check generated routes against the YAML source without rerunning the solver."""
 
 import json
 import argparse
@@ -68,6 +68,13 @@ def check_scenario(plan, scenario):
     require(sum(max(0, visits - 1) for visits in posts.values()) == scenario["repeatPosts"],
             f"{sets} sets: repeat post count disagrees with routes")
     g5 = plan["windows"][-1]["name"]
+    if "dedicatedG5Owner" in scenario:
+        owner = scenario["dedicatedG5Owner"]
+        require(all(all((step["window"] == g5) == (route["owner"] == owner)
+                        for step in route["steps"]) for route in routes),
+                "the dedicated G5 controller must not share routes with G8")
+        require(posts[f"{g5} left post"] and posts[f"{g5} right post"],
+                "the dedicated G5 controller must light both mullions")
     for suffix in ("", " (opposite face)"):
         require(bool(posts[f"{g5} left post{suffix}"]) == bool(posts[f"{g5} right post{suffix}"]),
                 f"{sets} sets: G5 post faces are asymmetric")
@@ -173,6 +180,10 @@ def main():
             f"generated plan is stale relative to {args.config}")
     require([(entry.get("id"), entry["sets"], entry.get("branches", [2] * entry["sets"])) for entry in plan["scenarios"]] == [(entry.get("id"), entry["sets"], entry.get("branches", [2] * entry["sets"])) for entry in config["scenarios"]],
             "scenario counts disagree with measurements.json")
+    for expected, scenario in zip(config["scenarios"], plan["scenarios"]):
+        require([c["source"] for c in scenario["controllers"]] == expected["outlets"], "controller sockets disagree with configuration")
+        if expected.get("requireOuter"):
+            require(close(scenario["uncovered"], 0), "required outer frame is dark")
     require(plan["defaultSets"] in {scenario["sets"] for scenario in plan["scenarios"]},
             "default scenario is missing")
     corner_anchors = plan["cornerAnchors"]

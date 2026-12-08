@@ -713,7 +713,7 @@ function renderColdRuns() {
     legendItem.textContent = name;
     legend.append(legendItem);
     const row = document.createElement('tr');
-    for (const cell of [name, benchmark.seconds.toFixed(2)+' s', Number(benchmark.finalGap.toFixed(2))+'% ('+benchmark.status+')']) {
+    for (const cell of [name, benchmark.seconds.toFixed(2)+' s', (benchmark.finalGap>0&&benchmark.finalGap<.01?'<0.01%':Number(benchmark.finalGap.toFixed(2))+'%')+' ('+benchmark.status+')']) {
       const td = document.createElement('td');
       td.textContent = cell;
       row.append(td);

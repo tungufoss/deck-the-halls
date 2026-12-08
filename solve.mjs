@@ -287,8 +287,9 @@ function readBenchmark(log) {
   const threads = /Thread count was (\d+)/.exec(log)?.[1] ?? null;
   if (!summary || !gap || !size) throw new Error('Solver benchmark summary could not be read.');
   const count = (value) => Number(value.replaceAll(',', ''));
-  const nativeSeconds = /Timing\s+([\d.]+) \(total\)/.exec(log)?.[1];
-  const seconds = Number(nativeSeconds ?? summary[2]);
+  // The solver wrapper measures the complete run; HiGHS can print a separate
+  // preliminary timing summary while assessing a warm start.
+  const seconds = Number(summary[2]);
   const samples = [];
   for (const line of log.split(/\r?\n/)) {
     const sample = highsVersion
@@ -307,11 +308,16 @@ function readBenchmark(log) {
   };
 }
 
-function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).fill(2), id, strictOuter = false, warmFrom }, mode = sets === 3 ? 'disjoint' : 'standard', budget = timeLimit) {
+function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).fill(2), id, strictOuter = false, requireOuter = false, warmFrom, dedicatedG5Owner }, mode = sets === 3 ? 'disjoint' : 'standard', budget = timeLimit) {
   const strandCount = branches.reduce((a,b)=>a+b,0);
   if (!routePools.has(mode)) routePools.set(mode, candidates(mode));
+  // The actual 2026 configuration dedicates one whole controller to G5,
+  // rather than sharing the window with the other two Dots sets.
+  const g5Mask = [...frameEdges,...postEdges].filter(e=>e.window===g5).reduce((mask,e)=>mask|e.bit,0n);
+  const g8Mask = [...frameEdges,...postEdges].filter(e=>e.window!==g5).reduce((mask,e)=>mask|e.bit,0n);
   const options = sources.flatMap((source, owner) => routePools.get(mode)
     .filter(({ start, reach, mask }) => Math.abs(start.x - mm(outlets[source].x)) <= mm(powerLead) + reach && !(g8Only && (mask & curtainExclusionMask)))
+    .filter(({mask,steps})=>dedicatedG5Owner==null || (owner===dedicatedG5Owner ? Boolean(mask & g5Mask) && !(mask & g8Mask) && steps.every(s=>s.window===g5) : !(mask & g5Mask) && steps.every(s=>s.window!==g5)))
     .map((route) => ({ ...route, owner })));
   const variables = options.map((_, i) => 'r' + i);
   const rules = [], bounds = [], binary = [...variables];
@@ -341,6 +347,7 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
     }
   }
   const targetFrames = g8Only ? frameEdges.filter((edge) => edge.window !== g5) : frameEdges;
+  const scoredFrames = g8Only ? [...targetFrames, ...frameEdges.filter(edge => edge.window === g5 && edge.label === 'Bottom rail')] : targetFrames;
   const requireFullFrame = mode === 'disjoint' || mode === 'minimize';
   const totalLightLength = strandCount * mm(branchLength);
   // Maximise frame coverage, then minimise redundant LED length on frame
@@ -350,7 +357,7 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
   const objective = options.map(({ length, frameLength }, i) =>
     '+ ' + (repeatWeight * frameLength) + ' ' + variables[i]);
 
-  for (const [i, edge] of targetFrames.entries()) {
+  for (const [i, edge] of scoredFrames.entries()) {
     const name = 'f' + i;
     const terms = term((o) => o.mask & edge.bit);
     binary.push(name);
@@ -359,12 +366,12 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
       linear('coverage_cap_' + i, terms, '- ' + strandCount + ' ' + name + ' <= 0');
     } else rules.push(' covered_' + i + ': ' + name + ' = 0');
     objective.push('- ' + (coverageWeight + repeatWeight) * edge.length + ' ' + name);
-    if (strictOuter) {
-      if (!terms.length) return null;
-      linear('purchase_outer_' + i, terms, '>= 1');
+    if ((strictOuter || requireOuter) && i < targetFrames.length) {
+      if (!terms.length) { if(strictOuter) return null; throw new Error('Required outer frame has no candidate routes'); }
+      linear('required_outer_' + i, terms, '>= 1');
     }
-    if (requireFullFrame) {
-      if (!terms.length) return solve({ sets, outlets: sources, g8Only, branches, id }, 'flexible', budget);
+    if (requireFullFrame && i < targetFrames.length) {
+      if (!terms.length) return solve({ sets, outlets: sources, g8Only, branches, id, requireOuter, dedicatedG5Owner }, 'flexible', budget);
       linear('required_coverage_' + i, terms, mode === 'disjoint' ? '= 1' : '>= 1');
       continue;
     }
@@ -374,7 +381,7 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
     const seen = 'p' + i;
     binary.push(seen);
     if (!terms.length) {
-      if (requireFullFrame && edge.label === 'Post') return solve({ sets, outlets: sources, g8Only, branches, id }, 'flexible', budget);
+      if (requireFullFrame && edge.label === 'Post') return solve({ sets, outlets: sources, g8Only, branches, id, requireOuter, dedicatedG5Owner }, 'flexible', budget);
       rules.push(' dark_post_' + i + ': ' + seen + ' = 0');
       continue;
     }
@@ -391,7 +398,7 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
   }
   // Mullions are secondary to the perimeter of every Dots-lit window.
   // A curtain window is exempt; the curtain satisfies its lighting requirement.
-  if (!strictOuter && !requireFullFrame && postEdges.length) {
+  if (!strictOuter && !requireOuter && !requireFullFrame && postEdges.length) {
     const anyPost='any_mullion';
     binary.push(anyPost);
     for (const edge of postEdges) rules.push(' mullion_used_'+edge.postIndex+': p'+edge.postIndex+' - '+anyPost+' <= 0');
@@ -488,7 +495,8 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
     }
     const started = performance.now();
     const logFile = process.env.TWINKLY_PROGRESS_LOG ?? '';
-    const run = spawnSync(process.env.TWINKLY_SOLVER || 'gurobi_cl', ['LogFile=' + logFile, 'MIPGap=0', 'TimeLimit=' + budget,
+    const solver = process.env.TWINKLY_SOLVER || join(root,'solve-highs.py');
+    const run = spawnSync(solver, ['LogFile=' + logFile, 'MIPGap=0', 'TimeLimit=' + budget,
       'DisplayInterval=' + displayInterval, 'ResultFile=' + resultFile, modelFile],
     { encoding: 'utf8', cwd: folder, maxBuffer: 16 * 1024 * 1024 });
     elapsed = (performance.now() - started) / 1000;
@@ -499,7 +507,7 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
     if (run.stdout.includes('Model is infeasible') && requireFullFrame) {
       retry = true;
     } else if (run.status !== 0 || !/Optimal solution found|Time limit reached/.test(run.stdout)) {
-      throw new Error('Gurobi failed for ' + sets + ' set(s).\n' + (run.stdout + run.stderr).split('\n').slice(-22).join('\n'));
+      throw new Error('Solver failed for ' + sets + ' set(s).\n' + (run.stdout + run.stderr).split('\n').slice(-22).join('\n'));
     }
     if (!retry) {
       benchmark = readBenchmark(run.stdout);
@@ -512,7 +520,7 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
   }
   if (retry) {
     if (elapsed >= budget) throw new Error('No time remains for the overlap fallback.');
-    return solve({ sets, outlets: sources, g8Only, branches, id }, mode === 'disjoint' ? 'minimize' : 'flexible', budget - elapsed);
+    return solve({ sets, outlets: sources, g8Only, branches, id, requireOuter, dedicatedG5Owner }, mode === 'disjoint' ? 'minimize' : 'flexible', budget - elapsed);
   }
   const selected = options.filter((_, i) => values.get(variables[i]) > .5)
     .sort((a, b) => a.owner - b.owner || a.start.x - b.start.x || a.steps.at(-1).to.x - b.steps.at(-1).to.x);
@@ -524,7 +532,7 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
   });
   if (controllers.some((controller, owner) => controller.extension > 0 ||
       selected.filter((route) => route.owner === owner).length !== branches[owner])) {
-    throw new Error('Gurobi returned an invalid selection.');
+    throw new Error('Solver returned an invalid selection.');
   }
   const missing = targetFrames.filter((edge) => !selected.some((route) => route.mask & edge.bit))
     .map(({ from, to, window, label, length }) => ({ from: coords(from), to: coords(to), window, label, length: m(length) }));
@@ -549,7 +557,7 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
   const uncovered = m(missing.reduce((sum, edge) => sum + mm(edge.length), 0));
   process.stdout.write(sets + ' set(s): branches ' + routes.map((route) => route.length).join(', ') +
     ' m; dark frame ' + uncovered + ' m; extensions ' + controllers.map((c) => c.extension).join(', ') + ' m\n');
-  const covered = targetFrames.filter((edge) => selected.some((route) => route.mask & edge.bit))
+  const covered = scoredFrames.filter((edge) => selected.some((route) => route.mask & edge.bit))
     .reduce((sum, edge) => sum + edge.length, 0);
   const overlap = m(selected.reduce((sum, route) => sum + route.steps.filter(s => s.edge.kind === 'frame').reduce((n,s)=>n+s.length,0), 0) - covered);
   const counts = postEdges.map((_, i) => selected.reduce((sum, route) => sum + route.visits[i], 0));
@@ -557,7 +565,7 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
   const repeatPosts = counts.reduce((sum, count) => sum + Math.max(0, count - 1), 0);
   process.stdout.write('Repeated outer frame ' + overlap + ' m; posts lit on both faces: ' + oppositeFaces + '\n');
   const usage = accountLighting(routes, strandCount * branchLength, sets * powerLead + strandCount * branchLead);
-  return { sets, ...(id?{id}:{}), branches, controllers, routes, missing, uncovered, overlap, oppositeFaces, repeatPosts, mode, outerAsymmetryWeight: config.outerAsymmetryWeight??10, ...usage,
+  return { sets, ...(id?{id}:{}), ...(dedicatedG5Owner!=null?{dedicatedG5Owner}:{}), branches, controllers, routes, missing, uncovered, overlap, oppositeFaces, repeatPosts, mode, outerAsymmetryWeight: config.outerAsymmetryWeight??10, ...usage,
     frameTotal: m(targetFrames.reduce((sum, edge) => sum + edge.length, 0)), benchmark };
 }
 

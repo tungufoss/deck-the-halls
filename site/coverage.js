@@ -133,6 +133,47 @@
       counts:[2*(posts.length+1)+(opening?4:2),opening?3:0,fixed.length]
     };
   }
+  // J0 represents physical connections, not frame-lighting targets.
+  // Socket links join each socket to its immediately adjacent window(s).
+  function connectionMembers(plan){
+    const wraps=plan.windows.flatMap(w=>{
+      const l=w.x*1000,r=(w.x+w.width)*1000,b=w.height*1000;
+      const half=(w.postWidth??plan.postWidth)*500;
+      const posts=w.post!=null?[w.post]:w.optionalPosts??[];
+      const local=posts.flatMap(p=>[0,b].map(y=>({
+        window:w.name,kind:'mullion-wrap',from:{x:l+p*1000-half,y},
+        to:{x:l+p*1000+half,y},length:2*half/1000
+      })));
+      if(plan.opening){
+        const opening=plan.opening,right=(w.openingSide??opening.side)==='right';
+        const left=right?r-opening.width*1000:l;
+        const edge=right?r:l+opening.width*1000;
+        const spans=plan.verticalRun?.spans;
+        const measured=spans?.length===3&&Math.abs(w.height-plan.verticalRun.straight)<1e-9;
+        const gap=measured?(w.height-spans.reduce((a,v)=>a+v,0))*1000/2:2*half;
+        const upper=measured?spans[0]*1000:opening.top*1000-half;
+        const lower=measured?(w.height-spans[2])*1000-gap:(opening.top+opening.height)*1000-half;
+        for(const y of [upper,lower])for(const x of [left,edge])
+          local.push({window:w.name,kind:'sash-rail-wrap',from:{x,y},to:{x,y:y+gap},direction:x===left?-1:1,length:2*half/1000});
+      }
+      return local;
+    });
+    const y=plan.floorY*1000, windows=[...plan.windows].sort((a,b)=>a.x-b.x);
+    const at=x=>({x:x*1000,y});
+    const links=windows.slice(1).map((w,i)=>({
+      kind:'window-link',windows:[windows[i].name,w.name],
+      from:at(windows[i].x+windows[i].width),to:at(w.x)
+    }));
+    for(const [i,socket] of plan.outlets.entries()){
+      const left=windows.filter(w=>w.x+w.width<=socket.x).at(-1);
+      const right=windows.find(w=>w.x>=socket.x);
+      for(const w of [left,right].filter(Boolean))links.push({
+        kind:'socket-link',socket:i,windows:[w.name],from:at(socket.x),
+        to:at(w===left?w.x+w.width:w.x)
+      });
+    }
+    return {wraps,links,count:wraps.length+links.length};
+  }
   function coverageTargets(plan){
     const members=plan.windows.map(w=>placementMembers(plan,w));
     const sum=edges=>edges.reduce((n,e)=>n+e.length,0);
@@ -160,6 +201,7 @@
       return dark>=limit?[{window:w.name,dark:dark/1000,limit:limit/1000}]:[];
     });
   }
+  root.connectionMembers=connectionMembers;
   root.placementMembers=placementMembers;
   root.coverageTargets=coverageTargets;
   root.mullionPriorityViolations=mullionPriorityViolations;

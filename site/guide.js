@@ -317,7 +317,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     g.restore();
   };
 
-  path([{x:lower,y:floor},{x:upper,y:floor}],'#9b9ba9',1);
+  if(!preferences)path([{x:lower,y:floor},{x:upper,y:floor}],'#9b9ba9',1);
   for (const f of shownWindows) {
     const l=f.x*1000,r=l+f.width*1000,b=f.height*1000;
     g.fillStyle='#ffffff';g.fillRect(x(l),y(0),x(r)-x(l),y(b)-y(0));
@@ -448,6 +448,23 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
   }
   if(preferences) for(const f of shownWindows) for(const seg of placementMembers(plan,f).fixed)
     path([seg.from,seg.to],'#39965e',1.8,[4,2],'butt');
+  if(preferences){
+    const {wraps,links}=connectionMembers(plan);
+    for(const e of wraps){
+      const {from:a,to:b}=e;
+      // Show a short detour rather than a frame-lighting stroke.
+      const d=5/scale;
+      const via=e.kind==='mullion-wrap'
+        ? [{x:a.x,y:a.y+(a.y===0?-d:d)},{x:b.x,y:b.y+(a.y===0?-d:d)}]
+        : [{x:a.x+e.direction*d,y:a.y},{x:b.x+e.direction*d,y:b.y}];
+      path([a,...via,b],'#6d6475',1.3,[2,2],'butt');
+    }
+    for(const e of links){
+      const {from:a,to:b}=e;
+      const via=e.kind==='window-link'?[{x:a.x,y:a.y+7/scale},{x:b.x,y:b.y+7/scale}]:[];
+      path([a,...via,b],'#6d6475',1.3,[3,2],'butt');
+    }
+  }
   const metrics = scenario ? frameCoverage(plan,scenario) : null;
   if(metrics) for(const gap of metrics.segments.filter(s=>!s.count&&!(scenario?.curtain?.fullTop&&s.window===plan.curtain.window))) path([gap.from,gap.to],'#a6a1ba',1.6,[4,4],'butt');
   if(dimensions) for(let i=1;i<plan.windows.length;i++){

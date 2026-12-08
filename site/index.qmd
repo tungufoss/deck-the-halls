@@ -28,9 +28,9 @@ format:
           <link rel="icon" type="image/svg+xml" href="img/hi/favicon.svg">
           <script defer src="plan.js"></script>
           <script defer src="graph.js?v=2"></script>
-          <script defer src="coverage.js?v=5"></script>
-          <script defer src="guide.js?v=7"></script>
-          <script defer src="report.js?v=9"></script>
+          <script defer src="coverage.js?v=6"></script>
+          <script defer src="guide.js?v=8"></script>
+          <script defer src="report.js?v=10"></script>
 ---
 
 ::: {.pub-note}
@@ -74,26 +74,28 @@ The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 3<
 <figcaption><span class="figure-number">Figure 3.</span> Measured interior window layout. S₁ is drawn slightly further to the left for clarity; the labelled distance is the measured distance.</figcaption>
 </figure>
 
-Let $J$ be the set of all frame members. I partition it into three sets according to my lighting preferences, as shown in <a href="#fig-placement" data-figure-ref>Figure 4</a>.
+Let $J$ be the set of physical frame edges and the connections between them and the sockets. I partition it into four sets according to their role in the lighting layout, as shown in <a href="#fig-placement" data-figure-ref>Figure 4</a>.
 
-The first, $J_1$, contains the outer frame (the perimeter rails and jambs), which I want to illuminate first and foremost. There are eight perimeter edges on each G8 and ten on G5, giving $|J_1|=$ <span id="j1-count"></span>.
+The first lighting set, $J_1$, contains the outer frame (the perimeter rails and jambs), which I want to illuminate first and foremost. There are eight perimeter edges on each G8 and ten on G5, giving $|J_1|=$ <span id="j1-count"></span>.
 
 The second, $J_2$, contains the internal members of the opening sashes, excluding the side along the outer frame. Each of the <span id="sash-count"></span> opening sashes has three such members (two horizontal rails and one vertical jamb), giving $|J_2|=$ <span id="sash-member-count"></span>. These are the parts I want to keep dark because they are on the moving sashes: opening the windows, particularly in strong winds, could put extra strain on the strands.
 
 The third set, $J_3$, contains the fixed internal frame edges: the mullion faces bordering fixed panes, and the fixed horizontal rails above and below each opening sash. I would like to illuminate these if there is sufficient strand length left, preferably in a symmetric arrangement. There are five such edges in each G8 and seven in G5, giving $|J_3|=$ <span id="j3-count"></span>.
 
+Finally, $J_0$ contains connections rather than lighting targets: crossing the ends of the mullions and both ends of the horizontal sash rails (six per G8 and eight for G5, or <span id="j0-wrap-count"></span> in total). It also includes the three window-to-window connections, S₁ to G8 left, G5 to S₃, and S₂ to both G8 middle and G8 right. These <span id="j0-link-count"></span> links bring $|J_0|$ to <span id="j0-count"></span>. They consume cable length when traversed, but are not illuminated-frame coverage or overlit frame, even when traversed more than once.
+
 $$
-J=J_1\cup J_2\cup J_3,
+J=J_0\cup J_1\cup J_2\cup J_3,
 \qquad J_a\cap J_b=\varnothing\quad(a\ne b).
 $$
 
 <figure class="report-figure" id="fig-placement" data-article-figure>
-<canvas id="placement-map" role="img" aria-label="Window layout showing preferred outer frames in solid green, all fixed internal edges in dashed green, and three interior sides of each sash in dashed red"></canvas>
-<div class="placement-key"><span><i class="preferred"></i> J₁: Outer frame (first priority)</span><span><i class="discouraged"></i> J₂: Moving sash members (keep dark)</span><span><i class="optional"></i> J₃: Fixed internal edges (if symmetric)</span></div>
-<figcaption><span class="figure-number">Figure 4.</span> Placement preferences on the interior layout. The three interior members of each opening sash are marked in dashed red, separate from the adjacent fixed frame. The dashed green lines show all five optional fixed internal edges in each G8 and seven in G5.</figcaption>
+<canvas id="placement-map" role="img" aria-label="Window layout showing preferred outer frames in solid green, all fixed internal edges in dashed green, three interior sides of each sash in dashed red, and connections in dashed grey"></canvas>
+<div class="placement-key"><span><i class="connection"></i> J₀: Cable connections (not lighting targets)</span><span><i class="preferred"></i> J₁: Outer frame (first priority)</span><span><i class="discouraged"></i> J₂: Moving sash members (keep dark)</span><span><i class="optional"></i> J₃: Fixed internal edges (if symmetric)</span></div>
+<figcaption><span class="figure-number">Figure 4.</span> Placement preferences on the interior layout. The three interior members of each opening sash are marked in dashed red, separate from the adjacent fixed frame. The dashed green lines show all five optional fixed internal edges in each G8 and seven in G5. Dashed grey marks the cable connections, including post wraps and links between windows and sockets.</figcaption>
 </figure>
 
-In total, $|J|=|J_1|+|J_2|+|J_3|=$ <span id="j-total-count"></span> physical frame edges. The routing graph may subdivide these edges further to allow additional stopping points.
+In total, $|J_1|+|J_2|+|J_3|=$ <span id="j-frame-count"></span> physical frame edges and $|J|=|J_0|+|J_1|+|J_2|+|J_3|=$ <span id="j-total-count"></span> edges including the connections. The routing graph may subdivide these edges further to allow additional stopping points.
 
 Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}$; the routing indices are introduced below. Counting each member once, the coverage benchmarks are:
 
@@ -106,7 +108,7 @@ Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}
 
 The absolute maximum includes the moving sash members (two horizontal members and one vertical member per sash, using the measured sash width and height). I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it. The saved routing model uses complete vertical mullion faces and does not enumerate the two fixed horizontal rails per sash; its separate route-coverage benchmark is <span id="routing-frame-max"></span>.
 
-Cable can pass between the windows or around the posts, but these transitions are not themselves frame members or lighting targets. I also want to use the existing double sockets S₁, S₂ and S₃, without a multi-socket extension. This limits where I can place the controllers and how far their branches can reach.
+I also want to use the existing double sockets S₁, S₂ and S₃, without a multi-socket extension. This limits where I can place the controllers and how far their branches can reach.
 
 # Which additional lights should I compare?
 
@@ -190,7 +192,7 @@ The conditional inequality is implemented using auxiliary binary variables and b
 
 ## Measuring the frame
 
-Let $E$ be the set of distinct lightable segments in the saved routing graph (outer frames and complete vertical mullion faces). This graph is a simplified representation of the physical placement preferences in Figure 4; the fixed horizontal rails are not enumerated. The moving sash members in $J_2$ are excluded from the candidate routes by construction. Each segment has length $\ell_e=d_{ij}$ for segment $e=(i,j)$. For each candidate route let $a_{kre}$ be the number of illuminated traversals of segment $e$. Tucked crossings, floor runs and clear leads are excluded. The total number of passes is
+Let $E$ be the set of distinct lightable segments in the saved routing graph (outer frames and complete vertical mullion faces). This graph is a simplified representation of the physical placement preferences in Figure 4; the fixed horizontal rails are not enumerated. The moving sash members in $J_2$ are excluded from the candidate routes by construction. Each segment has length $\ell_e=d_{ij}$ for segment $e=(i,j)$. For each candidate route let $a_{kre}$ be the number of illuminated traversals of segment $e$. Connections in $J_0$ (tucked crossings, floor runs and socket links), and clear leads, are excluded from frame coverage and multiply lit frame length. The total number of passes is
 
 $$
 n_e=\sum_k\sum_{r\in R_k}a_{kre}x_{kr}.

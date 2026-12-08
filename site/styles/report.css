@@ -36,6 +36,7 @@ body.embed main{max-width:850px;margin:auto}
 .placement-key{display:flex;flex-wrap:wrap;gap:.3rem .8rem;margin:.4rem 0;font-size:.78rem;color:#55545f}
 .placement-key span{display:inline-flex;align-items:center;gap:.35rem}
 .placement-key i{width:18px;border-top:3px solid #167746}
+.placement-key .connection{border-top:2px dashed #6d6475}
 .placement-key .optional{border-top:2px dashed #39965e}
 .placement-key .discouraged{border-top:2px dashed #b42318}
 .symmetry-examples strong{display:block;font-size:.85rem;color:#55545f}

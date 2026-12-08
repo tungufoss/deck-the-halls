@@ -28,9 +28,9 @@ format:
           <link rel="icon" type="image/svg+xml" href="img/hi/favicon.svg">
           <script defer src="plan.js"></script>
           <script defer src="graph.js?v=2"></script>
-          <script defer src="coverage.js?v=2"></script>
+          <script defer src="coverage.js?v=3"></script>
           <script defer src="guide.js?v=3"></script>
-          <script defer src="report.js?v=4"></script>
+          <script defer src="report.js?v=5"></script>
 ---
 
 ::: {.pub-note}
@@ -67,7 +67,17 @@ I start with the exterior elevation to identify the windows: G8 left, G8 middle 
 
 The exterior drawing shows projected distances. For routing the lights, I measure the actual path along the inside of the frames and around the recessed wall sections. Similarly, a mullion projects only <span id="post-projection"></span> cm, but tracing the cable around its sides requires <span id="post-wrap"></span> cm. The unfolded drawing below shows those routing distances rather than a simple projected elevation. The small detours indicate where the cable wraps around a post or crosses a recessed section (schematic, not drawn to scale in the depth direction).
 
-To describe the possible light routes, I represent the fixed frames and crossings as an undirected graph $G=(V,A)$. Each numbered vertex $i\in V$ is a possible junction or stopping point. For a connected pair $(i,j)\in A$, let $d_{ij}=d_{ji}$ denote the measured cable distance along that edge, rather than the straight-line distance between the two points.
+To describe the possible light routes, I represent the fixed frames and crossings as an undirected graph $G=(V,A)$. Each numbered vertex $i\in V$ is a possible junction or stopping point. For a connected pair $(i,j)\in A$, let $d_{ij}=d_{ji}$ denote the measured cable distance along that edge, rather than the straight-line distance between the two points. For pairs that must not be traversed, such as moving sash members, a zero distance would make traversal free. Instead, we can represent them by a prohibitive distance $M_d$:
+
+$$
+d_{ij}=\begin{cases}
+\text{measured route length}, & (i,j)\in A,\\
+M_d, & (i,j)\notin A,\ i\ne j,\\
+0, & i=j.
+\end{cases}
+$$
+
+Choose $M_d$ larger than the longest available strand (for example, <span id="distance-big-m"></span> here), so such an edge can never fit the cable budget. This is the big-$M$ idea; the sparse graph implementation simply omits these inadmissible edges, which is equivalent.
 
 <figure class="report-figure">
 <div class="indexed-graph"><img src="graph.svg" alt="Numbered vertices of the routing graph for all four windows"></div>
@@ -89,6 +99,16 @@ $$
 J=J_1\cup J_2\cup J_3,
 \qquad J_a\cap J_b=\varnothing\quad(a\ne b).
 $$
+
+From the measured lightable segments, I obtain three coverage benchmarks:
+
+| Lighting target | Frame length |
+|:---|---:|
+| Baseline: outer frames only ($J_1$) | <span id="baseline-coverage"></span> |
+| Preferred: outer frames plus one designated face of every fixed mullion | <span id="preferred-coverage"></span> |
+| Theoretical maximum: outer frames plus both faces of every fixed mullion ($J_1\cup J_3$) | <span id="theoretical-max"></span> |
+
+These lengths exclude moving sash members and crossing cables; the maximum is a geometric upper bound, not a guarantee that a particular set of strands can attain it.
 
 Cable can pass between the windows or around the posts, but these transitions are not themselves frame members or lighting targets. I also want to use the existing double sockets S₁, S₂ and S₃, without a multi-socket extension. This limits where I can place the controllers and how far their branches can reach.
 
@@ -183,7 +203,7 @@ $$
 
 Total coverage is $C=U+M=T-D$. A segment lit by three strands contributes its length **once** to $M$, not twice. Excess LED cable on the frame is instead $R=\sum_e\ell_e(n_e-y_e)$. This is useful for optimisation, but is not the same quantity as multiply lit frame length.
 
-The maximum across the four windows, including all mullion faces, is **<span id="theoretical-max"></span>**. Curtain drops light an area rather than the frame, so they are reported separately.
+The three coverage benchmarks were calculated from the measured geometry above. Curtain drops light an area rather than the frame, so they are reported separately.
 
 The three sets introduced above encode where I want the lights: $J_1$ is my first priority, $J_3$ is my second, and $J_2$ is excluded. Within $J_3$, I prefer the mullion face towards the fixed pane. The symmetry examples show this physical preference; the recorded routes retain the model’s original designation of the first G8 mullion face.
 
@@ -200,6 +220,17 @@ I also want the lighting to look balanced when viewed from across the room. On G
 $$
 y_e=y_{e'}.
 $$
+
+Mullions are a secondary priority: I do not want to light them while substantial portions of any outer frame remain dark. Let $E_w$ be the outer-frame segments of window $w$, and let $L_w^{\min}$ be the length of its shortest complete outer side (top, bottom, left or right). I introduce $u=1$ if any mullion face is lit, and $u=0$ otherwise, with $y_e\leq u$ for each mullion face and $u\leq\sum_{e\in E_{\rm mullion}}y_e$. Then
+
+$$
+\sum_{e\in E_w}\ell_e y_e
+\geq
+\left(\sum_{e\in E_w}\ell_e-L_w^{\min}+\delta\right)u,
+\qquad \forall w
+$$
+
+where $\delta$ is one millimetre, the resolution of the model. Thus, if any mullion is illuminated, the total unlit perimeter of **each** window must be strictly less than one complete side. Small partial gaps are allowed, but a complete side cannot be left dark. A window served by a Curtain is exempt.
 
 If a mullion is illuminated, I want the outer frame of that window to be symmetric as well. Let $p$ denote the designated mullion face and $e,e'$ a pair of reflected outer-frame segments in the same window. Then
 
@@ -265,7 +296,7 @@ $$
 \qquad \epsilon=\frac{1}{1+L_{\rm available}},
 $$
 
-where lengths in the optimisation model are integer millimetres and $L_{\rm available}$ is the total LED length in millimetres. I use $\lambda=$ <span id="outer-asymmetry-weight"></span>: one metre of unmatched outer-frame coverage costs the same in the objective as that many metres of additional frame coverage. The small $\epsilon$ penalty breaks coverage ties in favour of fewer redundant passes. Candidate-route construction also favours paths using more of the strand when their frame coverage is equivalent. The original continuous-strand case is solved by exact path enumeration. Historical installation routes and earlier coverage runs are retained as recorded; their solver gaps refer to the objectives used at the time. A separate symmetry-penalised route illustrates the updated objective.
+where lengths in the optimisation model are integer millimetres and $L_{\rm available}$ is the total LED length in millimetres. I use $\lambda=$ <span id="outer-asymmetry-weight"></span>: one metre of unmatched outer-frame coverage costs the same in the objective as that many metres of additional frame coverage. The small $\epsilon$ penalty breaks coverage ties in favour of fewer redundant passes. Candidate-route construction also favours paths using more of the strand when their frame coverage is equivalent. The original continuous-strand case is solved by exact path enumeration. Historical installation routes and earlier coverage runs are retained as recorded; their solver gaps refer to the objectives used at the time. Routes that violate the revised mullion priority are flagged, rather than silently rewriting the historical installation. A separate symmetry-penalised route illustrates the updated objective.
 
 The solver model is written for Gurobi. The reported runs were calculated with the open-source HiGHS alternative where Gurobi was unavailable. A nonzero optimality gap indicates a feasible route for which optimality was not proven within the allotted time.
 
@@ -281,7 +312,7 @@ The frame lengths below are calculated from the union of the actual LED-bearing 
 
 <div class="report-table">
 <table>
-<thead><tr><th>Scenario</th><th>No light (m)</th><th>One pass (m)</th><th>2+ passes (m)</th><th>Coverage (m)</th><th>Required outer frame dark (m)</th><th>Outer asymmetry (m)</th></tr></thead>
+<thead><tr><th>Scenario</th><th>No light (m)</th><th>One pass (m)</th><th>2+ passes (m)</th><th>Coverage (m)</th><th>Required outer frame dark (m)</th><th>Outer asymmetry (m)</th><th>Mullion priority</th></tr></thead>
 <tbody id="light-allocation"></tbody>
 </table>
 </div>

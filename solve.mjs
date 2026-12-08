@@ -209,6 +209,13 @@ function candidates(mode) {
 
 const frameEdges = edges.filter((edge) => edge.kind === 'frame');
 const postEdges = edges.filter((edge) => edge.kind === 'post');
+// One section means a complete outer side (not a graph subdivision).
+// Use integer millimetres: strictly less than the shortest side.
+function outerAllowance(frame) {
+  const sides = new Map();
+  for (const edge of frame) sides.set(edge.label,(sides.get(edge.label)??0)+edge.length);
+  return Math.min(...sides.values())-1;
+}
 const frameSegments = [...frameEdges, ...postEdges].map(({from, to, length, window, label, kind}) =>
   ({from: {x: from.x, y: from.y}, to: {x: to.x, y: to.y}, length: m(length), window, label, kind}));
 const g5 = config.pairedPostWindow ?? windows.at(-1).name;
@@ -381,6 +388,22 @@ function solve({ sets, outlets: sources, g8Only = false, branches = Array(sets).
     }
     objective.push('- ' + (coverageWeight + repeatWeight) * edge.length + ' ' + seen);
   }
+  // Mullions are secondary to the perimeter of every Dots-lit window.
+  // A curtain window is exempt; the curtain satisfies its lighting requirement.
+  if (!strictOuter && !requireFullFrame && postEdges.length) {
+    const anyPost='any_mullion';
+    binary.push(anyPost);
+    for (const edge of postEdges) rules.push(' mullion_used_'+edge.postIndex+': p'+edge.postIndex+' - '+anyPost+' <= 0');
+    rules.push(' mullion_exists: '+anyPost+' - '+postEdges.map(e=>'p'+e.postIndex).join(' - ')+' <= 0');
+    for (const [wi,window] of windows.entries()) {
+      const frame=targetFrames.flatMap((edge,i)=>edge.window===window.name?[{edge,i}]:[]);
+      if(!frame.length) continue;
+      const total=frame.reduce((n,{edge})=>n+edge.length,0);
+      const allowance=outerAllowance(frame.map(({edge})=>edge));
+      const required=total-allowance;
+      rules.push(' outer_first_'+wi+': '+frame.map(({edge,i})=>edge.length+' f'+i).join(' + ')+' - '+required+' '+anyPost+' >= 0');
+    }
+  }
   for (const [pair, suffix] of ['', ' (opposite face)'].entries()) {
     const left = postEdges.find((edge) => edge.window === g5 && edge.label === 'Left post' + suffix);
     const right = postEdges.find((edge) => edge.window === g5 && edge.label === 'Right post' + suffix);
@@ -543,6 +566,8 @@ function solveOriginalStrand() {
   const maxLength = mm(cableLength - reserve);
   const traversalBits = new Map(edges.map((edge, i) => [edge, 1n << BigInt(i)]));
   const mirrored = [];
+  const windowFrames = windows.map(w=>frameEdges.filter(e=>e.window===w.name));
+  const allPosts = postEdges.reduce((mask,e)=>mask|e.bit,0n);
   for (const window of windows) {
     const frame = frameEdges.filter((edge) => edge.window === window.name);
     const axis = mm(2 * window.x + window.width);
@@ -553,7 +578,10 @@ function solveOriginalStrand() {
         Math.min(axis - a.from.x, b.to.x) > Math.max(axis - a.to.x, b.from.x);
       const jambs = a.label.endsWith(' jamb') && b.label.endsWith(' jamb') && a.label !== b.label &&
         Math.min(a.to.y, b.to.y) > Math.max(a.from.y, b.from.y);
-      if (rails || jambs) mirrored.push([postMask, a.bit, b.bit]);
+      if (rails || jambs) {
+        const length=rails?Math.min(axis-a.from.x,b.to.x)-Math.max(axis-a.to.x,b.from.x):Math.min(a.to.y,b.to.y)-Math.max(a.from.y,b.from.y);
+        mirrored.push([postMask, a.bit, b.bit,length]);
+      }
     }
   }
   const [left, right] = postEdges.filter((edge) => edge.window === g5 && !edge.label.includes('(opposite face)'));
@@ -606,22 +634,25 @@ function solveOriginalStrand() {
   const overlitWeight = mm(totalLightLength) + 1;
   const unlitWeight = (mm(totalLightLength) + 1) ** 2;
   for (const a of lists[0]) {
-    if(best && a.unique+lists[1][0].unique<best.unique) break;
+    if(best && a.unique+lists[1][0].unique<best.net) break;
 
     for (const b of lists[1]) {
-      if(best && a.unique+b.unique<best.unique) break;
+      if(best && a.unique+b.unique<best.net) break;
 
       const mask = a.mask | b.mask;
       if (Boolean(mask & left.bit) !== Boolean(mask & right.bit) ||
           mirrored.some(([p, x, y]) => (mask & p) && Boolean(mask & x) !== Boolean(mask & y)) ||
           matchedPostFaces.some((edges) => edges.some((edge) => Boolean(mask & edge.bit) !== Boolean(mask & edges[0].bit)))) continue;
+      if ((mask & allPosts) && windowFrames.some(frame=>frame.filter(e=>!(mask&e.bit)).reduce((n,e)=>n+e.length,0)>outerAllowance(frame))) continue;
+      const mismatch = mirrored.reduce((n,[,x,y,length])=>n+(Boolean(mask&x)!==Boolean(mask&y)?length:0),0);
       const shared = [...frameEdges, ...postEdges].filter((edge) => (a.mask & edge.bit) && (b.mask & edge.bit))
         .reduce((sum, edge) => sum + edge.length, 0);
       const routed = a.length + b.length;
       const unique = a.unique + b.unique - shared;
-      const objective = unique * unlitWeight - shared * overlitWeight + routed;
+      const net = unique - (config.outerAsymmetryWeight??10)*mismatch;
+      const objective = net * unlitWeight - shared * overlitWeight + routed;
       if (best && objective <= best.score) continue;
-      best = { mask, score: objective, routed, unique, pair: [a,b] };
+      best = { mask, score: objective, routed, unique, net, pair: [a,b] };
     }
   }
   if (!best) throw new Error('No two continuous routes fit the original assumption.');
@@ -647,7 +678,7 @@ function solveOriginalStrand() {
     .map(({from,to,window,label,length}) => ({from:coords(from),to:coords(to),window,label,length:m(length)}));
   const usage = accountLighting(routes, sources.length * cableLength, sources.length * leadLimit);
   return {
-    originalAssumption: true, sets: 2, controllers: sources.map(source => ({source, x: mm(outlets[source].x), plug: mm(outlets[source].x), extension: 0})), routes,
+    originalAssumption: true, outerAsymmetryWeight:config.outerAsymmetryWeight??10, sets: 2, controllers: sources.map(source => ({source, x: mm(outlets[source].x), plug: mm(outlets[source].x), extension: 0})), routes,
     missing, uncovered: m(missing.reduce((sum, gap) => sum + mm(gap.length), 0)),
     frameTotal: m(frameEdges.reduce((sum, edge) => sum + edge.length, 0)),
     overlap: m(frameEdges.filter(edge => best.pair.every(route => route.mask & edge.bit)).reduce((sum, edge) => sum + edge.length, 0)),
@@ -774,6 +805,13 @@ if(process.argv.includes('--hybrid-only')){
   process.exit(0);
 }
 const assumption = solveOriginalStrand();
+if(process.argv.includes('--refresh-assumption')){
+  const previous=JSON.parse(readFileSync(join(root,'site','plan.js'),'utf8').trim().slice('window.twinklyPlan = '.length,-1));
+  if(JSON.stringify(previous.frameSegments)!==JSON.stringify(frameSegments))throw new Error('Geometry changed; solve all scenarios.');
+  previous.assumption=assumption;
+  writeFileSync(join(root,'site','plan.js'),'window.twinklyPlan = '+JSON.stringify(previous)+';\n');
+  process.exit(0);
+}
 if (process.argv.includes('--assumption-only')) {
   process.stdout.write(JSON.stringify(assumption) + '\n');
   process.exit(0);

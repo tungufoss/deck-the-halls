@@ -61,3 +61,16 @@ close(outerAsymmetry(reflectedPlan,{routes:[pass(l,lb)]}),1);
 close(outerAsymmetry(reflectedPlan,{routes:[pass(l,lb),pass(l,lb),pass(r,rb)]}),0);
 for(const e of frameCoverage(plan,plan.hybrid).segments)
   if(e.window===plan.curtain.window && e.label!=='Bottom rail') assert.equal(e.count,0,'Curtain excludes Dots on sides, top and mullions');
+
+// Recompute the three geometry-based coverage targets and audit saved routes.
+const targets=coverageTargets(plan);
+close(targets.maximum,total);
+assert.ok(targets.outer<targets.preferred && targets.preferred<targets.maximum);
+close(frameCoverage(plan,plan.assumption).requiredDark,0);
+close(outerAsymmetry(plan,plan.assumption),0);
+assert.equal(mullionPriorityViolations(plan,plan.assumption).length,0);
+for(const item of [plan.assumption,plan.hybrid,...plan.coverageAlternatives,...plan.scenarios.filter(s=>s.sets!==2),...(purchaseRoute?[purchaseRoute]:[])])
+  assert.equal(mullionPriorityViolations(plan,item).length,0,'updated and compliant routes must satisfy outer-first rule');
+// A historical route is allowed to be displayed, but its failure is visible.
+const historical=plan.scenarios.find(s=>s.sets===2);
+assert.ok(mullionPriorityViolations(plan,historical).some(v=>v.window==='G5'));

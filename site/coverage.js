@@ -99,6 +99,30 @@
     }
     return mm/1000;
   }
+  // The three coverage targets use the exact lightable frame geometry.
+  function coverageTargets(plan){
+    const outer=plan.frameSegments.filter(e=>e.kind==='frame').reduce((n,e)=>n+e.length,0);
+    const preferred=plan.frameSegments.filter(e=>e.kind==='post'&&!e.label.includes('(opposite face)')).reduce((n,e)=>n+e.length,0);
+    return {outer,preferred:outer+preferred,maximum:plan.frameSegments.reduce((n,e)=>n+e.length,0)};
+  }
+  // If any mullion is lit, each non-curtain window must have less than
+  // one complete side dark, measured using the shortest side.
+  function mullionPriorityViolations(plan,scenario,measured=coverage(plan,scenario)){
+    if(!measured.segments.some(e=>e.kind==='post'&&e.count))return [];
+    return plan.windows.flatMap(w=>{
+      if(scenario?.curtain&&w.name===plan.curtain.window)return [];
+      const sides=new Map();let dark=0;
+      for(const e of measured.segments.filter(e=>e.window===w.name&&e.kind==='frame')){
+        const length=Math.abs(e.to.x-e.from.x)+Math.abs(e.to.y-e.from.y);
+        sides.set(e.label,(sides.get(e.label)??0)+length);
+        if(!e.count)dark+=length;
+      }
+      const limit=Math.min(...sides.values());
+      return dark>=limit?[{window:w.name,dark:dark/1000,limit:limit/1000}]:[];
+    });
+  }
+  root.coverageTargets=coverageTargets;
+  root.mullionPriorityViolations=mullionPriorityViolations;
   root.outerAsymmetry=outerAsymmetry;
   root.frameCoverage=coverage;
   root.purchaseTradeoffs=purchaseTradeoffs;

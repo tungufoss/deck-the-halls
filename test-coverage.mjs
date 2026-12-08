@@ -62,9 +62,11 @@ close(outerAsymmetry(reflectedPlan,{routes:[pass(l,lb),pass(l,lb),pass(r,rb)]}),
 for(const e of frameCoverage(plan,plan.hybrid).segments)
   if(e.window===plan.curtain.window && e.label!=='Bottom rail') assert.equal(e.count,0,'Curtain excludes Dots on sides, top and mullions');
 
-// Recompute the three geometry-based coverage targets and audit saved routes.
+// Recompute the geometry-based coverage benchmarks and audit saved routes.
 const targets=coverageTargets(plan);
 close(targets.maximum,total);
+close(targets.absolute,targets.maximum+targets.sash);
+close(targets.sash,plan.windows.length*(2*plan.opening.width+plan.verticalRun.spans[1]));
 assert.ok(targets.outer<targets.preferred && targets.preferred<targets.maximum);
 close(frameCoverage(plan,plan.assumption).requiredDark,0);
 close(outerAsymmetry(plan,plan.assumption),0);

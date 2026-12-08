@@ -99,11 +99,19 @@
     }
     return mm/1000;
   }
-  // The three coverage targets use the exact lightable frame geometry.
+  // Coverage benchmarks use the fixed-frame graph and measured sash dimensions.
   function coverageTargets(plan){
     const outer=plan.frameSegments.filter(e=>e.kind==='frame').reduce((n,e)=>n+e.length,0);
     const preferred=plan.frameSegments.filter(e=>e.kind==='post'&&!e.label.includes('(opposite face)')).reduce((n,e)=>n+e.length,0);
-    return {outer,preferred:outer+preferred,maximum:plan.frameSegments.reduce((n,e)=>n+e.length,0)};
+    const maximum=plan.frameSegments.reduce((n,e)=>n+e.length,0);
+    // J2 is excluded from the routing graph, but its three moving members
+    // per sash still have physical lengths for the absolute benchmark.
+    const sash=plan.opening?plan.windows.reduce((sum,w)=>{
+      const spans=plan.verticalRun?.spans;
+      const height=spans?.length===3&&Math.abs(w.height-plan.verticalRun.straight)<1e-9?spans[1]:plan.opening.height;
+      return sum+2*plan.opening.width+height;
+    },0):0;
+    return {outer,preferred:outer+preferred,maximum,sash,absolute:maximum+sash};
   }
   // If any mullion is lit, each non-curtain window must have less than
   // one complete side dark, measured using the shortest side.

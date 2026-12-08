@@ -67,25 +67,6 @@ I start with the exterior elevation to identify the windows: G8 left, G8 middle 
 
 The exterior drawing shows projected distances. For routing the lights, I measure the actual path along the inside of the frames and around the recessed wall sections. Similarly, a mullion projects only <span id="post-projection"></span> cm, but tracing the cable around its sides requires <span id="post-wrap"></span> cm. The unfolded drawing below shows those routing distances rather than a simple projected elevation. The small detours indicate where the cable wraps around a post or crosses a recessed section (schematic, not drawn to scale in the depth direction).
 
-To describe the possible light routes, I represent the fixed frames and crossings as an undirected graph $G=(V,A)$. Each numbered vertex $i\in V$ is a possible junction or stopping point. For a connected pair $(i,j)\in A$, let $d_{ij}=d_{ji}$ denote the measured cable distance along that edge, rather than the straight-line distance between the two points. For pairs that must not be traversed, such as moving sash members, a zero distance would make traversal free. Instead, we can represent them by a prohibitive distance $M_d$:
-
-$$
-d_{ij}=\begin{cases}
-\text{measured route length}, & (i,j)\in A,\\
-M_d, & (i,j)\notin A,\ i\ne j,\\
-0, & i=j.
-\end{cases}
-$$
-
-Choose $M_d$ larger than the longest available strand (for example, <span id="distance-big-m"></span> here), so such an edge can never fit the cable budget. This is the big-$M$ idea; the sparse graph implementation simply omits these inadmissible edges, which is equivalent.
-
-<figure class="report-figure">
-<div class="indexed-graph"><img src="graph.svg" alt="Numbered vertices of the routing graph for all four windows"></div>
-<figcaption>Indexed routing graph, viewed from inside.</figcaption>
-</figure>
-
-Each number identifies a vertex; the grey dashed edges show connections between lightable segments. For example, the distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing vertex pairs <span id="graph-wrap-pairs"></span> in the indexed graph above.
-
 The measured interior schematic below shows G5 unfolded to the right. The dimensions follow the measured route rather than the exterior projection. S₁, S₂ and S₃ indicate the double electrical sockets. The straight height is shown on the left, and the clear upper pane, opening sash and lower pane heights on the right, excluding the horizontal rails. Each post or sash-rail wrap marker represents <span id="post-wrap-caption"></span> cm of cable.
 
 <figure class="report-figure">
@@ -131,7 +112,26 @@ For the numerical comparison, I use the following prices listed by BYKO on <span
 
 # Solving the Christmas light problem
 
-My usual approach is a heuristic: a practical rule of thumb for finding a good route. To compare alternatives systematically, I translate the problem into a mixed-integer optimisation model. I enumerate candidate paths through a graph of rails, jambs, mullion faces and floor crossings. Each path fits the available LED length; each controller is assigned to one existing socket.
+My usual approach is a heuristic: a practical rule of thumb for finding a good route. To compare alternatives systematically, I translate the problem into a mixed-integer optimisation model. I first turn the measured window layout into a routing graph. Each candidate path must fit the available LED length, and each controller must be assigned to an existing socket.
+
+To describe the possible light routes, I represent the fixed frames and crossings as an undirected graph $G=(V,A)$. Each numbered vertex $i\in V$ is a possible junction or stopping point. For a connected pair $(i,j)\in A$, let $d_{ij}=d_{ji}$ denote the measured cable distance along that edge, rather than the straight-line distance between the two points. For pairs that must not be traversed, such as moving sash members, a zero distance would make traversal free. Instead, we can represent them by a prohibitive distance $M_d$:
+
+$$
+d_{ij}=\begin{cases}
+\text{measured route length}, & (i,j)\in A,\\
+M_d, & (i,j)\notin A,\ i\ne j,\\
+0, & i=j.
+\end{cases}
+$$
+
+Choose $M_d$ larger than the longest available strand (for example, <span id="distance-big-m"></span> here), so such an edge can never fit the cable budget. This is the big-$M$ idea; the sparse graph implementation simply omits these inadmissible edges, which is equivalent.
+
+<figure class="report-figure">
+<div class="indexed-graph"><img src="graph.svg" alt="Numbered vertices of the routing graph for all four windows"></div>
+<figcaption>Indexed routing graph, viewed from inside.</figcaption>
+</figure>
+
+Each number identifies a vertex; the grey dashed edges show connections between lightable segments. For example, the distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing vertex pairs <span id="graph-wrap-pairs"></span> in the indexed graph above.
 
 Let $k$ index light sets and $r\in R_k$ index candidate routes available to set $k$. Each candidate is a path through the numbered graph above, with length obtained by summing $d_{ij}$ over its traversed edges. The first decision variable is
 

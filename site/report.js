@@ -20,9 +20,8 @@ if(prices){
     const el=document.getElementById('byko-'+key);el.href=prices[key].url;
     if(prices[key].isk!=null)el.textContent=isk(prices[key].isk);
   }
-  const premium=(cost,base)=>new Intl.NumberFormat('en',{style:'percent',maximumFractionDigits:0}).format(cost/base-1);
-  setText('price-difference',premium(prices.dots400.isk,prices.dots200.isk));
-  setText('two-200-price',premium(2*prices.dots200.isk,prices.dots400.isk));
+  const percent=new Intl.NumberFormat('en',{style:'percent',maximumFractionDigits:0});
+  setText('two-200-saving',percent.format(1-prices.dots400.isk/(2*prices.dots200.isk)));
 }
 const mixed=plan.scenarios.find(s=>s.id==='mixed');
 if(mixed){

@@ -82,7 +82,7 @@ I compare three ways to expand my installation: another Dots 400 set, a smaller 
 <div><a href="https://twinkly.com/en-eu/products/curtain"><img src="assets/curtain-400.webp" alt="Twinkly Curtain 400 packaging"></a><strong>Twinkly Curtain 400</strong><p>A different lighting effect for G5.<br> <a href="https://twinkly.com/en-eu/products/curtain">Product details at Twinkly</a>.</p></div>
 </div>
 
-At my local hardware store, the Dots 400 costs only <span id="price-difference"></span> more than the Dots 200, but provides twice the LED length. Buying two Dots 200 sets instead of one Dots 400 costs <span id="two-200-price"></span> more, so the model compares product prices rather than simply counting strands.
+At my local hardware store, buying one Dots 400 set is <span id="two-200-saving"></span> cheaper than buying two Dots 200 sets, even though both options provide the same number of LEDs. This is why I originally chose the Dots 400, and why I account for product prices rather than simply counting strands.
 
 For the numerical comparison, I use the following prices listed by BYKO on <span id="purchase-price-date"></span>:
 

@@ -174,15 +174,74 @@
     }
     return {wraps,links,count:wraps.length+links.length};
   }
+  // Physical graph: no arbitrary candidate-route stopping points. Each
+  // rail has two faces, each with a vertex at both ends.
+  function physicalGraph(plan){
+    const vertices=[],edges=[],byPoint=new Map();
+    const point=(x,y)=>({x:Math.round(x),y:Math.round(y)});
+    function vertex(p,window){
+      const key=p.x+','+p.y;
+      if(!byPoint.has(key)){
+        const v={...p,id:vertices.length+1,window};
+        vertices.push(v);byPoint.set(key,v);
+      }
+      return byPoint.get(key);
+    }
+    function add(a,b,set,window,kind,length){
+      const from=vertex(a,window),to=vertex(b,window);
+      edges.push({i:from.id,j:to.id,from,to,set,window,kind,
+        length:length??(Math.abs(a.x-b.x)+Math.abs(a.y-b.y))/1000});
+    }
+    for(const w of plan.windows){
+      const l=Math.round(w.x*1000),r=Math.round((w.x+w.width)*1000),b=Math.round(w.height*1000);
+      const half=(w.postWidth??plan.postWidth)*500;
+      const posts=w.post!=null?[w.post]:w.optionalPosts??[];
+      const xs=[l,...posts.flatMap(p=>[l+p*1000-half,l+p*1000+half]),r].map(Math.round);
+      const right=(w.openingSide??plan.opening?.side)==='right';
+      const sashX=right?xs.at(-2):xs[1],outerX=right?r:l;
+      const opening=plan.opening;
+      const spans=plan.verticalRun?.spans;
+      const measured=opening&&spans?.length===3&&Math.abs(w.height-plan.verticalRun.straight)<1e-9;
+      const gap=measured?(b-spans.reduce((a,v)=>a+v,0)*1000)/2:2*half;
+      const u=measured?spans[0]*1000:opening?opening.top*1000-half:0;
+      const v=measured?b-spans[2]*1000-gap:opening?(opening.top+opening.height)*1000-half:0;
+      const ys=[0,u,u+gap,v,v+gap,b].map(Math.round);
+      // Number columns from left to right, top to bottom.
+      for(const x of xs)for(const y of opening&&(x===outerX||x===sashX)?ys:[0,b])
+        vertex(point(x,y),w.name);
+      for(const y of [0,b])for(let i=1;i<xs.length;i++)
+        add(point(xs[i-1],y),point(xs[i],y),i%2===0?0:1,w.name,i%2===0?'mullion-wrap':'outer rail',
+          i%2===0?2*half/1000:undefined);
+      for(const x of xs){
+        const outer=x===l||x===r;
+        if(opening&&(x===outerX||x===sashX)){
+          for(let i=1;i<ys.length;i++){
+            const wrap=i===2||i===4;
+            const set=wrap?0:outer?1:i===3?2:3;
+            add(point(x,ys[i-1]),point(x,ys[i]),set,w.name,wrap?'sash-rail-wrap':outer?'outer jamb':'mullion face',
+              wrap?2*half/1000:undefined);
+          }
+        }else add(point(x,0),point(x,b),outer?1:3,w.name,outer?'outer jamb':'mullion face');
+      }
+      if(opening)for(const [i,y] of ys.slice(1,-1).entries())
+        add(point(outerX,y),point(sashX,y),i===0||i===3?3:2,w.name,'horizontal sash rail');
+    }
+    // Socket and inter-window links use the same measured configuration.
+    for(const e of connectionMembers(plan).links){
+      const a=point(e.from.x,e.from.y),b=point(e.to.x,e.to.y);
+      add(a,b,0,'',e.kind);
+    }
+    return {vertices,edges};
+  }
   function coverageTargets(plan){
-    const members=plan.windows.map(w=>placementMembers(plan,w));
+    const graph=physicalGraph(plan);
     const sum=edges=>edges.reduce((n,e)=>n+e.length,0);
-    const outer=members.reduce((n,m)=>n+sum(m.outer),0);
-    const preferred=outer+sum(plan.frameSegments.filter(e=>e.kind==='post'&&!e.label.includes('(opposite face)')));
+    const outer=sum(graph.edges.filter(e=>e.set===1));
+    const fixed=sum(graph.edges.filter(e=>e.set===3));
+    const sash=sum(graph.edges.filter(e=>e.set===2));
+    const preferred=outer+plan.windows.reduce((n,w)=>n+(w.post!=null?1:(w.optionalPosts??[]).length)*w.height,0);
     const maximum=sum(plan.frameSegments); // The existing routing model only.
-    const fixed=members.reduce((n,m)=>n+sum(m.fixed),0);
-    const sash=members.reduce((n,m)=>n+m.movingLength,0);
-    const counts=members.reduce((a,m)=>a.map((n,i)=>n+m.counts[i]),[0,0,0]);
+    const counts=[1,2,3].map(set=>graph.edges.filter(e=>e.set===set).length);
     return {outer,preferred,maximum,fixed,sash,physicalPreferred:outer+fixed,absolute:outer+fixed+sash,counts};
   }
   // If any mullion is lit, each non-curtain window must have less than
@@ -201,6 +260,7 @@
       return dark>=limit?[{window:w.name,dark:dark/1000,limit:limit/1000}]:[];
     });
   }
+  root.physicalGraph=physicalGraph;
   root.connectionMembers=connectionMembers;
   root.placementMembers=placementMembers;
   root.coverageTargets=coverageTargets;

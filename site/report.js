@@ -11,6 +11,8 @@ setText('abstract-coverage',metres(frameCoverage(plan,actual).covered));
 const targets=coverageTargets(plan);
 setText('baseline-coverage',metres(targets.outer)+' m');
 setText('preferred-coverage',metres(targets.preferred)+' m');
+setText('full-face-height',Math.round(plan.windows[0].height*100));
+setText('full-face-total',metres(targets.preferred-targets.outer));
 setText('fixed-frame-max',metres(targets.physicalPreferred)+' m');
 setText('routing-frame-max',metres(targets.maximum)+' m');
 for(const [i,count] of targets.counts.entries())setText('j'+(i+1)+'-count',count);
@@ -55,10 +57,14 @@ setText('actual-hardware-label-2',leds/2+' LEDs');
 setText('actual-hardware-length',plan.branchLength+' m');
 setText('actual-hardware-length-2',plan.branchLength+' m');
 // Fill graph-based examples from the same exported graph as the SVG.
-const graph=window.twinklyGraph;
+const graph=physicalGraph(plan);
 if(graph){
   const nodes=graph.vertices;
-  const crossing=graph.edges.find(e=>e.kind==='crossing');
+  setText('physical-vertices',nodes.length);
+  setText('physical-edges',graph.edges.length);
+  const faceX=Math.round((plan.windows[0].x+plan.windows[0].post-(plan.windows[0].postWidth??plan.postWidth)/2)*1000);
+  setText('sash-face-path',nodes.filter(v=>v.window===plan.windows[0].name&&v.x===faceX).sort((a,b)=>a.y-b.y).map(v=>v.id).join(' → '));
+  const crossing=graph.edges.find(e=>e.kind==='mullion-wrap');
   if(crossing){
     setText('graph-wrap-length',Math.round(crossing.length*100));
     setText('graph-wrap-pairs','('+crossing.i+', '+crossing.j+')');

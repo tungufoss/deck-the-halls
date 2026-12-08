@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { graphSvg } from './graph-svg.mjs';
+import './site/coverage.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const timeLimit = Number(process.env.TWINKLY_TIME_LIMIT ?? 3600);
@@ -156,7 +157,7 @@ if(process.argv.includes('--graph-only')){
 }
 if(process.argv.includes('--write-graph')){
   writeFileSync(join(root,'site','graph.js'),graphScript);
-  writeFileSync(join(root,'site','graph.svg'),graphSvg(graphData,windows,config));
+  writeFileSync(join(root,'site','graph.svg'),graphSvg(physicalGraph(config),windows,config));
   process.exit(0);
 }
 
@@ -873,4 +874,4 @@ if(config.purchaseObjective)plan.purchaseOptimization=optimizePurchase(plan);
 mkdirSync(join(root, 'site'), { recursive: true });
 writeFileSync(join(root, 'site', 'plan.js'), 'window.twinklyPlan = ' + JSON.stringify(plan) + ';\n');
 writeFileSync(join(root,'site','graph.js'),graphScript);
-  writeFileSync(join(root,'site','graph.svg'),graphSvg(graphData,windows,config));
+  writeFileSync(join(root,'site','graph.svg'),graphSvg(physicalGraph(config),windows,config));

@@ -400,7 +400,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     // Illustrative candidate fragments, on opposite sides of the real G8
     // geometry. They explain the binary route decision, not a solved layout.
     const f=shownWindows[0], mid=(f.x+f.width/2)*1000;
-    const segments=plan.frameSegments.filter(e=>e.window===f.name&&e.kind==='frame');
+    const segments=physicalGraph(plan).edges.filter(e=>e.window===f.name&&e.set===1).map(e=>({...e,label:e.kind==='outer rail'?(e.from.y===0?'Top rail':'Bottom rail'):(e.from.x<mid?'Left jamb':'Right jamb')}));
     for(const seg of segments) {
       if(!['Left jamb','Right jamb','Top rail'].includes(seg.label))continue;
       const right=(seg.from.x+seg.to.x)/2>mid;
@@ -430,7 +430,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
             : seg.from.x>(f.x+f.post)*1000)
         : !opposite;
       if(preferences) {
-        if(seg.kind==='frame')path([seg.from,seg.to],'#167746',2.5,[],'butt');
+        // J1 and J3 are drawn from the physical graph below.
         // J3 is drawn separately from its physical member geometry.
       } else {
         const valid=symmetryExample==='valid';
@@ -446,8 +446,10 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
       }
     }
   }
-  if(preferences) for(const f of shownWindows) for(const seg of placementMembers(plan,f).fixed)
-    path([seg.from,seg.to],'#39965e',1.8,[4,2],'butt');
+  if(preferences) for(const seg of physicalGraph(plan).edges){
+    if(seg.set===1)path([seg.from,seg.to],'#167746',2.5,[],'butt');
+    if(seg.set===3)path([seg.from,seg.to],'#39965e',1.8,[4,2],'butt');
+  }
   if(preferences){
     const {wraps,links}=connectionMembers(plan);
     for(const e of wraps){

@@ -36,6 +36,69 @@ setText('actual-hardware-label',leds/2+' LEDs');
 setText('actual-hardware-label-2',leds/2+' LEDs');
 setText('actual-hardware-length',plan.branchLength+' m');
 setText('actual-hardware-length-2',plan.branchLength+' m');
+// Draw the real graph, with collision-separated labels for closely spaced
+// rail vertices. The measured elevation immediately below uses the same data.
+const graph=window.twinklyGraph;
+const graphHost=document.getElementById('indexed-graph');
+if(graph&&graphHost){
+  const svgNS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(svgNS,'svg');
+  const width=600, padding=24, top=47;
+  const nodes=graph.vertices, minX=Math.min(...nodes.map(v=>v.x)), maxX=Math.max(...nodes.map(v=>v.x));
+  const minY=Math.min(...nodes.map(v=>v.y)), maxY=Math.max(...nodes.map(v=>v.y));
+  const scale=(width-2*padding)/(maxX-minX);
+  const X=v=>padding+(v.x-minX)*scale, Y=v=>top+(v.y-minY)*scale;
+  const bottom=top+(maxY-minY)*scale;
+  svg.setAttribute('viewBox','0 0 '+width+' '+Math.ceil(bottom+49));
+  svg.setAttribute('aria-hidden','true');
+  const el=(tag,attrs,text)=>{
+    const item=document.createElementNS(svgNS,tag);
+    Object.entries(attrs).forEach(([k,v])=>item.setAttribute(k,v));
+    if(text!=null)item.textContent=text;
+    svg.append(item);return item;
+  };
+  const byId=new Map(nodes.map(v=>[v.id,v]));
+  for(const edge of graph.edges){
+    const pts=[byId.get(edge.i),...edge.via,byId.get(edge.j)];
+    el('polyline',{points:pts.map(v=>X(v)+','+Y(v)).join(' '),fill:'none',stroke:'#a0a2ad','stroke-width':'1.3',
+      'stroke-dasharray':['crossing','wall'].includes(edge.kind)?'3 2':'none'});
+  }
+  for(const node of nodes)el('circle',{cx:X(node),cy:Y(node),r:2.1,fill:'#10099f'});
+  for(const [level,sign] of [[minY,-1],[maxY,1]]){
+    const tiers=[];
+    for(const node of nodes.filter(v=>v.y===level).sort((a,b)=>a.x-b.x)){
+      const px=X(node), py=Y(node);
+      let tier=tiers.findIndex(last=>px-last>=19);
+      if(tier<0)tier=tiers.length;
+      tiers[tier]=px;
+      const dy=11+12*tier, textY=py+sign*dy;
+      el('line',{x1:px,y1:py+sign*3,x2:px,y2:textY+(sign<0?2:-8),stroke:'#b0b2bd','stroke-width':'.8'});
+      el('text',{x:px,y:textY,'text-anchor':'middle',fill:'#10099f','font-size':'10','font-weight':'600'},node.id);
+    }
+  }
+  for(const node of nodes.filter(v=>v.y!==minY&&v.y!==maxY)){
+    const window=plan.windows.find(w=>w.name===node.window);
+    const left=node.x<(window.x+window.width/2)*1000;
+    el('text',{x:X(node)+(left?-6:6),y:Y(node)+3,'text-anchor':left?'end':'start',fill:'#10099f','font-size':'10','font-weight':'600'},node.id);
+  }
+  graphHost.append(svg);
+  const crossings=graph.edges.filter(e=>e.kind==='crossing');
+  const commonWrap=graph.edges.find(e=>e.kind==='crossing')?.length;
+  setText('graph-wrap-length',Math.round(commonWrap*100));
+  setText('graph-wrap-pairs','{'+crossings.filter(e=>Math.abs(e.length-commonWrap)<1e-9).map(e=>'('+e.i+', '+e.j+')').join(', ')+'}');
+  // The demonstration in drawMap uses the left and right jamb and top
+  // rail fragments of the first window; read their node sequences from
+  // the same indexed graph rather than embedding fixed vertex numbers.
+  const first=plan.windows[0], local=nodes.filter(v=>v.window===first.name);
+  const middle=(first.x+first.width/2)*1000, yTop=Math.min(...local.map(v=>v.y));
+  for(const [number,right] of [[1,false],[2,true]]){
+    const side=local.filter(v=>right?v.x>middle:v.x<middle);
+    const end=right?Math.max(...side.map(v=>v.x)):Math.min(...side.map(v=>v.x));
+    const jamb=side.filter(v=>v.x===end).sort((a,b)=>b.y-a.y);
+    const rail=side.filter(v=>v.y===yTop&&v.x!==end).sort((a,b)=>right?b.x-a.x:a.x-b.x);
+    setText('decision-path-'+number,[...jamb,...rail].map(v=>v.id).join(' → '));
+  }
+}
 const room=document.getElementById('room-map');
 const drawRoom=()=>drawMap(room,null,{dimensions:true,report:true});
 new ResizeObserver(drawRoom).observe(room);drawRoom();

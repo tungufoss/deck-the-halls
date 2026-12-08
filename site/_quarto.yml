@@ -5,6 +5,7 @@ project:
     - index.qmd
   resources:
     - plan.js
+    - graph.js
     - coverage.js
     - guide.js
     - report.js

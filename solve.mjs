@@ -141,6 +141,22 @@ for (let i = 1; i < frames.length; i++) {
   connect(left.br, right.bl, label, '', 'wall', via);
 }
 
+// Export exactly the indexed graph used for route enumeration. Indices
+// displayed in the report are one-based; solver node IDs are zero-based.
+const graphData={
+  vertices:nodes.map(({id,x,y,window})=>({id:id+1,x,y,window})),
+  edges:edges.map(({from,to,length,kind,via})=>({i:from.id+1,j:to.id+1,length:m(length),kind,via:via.map(({x,y})=>({x,y}))}))
+};
+const graphScript='window.twinklyGraph = '+JSON.stringify(graphData)+';\n';
+if(process.argv.includes('--graph-only')){
+  process.stdout.write(JSON.stringify(graphData));
+  process.exit(0);
+}
+if(process.argv.includes('--write-graph')){
+  writeFileSync(join(root,'site','graph.js'),graphScript);
+  process.exit(0);
+}
+
 function candidates(mode) {
   const routes = [];
   for (const frame of frames) {
@@ -793,3 +809,4 @@ const plan = { ...config, benchmark: { timeLimit, displayInterval }, scenarios, 
 if(config.purchaseObjective)plan.purchaseOptimization=optimizePurchase(plan);
 mkdirSync(join(root, 'site'), { recursive: true });
 writeFileSync(join(root, 'site', 'plan.js'), 'window.twinklyPlan = ' + JSON.stringify(plan) + ';\n');
+writeFileSync(join(root,'site','graph.js'),graphScript);

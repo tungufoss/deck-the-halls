@@ -27,6 +27,7 @@ format:
       - text: |
           <link rel="icon" type="image/svg+xml" href="img/hi/favicon.svg">
           <script defer src="plan.js"></script>
+          <script defer src="graph.js"></script>
           <script defer src="coverage.js"></script>
           <script defer src="guide.js"></script>
           <script defer src="report.js"></script>
@@ -66,9 +67,13 @@ I start with the exterior elevation to identify the windows: G8 left, G8 middle 
 
 The exterior drawing shows projected distances. For routing the lights, I measure the actual path along the inside of the frames and around the recessed wall sections. Similarly, a mullion projects only <span id="post-projection"></span> cm, but tracing the cable around its sides requires <span id="post-wrap"></span> cm. The unfolded drawing below shows those routing distances rather than a simple projected elevation. The small detours indicate where the cable wraps around a post or crosses a recessed section (schematic, not drawn to scale in the depth direction).
 
+To describe the possible light routes, I represent the fixed frames and crossings as an undirected graph $G=(V,A)$. Each numbered vertex $i\in V$ is a possible junction or stopping point. For a connected pair $(i,j)\in A$, let $d_{ij}=d_{ji}$ denote the measured cable distance along that edge, rather than the straight-line distance between the two points.
+
 <figure class="report-figure">
+<div id="indexed-graph" class="indexed-graph" tabindex="0" role="img" aria-label="Numbered vertices of the routing graph for the four windows"></div>
+<figcaption>(a) Indexed routing graph, viewed from inside. Each number identifies a vertex; grey dashed edges are connections between lightable segments.</figcaption>
 <canvas id="room-map" role="img" aria-label="Inside view of all four windows, with measured routing dimensions, mullions, opening sashes and sockets"></canvas>
-<figcaption>Viewed from inside, with G5 unfolded to the right. Dimensions follow the measured route, rather than the exterior projection. S₁, S₂ and S₃ indicate the electrical sockets. The straight height is shown on the left, and the clear upper pane, opening sash and lower pane heights on the right, excluding the two horizontal rails. Each post or sash-rail wrap marker represents <span id="post-wrap-caption"></span> cm of cable.</figcaption>
+<figcaption>(b) Viewed from inside, with G5 unfolded to the right. Dimensions follow the measured route, rather than the exterior projection. S₁, S₂ and S₃ indicate the electrical sockets. The straight height is shown on the left, and the clear upper pane, opening sash and lower pane heights on the right, excluding the two horizontal rails. Each post or sash-rail wrap marker represents <span id="post-wrap-caption"></span> cm of cable. For the mullion crossings in (a), $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the vertex pairs <span id="graph-wrap-pairs"></span>. </figcaption>
 </figure>
 
 I want the lights to sit on the fixed window frames rather than on the moving sashes: opening the windows, particularly in strong winds, could put extra strain on the strands. Cable can pass between the windows or around the posts, but I prefer not to illuminate these crossings. I also want to use the existing double sockets S₁, S₂ and S₃, without a multi-socket extension. This limits where I can place the controllers and how far their branches can reach.
@@ -94,12 +99,12 @@ For the numerical comparison, I use the following prices listed by BYKO on <span
 
 My usual approach is a heuristic: a practical rule of thumb for finding a good route. To compare alternatives systematically, I translate the problem into a mixed-integer optimisation model. I enumerate candidate paths through a graph of rails, jambs, mullion faces and floor crossings. Each path fits the available LED length; each controller is assigned to one existing socket.
 
-Let $i$ index light sets and $j\in J_i$ index the candidate routes available to set $i$. The first decision variable is
+Let $k$ index light sets and $r\in R_k$ index candidate routes available to set $k$. Each candidate is a path through the numbered graph above, with length obtained by summing $d_{ij}$ over its traversed edges. The first decision variable is
 
 $$
-x_{ij} =
+x_{kr} =
 \begin{cases}
-1, & \text{if route } j \text{ is selected for set } i,\\
+1, & \text{if route } r \text{ is selected for set } k,\\
 0, & \text{otherwise.}
 \end{cases}
 $$
@@ -108,35 +113,35 @@ For example, if the solution sets $x_{11}=0$ and $x_{12}=1$, the first candidate
 
 <figure class="report-figure decision-example">
 <canvas id="decision-example-map" role="img" aria-label="G8 left: dashed grey candidate route 1 is not selected, x11 equals zero; solid green candidate route 2 is selected, x12 equals one"></canvas>
-<figcaption>Reading a binary route decision: grey dashed is not selected; solid green is selected. Only illustrative portions of two candidate routes are shown.</figcaption>
+<figcaption>Reading a binary route decision: grey dashed is not selected; solid green is selected. Only illustrative portions of two candidate routes are shown: route 1 follows <span id="decision-path-1"></span>, and route 2 follows <span id="decision-path-2"></span>, using the vertex indices in (a) above.</figcaption>
 </figure>
 
-A Dots 400 set has two branches, whereas a Dots 200 has one. Let $b_i$ denote the number of branches of set $i$, so we choose $b_i$ routes per controller:
+A Dots 400 set has two branches, whereas a Dots 200 has one. Let $b_k$ denote the number of branches of set $k$, so we choose $b_k$ routes per controller:
 
 $$
-\sum_{j\in J_i}x_{ij}=b_i \qquad \forall i.
+\sum_{r\in R_k}x_{kr}=b_k \qquad \forall k.
 $$
 
-Under my original assumption, $b_i=1$ and each route is allowed twice the usual branch length.
+Under my original assumption, $b_k=1$ and each route is allowed twice the usual branch length.
 
 ## Sharing a controller
 
-Let $s_i$ be the controller's position along the unfolded floor, $p_i$ the position of its socket, $L_P$ the power-lead length, and $L_B$ the branch-lead length. Route $j$ starts at horizontal coordinate $a_j$ and height $h_j$ above the floor. The controller and unlit cable must be able to reach that start:
+Let $s_k$ be the controller's position along the unfolded floor, $p_k$ the position of its socket, $L_P$ the power-lead length, and $L_B$ the branch-lead length. Route $r$ starts at horizontal coordinate $a_r$ and height $h_r$ above the floor. The controller and unlit cable must be able to reach that start:
 
 $$
-|s_i-p_i|\leq L_P,
+|s_k-p_k|\leq L_P,
 \qquad
-|s_i-a_j|+h_j\leq L_B\quad\text{if }x_{ij}=1.
+|s_k-a_r|+h_r\leq L_B\quad\text{if }x_{kr}=1.
 $$
 
 The conditional inequality is implemented using auxiliary binary variables and big-$M$ constraints; the leads are not LED-bearing and never contribute to coverage.
 
 ## Measuring the frame
 
-Let $E$ be the set of distinct lightable frame segments (including both faces of all mullions), with lengths $\ell_e$. For each candidate route let $a_{ije}$ be the number of illuminated traversals of segment $e$. Tucked crossings, floor runs and clear leads are excluded. The total number of passes is
+Let $E$ be the set of distinct lightable frame segments (including both faces of all mullions), with lengths $\ell_e=d_{ij}$ for segment $e=(i,j)$. For each candidate route let $a_{kre}$ be the number of illuminated traversals of segment $e$. Tucked crossings, floor runs and clear leads are excluded. The total number of passes is
 
 $$
-n_e=\sum_i\sum_{j\in J_i}a_{ije}x_{ij}.
+n_e=\sum_k\sum_{r\in R_k}a_{kre}x_{kr}.
 $$
 
 Introduce the coverage decision variable

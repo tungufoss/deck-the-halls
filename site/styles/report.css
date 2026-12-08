@@ -42,3 +42,7 @@ body.embed main{max-width:850px;margin:auto}
 
 .decision-example{max-width:360px}
 .decision-example canvas{max-width:200px;margin:0 auto}
+
+.indexed-graph{overflow-x:auto;scrollbar-width:thin}
+.indexed-graph svg{display:block;width:100%;min-width:540px;height:auto}
+.indexed-graph+figcaption{margin-bottom:.75rem}

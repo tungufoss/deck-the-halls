@@ -65,7 +65,7 @@ const drawRoom=()=>drawMap(room,null,{dimensions:true,report:true});
 new ResizeObserver(drawRoom).observe(room);drawRoom();
 for(const [id,options] of [
   ['decision-example-map',{decisionExample:true}],
-  ['placement-map',{dimensions:true,preferences:true}],
+  ['placement-map',{preferences:true}],
   ['symmetry-valid-map',{symmetryExample:'valid'}],
   ['symmetry-invalid-map',{symmetryExample:'invalid'}]
 ]){

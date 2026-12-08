@@ -30,7 +30,7 @@ format:
           <script defer src="graph.js?v=2"></script>
           <script defer src="coverage.js"></script>
           <script defer src="guide.js?v=2"></script>
-          <script defer src="report.js?v=2"></script>
+          <script defer src="report.js?v=3"></script>
 ---
 
 ::: {.pub-note}
@@ -188,9 +188,9 @@ The maximum across the four windows, including all mullion faces, is **<span id=
 The three sets introduced above encode where I want the lights: $J_1$ is my first priority, $J_3$ is my second, and $J_2$ is excluded. Within $J_3$, I favour the designated fixed-pane faces of the mullions before their opposite faces.
 
 <figure class="report-figure">
-<canvas id="placement-map" role="img" aria-label="Measured window layout showing preferred outer frames in solid green, optional fixed internal mullion faces in dashed green, and three interior sides of each sash in dashed red"></canvas>
+<canvas id="placement-map" role="img" aria-label="Window layout showing preferred outer frames in solid green, optional fixed internal mullion faces in dashed green, and three interior sides of each sash in dashed red"></canvas>
 <div class="placement-key"><span><i class="preferred"></i> J₁: Outer frame (first)</span><span><i class="optional"></i> J₃: Fixed internal mullions (second)</span><span><i class="discouraged"></i> J₂: Moving sash members (avoid)</span></div>
-<figcaption>Placement preferences on the measured interior layout. The three interior members of each opening sash are marked in dashed red, separate from the adjacent fixed frame. The lighter dotted green marks opposite fixed mullion faces. Grey dashed markers show cable transitions, which are not frame members.</figcaption>
+<figcaption>Placement preferences on the interior layout. The three interior members of each opening sash are marked in dashed red, separate from the adjacent fixed frame. The lighter dotted green marks opposite fixed mullion faces.</figcaption>
 </figure>
 
 ## Symmetry and objective

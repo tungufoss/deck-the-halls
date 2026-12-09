@@ -265,7 +265,9 @@ When $x=1$, the original limit applies. When $x=0$, the sufficiently large const
 
 Each blue dot marks a physical junction and the adjacent number is its index. The window outlines provide context; not every pair of vertices is joined by a physical edge. The physical graph has <span id="physical-vertices"></span> vertices and <span id="physical-edges"></span> edges. For example, the measured route distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing pair $(i,j)=$ <span id="graph-wrap-pairs"></span> in <a href="#fig-routing" data-figure-ref>Figure 7</a>.
 
-Before deciding how to route the lights, I must decide how many sets of each product to use. I already own two Dots 400 sets. Rather than introducing purchase decisions into the routing model, I compare several hardware configurations and solve a separate mixed-integer optimisation problem for each. This keeps the model simpler: the number of controllers and branches is known before optimisation.
+## Hardware configurations as scenarios
+
+The products introduced earlier give me a small set of predefined hardware configurations to compare. I already own two Dots 400 sets. For each configuration, I ask the same question: **given these lights, how can I arrange them to look as good as possible?**
 
 Let $q_1$ and $q_2$ denote the total numbers of Dots 200 and Dots 400 sets used, respectively:
 
@@ -273,14 +275,32 @@ $$
 q_1,q_2\in\mathbb{Z}_0^+,\qquad \mathbb{Z}_0^+=\{0,1,2,\ldots\},\qquad q_2\geq2.
 $$
 
-I consider the following configurations:
+Each row below defines one Dots-only scenario.
 
-- Use the two Dots 400 sets I already own: $(q_1,q_2)=(0,2)$.
-- Add one Dots 200: $(q_1,q_2)=(1,2)$.
-- Add two Dots 200: $(q_1,q_2)=(2,2)$.
-- Add one Dots 400: $(q_1,q_2)=(0,3)$.
+| Additional purchase | Dots 200 ($q_1$) | Dots 400 ($q_2$) |
+|:--|--:|--:|
+| None (existing installation) | 0 | 2 |
+| One Dots 200 | 1 | 2 |
+| Two Dots 200 | 2 | 2 |
+| One Dots 400 | 0 | 3 |
 
-The $q_m$ are therefore **parameters** in each routing model, not decision variables. If $p_m$ is the unit price of product $m$, the additional cost is $P=p_1q_1+p_2(q_2-2)$, since the existing lights are sunk costs. There are $q_1+q_2$ controllers and $q_1+2q_2$ strands. I will return to the possibility of using a different product family, the Curtain, after considering the Dots-only configurations.
+The $q_m$ are **parameters**, meaning inputs whose values are known before solving the model, rather than decision variables whose values the solver must determine. Once I choose a row, there are $q_1+q_2$ controllers and $q_1+2q_2$ strands to route. I also consider the Curtain as a separate scenario later.
+
+If $p_m$ is the unit price of product $m$, the additional purchase cost for a Dots-only scenario is
+
+$$
+P=p_1q_1+p_2(q_2-2).
+$$
+
+The two Dots 400 sets I already own do not count towards the additional cost. Since the product quantities are fixed within a scenario, so is its price. There is no need to include price in the routing objective.
+
+The process is therefore:
+
+**Choose a hardware configuration → optimise the lighting arrangement → record its price and lighting quality → compare the scenarios.**
+
+I solve a separate mixed-integer optimisation problem for each configuration. The objective is to find the best aesthetic arrangement, balancing coverage, symmetry and unnecessary overlap. Once I have a proposed arrangement for each price tag, I can make an informed choice about which one I prefer. I do not have to decide in advance how much an extra metre of illuminated frame is worth to me.
+
+## Deciding which edges to light
 
 Let $k$ index the Dots sets in the chosen configuration, and let $b_k$ denote the number of branches of set $k$. A Dots 400 has $b_k=2$ and a Dots 200 has $b_k=1$. Within set $k$, let $b\in\{1,\ldots,b_k\}$ index its branches.
 
@@ -517,7 +537,19 @@ $$
 |g_{ij}-g_{i'j'}|\leq 1-p_w.
 $$
 
-This requires matching lit/unlit edge status when the window has internal lighting, but allows partial coverage on either side. I still strongly prefer the actual illuminated lengths to be symmetric, so I penalise mismatched reflected intervals regardless of whether a mullion is lit. For every pair $(e,e')\in\mathcal R$ of reflected outer-frame sections, I introduce a binary asymmetry indicator $t_{ee'}$:
+How do we read this constraint? Think of $g_{ij}$ as a simple yes/no question: **is any part of this edge lit?** It does not tell us how much of the edge is illuminated. When $p_w=1$, the two reflected edges must have the same answer.
+
+| Reflected outer-frame edges | $g_{ij}$ | $g_{i'j'}$ | Hard symmetry rule ($p_w=1$) |
+|:--|:--:|:--:|:--|
+| Both fully lit | 1 | 1 | Satisfied |
+| One fully lit, one partially lit | 1 | 1 | Satisfied |
+| Both partially lit | 1 | 1 | Satisfied |
+| One lit, one completely dark | 1 | 0 (or vice versa) | Violated |
+| Both completely dark | 0 | 0 | Satisfied |
+
+The table illustrates this particular constraint, not the feasibility of the whole lighting arrangement. Other rules still apply, including the priority given to outer-frame coverage. When $p_w=0$, the hard symmetry rule is inactive.
+
+This is the difference between **structural symmetry** (both corresponding edges are lit or both are dark) and **exact symmetry of coverage** (the illuminated portions also match when reflected). I prefer the latter, but I do not want to rule out an otherwise attractive arrangement because of a small gap. I therefore penalise mismatched reflected intervals regardless of whether a mullion is lit. For every pair $(e,e')\in\mathcal R$ of reflected outer-frame sections, I introduce a binary asymmetry indicator $t_{ee'}$:
 
 $$
 t_{ee'}\geq y_e-y_{e'},\qquad
@@ -530,7 +562,7 @@ $$
 H=\sum_{(e,e')\in\mathcal R} w_{ee'}t_{ee'}.
 $$
 
-It counts the length of mismatched reflected pairs once. I assign a high penalty to $H$ even when no mullion is lit, so asymmetry is not a desirable way to gain extra coverage.
+The soft penalty $H$ measures the length of the mismatched reflected portions, counting each pair once. For example, if one edge is fully lit and its equally long reflected counterpart has a 10 cm dark gap, the hard symmetry rule is satisfied but the mismatch contributes 10 cm to $H$. I assign a high penalty to $H$ even when no mullion is lit. This preserves my preference for symmetry without ruling out otherwise attractive arrangements.
 
 <figure class="report-figure symmetry-examples" id="fig-symmetry" data-article-figure>
 <strong>(a) Symmetric</strong>
@@ -540,9 +572,11 @@ It counts the length of mismatched reflected pairs once. I assign a high penalty
 <figcaption><span class="figure-number">Figure 10.</span> Green shows lit frame and mullion faces; dashed red in (b) shows the missing counterparts that violate symmetry. These examples illustrate the constraints, not complete strand routes. G₈ᴹ can have its own pattern.</figcaption>
 </figure>
 
-Cost and coverage are separate objectives: I want to minimise the additional price $P$ and obtain the best lighting arrangement. This is a **multi-objective optimisation** problem rather than a lexicographic one, since an extra ISK is not necessarily more important to me than every possible improvement in coverage. Instead of optimising purchase quantities and routes simultaneously, I solve each fixed hardware configuration and compare their costs and coverage afterwards.
+## The aesthetic objective
 
-The preference model distinguishes these sets explicitly. Define the unique illuminated length in a set $S$ by $C(S)=\sum_{e\in F(S)}\ell_e y_e$, where $F(S)$ contains the intervals belonging to physical edges in $S$, and let $Q_2$ represent total cable traversal on moving sash edges. Its coverage objective is
+With the hardware configuration fixed, I can now put the lighting preferences together into a single objective function. I reward useful illumination and subtract penalties for undesirable features. The aim is not simply to light as many metres as possible, but to light the right metres in a balanced arrangement.
+
+The preference model distinguishes these sets explicitly. Define the unique illuminated length in a set $S$ by $C(S)=\sum_{e\in F(S)}\ell_e y_e$, where $F(S)$ contains the intervals belonging to physical edges in $S$, and let $Q_2$ represent total cable traversal on moving sash edges. The resulting objective is
 
 $$
 \max\quad w_1 C(J_1)+w_{3'}C(J_3')+w_3C(J_3\setminus J_3')-\rho Q_2-\lambda H-\epsilon R-\gamma K-\kappa Q_0,
@@ -550,7 +584,20 @@ $$
 
 with $w_1>w_{3'}>w_3>0$ and a large but finite $\rho>0$. This rewards the most desirable edges while allowing, but discouraging, moving sash traversals.
 
-Here $\lambda$ penalises outer-frame asymmetry, $\epsilon>0$ penalises every redundant LED pass, and $\gamma>0$ adds a penalty for third and subsequent passes. $Q_0$ denotes the LED length on connections and $\kappa$ is its small penalty. The multiply lit metre statistic still counts each physical interval only once; it is distinct from the objective's congestion cost. The original single-branch assumption uses the same route formulation with the longer strand length. The two-set configuration for 2024–2025 uses the outer-frame-first solution: outer frames have priority before any optional mullion lighting. If full outer-frame coverage is not found in the candidate pool, the fallback searches for a strongly outer-frame-weighted arrangement subject to the mullion priority and symmetry rules. For the three-set installation from 2026, I dedicate one complete Dots 400, connected to $S_3$, to $G_5$, covering its outer frame and both mullions, and use the other two sets for the three $G_8$ windows. For the latter scenario, the candidate routes of that controller are restricted to $G_5$, while all other controllers are restricted to the $G_8$ windows. The diagrams are modelled routes for the corresponding hardware configurations; solver gaps refer to the restricted candidate-route master problem. A zero gap does not certify that the bounded walk-generation search found every possible route.
+The objective is a weighted score. Each positive term rewards a desirable feature, and each negative term makes an undesirable feature less attractive.
+
+| Term | What it measures | Effect on the arrangement |
+|:--|:--|:--|
+| $w_1 C(J_1)$ | Outer-frame coverage | Highest coverage reward |
+| $w_{3'}C(J_3')$ | Preferred mullion faces | Secondary coverage reward |
+| $w_3C(J_3\setminus J_3')$ | Other fixed internal members | Lower coverage reward |
+| $-\rho Q_2$ | Cable along moving sashes | Strongly discourages lighting moving parts |
+| $-\lambda H$ | Reflected outer-frame mismatch | Encourages symmetry |
+| $-\epsilon R$ | Redundant LED cable on the frame | Discourages repeated passes |
+| $-\gamma K$ | Third and subsequent passes | Discourages concentrating overlap |
+| $-\kappa Q_0$ | LED cable on connections | Small penalty for cable not lighting the frame |
+
+The multiply lit metre statistic still counts each physical interval only once; it is distinct from the objective's congestion cost. The original single-branch assumption uses the same route formulation with the longer strand length. The two-set configuration for 2024–2025 uses the outer-frame-first solution: outer frames have priority before any optional mullion lighting. If full outer-frame coverage is not found in the candidate pool, the fallback searches for a strongly outer-frame-weighted arrangement subject to the mullion priority and symmetry rules. For the three-set installation from 2026, I dedicate one complete Dots 400, connected to $S_3$, to $G_5$, covering its outer frame and both mullions, and use the other two sets for the three $G_8$ windows. For the latter scenario, the candidate routes of that controller are restricted to $G_5$, while all other controllers are restricted to the $G_8$ windows. The diagrams are modelled routes for the corresponding hardware configurations; solver gaps refer to the restricted candidate-route master problem. A zero gap does not certify that the bounded walk-generation search found every possible route.
 
 The mixed-integer model is solved with [HiGHS](https://highs.dev/), an open-source mathematical optimisation solver for linear and mixed-integer programming. The solver and the implementation are freely available; no commercial licence is required. A zero optimality gap certifies optimality within the generated candidate pool; a nonzero gap means that a feasible route was found but optimality was not proven within the allotted time.
 
@@ -596,7 +643,7 @@ The LED cable budget is distinct from the frame length: coverage plus redundant 
 
 ## Cost versus coverage
 
-The least-cost solution and the coverage-seeking solutions answer different questions. Rather than deciding in advance how much an extra metre of illuminated frame is worth to me, I compare the best routes found for each purchase option.
+Each hardware scenario now has a fixed price and a lighting arrangement obtained by optimising the aesthetic objective. I can compare these outcomes without combining price and lighting quality into a single numerical score. The cheapest option need not be the one I prefer.
 
 In optimisation, an **incumbent solution** is the best feasible solution found so far for a particular problem. It satisfies all the hard constraints, but it need not be optimal: the solver may still find a better solution, or the route-generation search may not have considered every possible route.
 

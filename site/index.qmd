@@ -9,6 +9,7 @@ date: 2026-12-07
 date-format: "D MMMM YYYY"
 categories: [Operations research, Christmas]
 lang: en
+bibliography: references.bib
 language:
   other-links-title: Links
 format:
@@ -160,24 +161,44 @@ For the numerical comparison, I use the following prices listed by BYKO on <span
 
 My usual approach is a heuristic: a practical rule of thumb for finding a good route. To compare alternatives systematically, I translate the problem into a mixed-integer optimisation model. I first turn the measured window layout into a routing graph. Each candidate path must fit the available LED length, and each controller must be assigned to an existing socket.
 
-To describe the possible light routes, I represent the fixed frames and crossings as an undirected graph $G=(V,A)$. Each numbered vertex $i\in V$ is a physical junction. There are four vertices around each horizontal sash rail, and two at each end of a vertical mullion. The physical edges are precisely $J$. For the simplified numerical model, the admissible physical edges are $A=J_0\cup J_1\cup J_3'$, before accounting for the frame inset and additional route stopping points. For a connected pair $(i,j)\in A$, $d_{ij}=d_{ji}$ denotes the measured cable distance along that edge, rather than the straight-line distance between the two points. For pairs that must not be traversed, such as moving sash members, a zero distance would make traversal free. Instead, we define a routing distance $\tilde d_{ij}$ using a prohibitive value $M_d$, without changing the physical measurements:
+To describe the possible light routes, I represent the window frames and their connections as an undirected graph $G=(V,E)$, where $V$ is the set of vertices (junctions) and $E$ is the set of edges (physical connections). The edge set is precisely the partition defined above:
+
+$$
+E=J=J_0\cup J_1\cup J_2\cup J_3.
+$$
+
+Every physical edge is available to the general routing model. I prefer the outer frames first, then the mullion faces in $J_3'$, then the other fixed internal members in $J_3\setminus J_3'$. The moving sash members in $J_2$ are possible to traverse but strongly discouraged. These are preferences, not prohibitions; they belong in the objective, not in the measured distances.
+
+For a connected pair $(i,j)\in E$, $d_{ij}=d_{ji}$ denotes the measured cable distance along that edge. A pair of vertices with no physical connection must not be joined directly; setting its distance to zero would make that impossible shortcut free. Instead, we can use a prohibitive value $M_d$:
 
 $$
 \tilde d_{ij}=\begin{cases}
-d_{ij}, & (i,j)\in A,\\
-M_d, & (i,j)\notin A,\ i\ne j,\\
+d_{ij}, & (i,j)\in E,\\
+M_d, & (i,j)\notin E,\ i\ne j,\\
 0, & i=j.
 \end{cases}
 $$
 
-Choose $M_d$ larger than the longest available strand (for example, <span id="distance-big-m"></span> here), so such an edge can never fit the cable budget. This is the big-$M$ idea; the sparse graph implementation simply omits these inadmissible edges, which is equivalent.
+Choose $M_d$ larger than the longest available strand (for example, <span id="distance-big-m"></span> here), so such a shortcut can never fit the cable budget. A sparse graph can instead omit non-edges altogether.
+
+::: {.callout-note title="The Big-M trick in operations research"}
+**TL;DR.** Big-$M$ is a classical OR trick for expressing an *if–then* rule using linear inequalities. For example, if a binary variable $x$ indicates whether a route is chosen, the conditional rule $x=1\Rightarrow t\leq L$ can be written as
+
+$$
+t\leq L+M(1-x).
+$$
+
+When $x=1$, the original limit applies. When $x=0$, the sufficiently large constant $M$ relaxes it. Choose a valid $M$ as tight as possible: needlessly large values can weaken the model's linear relaxation. An early celebrated routing application is the travelling-salesman formulation of @miller1960; see @vielma2015 [Section 6.1] for a modern treatment of traditional Big-$M$ formulations.
+:::
+
+The saved experiments below still use a smaller routing graph with only the outer frames, the preferred mullion faces and the necessary cable connections. I will expand the candidate graph and rerun these experiments after reviewing the formulation; the reported results do not yet measure the effect of the softer priorities.
 
 <figure class="report-figure" id="fig-routing" data-article-figure>
 <div class="indexed-graph" role="region" aria-label="Numbered window schematic; scroll horizontally to inspect" tabindex="0"><img src="graph.svg?v=3" alt="Numbered routing vertices on the interior window schematic"></div>
 <figcaption><span class="figure-number">Figure 6.</span> Numbered physical junctions on the interior window schematic.</figcaption>
 </figure>
 
-Each blue dot marks an exact routing vertex and the adjacent number is its index. The window outlines provide context; not every pair of vertices is connected by an admissible edge. The physical graph has <span id="physical-vertices"></span> vertices and <span id="physical-edges"></span> edges. For example, the measured route distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing pair $(i,j)=$ <span id="graph-wrap-pairs"></span> in <a href="#fig-routing" data-figure-ref>Figure 6</a>.
+Each blue dot marks a physical junction and the adjacent number is its index. The window outlines provide context; not every pair of vertices is joined by a physical edge. The physical graph has <span id="physical-vertices"></span> vertices and <span id="physical-edges"></span> edges. For example, the measured route distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing pair $(i,j)=$ <span id="graph-wrap-pairs"></span> in <a href="#fig-routing" data-figure-ref>Figure 6</a>.
 
 A strand need not cover a complete edge at its beginning or end. For branch $b$ of set $k$, let $f_{kb,ij}\in[0,1]$ be the fraction of edge $(i,j)$ that it illuminates. A full traversal of a lightable edge has $f_{kb,ij}=1$, an unused edge has $f_{kb,ij}=0$, and
 
@@ -229,7 +250,7 @@ The conditional inequality is implemented using auxiliary binary variables and b
 
 ## Measuring the frame
 
-Let $E$ be the set of distinct lightable segments in the saved routing graph, derived from $J_1\cup J_3'$. This graph is a simplified representation of the physical placement preferences in Figure 4; the fixed horizontal rails are not enumerated. The moving sash members in $J_2$ are excluded from the candidate routes by construction. In particular, the full-height sash-facing face of each $G_8$ mullion is not a routing edge: only the opposite, fixed-pane face can be lit. $G_5$ uses the two faces bordering its centre pane. Each segment has length $\ell_e=d_{ij}$ for segment $e=(i,j)$. For each candidate route let $a_{kre}$ be the number of illuminated traversals of segment $e$. Connections in $J_0$ (tucked crossings, floor runs and socket links), and clear leads, are excluded from frame coverage and multiply lit frame length. The total number of passes is
+Let $F$ be the set of distinct lightable segments in the saved routing graph, derived from $J_1\cup J_3'$. This graph is a simplified representation of the physical placement preferences in Figure 4; the fixed horizontal rails are not enumerated. The moving sash members in $J_2$ are excluded from the candidate routes by construction. In particular, the full-height sash-facing face of each $G_8$ mullion is not a routing edge: only the opposite, fixed-pane face can be lit. $G_5$ uses the two faces bordering its centre pane. Each segment has length $\ell_e=d_{ij}$ for segment $e=(i,j)$. For each candidate route let $a_{kre}$ be the number of illuminated traversals of segment $e$. Connections in $J_0$ (tucked crossings, floor runs and socket links), and clear leads, are excluded from frame coverage and multiply lit frame length. The total number of passes is
 
 $$
 n_e=\sum_k\sum_{r\in R_k}a_{kre}x_{kr}.
@@ -251,10 +272,10 @@ The routing-graph maximum, dark frame, lit-once frame, and multiply lit frame le
 
 $$
 \begin{aligned}
-T &= \sum_{e\in E}\ell_e, \\
-D &= \sum_{e\in E}\ell_e(1-y_e),\\
-U &= \sum_{e\in E}\ell_e(y_e-z_e),\\
-M &= \sum_{e\in E}\ell_e z_e.
+T &= \sum_{e\in F}\ell_e, \\
+D &= \sum_{e\in F}\ell_e(1-y_e),\\
+U &= \sum_{e\in F}\ell_e(y_e-z_e),\\
+M &= \sum_{e\in F}\ell_e z_e.
 \end{aligned}
 $$
 
@@ -306,7 +327,7 @@ $$
 H=\sum_{(e,e')\in\mathcal R} w_{ee'}t_{ee'}.
 $$
 
-It counts the length of mismatched reflected pairs once. I assign a high penalty to $H$ even when no mullion is lit, so asymmetry is not a desirable way to gain extra coverage. The sash-facing mullion routes are excluded, rather than merely penalised.
+It counts the length of mismatched reflected pairs once. I assign a high penalty to $H$ even when no mullion is lit, so asymmetry is not a desirable way to gain extra coverage. In the saved numerical runs, the sash-facing mullion routes were excluded. In the expanded model, these are strongly penalised instead.
 
 <figure class="report-figure symmetry-examples" id="fig-symmetry" data-article-figure>
 <strong>(a) Symmetric</strong>
@@ -344,7 +365,15 @@ $$
 
 Rather than assigning arbitrary weights to money and light, I first find the minimum-cost feasible configuration, then maximise coverage for each hardware alternative within my intended budget of at most one additional set. This approximates an $\epsilon$-constraint approach: in the full model, for each spending limit $B$, maximise $C^*$ subject to $P\leq B$. Here I evaluate the discrete choices individually, including the existing no-purchase solution, rather than claiming globally optimal coverage over all socket assignments. A configuration is dominated if another feasible configuration costs no more and provides at least as much coverage, with a strict improvement in at least one. A Curtain requiring extra lead reach is shown conditionally, outside the feasible trade-off set. The trade-off between non-dominated configurations is a decision for me, not for the solver.
 
-To compare given hardware configurations independently of price, I maximise distinct frame coverage while strongly penalising asymmetric outer frames and lightly penalising redundant LED passes:
+The expanded preference model can distinguish these sets explicitly. Define the unique illuminated length in a set $S$ by $C(S)=\sum_{e\in S}d_e y_e$, and let $Q_2$ represent total cable traversal on moving sash edges. Its coverage objective is
+
+$$
+\max\quad w_1 C(J_1)+w_{3'}C(J_3')+w_3C(J_3\setminus J_3')-\rho Q_2-\lambda H-\epsilon R,
+$$
+
+with $w_1>w_{3'}>w_3>0$ and a large but finite $\rho>0$. This rewards the most desirable edges while allowing, but discouraging, moving sash traversals. The weights will be specified before rerunning the numerical experiments.
+
+For the saved hardware comparisons, the restricted graph instead maximises distinct frame coverage while strongly penalising asymmetric outer frames and lightly penalising redundant LED passes:
 
 $$
 \max\quad C-\lambda H-\epsilon R,

@@ -1,0 +1,26 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[margin=1in]{geometry}
+\title{Optimising decorative lighting routes on a physical graph}
+\author{Helga Ingimundardóttir\\University of Iceland}
+\date{\today}
+\begin{document}
+\maketitle
+\begin{abstract}
+We formulate a decorative lighting placement problem with fixed hardware configurations, shared controllers, finite strand lengths and aesthetic priorities. A restricted mixed-integer master selects candidate walks on a physical graph. This working draft describes the method; experimental comparisons are to be populated from validated SQLite snapshots.
+\end{abstract}
+\section{Problem definition}
+Let $G=(V,E)$ be the physical graph. Partition $E$ into cable connections $J_0$, outer frames $J_1$, moving sash members $J_2$, and fixed internal edges $J_3$. Preferred mullion faces form $J_3'\subseteq J_3$. Hardware quantities and socket assignments are fixed within each scenario.
+\section{Candidate generation}
+A strand ends at a physical junction. For a walk with $m$ traversals and strand length $L$, the first traversal fraction is
+\[
+\alpha=\frac{L-\sum_{t=2}^{m}d_{v_{t-1}v_t}}{d_{v_0v_1}},\qquad 0<\alpha\leq1.
+\]
+Candidate endpoints induce elementary frame intervals. The restricted master selects walks subject to controller reach and strand counts.
+\section{Coverage and objective}
+For each elementary interval $e$ of length $\ell_e$, let $n_e$ count selected traversals and let $y_e$ indicate positive coverage. Unique covered length is $C=\sum_e\ell_e y_e$; redundant length is $R=\sum_e\ell_e(n_e-y_e)$. The aesthetic objective rewards outer-frame and preferred internal coverage and penalises sash use, asymmetry, redundant passes and off-frame cable. Purchase cost is evaluated separately across hardware scenarios.
+\section{Experiments}
+Six hardware configurations are evaluated with bounded candidate pools and HiGHS. The experimental archive records configuration, source commit, solver time, model dimensions, gap and selected routes.
+\section{Limitations}
+A zero optimality gap certifies the restricted master, not the unrestricted walk space. Candidate generation and total wall-clock time must be distinguished from the final solver time.
+\end{document}

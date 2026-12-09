@@ -231,13 +231,13 @@ $$
 Choose $M_d$ larger than the longest available strand (for example, <span id="distance-big-m"></span> here), so such a shortcut can never fit the cable budget. A sparse graph can instead omit non-edges altogether.
 
 ::: {.callout-note title="The Big-M trick in operations research"}
-**TL;DR.** Big-$M$ is a classical OR trick for expressing an *if–then* rule using linear inequalities. For example, if a binary variable $x$ indicates whether a route is chosen, the conditional rule $x=1\Rightarrow t\leq L$ can be written as
+**TL;DR.** Big-$M$ is a classical OR trick: a sufficiently large constant can discourage an undesirable arc in a network model (see @hillier2024 [Section 10.6]) or express an *if–then* rule using linear inequalities. For example, if a binary variable $x$ indicates whether a route is chosen, the conditional rule $x=1\Rightarrow t\leq L$ can be written as
 
 $$
 t\leq L+M(1-x).
 $$
 
-When $x=1$, the original limit applies. When $x=0$, the sufficiently large constant $M$ relaxes it. Choose a valid $M$ as tight as possible: needlessly large values can weaken the model's linear relaxation. An early celebrated routing application is the travelling-salesman formulation of @miller1960; see @hillier2015 [Section 12.3] for a textbook explanation of Big-$M$ formulations using binary variables.
+When $x=1$, the original limit applies. When $x=0$, the sufficiently large constant $M$ relaxes it. Choose a valid $M$ as tight as possible: needlessly large values can weaken the model's linear relaxation. An early celebrated routing application is the travelling-salesman formulation of @miller1960.
 :::
 
 The saved experiments below still use a smaller routing graph with only the outer frames, the preferred mullion faces and the necessary cable connections. I will expand the candidate graph and rerun these experiments after reviewing the formulation; the reported results do not yet measure the effect of the softer priorities.

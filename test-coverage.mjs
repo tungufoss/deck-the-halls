@@ -81,6 +81,13 @@ for(const e of frameCoverage(plan,plan.hybrid).segments)
 // Recompute the geometry-based coverage benchmarks and audit saved routes.
 const targets=coverageTargets(plan);
 close(targets.maximum,total);
+// Reproduce the route-coverage benchmark from the inset dimensions.
+for(const w of plan.windows){
+  const n=w.post!=null?1:(w.optionalPosts??[]).length;
+  const a=plan.frameInset,b=w.postWidth??plan.postWidth;
+  const expected=2*(w.width-2*a-n*b)+(2+n)*(w.height-2*a);
+  close(plan.frameSegments.filter(e=>e.window===w.name).reduce((total,e)=>total+e.length,0),expected);
+}
 close(targets.absolute,targets.physicalPreferred+targets.sash);
 close(targets.physicalPreferred,targets.outer+targets.fixed);
 assert.deepEqual(plan.windows.map(w=>placementMembers(plan,w).counts),[[8,3,5],[8,3,5],[8,3,5],[10,3,7]]);

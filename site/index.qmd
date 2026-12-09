@@ -30,7 +30,7 @@ format:
           <script defer src="graph.js?v=3"></script>
           <script defer src="coverage.js?v=11"></script>
           <script defer src="guide.js?v=12"></script>
-          <script defer src="report.js?v=19"></script>
+          <script defer src="report.js?v=20"></script>
 ---
 
 ::: {.pub-note}
@@ -126,7 +126,13 @@ Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}
 
 : <span class="table-number">Table 2.</span> Frame-length benchmarks for different lighting targets.
 
-The intermediate benchmark adds the <span id="preferred-mullion-count"></span> mullion faces in $J_3'$, each measuring <span id="full-face-height"></span> cm (one in each $G_8$ and two in $G_5$), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it. The numerical routing model restricts lighting targets to $J_1\cup J_3'$; it does not enumerate the remaining fixed internal members. Accounting for the frame inset, its separate route-coverage benchmark is <span id="routing-frame-max"></span>.
+The intermediate benchmark adds the <span id="preferred-mullion-count"></span> mullion faces in $J_3'$, each measuring <span id="full-face-height"></span> cm (one in each $G_8$ and two in $G_5$), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it. The numerical routing model restricts lighting targets to $J_1\cup J_3'$; it does not enumerate the remaining fixed internal members. The routing model places the strand centreline <span id="frame-inset-cm"></span> cm inside the outer frame, an installation allowance, and represents each fixed outer jamb as a continuous vertical run. For a window of width $w$, height $h$ and $n$ mullions, with inset $a$ and mullion crossing width $b$, the lightable length in this simplified geometry is
+
+$$
+L(w,h,n)=2(w-2a-nb)+(2+n)(h-2a).
+$$
+
+The first term counts the top and bottom rails, excluding the mullion crossings; the second counts the two outer jambs and preferred mullion faces. This gives <span id="routing-g8-length"></span> per $G_8$ window and <span id="routing-g5-length"></span> for $G_5$, or <span id="routing-frame-max"></span> altogether. This is the denominator used in the results. It differs from Table 2 because the physical graph separates the short connections across sash rails from the outer jambs, whereas the simplified model treats the outer jambs as continuous. The inset shortens the routes as well.
 
 I also want to use the existing double sockets S₁, S₂ and S₃, without a multi-socket extension. This limits where I can place the controllers and how far their branches can reach.
 

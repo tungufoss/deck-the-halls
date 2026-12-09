@@ -294,7 +294,10 @@ The two Dots 400 sets I already own do not count towards the additional cost. Si
 
 The process is therefore:
 
-**Choose a hardware configuration → optimise the lighting arrangement → record its price and lighting quality → compare the scenarios.**
+1. **Choose a hardware configuration.** Fix the number of products, controllers and strands.
+2. **Optimise the lighting arrangement.** Find the best aesthetic solution for the available hardware.
+3. **Record the results.** Calculate the additional purchase cost and evaluate the lighting quality.
+4. **Compare the scenarios.** Decide which arrangement offers the most appealing result for its price.
 
 I solve a separate mixed-integer optimisation problem for each configuration. The objective is to find the best aesthetic arrangement, balancing coverage, symmetry and unnecessary overlap. Once I have a proposed arrangement for each price tag, I can make an informed choice about which one I prefer. I do not have to decide in advance how much an extra metre of illuminated frame is worth to me.
 

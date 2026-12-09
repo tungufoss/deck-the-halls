@@ -29,7 +29,7 @@ format:
           <script defer src="plan.js?v=5"></script>
           <script defer src="graph.js?v=3"></script>
           <script defer src="coverage.js?v=11"></script>
-          <script defer src="guide.js?v=11"></script>
+          <script defer src="guide.js?v=12"></script>
           <script defer src="report.js?v=19"></script>
 ---
 
@@ -98,9 +98,9 @@ J=J_0\cup J_1\cup J_2\cup J_3,
 $$
 
 <figure class="report-figure" id="fig-placement" data-article-figure>
-<canvas id="placement-map" role="img" aria-label="Window layout showing preferred outer frames in solid green, all fixed internal edges in dashed green, three interior sides of each sash in dashed red, and connections in dashed grey"></canvas>
-<div class="placement-key"><span><i class="connection"></i> J₀: Cable connections (not lighting targets)</span><span><i class="preferred"></i> J₁: Outer frame (first priority)</span><span><i class="discouraged"></i> J₂: Moving sash members (keep dark)</span><span><i class="optional"></i> J₃: Fixed internal edges (if symmetric)</span></div>
-<figcaption><span class="figure-number">Figure 4.</span> Placement preferences on the interior layout. The three interior members of each opening sash are marked in dashed red, separate from the adjacent fixed frame. The dashed green lines show optional fixed internal edges. Dashed grey marks the cable connections, including post wraps and links between windows and sockets.</figcaption>
+<canvas id="placement-map" role="img" aria-label="Window layout showing preferred outer frames in solid green, preferred mullion faces in dashed blue and remaining fixed internal edges in dashed green, three interior sides of each sash in dashed red, and connections in dashed grey"></canvas>
+<div class="placement-key"><span><i class="connection"></i> J₀: Cable connections (not lighting targets)</span><span><i class="preferred"></i> J₁: Outer frame (first priority)</span><span><i class="discouraged"></i> J₂: Moving sash members (keep dark)</span><span><i class="preferred-mullion"></i> J₃′: Preferred mullion faces</span><span><i class="optional"></i> J₃ ∖ J₃′: Other fixed internal edges</span></div>
+<figcaption><span class="figure-number">Figure 4.</span> Placement preferences on the interior layout. The three interior members of each opening sash are marked in dashed red, separate from the adjacent fixed frame. Dashed blue marks the preferred mullion faces (J₃′); dashed green marks the remaining optional fixed internal edges. Dashed grey marks the cable connections, including post wraps and links between windows and sockets.</figcaption>
 </figure>
 
 | Set | Description | Edges |
@@ -113,7 +113,7 @@ $$
 
 : <span class="table-number">Table 1.</span> Partition of the physical graph edges by lighting priority.
 
-The physical graph uses only the frame junctions, rather than adding arbitrary stopping points along an edge.
+Each edge in Table 1 represents a physical section of the window frame or a cable connection. For example, a vertical mullion face can be a single edge, even though a strand may start or finish partway along it.
 
 Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}$; the routing indices are introduced below. Counting each member once, the coverage benchmarks are:
 

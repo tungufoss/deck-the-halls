@@ -448,9 +448,15 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
       }
     }
   }
-  if(preferences) for(const seg of physicalGraph(plan).edges){
-    if(seg.set===1)path([seg.from,seg.to],'#167746',2.5,[],'butt');
-    if(seg.set===3)path([seg.from,seg.to],'#39965e',1.8,[4,2],'butt');
+  if(preferences){
+    const preferred=new Set(coverageTargets(plan).preferredMullions.map(e=>e.i+':'+e.j));
+    for(const seg of physicalGraph(plan).edges){
+      if(seg.set===1)path([seg.from,seg.to],'#167746',2.5,[],'butt');
+      if(seg.set===3){
+        const isPreferred=preferred.has(seg.i+':'+seg.j);
+        path([seg.from,seg.to],isPreferred?'#006e91':'#39965e',isPreferred?2.8:1.8,[4,2],'butt');
+      }
+    }
   }
   if(preferences){
     const {wraps,links}=connectionMembers(plan);

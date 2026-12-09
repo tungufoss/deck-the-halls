@@ -200,7 +200,9 @@ The saved experiments below still use a smaller routing graph with only the oute
 
 Each blue dot marks a physical junction and the adjacent number is its index. The window outlines provide context; not every pair of vertices is joined by a physical edge. The physical graph has <span id="physical-vertices"></span> vertices and <span id="physical-edges"></span> edges. For example, the measured route distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing pair $(i,j)=$ <span id="graph-wrap-pairs"></span> in <a href="#fig-routing" data-figure-ref>Figure 6</a>.
 
-A strand need not cover a complete edge at its beginning or end. For branch $b$ of set $k$, let $f_{kb,ij}\in[0,1]$ be the fraction of edge $(i,j)$ that it illuminates. A full traversal of a lightable edge has $f_{kb,ij}=1$, an unused edge has $f_{kb,ij}=0$, and
+Let $k$ index the light sets, and let $b_k$ denote the number of branches in set $k$. A Dots 400 has two branches ($b_k=2$), while a Dots 200 has one ($b_k=1$).
+
+A strand need not cover a complete edge at its beginning or end. For branch $b\in\{1,\ldots,b_k\}$ of set $k$, let $f_{kb,ij}\in[0,1]$ be the fraction of edge $(i,j)$ that it illuminates. A full traversal of a lightable edge has $f_{kb,ij}=1$, an unused edge has $f_{kb,ij}=0$, and
 
 $$
 0<f_{kb,ij}<1\quad\Longrightarrow\quad
@@ -209,9 +211,9 @@ $$
 
 The partial interval must extend from the adjacent junction to the strand endpoint; a strand entirely within one edge instead has two endpoints on that edge. Its illuminated length is $f_{kb,ij}d_{ij}$. Fractions alone do not determine overlap, so we count the union of the actual illuminated intervals along each edge. Connections in $J_0$ still consume cable but are not lighting targets.
 
-The saved numerical routes use a simplified graph with discrete stopping points and one uninterrupted fixed-pane face per mullion; the endpoint-fraction formulation describes the refined physical graph, not a new solver run.
+In practice, I choose a finite set of possible starting and stopping points along the frame. The solver compares routes between those points rather than every possible position along the frame.
 
-Let $k$ index light sets and $r\in R_k$ index candidate routes available to set $k$. Each candidate comprises a path of complete edges and, where applicable, partial endpoint edges, with length obtained by summing the traversed distances. The first decision variable is
+Let $R_k$ be the set of candidate routes available to light set $k$, indexed by $r$. Each candidate comprises a path of complete edges and, where applicable, partial endpoint edges, with length obtained by summing the traversed distances. The first decision variable is
 
 $$
 x_{kr} =
@@ -228,7 +230,7 @@ For example, if the solution sets $x_{11}=0$ and $x_{12}=1$, the first candidate
 <figcaption><span class="figure-number">Figure 7.</span> Reading a binary route decision: grey dashed is not selected; solid green is selected. Only illustrative portions of two candidate routes are shown: route 1 follows <span id="decision-path-1"></span>, and route 2 follows <span id="decision-path-2"></span>, using the vertex indices in <a href="#fig-routing" data-figure-ref>Figure 6</a>.</figcaption>
 </figure>
 
-A Dots 400 set has two branches, whereas a Dots 200 has one. Let $b_k$ denote the number of branches of set $k$, so we choose $b_k$ routes per controller:
+Each branch needs its own route, so we choose exactly $b_k$ routes for light set $k$:
 
 $$
 \sum_{r\in R_k}x_{kr}=b_k \qquad \forall k.

@@ -32,7 +32,13 @@ if(measurementWindow){
   setText('g8-measurement-inset','a = '+cm(plan.frameInset));
   setText('g8-measurement-count','n = '+(measurementWindow.optionalPosts?.length??(measurementWindow.post!=null?1:0)));
   setText('g8-measurement-projection','Projected: '+cm(plan.postProjection));
-  setText('g8-measurement-wrap-detail','b = '+cm(wrap)+' along cable');
+  const side=(wrap-plan.postProjection)/2;
+  const depth=side-plan.frameInset;
+  const cmValue=v=>Number((100*v).toFixed(3));
+  setText('g8-measurement-depth',cm(depth));
+  setText('g8-measurement-cross-inset','a = '+cm(plan.frameInset));
+  setText('g8-measurement-side',cm(side));
+  setText('g8-measurement-wrap-detail','b = 2 × ('+cmValue(plan.frameInset)+' + '+cmValue(depth)+') + '+cmValue(plan.postProjection)+' = '+cm(wrap));
 }
 
 const routingLength=window=>plan.frameSegments.filter(e=>e.window===window.name).reduce((n,e)=>n+e.length,0);

@@ -31,7 +31,7 @@ format:
           <script defer src="graph.js?v=3"></script>
           <script defer src="coverage.js?v=11"></script>
           <script defer src="guide.js?v=13"></script>
-          <script defer src="report.js?v=21"></script>
+          <script defer src="report.js?v=22"></script>
 ---
 
 ::: {.pub-note}
@@ -130,7 +130,7 @@ Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}
 The intermediate benchmark adds the <span id="preferred-mullion-count"></span> mullion faces in $J_3'$, each measuring <span id="full-face-height"></span> cm (one in each $G_8$ and two in $G_5$), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it. The routing model places the strand centreline <span id="frame-inset-cm"></span> cm inside the outer frame, an installation allowance, and represents each fixed outer jamb as a continuous vertical run. The measurements needed for this calculation are shown in <a href="#fig-measurement" data-figure-ref>Figure 5</a>. Measure the unfolded routing width $w$ and the straight height $h$ of the lighting frame (green in Figure 5), rather than the overall window height. Choose the additional fitting inset $a$ where the strand sits, count the $n$ mullions, and measure the cable distance $b$ around one mullion (not its projected width).
 
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
-<svg viewBox="0 0 420 300" role="img" aria-label="Window measurement schematic: estimated overall window dimensions, recessed projected width, unfolded routing width w, height h along the green lighting frame, additional fitting inset a, and mullion crossing b following its depth. One mullion shown, n equals one.">
+<svg viewBox="0 0 420 388" role="img" aria-label="Window measurement schematic: estimated overall window dimensions, recessed projected width, unfolded routing width w, height h along the green lighting frame, additional fitting inset a, and mullion crossing b following its depth, with each side run split into the fitting inset a and the remaining depth. One mullion shown, n equals one.">
 <defs><marker id="measurement-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#10099f"/></marker></defs>
 <g fill="none" stroke="#8c8d9a" stroke-width="1">
 <rect x="80" y="43" width="260" height="153" fill="#fff"/>
@@ -160,14 +160,28 @@ The intermediate benchmark adds the <span id="preferred-mullion-count"></span> m
 <text x="145" y="117" id="g8-measurement-count">n = 1</text><text x="145" y="131">one mullion</text>
 <text x="210" y="240">Cross-section at the mullion (view from above)</text>
 </g>
-<path d="M80 276 H185 V253 H235 V276 H340" fill="none" stroke="#8c8d9a" stroke-width="2"/>
-<rect x="185" y="253" width="50" height="23" fill="#ccd1dc"/>
-<path d="M185 276 V250 H235 V276" fill="none" stroke="#006e91" stroke-width="2.8" stroke-linejoin="round"/>
-<path d="M185 280 V285 M235 280 V285 M185 284 H235" fill="none" stroke="#8c8d9a" stroke-width="1"/>
-<text x="210" y="294" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#55545f" id="g8-measurement-projection">projected width</text>
-<text x="245" y="256" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#006e91" id="g8-measurement-wrap-detail">b: follow the cable path</text>
+<g aria-label="Mullion cross-section">
+<rect x="185" y="270" width="50" height="65" fill="#ccd1dc"/>
+<rect x="185" y="310" width="50" height="25" fill="#e1e4eb"/>
+<path d="M80 335 H185 V270 H235 V335 H340" fill="none" stroke="#8c8d9a" stroke-width="1.5"/>
+<path d="M175 310 H245" stroke="#8c8d9a" stroke-width="1.2" stroke-dasharray="3 2"/>
+<path d="M175 335 H185 V270 H235 V335 H245" fill="none" stroke="#006e91" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<g fill="none" stroke="#10099f" stroke-width="1">
+<path d="M154 270 H181 M154 310 H181 M154 335 H181 M239 270 H269 M239 335 H269 M185 339 V350 M235 339 V350"/>
+<g marker-start="url(#measurement-arrow)" marker-end="url(#measurement-arrow)">
+<path d="M159 270 V310"/><path d="M159 310 V335"/><path d="M265 270 V335"/><path d="M185 347 H235"/>
+</g>
+</g>
+<g font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#10099f">
+<text x="149" y="294" text-anchor="end" id="g8-measurement-depth">4 cm</text>
+<text x="149" y="326" text-anchor="end" id="g8-measurement-cross-inset">a = 2.5 cm</text>
+<text x="280" y="305" id="g8-measurement-side">6.5 cm</text>
+<text x="210" y="362" text-anchor="middle" id="g8-measurement-projection">Projected: 5 cm</text>
+<text x="210" y="381" text-anchor="middle" fill="#006e91" id="g8-measurement-wrap-detail">b = 2 × (2.5 + 4) + 5 = 18 cm</text>
+</g>
+</g>
 </svg>
-<figcaption><span class="figure-number">Figure 5.</span> How to measure the routing geometry, using a G₈ window as the example. The overall window measures approximately 200 × 230 cm. It is recessed into the wall, so the projected lighting-frame width is smaller: <span id="g8-projected-example"></span>. The unfolded routing width $w$ is <span id="g8-unfolded-example"></span>; its numerical equality to the estimated overall width is coincidental. The green height is the measured lighting-frame height. Only the measured routing geometry is used for optimisation. The blue dotted corner marks illustrate the additional fitting inset (exaggerated for clarity). The unfolded width includes the cable distance around each mullion; the crossing detail shows why this is longer than the projected width.</figcaption>
+<figcaption><span class="figure-number">Figure 5.</span> How to measure the routing geometry, using a G₈ window as the example. The overall window measures approximately 200 × 230 cm. It is recessed into the wall, so the projected lighting-frame width is smaller: <span id="g8-projected-example"></span>. The unfolded routing width $w$ is <span id="g8-unfolded-example"></span>; its numerical equality to the estimated overall width is coincidental. The green height is the measured lighting-frame height. Only the measured routing geometry is used for optimisation. The blue dotted corner marks illustrate the additional fitting inset (exaggerated for clarity). The unfolded width includes the cable distance around each mullion. The cross-section separates each side run into the fitting inset $a$ on the recessed inner face and the remaining depth to the outer edge. Together with the projected mullion width, these give the measured crossing length $b$.</figcaption>
 </figure>
 
 For a window with $n$ mullions of equal crossing length $b$, the lightable length in this simplified geometry is

@@ -75,62 +75,7 @@ The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 3<
 <figcaption><span class="figure-number">Figure 3.</span> Measured interior window layout. S₁ is drawn slightly further to the left for clarity; the labelled distance is the measured distance.</figcaption>
 </figure>
 
-Let $J$ be the set of physical frame edges and the connections between them and the sockets. I partition it into four sets according to their role in the lighting layout, as shown in <a href="#fig-placement" data-figure-ref>Figure 4</a>.
-
-The first lighting set, $J_1$, contains the outer frame (the perimeter rails and jambs), which I want to illuminate first and foremost. There are eight perimeter edges on each $G_8$ and ten on $G_5$.
-
-The second, $J_2$, contains the internal members of the opening sashes, excluding the side along the outer frame. Each of the <span id="sash-count"></span> opening sashes has three such members (two horizontal rails and one vertical jamb). These are the parts I want to keep dark because they are on the moving sashes: opening the windows, particularly in strong winds, could put extra strain on the strands.
-
-The third set, $J_3$, contains the fixed internal frame edges: the mullion faces bordering fixed panes, and the fixed horizontal rails above and below each opening sash. I would like to illuminate these if there is sufficient strand length left, preferably in a symmetric arrangement. There are five such edges in each $G_8$ and seven in $G_5$. Within $J_3$, I define a preferred subset $J_3'\subseteq J_3$: the full-height mullion face bordering the fixed pane of each $G_8$ window, and the two inward-facing mullion faces bordering the centre pane of $G_5$.
-
-Finally, $J_0$ contains cable connections rather than lighting targets:
-
-- **<span id="j0-wrap-count"></span> post crossings:** six per $G_8$ and eight for $G_5$.
-- **<span id="j0-window-link-count"></span> connections between adjacent windows.**
-- **<span id="j0-socket-link-count"></span> socket-to-window connections:** $S_1$ to $G_8^L$, $S_2$ to $G_8^M$ and $G_8^R$, and $S_3$ to $G_5$.
-
-These consume cable length when traversed, but are not counted as illuminated or multiply lit frame length.
-
-The complete partition is
-
-$$
-J=J_0\cup J_1\cup J_2\cup J_3,
-\qquad J_a\cap J_b=\varnothing\quad(a\ne b).
-$$
-
-<figure class="report-figure" id="fig-placement" data-article-figure>
-<canvas id="placement-map" role="img" aria-label="Window layout showing preferred outer frames in solid green, preferred mullion faces in dashed blue and remaining fixed internal edges in dashed green, three interior sides of each sash in dashed red, and connections in dashed grey"></canvas>
-<div class="placement-key"><span><i class="connection"></i> J₀: Cable connections (not lighting targets)</span><span><i class="preferred"></i> J₁: Outer frame (first priority)</span><span><i class="discouraged"></i> J₂: Moving sash members (keep dark)</span><span><i class="preferred-mullion"></i> J₃′: Preferred mullion faces</span><span><i class="optional"></i> J₃ ∖ J₃′: Other fixed internal edges</span></div>
-<figcaption><span class="figure-number">Figure 4.</span> Placement preferences on the interior layout. The three interior members of each opening sash are marked in dashed red, separate from the adjacent fixed frame. Dashed blue marks the preferred mullion faces (J₃′); dashed green marks the remaining optional fixed internal edges. Dashed grey marks the cable connections, including post wraps and links between windows and sockets.</figcaption>
-</figure>
-
-| Set | Description | Priority | Edges |
-|:---|:---|:---|---:|
-| $J_0$ | Cable connections | Ignored | <span id="j0-count"></span> |
-| $J_1$ | Outer frames | First priority | <span id="j1-count"></span> |
-| $J_2$ | Moving sashes | Avoid | <span id="j2-count"></span> |
-| $J_3$ | Fixed internal edges | Optional | <span id="j3-count"></span> |
-| **Total** | | | **<span id="j-total-count"></span>** |
-
-: <span class="table-number">Table 1.</span> Partition of the physical graph edges by lighting priority.
-
-Each edge in Table 1 represents a physical section of the window frame or a cable connection. For example, a vertical mullion face can be a single edge, even though a strand may start or finish partway along it.
-
-Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}$; the routing indices are introduced below. Counting each member once, the coverage benchmarks are:
-
-| Lighting target | Frame length |
-|:---|---:|
-| Baseline: outer frames only, $\sum_{(i,j)\in J_1}d_{ij}$ | <span id="baseline-coverage"></span> |
-| Outer frames and preferred mullions: $\sum_{(i,j)\in J_1\cup J_3'}d_{ij}$ | <span id="preferred-coverage"></span> |
-| Preferred maximum: $\sum_{(i,j)\in J_1\cup J_3}d_{ij}$ | <span id="fixed-frame-max"></span> |
-| Absolute maximum: $\sum_{(i,j)\in J_1\cup J_2\cup J_3}d_{ij}$ | <span id="absolute-max"></span> |
-
-: <span class="table-number">Table 2.</span> Frame-length benchmarks for different lighting targets.
-
-From the lighting targets in Table 2, I can already estimate how many sets I need. Each Dots 400 provides a total LED length $L_{400}$ of <span id="target-set-length"></span>. For a lighting target of length $L$, the theoretical minimum number of sets is $\lceil L/L_{400}\rceil$. Covering just the outer frames requires at least <span id="target-baseline-sets"></span> sets. With that many sets, I have <span id="target-baseline-budget"></span> of LEDs, so I could theoretically come quite close to lighting the preferred mullions as well. But I am already <span id="target-preferred-shortfall"></span> short of that target, even before accounting for crossings and overlaps: the outer frames and preferred mullions together require at least <span id="target-preferred-sets"></span> sets. These are lower bounds, assuming every metre of LED cable contributes to the desired coverage; the actual routes also need crossings and may overlap.
-
-
-The intermediate benchmark adds the <span id="preferred-mullion-count"></span> mullion faces in $J_3'$, each measuring <span id="full-face-height"></span> cm (one in each $G_8$ and two in $G_5$), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it. To construct the routing graph, I measure the actual cable path rather than the overall window dimensions. Figure 5 illustrates the fitting inset and how to measure the cable distance around a mullion, including its depth. These measurements determine the physical edge lengths used in the optimisation model.
+To construct the routing graph, I measure the actual cable path rather than the overall window dimensions. Figure 4 illustrates the fitting inset and how to measure the cable distance around a mullion, including its depth. These measurements determine the physical edge lengths used in the optimisation model.
 
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
 <svg viewBox="0 0 420 388" role="img" aria-label="Window measurement schematic: estimated overall window dimensions, recessed projected width, unfolded routing width w, height h along the green lighting frame, additional fitting inset a, and mullion crossing b following its depth, with each side run split into the fitting inset a and the remaining depth. One mullion shown, n equals one.">
@@ -184,8 +129,65 @@ The intermediate benchmark adds the <span id="preferred-mullion-count"></span> m
 </g>
 </g>
 </svg>
-<figcaption><span class="figure-number">Figure 5.</span> How to measure the routing geometry, using a G₈ window as the example. The overall window measures approximately 200 × 230 cm. It is recessed into the wall, so the projected lighting-frame width is smaller: <span id="g8-projected-example"></span>. The unfolded routing width $w$ is <span id="g8-unfolded-example"></span>; its numerical equality to the estimated overall width is coincidental. The green height is the measured lighting-frame height. Only the measured routing geometry is used for optimisation. The blue dotted corner marks illustrate the additional fitting inset (exaggerated for clarity). The unfolded width includes the cable distance around each mullion. The cross-section separates each side run into the fitting inset $a$ on the recessed inner face and the remaining depth to the outer edge. Together with the projected mullion width, these give the measured crossing length $b$.</figcaption>
+<figcaption><span class="figure-number">Figure 4.</span> How to measure the routing geometry, using a G₈ window as the example. The overall window measures approximately 200 × 230 cm. It is recessed into the wall, so the projected lighting-frame width is smaller: <span id="g8-projected-example"></span>. The unfolded routing width $w$ is <span id="g8-unfolded-example"></span>; its numerical equality to the estimated overall width is coincidental. The green height is the measured lighting-frame height. Only the measured routing geometry is used for optimisation. The blue dotted corner marks illustrate the additional fitting inset (exaggerated for clarity). The unfolded width includes the cable distance around each mullion. The cross-section separates each side run into the fitting inset $a$ on the recessed inner face and the remaining depth to the outer edge. Together with the projected mullion width, these give the measured crossing length $b$.</figcaption>
 </figure>
+
+Let $J$ be the set of physical frame edges and the connections between them and the sockets. I partition it into four sets according to their role in the lighting layout, as shown in <a href="#fig-placement" data-figure-ref>Figure 5</a>.
+
+The first lighting set, $J_1$, contains the outer frame (the perimeter rails and jambs), which I want to illuminate first and foremost. There are eight perimeter edges on each $G_8$ and ten on $G_5$.
+
+The second, $J_2$, contains the internal members of the opening sashes, excluding the side along the outer frame. Each of the <span id="sash-count"></span> opening sashes has three such members (two horizontal rails and one vertical jamb). These are the parts I want to keep dark because they are on the moving sashes: opening the windows, particularly in strong winds, could put extra strain on the strands.
+
+The third set, $J_3$, contains the fixed internal frame edges: the mullion faces bordering fixed panes, and the fixed horizontal rails above and below each opening sash. I would like to illuminate these if there is sufficient strand length left, preferably in a symmetric arrangement. There are five such edges in each $G_8$ and seven in $G_5$. Within $J_3$, I define a preferred subset $J_3'\subseteq J_3$: the full-height mullion face bordering the fixed pane of each $G_8$ window, and the two inward-facing mullion faces bordering the centre pane of $G_5$.
+
+Finally, $J_0$ contains cable connections rather than lighting targets:
+
+- **<span id="j0-wrap-count"></span> post crossings:** six per $G_8$ and eight for $G_5$.
+- **<span id="j0-window-link-count"></span> connections between adjacent windows.**
+- **<span id="j0-socket-link-count"></span> socket-to-window connections:** $S_1$ to $G_8^L$, $S_2$ to $G_8^M$ and $G_8^R$, and $S_3$ to $G_5$.
+
+These consume cable length when traversed, but are not counted as illuminated or multiply lit frame length.
+
+The complete partition is
+
+$$
+J=J_0\cup J_1\cup J_2\cup J_3,
+\qquad J_a\cap J_b=\varnothing\quad(a\ne b).
+$$
+
+<figure class="report-figure" id="fig-placement" data-article-figure>
+<canvas id="placement-map" role="img" aria-label="Window layout showing preferred outer frames in solid green, preferred mullion faces in dashed blue and remaining fixed internal edges in dashed green, three interior sides of each sash in dashed red, and connections in dashed grey"></canvas>
+<div class="placement-key"><span><i class="connection"></i> J₀: Cable connections (not lighting targets)</span><span><i class="preferred"></i> J₁: Outer frame (first priority)</span><span><i class="discouraged"></i> J₂: Moving sash members (keep dark)</span><span><i class="preferred-mullion"></i> J₃′: Preferred mullion faces</span><span><i class="optional"></i> J₃ ∖ J₃′: Other fixed internal edges</span></div>
+<figcaption><span class="figure-number">Figure 5.</span> Placement preferences on the interior layout. The three interior members of each opening sash are marked in dashed red, separate from the adjacent fixed frame. Dashed blue marks the preferred mullion faces (J₃′); dashed green marks the remaining optional fixed internal edges. Dashed grey marks the cable connections, including post wraps and links between windows and sockets.</figcaption>
+</figure>
+
+| Set | Description | Priority | Edges |
+|:---|:---|:---|---:|
+| $J_0$ | Cable connections | Ignored | <span id="j0-count"></span> |
+| $J_1$ | Outer frames | First priority | <span id="j1-count"></span> |
+| $J_2$ | Moving sashes | Avoid | <span id="j2-count"></span> |
+| $J_3$ | Fixed internal edges | Optional | <span id="j3-count"></span> |
+| **Total** | | | **<span id="j-total-count"></span>** |
+
+: <span class="table-number">Table 1.</span> Partition of the physical graph edges by lighting priority.
+
+Each edge in Table 1 represents a physical section of the window frame or a cable connection. For example, a vertical mullion face can be a single edge, even though a strand may start or finish partway along it.
+
+Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}$; the routing indices are introduced below. Counting each member once, the coverage benchmarks are:
+
+| Lighting target | Frame length |
+|:---|---:|
+| Baseline: outer frames only, $\sum_{(i,j)\in J_1}d_{ij}$ | <span id="baseline-coverage"></span> |
+| Outer frames and preferred mullions: $\sum_{(i,j)\in J_1\cup J_3'}d_{ij}$ | <span id="preferred-coverage"></span> |
+| Preferred maximum: $\sum_{(i,j)\in J_1\cup J_3}d_{ij}$ | <span id="fixed-frame-max"></span> |
+| Absolute maximum: $\sum_{(i,j)\in J_1\cup J_2\cup J_3}d_{ij}$ | <span id="absolute-max"></span> |
+
+: <span class="table-number">Table 2.</span> Frame-length benchmarks for different lighting targets.
+
+From the lighting targets in Table 2, I can already estimate how many sets I need. Each Dots 400 provides a total LED length $L_{400}$ of <span id="target-set-length"></span>. For a lighting target of length $L$, the theoretical minimum number of sets is $\lceil L/L_{400}\rceil$. Covering just the outer frames requires at least <span id="target-baseline-sets"></span> sets. With that many sets, I have <span id="target-baseline-budget"></span> of LEDs, so I could theoretically come quite close to lighting the preferred mullions as well. But I am already <span id="target-preferred-shortfall"></span> short of that target, even before accounting for crossings and overlaps: the outer frames and preferred mullions together require at least <span id="target-preferred-sets"></span> sets. These are lower bounds, assuming every metre of LED cable contributes to the desired coverage; the actual routes also need crossings and may overlap.
+
+
+The intermediate benchmark adds the <span id="preferred-mullion-count"></span> mullion faces in $J_3'$, each measuring <span id="full-face-height"></span> cm (one in each $G_8$ and two in $G_5$), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it.
 
 I also want to use the existing double sockets S₁, S₂ and S₃, without a multi-socket extension. This limits where I can place the controllers and how far their branches can reach.
 

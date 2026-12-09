@@ -92,3 +92,23 @@ div.callout.callout-note.callout-titled .callout-icon::before,
 div.callout.callout-note:not(.callout-titled) .callout-icon::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='%23FFA05F'/%3E%3Ccircle cx='8' cy='4.6' r='1' fill='%23262626'/%3E%3Cpath d='M8 7v4.5' stroke='%23262626' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
 }
+
+/* Semantic table colours: same palette as the placement and coverage figures. */
+.semantic-table table{font-variant-numeric:tabular-nums}
+.semantic-table.table-1 tbody tr:nth-child(1)>*, .semantic-table.table-5 tbody tr:nth-child(8)>*{background:#efedf1}
+.semantic-table.table-1 tbody tr:nth-child(2)>*, .semantic-table.table-2 tbody tr:nth-child(1)>*, .semantic-table.table-5 tbody tr:nth-child(1)>*{background:#e1f2e6}
+.semantic-table.table-1 tbody tr:nth-child(3)>*, .semantic-table.table-4 tbody tr:nth-child(4)>*, .semantic-table.table-5 tbody tr:nth-child(4)>*{background:#f9e3e1}
+.semantic-table.table-1 tbody tr:nth-child(4)>*, .semantic-table.table-2 tbody tr:nth-child(3)>*, .semantic-table.table-5 tbody tr:nth-child(3)>*{background:#edf6ee}
+.semantic-table.table-2 tbody tr:nth-child(2)>*, .semantic-table.table-5 tbody tr:nth-child(2)>*{background:#e2f1f6}
+.semantic-table.table-2 tbody tr:nth-child(4)>*{background:#f5eceb}
+.semantic-table.table-3 tbody tr:not(:first-child) td:not(:first-child){background:#eaf3f7}
+.semantic-table.table-4 tbody tr:not(:nth-child(4)) td:last-child{background:#e1f2e6}
+.semantic-table.table-5 tbody tr:nth-child(n+5):nth-child(-n+7)>*{background:#fff0df}
+#led-allocation td:nth-child(4),#led-allocation td:nth-child(5){background:#fff0df}
+#led-allocation td:nth-child(6),#led-allocation td:nth-child(7){background:#efedf1}
+#led-allocation td:nth-child(2),.report-table thead tr:nth-child(2) th:first-child{text-align:right}
+#purchase-results td:nth-child(3),#purchase-results td:nth-child(5){background:#e1f2e6}
+#purchase-results td:nth-child(2),#purchase-results td:nth-child(4){background:#eaf3f7}
+.report-table td.status-good{background:#e1f2e6}
+.report-table td.status-bad{background:#f9e3e1}
+.report-table td.status-neutral{background:#fff0df}

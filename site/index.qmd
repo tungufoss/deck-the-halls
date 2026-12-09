@@ -30,8 +30,8 @@ format:
           <script defer src="plan.js?v=5"></script>
           <script defer src="graph.js?v=3"></script>
           <script defer src="coverage.js?v=11"></script>
-          <script defer src="guide.js?v=12"></script>
-          <script defer src="report.js?v=20"></script>
+          <script defer src="guide.js?v=13"></script>
+          <script defer src="report.js?v=21"></script>
 ---
 
 ::: {.pub-note}
@@ -130,7 +130,7 @@ Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}
 The intermediate benchmark adds the <span id="preferred-mullion-count"></span> mullion faces in $J_3'$, each measuring <span id="full-face-height"></span> cm (one in each $G_8$ and two in $G_5$), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it. The numerical routing model restricts lighting targets to $J_1\cup J_3'$; it does not enumerate the remaining fixed internal members. The routing model places the strand centreline <span id="frame-inset-cm"></span> cm inside the outer frame, an installation allowance, and represents each fixed outer jamb as a continuous vertical run. The measurements needed for this calculation are shown in <a href="#fig-measurement" data-figure-ref>Figure 5</a>. Measure the unfolded routing width $w$ and the straight height $h$ of the lighting frame (green in Figure 5), rather than the overall window height. Choose the additional fitting inset $a$ where the strand sits, count the $n$ mullions, and measure the cable distance $b$ around one mullion (not its projected width).
 
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
-<svg viewBox="0 0 420 300" role="img" aria-label="Window measurement schematic: width w across the unfolded window, height h along the green lighting frame, approximate overall window height, additional fitting inset a, and mullion crossing b following its depth. One mullion shown, n equals one.">
+<svg viewBox="0 0 420 300" role="img" aria-label="Window measurement schematic: estimated overall window dimensions, recessed projected width, unfolded routing width w, height h along the green lighting frame, additional fitting inset a, and mullion crossing b following its depth. One mullion shown, n equals one.">
 <defs><marker id="measurement-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#10099f"/></marker></defs>
 <g fill="none" stroke="#8c8d9a" stroke-width="1">
 <rect x="80" y="43" width="260" height="153" fill="#fff"/>
@@ -145,12 +145,13 @@ The intermediate benchmark adds the <span id="preferred-mullion-count"></span> m
 <path d="M102 158 V174 H120 M302 65 H318 V81" stroke="#10099f" stroke-width="1.5" stroke-dasharray="3 2"/>
 </g>
 <g fill="none" stroke="#10099f" stroke-width="1">
-<path d="M80 39 V20 M340 39 V20 M76 43 H26 M76 196 H26 M90 55 H56 M90 184 H56 M199 57 V79 M221 57 V79 M92 186 V213 M102 174 V213 M330 55 H356 M320 65 H356"/>
+<path d="M80 39 V20 M340 39 V20 M92 52 V43 M328 52 V43 M76 43 H26 M76 196 H26 M90 55 H56 M90 184 H56 M199 57 V79 M221 57 V79 M92 186 V213 M102 174 V213 M330 55 H356 M320 65 H356"/>
 <g marker-start="url(#measurement-arrow)" marker-end="url(#measurement-arrow)">
-<path d="M80 24 H340"/><path d="M31 43 V196"/><path d="M61 55 V184"/><path d="M199 76 H221"/><path d="M92 209 H102"/><path d="M352 55 V65"/>
+<path d="M80 24 H340"/><path d="M92 48 H328"/><path d="M31 43 V196"/><path d="M61 55 V184"/><path d="M199 76 H221"/><path d="M92 209 H102"/><path d="M352 55 V65"/>
 </g></g>
 <g font-family="system-ui,sans-serif" font-size="12" fill="#10099f" font-weight="600" text-anchor="middle">
-<text x="210" y="18"><tspan id="g8-measurement-width">w — unfolded width</tspan></text>
+<text x="210" y="18" fill="#55545f">Overall width ≈ 200 cm</text>
+<text x="210" y="39" id="g8-measurement-projected-width" fill="#167746">Projected lighting width</text>
 <text x="16" y="120" transform="rotate(-90 16 120)" fill="#55545f">Overall ≈ 230 cm</text>
 <text x="46" y="120" transform="rotate(-90 46 120)" id="g8-measurement-height" fill="#167746">h — lighting height</text>
 <text x="210" y="91" id="g8-measurement-wrap">b</text><text x="97" y="226" id="g8-measurement-inset">a</text><text x="365" y="65">a</text>
@@ -166,7 +167,7 @@ The intermediate benchmark adds the <span id="preferred-mullion-count"></span> m
 <text x="210" y="294" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#55545f" id="g8-measurement-projection">projected width</text>
 <text x="245" y="256" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#006e91" id="g8-measurement-wrap-detail">b: follow the cable path</text>
 </svg>
-<figcaption><span class="figure-number">Figure 5.</span> How to measure the routing geometry, using a G₈ window as the example. The green height is the measured lighting-frame height; the overall window height is approximate. The blue dotted corner marks illustrate the additional fitting inset (exaggerated for clarity). The unfolded width includes the cable distance around each mullion; the crossing detail shows why this is longer than the projected width.</figcaption>
+<figcaption><span class="figure-number">Figure 5.</span> How to measure the routing geometry, using a G₈ window as the example. The overall window measures approximately 200 × 230 cm. It is recessed into the wall, so the projected lighting-frame width is smaller: <span id="g8-projected-example"></span>. The unfolded routing width $w$ is <span id="g8-unfolded-example"></span>; its numerical equality to the estimated overall width is coincidental. The green height is the measured lighting-frame height. Only the measured routing geometry is used for optimisation. The blue dotted corner marks illustrate the additional fitting inset (exaggerated for clarity). The unfolded width includes the cable distance around each mullion; the crossing detail shows why this is longer than the projected width.</figcaption>
 </figure>
 
 For a window with $n$ mullions of equal crossing length $b$, the lightable length in this simplified geometry is
@@ -249,43 +250,74 @@ The saved experiments below still use a smaller routing graph with only the oute
 
 Each blue dot marks a physical junction and the adjacent number is its index. The window outlines provide context; not every pair of vertices is joined by a physical edge. The physical graph has <span id="physical-vertices"></span> vertices and <span id="physical-edges"></span> edges. For example, the measured route distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing pair $(i,j)=$ <span id="graph-wrap-pairs"></span> in <a href="#fig-routing" data-figure-ref>Figure 7</a>.
 
-Let $k$ index the light sets, and let $b_k$ denote the number of branches in set $k$. A Dots 400 has two branches ($b_k=2$), while a Dots 200 has one ($b_k=1$).
+Let $k$ index the light sets, and let $b_k$ denote the number of branches in set $k$. A Dots 400 has two branches ($b_k=2$), while a Dots 200 has one ($b_k=1$). Within set $k$, let $b\in\{1,\ldots,b_k\}$ index its individual branches.
 
-A strand need not cover a complete edge at its beginning or end. For branch $b\in\{1,\ldots,b_k\}$ of set $k$, let $f_{kb,ij}\in[0,1]$ be the fraction of edge $(i,j)$ that it illuminates. A full traversal of a lightable edge has $f_{kb,ij}=1$, an unused edge has $f_{kb,ij}=0$, and
-
-$$
-0<f_{kb,ij}<1\quad\Longrightarrow\quad
-(i,j)\text{ is a first or last edge of the strand's lit path.}
-$$
-
-The partial interval must extend from the adjacent junction to the strand endpoint; a strand entirely within one edge instead has two endpoints on that edge. Its illuminated length is $f_{kb,ij}d_{ij}$. Fractions alone do not determine overlap, so we count the union of the actual illuminated intervals along each edge. Connections in $J_0$ still consume cable but are not lighting targets.
-
-In practice, I choose a finite set of possible starting and stopping points along the frame. The solver compares routes between those points rather than every possible position along the frame.
-
-Let $R_k$ be the set of candidate routes available to light set $k$, indexed by $r$. Each candidate comprises a path of complete edges and, where applicable, partial endpoint edges, with length obtained by summing the traversed distances. The first decision variable is
+I begin with the binary edge-use variable:
 
 $$
-x_{kr} =
-\begin{cases}
-1, & \text{if route } r \text{ is selected for set } k,\\
-0, & \text{otherwise.}
+x_{kb,ij}=\begin{cases}
+1,&\text{if branch }b\text{ of set }k\text{ uses edge }(i,j),\\
+0,&\text{otherwise.}
+\end{cases}
+\qquad (i,j)\in E.
+$$
+
+For a particular branch, say $k=b=1$, the value $x_{11,ij}=1$ means that the LED-bearing part of that branch follows the edge, while $x_{11,ij}=0$ means it does not. On a lightable frame edge this corresponds to lighting at least part of that edge; crossings in $J_0$ consume cable without contributing to frame coverage. <a href="#fig-decision" data-figure-ref>Figure 8</a> illustrates two such edge decisions.
+
+<figure class="report-figure decision-example" id="fig-decision" data-article-figure>
+<canvas id="decision-example-map" role="img" aria-label="G₈ᴸ: one grey dashed edge is unused and one solid green edge is used by branch 1 of set 1. Edge labels give the actual vertex indices."></canvas>
+<figcaption><span class="figure-number">Figure 8.</span> Reading the binary edge variable for the first branch of the first set. Grey dashed edge <span id="decision-edge-0"></span> is unused; green edge <span id="decision-edge-1"></span> is used. The two decisions are illustrative, not a complete feasible route.</figcaption>
+</figure>
+
+## From edges to routes
+
+A strand is a single continuous piece of cable: independently choosing a collection of edges could leave disconnected sections, which cannot be installed as one strand. I therefore construct candidate routes before solving the selection problem.
+
+A route $r$ is an ordered sequence of vertices,
+
+$$
+r=(v_0,v_1,\ldots,v_m),\qquad
+(v_{t-1},v_t)\in E\quad (t=1,\ldots,m).
+$$
+
+Starting at $v_0$, the strand follows each consecutive edge to $v_m$. For instance, <span id="route-walk-example"></span> is a short connected walk around a corner of $G_8^L$, using the indices in Figure 7. An edge may occur more than once, and every traversal consumes cable. The candidate's length is
+
+$$
+L_r=\sum_{t=1}^{m}d_{v_{t-1},v_t}.
+$$
+
+To generate candidates, I start at each feasible starting point, extend the walk along adjacent edges and stop extending it whenever the next step would exceed the available strand length. I retain possible ending points and discard starts that cannot be reached from any available socket. In the numerical implementation, the stopping points are a finite set of graph junctions and additional subdivisions of frame edges. In the refined formulation, the first or last edge may be partial, in which case only its traversed distance contributes to $L_r$.
+
+Let $R_k$ denote the resulting collection of candidate routes available to set $k$, accounting for its hardware and socket reach. The route index $r$ simply identifies one of these precomputed walks; it is not an edge index. I distinguish the route-selection binary from the edge-use binary by using a capital letter:
+
+$$
+X_{kr}=\begin{cases}
+1,&\text{if candidate route }r\text{ is selected for set }k,\\
+0,&\text{otherwise.}
 \end{cases}
 $$
 
-For example, if the solution sets $x_{11}=0$ and $x_{12}=1$, the first candidate route for set 1 is not selected, while the second is selected and its LEDs light the corresponding frame segments. <a href="#fig-decision" data-figure-ref>Figure 8</a> shows just those two routes on $G_8^L$; a segment on the unselected route could still be lit by some other selected route.
-
-<figure class="report-figure decision-example" id="fig-decision" data-article-figure>
-<canvas id="decision-example-map" role="img" aria-label="G₈ᴸ: dashed grey candidate route 1 is not selected, x11 equals zero; solid green candidate route 2 is selected, x12 equals one"></canvas>
-<figcaption><span class="figure-number">Figure 8.</span> Reading a binary route decision: grey dashed is not selected; solid green is selected. Only illustrative portions of two candidate routes are shown: route 1 follows <span id="decision-path-1"></span>, and route 2 follows <span id="decision-path-2"></span>, using the vertex indices in <a href="#fig-routing" data-figure-ref>Figure 7</a>.</figcaption>
-</figure>
+The saved solver optimises these route-selection variables rather than choosing individual edges independently. Once selected, the routes are assigned to the interchangeable branches of each set. For a branch assigned route $r$, its $x_{kb,ij}$ is 1 exactly when that route uses edge $(i,j)$. In this way continuity is already built into every candidate.
 
 Each branch needs its own route, so we choose exactly $b_k$ routes for light set $k$:
 
 $$
-\sum_{r\in R_k}x_{kr}=b_k \qquad \forall k.
+\sum_{r\in R_k}X_{kr}=b_k \qquad \forall k.
 $$
 
 Under my original assumption, $b_k=1$ and each route is allowed twice the usual branch length.
+
+## Partial edges
+
+A strand need not cover a complete edge at its beginning or end. Let $f_{kb,ij}\in[0,1]$ be the fraction of lightable edge $(i,j)$ illuminated by branch $b$ of set $k$. An unused edge has $f_{kb,ij}=0$; an edge illuminated along its full length has $f_{kb,ij}=1$. On a lightable edge the fraction and the binary describe the same use at different levels of detail:
+
+$$
+x_{kb,ij}=\mathbf{1}\{f_{kb,ij}>0\}.
+$$
+
+With precomputed candidate routes, this indicator and fraction are obtained directly from the chosen route. A partial traversal can only occur at the beginning or end of the strand's LED-bearing path. In that case the illuminated interval extends from the adjacent junction to the strand endpoint; a strand entirely within one edge instead has both endpoints on that edge. Its unique illuminated length is $f_{kb,ij}d_{ij}$. Fractions alone do not determine overlap across branches, so we count the union of the actual illuminated intervals along each edge. Connections in $J_0$ still consume cable but are not lighting targets.
+
+The saved numerical runs use complete traversals of the subdivided edges, which approximates partial coverage of the physical edges. The continuous endpoint formulation above describes the more general model.
 
 ## Sharing a controller
 
@@ -294,7 +326,7 @@ Let $s_k$ be the controller's position along the unfolded floor, $o_k$ the posit
 $$
 |s_k-o_k|\leq L_P,
 \qquad
-|s_k-a_r|+h_r\leq L_B\quad\text{if }x_{kr}=1.
+|s_k-a_r|+h_r\leq L_B\quad\text{if }X_{kr}=1.
 $$
 
 The conditional inequality is implemented using auxiliary binary variables and big-$M$ constraints; the leads are not LED-bearing and never contribute to coverage.
@@ -304,7 +336,7 @@ The conditional inequality is implemented using auxiliary binary variables and b
 Let $F$ be the set of distinct lightable segments in the saved routing graph, derived from $J_1\cup J_3'$. This graph is a simplified representation of the physical placement preferences in Figure 4; the fixed horizontal rails are not enumerated. The moving sash members in $J_2$ are excluded from the candidate routes by construction. In particular, the full-height sash-facing face of each $G_8$ mullion is not a routing edge: only the opposite, fixed-pane face can be lit. $G_5$ uses the two faces bordering its centre pane. Each segment has length $\ell_e=d_{ij}$ for segment $e=(i,j)$. For each candidate route let $a_{kre}$ be the number of illuminated traversals of segment $e$. Connections in $J_0$ (tucked crossings, floor runs and socket links), and clear leads, are excluded from frame coverage and multiply lit frame length. The total number of passes is
 
 $$
-n_e=\sum_k\sum_{r\in R_k}a_{kre}x_{kr}.
+n_e=\sum_k\sum_{r\in R_k}a_{kre}X_{kr}.
 $$
 
 Introduce the coverage decision variable

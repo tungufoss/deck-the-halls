@@ -244,6 +244,14 @@ const scenarioKey = item => item.id ?? String(item.sets);
 const guideScenarios= [...plan.scenarios,...(plan.purchaseOptimization?.best?.route?[plan.purchaseOptimization.best.route]:[])];
 const scenarioName = item => item.id==='purchase-optimal'?'Minimum-cost configuration':item.id==='mixed'?'2 Dots 400 + 1 Dots 200':dotsInstallationLabel(item.sets);
 
+// Select two actual outer-frame edges from the same graph as Figure 7.
+function decisionExampleEdges(plan) {
+  const f=plan.windows[0], mid=(f.x+f.width/2)*1000;
+  const vertical=physicalGraph(plan).edges.filter(e=>e.window===f.name && e.set===1 && e.from.x===e.to.x);
+  return [false,true].map(right=>vertical.filter(e=>(e.from.x>mid)===right)
+    .sort((a,b)=>Math.min(a.from.y,a.to.y)-Math.min(b.from.y,b.to.y))[0]);
+}
+
 function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=false, showAnchors=false, dimensions=false, report=false, preferences=false, symmetryExample=null, decisionExample=false}={}) {
   const w = canvas.clientWidth;
   if (!w) return;
@@ -399,21 +407,15 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     }
   }
   if(decisionExample) {
-    // Illustrative candidate fragments, on opposite sides of the real G8
-    // geometry. They explain the binary route decision, not a solved layout.
-    const f=shownWindows[0], mid=(f.x+f.width/2)*1000;
-    const segments=physicalGraph(plan).edges.filter(e=>e.window===f.name&&e.set===1).map(e=>({...e,label:e.kind==='outer rail'?(e.from.y===0?'Top rail':'Bottom rail'):(e.from.x<mid?'Left jamb':'Right jamb')}));
-    for(const seg of segments) {
-      if(!['Left jamb','Right jamb','Top rail'].includes(seg.label))continue;
-      const right=(seg.from.x+seg.to.x)/2>mid;
-      path([seg.from,seg.to],right?'#167746':'#8c8d9a',3,right?[]:[5,4],'butt');
+    // Two individual edges, not two candidate routes.
+    for(const [used,edge] of decisionExampleEdges(plan).entries()){
+      if(!edge)continue;
+      const color=used?'#167746':'#8c8d9a';
+      path([edge.from,edge.to],color,3,used?[]:[5,4],'butt');
+      for(const p of [edge.from,edge.to])dot(p,2.5,'#10099f');
+      const cy=(edge.from.y+edge.to.y)/2;
+      label('x₁₁,('+edge.i+','+edge.j+') = '+used,x(edge.from.x)+(used?-7:7),y(cy)+(used?3:-3),used?'#167746':'#666675',11,used?'right':'left');
     }
-    const left=segments.find(e=>e.label==='Left jamb').from.x;
-    const right=segments.find(e=>e.label==='Right jamb').from.x;
-    // Place each variable immediately inside its own vertical route edge.
-    const labelY=y(floor*.20);
-    label('x₁₁ = 0',x(left)+7,labelY,'#666675',11,'left');
-    label('x₁₂ = 1',x(right)-7,labelY,'#167746',11,'right');
     return;
   }
   // Use the same lightable segments as the coverage calculation. These

@@ -22,7 +22,11 @@ const measurementWindow=plan.windows.find(w=>w.name.startsWith('G8'));
 const cm=v=>Number((100*v).toFixed(3))+' cm';
 if(measurementWindow){
   const wrap=measurementWindow.postWidth??plan.postWidth;
-  setText('g8-measurement-width','w = '+cm(measurementWindow.width));
+  const pane=(measurementWindow.width-wrap)/2;
+  const projected=2*pane+plan.postProjection;
+  setText('g8-measurement-projected-width','Projected: '+cm(projected));
+  setText('g8-projected-example',cm(pane)+' + '+cm(plan.postProjection)+' + '+cm(pane)+' = '+cm(projected));
+  setText('g8-unfolded-example',cm(pane)+' + '+cm(wrap)+' + '+cm(pane)+' = '+cm(measurementWindow.width));
   setText('g8-measurement-height','h = '+cm(measurementWindow.height));
   setText('g8-measurement-wrap','b = '+cm(wrap));
   setText('g8-measurement-inset','a = '+cm(plan.frameInset));
@@ -85,18 +89,18 @@ if(graph){
     setText('graph-wrap-length',Math.round(crossing.length*100));
     setText('graph-wrap-pairs','('+crossing.i+', '+crossing.j+')');
   }
-  // The demonstration in drawMap uses the left and right jamb and top
-  // rail fragments of the first window; read their node sequences from
-  // the same indexed graph rather than embedding fixed vertex numbers.
-  const first=plan.windows[0], local=nodes.filter(v=>v.window===first.name);
-  const middle=(first.x+first.width/2)*1000, yTop=Math.min(...local.map(v=>v.y));
-  for(const [number,right] of [[1,false],[2,true]]){
-    const side=local.filter(v=>right?v.x>middle:v.x<middle);
-    const end=right?Math.max(...side.map(v=>v.x)):Math.min(...side.map(v=>v.x));
-    const jamb=side.filter(v=>v.x===end).sort((a,b)=>b.y-a.y);
-    const rail=side.filter(v=>v.y===yTop&&v.x!==end).sort((a,b)=>right?b.x-a.x:a.x-b.x);
-    setText('decision-path-'+number,[...jamb,...rail].map(v=>v.id).join(' → '));
+  const exampleEdges=decisionExampleEdges(plan);
+  for(const [used,edge] of exampleEdges.entries()){
+    if(edge)setText('decision-edge-'+used,'('+edge.i+', '+edge.j+')');
   }
+  const right=exampleEdges[1];
+  if(right){
+    const top=right.from.y<right.to.y?right.from:right.to;
+    const bottom=top===right.from?right.to:right.from;
+    const rail=graph.edges.find(e=>e.set===1 && e!==right && e.from.y===e.to.y && (e.i===top.id||e.j===top.id));
+    if(rail)setText('route-walk-example',bottom.id+' → '+top.id+' → '+(rail.i===top.id?rail.j:rail.i));
+  }
+
 }
 const room=document.getElementById('room-map');
 const drawRoom=()=>drawMap(room,null,{dimensions:true,report:true});

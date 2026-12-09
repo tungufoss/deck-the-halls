@@ -74,3 +74,7 @@ main table caption{caption-side:top;text-align:left;color:#55545f;font-size:.88r
 .coverage-key{background:linear-gradient(90deg,transparent,rgba(39,151,86,.36))}
 .overlit-key{background:linear-gradient(90deg,transparent,rgba(222,128,35,.6))}
 .underlit-key{background:linear-gradient(90deg,transparent,rgba(198,57,54,.34))}
+
+/* A compact, scalable schematic, with enlarged inset and crossover detail. */
+.measurement-figure{max-width:440px}
+.measurement-figure svg{width:100%;height:auto;display:block}

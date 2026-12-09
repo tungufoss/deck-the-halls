@@ -127,7 +127,47 @@ Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}
 
 : <span class="table-number">Table 2.</span> Frame-length benchmarks for different lighting targets.
 
-The intermediate benchmark adds the <span id="preferred-mullion-count"></span> mullion faces in $J_3'$, each measuring <span id="full-face-height"></span> cm (one in each $G_8$ and two in $G_5$), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it. The numerical routing model restricts lighting targets to $J_1\cup J_3'$; it does not enumerate the remaining fixed internal members. The routing model places the strand centreline <span id="frame-inset-cm"></span> cm inside the outer frame, an installation allowance, and represents each fixed outer jamb as a continuous vertical run. For a window of width $w$, height $h$ and $n$ mullions, with inset $a$ and mullion crossing width $b$, the lightable length in this simplified geometry is
+The intermediate benchmark adds the <span id="preferred-mullion-count"></span> mullion faces in $J_3'$, each measuring <span id="full-face-height"></span> cm (one in each $G_8$ and two in $G_5$), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it. The numerical routing model restricts lighting targets to $J_1\cup J_3'$; it does not enumerate the remaining fixed internal members. The routing model places the strand centreline <span id="frame-inset-cm"></span> cm inside the outer frame, an installation allowance, and represents each fixed outer jamb as a continuous vertical run. The measurements needed for this calculation are shown in <a href="#fig-measurement" data-figure-ref>Figure 5</a>. Measure the window's unfolded routing width $w$ and straight height $h$, choose the inset $a$ where the strand sits, count the $n$ mullions, and measure the cable distance $b$ around one mullion (not its projected width).
+
+<figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
+<svg viewBox="0 0 420 300" role="img" aria-label="Window measurement schematic: width w across the unfolded window, height h from top to bottom, inset a from the edge, and mullion crossing b following its depth. One mullion shown, n equals one.">
+<defs><marker id="measurement-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#10099f"/></marker></defs>
+<g fill="none" stroke="#8c8d9a" stroke-width="1">
+<rect x="80" y="43" width="260" height="153" fill="#fff"/>
+<rect x="199" y="43" width="22" height="153" fill="#ccd1dc" stroke="none"/>
+<rect x="84" y="47" width="111" height="145" stroke="#d4d6df"/>
+<rect x="225" y="47" width="111" height="145" stroke="#d4d6df"/>
+</g>
+<g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M199 55 H92 V184 H199 M221 55 H328 V184 H221" stroke="#167746"/>
+<path d="M221 55 V184" stroke="#006e91" stroke-dasharray="5 3"/>
+<path d="M199 55 H221 M199 184 H221" stroke="#6d6475" stroke-dasharray="3 3"/>
+</g>
+<g fill="none" stroke="#10099f" stroke-width="1">
+<path d="M80 39 V20 M340 39 V20 M76 43 H56 M76 196 H56 M199 57 V79 M221 57 V79 M80 199 V213 M92 186 V213 M342 43 H356 M330 55 H356"/>
+<g marker-start="url(#measurement-arrow)" marker-end="url(#measurement-arrow)">
+<path d="M80 24 H340"/><path d="M61 43 V196"/><path d="M199 76 H221"/><path d="M80 209 H92"/><path d="M352 43 V55"/>
+</g></g>
+<g font-family="system-ui,sans-serif" font-size="12" fill="#10099f" font-weight="600" text-anchor="middle">
+<text x="210" y="18">w — unfolded width</text>
+<text x="46" y="120" transform="rotate(-90 46 120)">h — height</text>
+<text x="210" y="91">b</text><text x="86" y="226">a</text><text x="365" y="53">a</text>
+</g>
+<g font-family="system-ui,sans-serif" font-size="11" fill="#55545f" text-anchor="middle">
+<text x="145" y="117">n = 1</text><text x="145" y="131">one mullion</text>
+<text x="210" y="240">Cross-section at the mullion (view from above)</text>
+</g>
+<path d="M80 276 H185 V253 H235 V276 H340" fill="none" stroke="#8c8d9a" stroke-width="2"/>
+<rect x="185" y="253" width="50" height="23" fill="#ccd1dc"/>
+<path d="M185 276 V250 H235 V276" fill="none" stroke="#006e91" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M185 280 V285 M235 280 V285 M185 284 H235" fill="none" stroke="#8c8d9a" stroke-width="1"/>
+<text x="210" y="294" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#55545f">projected width</text>
+<text x="245" y="256" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#006e91">b: follow the cable path</text>
+</svg>
+<figcaption><span class="figure-number">Figure 5.</span> How to measure the routing geometry. The inset is exaggerated for clarity. The unfolded width includes the cable distance around each mullion; the crossing detail shows why this is longer than the projected width.</figcaption>
+</figure>
+
+For a window with $n$ mullions of equal crossing length $b$, the lightable length in this simplified geometry is
 
 $$
 L(w,h,n)=2(w-2a-nb)+(2+n)(h-2a).
@@ -146,7 +186,7 @@ I compare three ways to expand my installation: another Dots 400 set, a smaller 
 <div><a href="https://twinkly.com/en-eu/products/dots"><img src="assets/dots-400.webp" alt="Twinkly Dots 400 packaging"></a><strong>Twinkly Dots</strong><p>Available in 200- and 400-LED sets.<br><a href="https://twinkly.com/en-eu/products/dots">Product details at Twinkly</a>.</p></div>
 <div><a href="https://twinkly.com/en-eu/products/curtain"><img src="assets/curtain-400.webp" alt="Twinkly Curtain 400 packaging"></a><strong>Twinkly Curtain 400</strong><p>A different lighting effect for G₅.<br> <a href="https://twinkly.com/en-eu/products/curtain">Product details at Twinkly</a>.</p></div>
 </div>
-<figcaption><span class="figure-number">Figure 5.</span> Twinkly Dots and Curtain products considered for the additional purchase.</figcaption>
+<figcaption><span class="figure-number">Figure 6.</span> Twinkly Dots and Curtain products considered for the additional purchase.</figcaption>
 </figure>
 
 At my local hardware store, buying one Dots 400 set is <span id="two-200-saving"></span> cheaper than buying two Dots 200 sets, even though both options provide the same number of LEDs. This is why I originally chose the Dots 400, and why I account for product prices rather than simply counting strands.
@@ -168,6 +208,13 @@ E=J=J_0\cup J_1\cup J_2\cup J_3.
 $$
 
 Every physical edge is available to the general routing model. I prefer the outer frames first, then the mullion faces in $J_3'$, then the other fixed internal members in $J_3\setminus J_3'$. The moving sash members in $J_2$ are possible to traverse but strongly discouraged. These are preferences, not prohibitions; they belong in the objective, not in the measured distances.
+
+::: {.callout-note title="Hard and soft constraints"}
+**TL;DR.** A hard constraint is a rule that every feasible solution must obey. For example, a route cannot use more LED cable than the strand contains.
+
+A soft constraint is a preference that may be violated at a cost. I strongly prefer not to route lights along the moving sashes. Instead of forbidding this outright, I can subtract a penalty from the objective for each metre of cable that traverses a moving sash member. A larger penalty makes such a route less attractive, but it does not make the route infeasible. The solver weighs this penalty against the other benefits of the solution.
+:::
+
 
 For a connected pair $(i,j)\in E$, $d_{ij}=d_{ji}$ denotes the measured cable distance along that edge. A pair of vertices with no physical connection must not be joined directly; setting its distance to zero would make that impossible shortcut free. Instead, we can use a prohibitive value $M_d$:
 
@@ -195,10 +242,10 @@ The saved experiments below still use a smaller routing graph with only the oute
 
 <figure class="report-figure" id="fig-routing" data-article-figure>
 <div class="indexed-graph" role="region" aria-label="Numbered window schematic; scroll horizontally to inspect" tabindex="0"><img src="graph.svg?v=3" alt="Numbered routing vertices on the interior window schematic"></div>
-<figcaption><span class="figure-number">Figure 6.</span> Numbered physical junctions on the interior window schematic.</figcaption>
+<figcaption><span class="figure-number">Figure 7.</span> Numbered physical junctions on the interior window schematic.</figcaption>
 </figure>
 
-Each blue dot marks a physical junction and the adjacent number is its index. The window outlines provide context; not every pair of vertices is joined by a physical edge. The physical graph has <span id="physical-vertices"></span> vertices and <span id="physical-edges"></span> edges. For example, the measured route distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing pair $(i,j)=$ <span id="graph-wrap-pairs"></span> in <a href="#fig-routing" data-figure-ref>Figure 6</a>.
+Each blue dot marks a physical junction and the adjacent number is its index. The window outlines provide context; not every pair of vertices is joined by a physical edge. The physical graph has <span id="physical-vertices"></span> vertices and <span id="physical-edges"></span> edges. For example, the measured route distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing pair $(i,j)=$ <span id="graph-wrap-pairs"></span> in <a href="#fig-routing" data-figure-ref>Figure 7</a>.
 
 Let $k$ index the light sets, and let $b_k$ denote the number of branches in set $k$. A Dots 400 has two branches ($b_k=2$), while a Dots 200 has one ($b_k=1$).
 
@@ -223,11 +270,11 @@ x_{kr} =
 \end{cases}
 $$
 
-For example, if the solution sets $x_{11}=0$ and $x_{12}=1$, the first candidate route for set 1 is not selected, while the second is selected and its LEDs light the corresponding frame segments. <a href="#fig-decision" data-figure-ref>Figure 7</a> shows just those two routes on $G_8^L$; a segment on the unselected route could still be lit by some other selected route.
+For example, if the solution sets $x_{11}=0$ and $x_{12}=1$, the first candidate route for set 1 is not selected, while the second is selected and its LEDs light the corresponding frame segments. <a href="#fig-decision" data-figure-ref>Figure 8</a> shows just those two routes on $G_8^L$; a segment on the unselected route could still be lit by some other selected route.
 
 <figure class="report-figure decision-example" id="fig-decision" data-article-figure>
 <canvas id="decision-example-map" role="img" aria-label="G₈ᴸ: dashed grey candidate route 1 is not selected, x11 equals zero; solid green candidate route 2 is selected, x12 equals one"></canvas>
-<figcaption><span class="figure-number">Figure 7.</span> Reading a binary route decision: grey dashed is not selected; solid green is selected. Only illustrative portions of two candidate routes are shown: route 1 follows <span id="decision-path-1"></span>, and route 2 follows <span id="decision-path-2"></span>, using the vertex indices in <a href="#fig-routing" data-figure-ref>Figure 6</a>.</figcaption>
+<figcaption><span class="figure-number">Figure 8.</span> Reading a binary route decision: grey dashed is not selected; solid green is selected. Only illustrative portions of two candidate routes are shown: route 1 follows <span id="decision-path-1"></span>, and route 2 follows <span id="decision-path-2"></span>, using the vertex indices in <a href="#fig-routing" data-figure-ref>Figure 7</a>.</figcaption>
 </figure>
 
 Each branch needs its own route, so we choose exactly $b_k$ routes for light set $k$:
@@ -285,7 +332,7 @@ Total coverage is $C=U+M=T-D$. A segment lit by three strands contributes its le
 
 The coverage benchmarks were calculated from the measured geometry above. Curtain drops light an area rather than the frame, so they are reported separately.
 
-The preferred mullion faces in $J_3'$ are the only internal lighting targets in the numerical model, as shown in the symmetry examples in <a href="#fig-symmetry" data-figure-ref>Figure 8</a>.
+The preferred mullion faces in $J_3'$ are the only internal lighting targets in the numerical model, as shown in the symmetry examples in <a href="#fig-symmetry" data-figure-ref>Figure 9</a>.
 
 ## Symmetry and objective
 
@@ -336,7 +383,7 @@ It counts the length of mismatched reflected pairs once. I assign a high penalty
 <canvas id="symmetry-valid-map" role="img" aria-label="Valid symmetry example: G₈ᴸ and G₈ᴿ have matching lit mullions, G₈ᴹ has none, and G₅ has its paired mullions lit"></canvas>
 <strong>(b) Asymmetric</strong>
 <canvas id="symmetry-invalid-map" role="img" aria-label="Invalid symmetry example: one G₈ end has a lit mullion and the other does not, one G₅ mullion is lit without its partner, and the right jamb of G₈ᴸ is missing"></canvas>
-<figcaption><span class="figure-number">Figure 8.</span> Green shows lit frame and mullion faces; dashed red in (b) shows the missing counterparts that violate symmetry. These examples illustrate the constraints, not complete strand routes. G₈ᴹ can have its own pattern.</figcaption>
+<figcaption><span class="figure-number">Figure 9.</span> Green shows lit frame and mullion faces; dashed red in (b) shows the missing counterparts that violate symmetry. These examples illustrate the constraints, not complete strand routes. G₈ᴹ can have its own pattern.</figcaption>
 </figure>
 
 For the purchase decision, the two Dots 400 sets already owned are sunk costs. Index the products by $m\in\{1,2,3\}$: Dots 200, Dots 400 and Curtain 400, respectively. Let $p_m$ be the unit price and $q_m$ the number of additional sets purchased, where $q_1,q_2\in\mathbb Z_{\geq 0}$ and $q_3\in\{0,1\}$. Additional purchase cost is

@@ -230,6 +230,23 @@ def check_continuous(plan, config, config_path):
         require(close(covered+dark,sum(e["length"] for e in edges if e["set"])), "independent frame balance")
         require(close(congestion,excess-multiple), "congestion is excess beyond two passes")
         if scenario["benchmark"]["requiredOuter"]: require(close(required_dark,0), "full required outer frame")
+        # Check the conditional hard symmetry rule on original physical
+        # edges, rather than imposing exact equality of interval lengths.
+        for window in config["windows"]:
+            name=window["name"]
+            if not any(e["window"]==name and e["set"]==3 and ranges[i] for i,e in frame.items()):
+                continue
+            axis=round((2*window["x"]+window["width"])*1000)
+            outer=[(i,e) for i,e in frame.items() if e["window"]==name and e["set"]==1]
+            for pos,(i,e) in enumerate(outer):
+                for j,q in outer[pos+1:]:
+                    rail=e["label"]==q["label"] and e["label"].endswith(" rail")
+                    jamb=all(t["label"].endswith(" jamb") for t in (e,q)) and e["label"]!=q["label"]
+                    if not (rail or jamb): continue
+                    a,b=sorted((axis-e["from"]["x"],axis-e["to"]["x"])) if rail else sorted((e["from"]["y"],e["to"]["y"]))
+                    c,d=sorted((q["from"]["x"],q["to"]["x"])) if rail else sorted((q["from"]["y"],q["to"]["y"]))
+                    if min(b,d)>max(a,c):
+                        require(bool(ranges[i])==bool(ranges[j]), "physical-edge symmetry with optional internal lighting")
         print(f"{scenario.get('id') or scenario['sets']}: {covered:.2f} m covered, {multiple:.2f} m multiply lit, {required_dark:.2f} m required outer dark")
 
 

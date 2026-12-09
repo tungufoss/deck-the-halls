@@ -502,13 +502,22 @@ $$
 y_e=1\qquad\forall e\in E_{\mathrm{outer}}.
 $$
 
-If a mullion is illuminated, I want the outer frame of that window to be symmetric as well. Let $p$ denote the designated mullion face and $e,e'$ a pair of reflected outer-frame segments in the same window. Then
+If a mullion is illuminated, I want the outer frame of that window to look symmetric as well. However, requiring exactly the same illuminated length on both sides would be unnecessarily restrictive, particularly with partial starting edges. For this symmetry rule, I count a physical outer-frame edge as lit if any part of it is illuminated. Let $F_{ij}$ be the intervals belonging to physical edge $(i,j)$, and define
 
 $$
-|y_e-y_{e'}|\leq 1-y_p.
+g_{ij}=\begin{cases}
+1,&\text{if any }e\in F_{ij}\text{ has }y_e=1,\\
+0,&\text{otherwise.}
+\end{cases}
 $$
 
-This is a hard symmetry constraint when $y_p=1$. Even without a lit mullion, I strongly prefer a symmetric outer frame. For every pair $(e,e')\in\mathcal R$ of reflected outer-frame sections, I introduce a binary asymmetry indicator $t_{ee'}$:
+Let $p_w=1$ if any optional fixed internal edge of window $w$ is lit, and 0 otherwise. For each pair of physical outer-frame edges $(i,j)$ and $(i',j')$ whose reflected spans overlap in window $w$, I require
+
+$$
+|g_{ij}-g_{i'j'}|\leq 1-p_w.
+$$
+
+This requires matching lit/unlit edge status when the window has internal lighting, but allows partial coverage on either side. I still strongly prefer the actual illuminated lengths to be symmetric, so I penalise mismatched reflected intervals regardless of whether a mullion is lit. For every pair $(e,e')\in\mathcal R$ of reflected outer-frame sections, I introduce a binary asymmetry indicator $t_{ee'}$:
 
 $$
 t_{ee'}\geq y_e-y_{e'},\qquad

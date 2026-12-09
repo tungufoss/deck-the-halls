@@ -156,13 +156,23 @@ def solve(require_outer):
                 if e['set']==1 and e['window']==window['name']:sides[e['label']]+=e['d']
             threshold=sum(d for _,d in outer)-min(sides.values())+1
             row({**{y:d for y,d in outer},anypost:-threshold},lo=0)
-        # Penalise reflected outer-coverage mismatch, and require equality
-        # when any optional internal edge in that window is lit.
+        # Penalise actual reflected interval mismatch. For the conditional
+        # hard symmetry rule, a physical edge counts as lit if any of its
+        # intervals is lit, even if its first traversal is partial.
+        edge_lit={}
+        for e in edges:
+            if e['set']!=1:continue
+            i=e['index']; g=var();edge_lit[i]=g
+            ys=[y for _,_,y in Y[i]]
+            for y in ys:row({y:1,g:-1},hi=0)
+            row({g:1,**{y:-1 for y in ys}},hi=0)
         for window in config['windows']:
             name=window['name']
             if sc.get('hybrid') and name==g5:continue
             p=var()
-            for y,d in groups[name,3]:row({y:1,p:-1},hi=0)
+            internal=[y for y,d in groups[name,3]]
+            for y in internal:row({y:1,p:-1},hi=0)
+            row({p:1,**{y:-1 for y in internal}},hi=0)
             es=[e for e in edges if e['set']==1 and e['window']==name]
             axis=round((2*window['x']+window['width'])*1000)
             for pos,e in enumerate(es):
@@ -170,6 +180,13 @@ def solve(require_outer):
                     rail=e['label']==q['label'] and e['label'].endswith(' rail')
                     jamb=e['label'].endswith(' jamb') and q['label'].endswith(' jamb') and e['label']!=q['label']
                     if not(rail or jamb):continue
+                    # Match physical edges with overlapping reflected spans.
+                    # One physical edge can have more than one counterpart.
+                    ea,eb=(axis-e['to']['x'],axis-e['from']['x']) if rail else (e['from']['y'],e['to']['y'])
+                    qa,qb=(q['from']['x'],q['to']['x']) if rail else (q['from']['y'],q['to']['y'])
+                    if e is not q and min(eb,qb)>max(ea,qa):
+                        g,h=edge_lit[e['index']],edge_lit[q['index']]
+                        row({g:1,h:-1,p:1},hi=1);row({h:1,g:-1,p:1},hi=1)
                     for a,b,y in Y[e['index']]:
                         start=e['from']['x'] if rail else e['from']['y']
                         al,ah=(axis-start-b,axis-start-a) if rail else (start+a,start+b)
@@ -180,7 +197,6 @@ def solve(require_outer):
                             if overlap<=0:continue
                             t=var(config.get('outerAsymmetryWeight',10)*overlap)
                             row({y:1,z:-1,t:-1},hi=0);row({z:1,y:-1,t:-1},hi=0)
-                            row({y:1,z:-1,p:1},hi=1);row({z:1,y:-1,p:1},hi=1)
     rr=[];cc=[];vv=[]
     for k,terms in enumerate(rows):
         for i,val in terms.items():rr.append(k);cc.append(i);vv.append(val)

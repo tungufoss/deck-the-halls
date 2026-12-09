@@ -1,0 +1,57 @@
+name: Run lighting experiments
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, python-refactor]
+    paths:
+      - 'src/**'
+      - 'configs/**'
+      - 'living-room.yaml'
+      - 'solve-continuous.mjs'
+      - 'check_plan.py'
+      - 'pyproject.toml'
+      - '.github/workflows/experiments.yml'
+permissions:
+  contents: read
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [quick, standard, extended]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -e . && npm ci
+      - name: Configure profile
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          python - <<'PY'
+          import os, yaml
+          p = yaml.safe_load(open("configs/experiments.yaml"))["profiles"][os.environ["PROFILE"]]
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              for key, value in zip(("BEAM_WIDTH","POOL_LIMIT","MASTER_LIMIT","TIME_LIMIT"), (p["beam"],p["pool"],p["master"],p["time_limit"])):
+                  f.write(f"TWINKLY_{key}={value}\n")
+          PY
+      - name: Solve and validate
+        run: |
+          start=$(date +%s)
+          deck-the-halls solve --all
+          deck-the-halls validate
+          npm run test
+          python -m deck_the_halls.archive --database results/experiments.sqlite --commit "$GITHUB_SHA" --profile "${{ matrix.profile }}" --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-${{ matrix.profile }}" --elapsed "$(($(date +%s)-start))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: experiment-${{ matrix.profile }}
+          path: |
+            results/experiments.sqlite
+            site/plan.js
+            site/graph.js
+            site/graph.svg

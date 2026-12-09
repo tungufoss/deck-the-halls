@@ -10,7 +10,7 @@
   function coverage(plan, scenario) {
     const intervals = new Map();
     for (const route of scenario?.routes ?? []) for (const step of route.steps) {
-      if (step.tucked) continue;
+      if (step.tucked || step.connection) continue;
       const points = [step.from,...step.via,step.to];
       for (let i=1;i<points.length;i++) {
         const a=points[i-1], b=points[i];
@@ -20,7 +20,7 @@
         intervals.get(k).push(span(a,b));
       }
     }
-    let dark=0,single=0,multiple=0,excess=0,maximum=0;
+    let dark=0,single=0,multiple=0,excess=0,congestion=0,triple=0,maximum=0;
     const segments=[];
     for(const segment of plan.frameSegments) {
       const {from,to}=segment, vertical=from.x===to.x;
@@ -30,7 +30,7 @@
       maximum+=hi-lo;
       for(let i=1;i<cuts.length;i++) {
         const a=cuts[i-1],b=cuts[i],n=ranges.filter(([l,r])=>l<=a&&r>=b).length,d=b-a;
-        if(!n)dark+=d; else if(n===1)single+=d; else {multiple+=d;excess+=(n-1)*d;}
+        if(!n)dark+=d; else if(n===1)single+=d; else {multiple+=d;excess+=(n-1)*d;if(n>=3){triple+=d;congestion+=(n-2)*d;}}
         segments.push({...segment,from:vertical?{x:from.x,y:a}:{x:a,y:from.y},to:vertical?{x:from.x,y:b}:{x:b,y:from.y},count:n});
       }
     }
@@ -38,7 +38,7 @@
     const curtainLED=scenario?.curtain ? plan.curtain.drops*(plan.curtain.ledsPerDrop-1)*plan.curtain.ledSpacing : 0;
     const requiredDark=segments.filter(s=>s.kind==='frame'&&!s.count&&!(scenario?.curtain?.fullTop&&s.window===plan.curtain.window)).reduce((sum,s)=>sum+(Math.abs(s.to.x-s.from.x)+Math.abs(s.to.y-s.from.y))/1000,0);
     return {requiredDark,maximum:maximum/1000,dark:dark/1000,single:single/1000,multiple:multiple/1000,
-      covered:(single+multiple)/1000,excess:excess/1000,
+      covered:(single+multiple)/1000,excess:excess/1000,congestion:congestion/1000,triple:triple/1000,
       offFrame:Math.max(0,deployed-(single+multiple+excess)/1000),
       spare:(scenario?.routes??[]).reduce((sum,r)=>sum+r.spare,0),curtainLED,segments};
   }
@@ -72,8 +72,8 @@
       const branches=route.branches??Array(route.sets).fill(2);
       const packageCounts={dots200:branches.filter(n=>n===1).length,
         dots400:branches.filter(n=>n===2).length-owned,curtain400:Number(Boolean(route.curtain))};
-      if(Object.values(packageCounts).some(n=>n<0)||Object.values(packageCounts).reduce((a,b)=>a+b,0)>1)continue;
-      const key=Object.keys(packageCounts).find(k=>packageCounts[k])??'none';
+      if(Object.values(packageCounts).some(n=>n<0))continue;
+      const key=packageCounts.dots200===2?'two-200':Object.keys(packageCounts).find(k=>packageCounts[k])??'none';
       const cost=Object.entries(packageCounts).reduce((total,[k,n])=>total+n*prices[k].isk,0);
       const m=coverage(plan,route);
       const credit=route.curtain?.fullTop?m.segments.filter(e=>e.kind==='frame'&&e.window===plan.curtain.window)
@@ -84,7 +84,7 @@
       const eligible=!conditional&&m.requiredDark<=.001;
       const row={key,packageCounts,cost,covered:m.covered,credit,effective,requiredDark:m.requiredDark,conditional,eligible,route};
       const prior=best.get(key);
-      if(!prior||eligible&&!prior.eligible||eligible===prior.eligible&&(effective>prior.effective+1e-6||Math.abs(effective-prior.effective)<=1e-6&&m.excess<coverage(plan,prior.route).excess))best.set(key,row);
+      if(!prior||eligible&&!prior.eligible||eligible===prior.eligible&&(effective>prior.effective+1e-6||Math.abs(effective-prior.effective)<=1e-6&&(m.excess+m.congestion)<(coverage(plan,prior.route).excess+coverage(plan,prior.route).congestion)))best.set(key,row);
     }
     const rows=[...best.values()].sort((a,b)=>a.cost-b.cost);
     for(const row of rows) {
@@ -240,7 +240,7 @@
       && e.from.y===0&&e.to.y===Math.round(plan.windows.find(w=>w.name===e.window).height*1000)
       &&routeFaces.has(JSON.stringify([e.window,e.from.x])));
     const preferred=outer+sum(preferredMullions);
-    const maximum=sum(plan.frameSegments); // The existing routing model only.
+    const maximum=sum(plan.frameSegments); // The lightable edges of the solver graph.
     const counts=[1,2,3].map(set=>graph.edges.filter(e=>e.set===set).length);
     return {outer,preferred,preferredMullions,maximum,fixed,sash,physicalPreferred:outer+fixed,absolute:outer+fixed+sash,counts};
   }

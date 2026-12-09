@@ -15,7 +15,7 @@ setText('preferred-mullion-count',targets.preferredMullions.length);
 setText('full-face-height',Math.round(plan.windows[0].height*100));
 setText('full-face-total',metres(targets.preferred-targets.outer));
 setText('fixed-frame-max',metres(targets.physicalPreferred)+' m');
-setText('routing-frame-max',metres(targets.maximum)+' m');
+
 setText('frame-inset-cm',Number((plan.frameInset*100).toFixed(3)));
 
 const measurementWindow=plan.windows.find(w=>w.name.startsWith('G8'));
@@ -41,7 +41,8 @@ if(measurementWindow){
   setText('g8-measurement-wrap-detail','b = 2 × ('+cmValue(plan.frameInset)+' + '+cmValue(depth)+') + '+cmValue(plan.postProjection)+' = '+cm(wrap));
 }
 
-const routingLength=window=>plan.frameSegments.filter(e=>e.window===window.name).reduce((n,e)=>n+e.length,0);
+const routingLength=window=>{const n=window.post!=null?1:(window.optionalPosts??[]).length,a=plan.frameInset,b=window.postWidth??plan.postWidth;return 2*(window.width-2*a-n*b)+(2+n)*(window.height-2*a);};
+setText('routing-frame-max',metres(plan.windows.reduce((sum,w)=>sum+routingLength(w),0))+' m');
 setText('routing-g8-length',metres(routingLength(plan.windows[0]))+' m');
 setText('routing-g5-length',metres(routingLength(plan.windows.find(w=>w.name===plan.curtain.window)))+' m');
 for(const [i,count] of targets.counts.entries())setText('j'+(i+1)+'-count',count);
@@ -75,7 +76,7 @@ const mixed=plan.scenarios.find(s=>s.id==='mixed');
 if(mixed){
   const m=frameCoverage(plan,mixed), a=frameCoverage(plan,actual);
   const outerDark=metres(mixed.uncovered);
-  setText('mixed-result','Would a Dots 200 suffice? The five-strand plan covers '+metres(m.covered)+' m of frame, with '+outerDark+' m of the outer frame left dark and '+metres(m.dark)+' m dark when the preferred fixed-pane mullion faces are included. The saved three-Dots-400 installation covers '+metres(a.covered)+' m. The cost–coverage comparison below uses the best saved route for each hardware configuration.');
+  setText('mixed-result','Would a Dots 200 suffice? The five-strand plan covers '+metres(m.covered)+' m of frame, with '+outerDark+' m of the outer frame left dark and '+metres(m.dark)+' m dark across all lightable frame members. The three-Dots-400 installation covers '+metres(a.covered)+' m. The cost–coverage comparison below uses the best route found for each hardware configuration.');
 }
 const leds=Math.round(plan.dotsSpecs.lightedLength/plan.dotsSpecs.ledSpacing);
 setText('original-hardware-label',leds+' LEDs');
@@ -166,11 +167,12 @@ for(const [letter,name,item] of scenariosForReport){
     warning.textContent='Candidate route — does not meet the outer-frame priority rule: '+priorityViolations.map(v=>windowNotation(v.window)+' ('+metres(v.dark)+' m dark; must be less than '+metres(v.limit)+' m)').join('; ')+'.';
     figure.append(warning);
   }
-  document.getElementById('scenario-figures').append(figure);
+  document.getElementById(item.curtain?'curtain-figure':'scenario-figures').append(figure);
   const draw=()=>drawMap(map,item,{report:true});new ResizeObserver(draw).observe(map);draw();
+  if(item.curtain){setText('curtain-comparison',metres(m.covered)+' m of physical frame covered, with '+metres(m.multiple)+' m multiply lit and '+metres(m.curtainLED)+' m of Curtain drops separately.');continue;}
   coverageRow(name,coverageByGroup(plan,m));
   row('priority-allocation',[name,metres(m.requiredDark),metres(outerAsymmetry(plan,item,m)),priorityViolations.length?'Fails rule':'Meets rule']);
-  row('led-allocation',[name,availableLEDCount(plan,item).toLocaleString('en'),...[totalLED(item,m),m.excess,m.offFrame,m.spare,m.curtainLED].map(metres)]);
+  row('led-allocation',[name,availableLEDCount(plan,item).toLocaleString('en'),...[totalLED(item,m),m.excess,m.congestion,m.offFrame,m.spare].map(metres)]);
   const b=item.benchmark;row('solve-results',[name,b.columns?.toLocaleString('en')??'Path search',b.rows??'—',b.seconds.toFixed(2)+' s',(b.finalGap>0&&b.finalGap<.01?'<0.01%':b.finalGap.toFixed(2)+'%')+' · '+b.status]);
 }
 // Number every article figure in document order, including dynamically
@@ -199,9 +201,9 @@ if(purchase){
   const optimum=purchase.best;
   const alternatives=purchaseTradeoffs(plan);
   const signed=(n,format)=> (n>0?'+':n<0?'−':'')+format(Math.abs(n));
-  for(const option of alternatives){
+  for(const option of alternatives.filter(o=>!o.route.curtain)){
     const status=option.conditional?'Conditional · curtain lead':!option.eligible?'Outer frame incomplete':option.dominated?'Dominated incumbent':'Non-dominated incumbent';
-    row('purchase-results',[name(option.packageCounts),isk(option.cost),metres(option.covered),metres(option.effective),
+    row('purchase-results',[name(option.packageCounts),isk(option.cost),metres(option.covered),
       option.incrementalCost==null?'—':signed(option.incrementalCost,isk),
       option.incrementalCoverage==null?'—':signed(option.incrementalCoverage,metres),status]);
   }
@@ -212,7 +214,7 @@ if(purchase){
     const gain=d400.effective-d200.effective;
     const maxText=d400.route.mode==='standard'&&Math.abs(d400.covered-ceiling)<.001?' The Dots 400 alternative reaches the '+metres(ceiling)+' m fixed-pane routing coverage ceiling.':'';
     setText('tradeoff-summary','Moving from a Dots 200 to a Dots 400 costs '+isk(d400.cost-d200.cost)+' more and '+(gain>=0?'adds ':'loses ')+metres(Math.abs(gain))+' m of coverage in the best routes found.'+maxText+
-      (curtain?' The Curtain costs '+isk(curtain.cost-d400.cost)+' more than the Dots 400 and offers a different lighting effect'+(curtain.conditional?', provided the lead-reach issue is resolved.':'.'):'')+
+
       ' Whether the extra expenditure is worthwhile depends on my preference for that visual effect and the extra coverage.');
   }
   setText('curtain-eligibility','The '+metres(plan.curtain.width)+' m Curtain spans the '+metres(purchase.curtain.projectedWidth)+' m projected G5 header. '+(purchase.curtain.shortage>0?'Its lead needs '+metres(purchase.curtain.shortage)+' m of extra reach; the no-extension purchase model therefore treats it as conditional.':'It meets the lead-reach condition.'));

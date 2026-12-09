@@ -27,11 +27,11 @@ format:
     include-in-header:
       - text: |
           <link rel="icon" type="image/svg+xml" href="img/hi/favicon.svg">
-          <script defer src="plan.js?v=5"></script>
-          <script defer src="graph.js?v=3"></script>
-          <script defer src="coverage.js?v=11"></script>
+          <script defer src="plan.js?v=6"></script>
+          <script defer src="graph.js?v=4"></script>
+          <script defer src="coverage.js?v=13"></script>
           <script defer src="guide.js?v=13"></script>
-          <script defer src="report.js?v=22"></script>
+          <script defer src="report.js?v=24"></script>
 ---
 
 ::: {.pub-note}
@@ -127,7 +127,7 @@ Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}
 
 : <span class="table-number">Table 2.</span> Frame-length benchmarks for different lighting targets.
 
-The intermediate benchmark adds the <span id="preferred-mullion-count"></span> mullion faces in $J_3'$, each measuring <span id="full-face-height"></span> cm (one in each $G_8$ and two in $G_5$), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it. The routing model places the strand centreline <span id="frame-inset-cm"></span> cm inside the outer frame, an installation allowance, and represents each fixed outer jamb as a continuous vertical run. The measurements needed for this calculation are shown in <a href="#fig-measurement" data-figure-ref>Figure 5</a>. Measure the unfolded routing width $w$ and the straight height $h$ of the lighting frame (green in Figure 5), rather than the overall window height. Choose the additional fitting inset $a$ where the strand sits, count the $n$ mullions, and measure the cable distance $b$ around one mullion (not its projected width).
+The intermediate benchmark adds the <span id="preferred-mullion-count"></span> mullion faces in $J_3'$, each measuring <span id="full-face-height"></span> cm (one in each $G_8$ and two in $G_5$), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it. For the simplified frame-length calculation in Figure 5, I place the strand centreline <span id="frame-inset-cm"></span> cm inside the outer frame, an installation allowance, and represent each fixed outer jamb as a continuous vertical run. The measurements needed for this calculation are shown in <a href="#fig-measurement" data-figure-ref>Figure 5</a>. Measure the unfolded routing width $w$ and the straight height $h$ of the lighting frame (green in Figure 5), rather than the overall window height. Choose the additional fitting inset $a$ where the strand sits, count the $n$ mullions, and measure the cable distance $b$ around one mullion (not its projected width).
 
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
 <svg viewBox="0 0 420 388" role="img" aria-label="Window measurement schematic: estimated overall window dimensions, recessed projected width, unfolded routing width w, height h along the green lighting frame, additional fitting inset a, and mullion crossing b following its depth, with each side run split into the fitting inset a and the remaining depth. One mullion shown, n equals one.">
@@ -196,7 +196,7 @@ I also want to use the existing double sockets S₁, S₂ and S₃, without a mu
 
 # Which additional lights should I compare?
 
-I compare three ways to expand my installation: another Dots 400 set, a smaller Dots 200 set with one 10 m strand, or a Curtain 400 on the largest window. I assume that the Dots 200 has the same lead reach as a branch of the Dots 400.
+I compare the existing installation with adding one or two Dots 200 sets, or another Dots 400. I also consider a different product family, the Curtain 400, later. I assume that the Dots 200 has the same lead reach as a branch of the Dots 400.
 
 <figure class="product-comparison-figure" id="fig-products" data-article-figure>
 <div class="product-comparison" role="region" aria-label="Compare Twinkly products" tabindex="0">
@@ -262,23 +262,24 @@ When $x=1$, the original limit applies. When $x=0$, the sufficiently large const
 
 Each blue dot marks a physical junction and the adjacent number is its index. The window outlines provide context; not every pair of vertices is joined by a physical edge. The physical graph has <span id="physical-vertices"></span> vertices and <span id="physical-edges"></span> edges. For example, the measured route distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing pair $(i,j)=$ <span id="graph-wrap-pairs"></span> in <a href="#fig-routing" data-figure-ref>Figure 7</a>.
 
-Before deciding how to route the lights, I must decide how many sets of each product to buy. Let $m\in\{1,2,3\}$ index the product types, $p_m$ denote the unit price, and $q_m$ be the number of **additional** sets purchased. The two Dots 400 sets I already own are sunk costs.
+Before deciding how to route the lights, I must decide how many sets of each product to use. I already own two Dots 400 sets. Rather than introducing purchase decisions into the routing model, I compare several hardware configurations and solve a separate mixed-integer optimisation problem for each. This keeps the model simpler: the number of controllers and branches is known before optimisation.
 
-$q_1$ counts Dots 200 sets, $q_2$ counts Dots 400 sets, and $q_3$ indicates whether I buy a Curtain 400.
-
-The purchase decision variables are
+Let $q_1$ and $q_2$ denote the total numbers of Dots 200 and Dots 400 sets used, respectively:
 
 $$
-q_1,q_2\in\mathbb Z_{\geq0},\qquad q_3\in\{0,1\},
+q_1,q_2\in\mathbb{Z}_0^+,\qquad \mathbb{Z}_0^+=\{0,1,2,\ldots\},\qquad q_2\geq2.
 $$
 
-and the additional purchase cost is $P=\sum_{m=1}^3 p_mq_m$. Including the two existing sets, the total number of Dots controllers is $q_1+2+q_2$, and the total number of Dots branches is $q_1+2(2+q_2)$. The Curtain has its own placement and does not need a Dots routing decision.
+I consider the following configurations:
 
-Let $k$ index the individual Dots sets, including potential purchases, and let $b_k$ denote the number of branches of set $k$. A Dots 400 has $b_k=2$ and a Dots 200 has $b_k=1$. Within set $k$, let $b\in\{1,\ldots,b_k\}$ index its branches. To link purchase quantities to individual sets, let $\eta_k\in\{0,1\}$ indicate whether Dots set $k$ is used. For the two existing sets, $\eta_k=1$. If $K_m^+$ is the set of potential additional Dots controllers of type $m$, then
+- Use the two Dots 400 sets I already own: $(q_1,q_2)=(0,2)$.
+- Add one Dots 200: $(q_1,q_2)=(1,2)$.
+- Add two Dots 200: $(q_1,q_2)=(2,2)$.
+- Add one Dots 400: $(q_1,q_2)=(0,3)$.
 
-$$
-\sum_{k\in K_m^+}\eta_k=q_m,\qquad m\in\{1,2\}.
-$$
+The $q_m$ are therefore **parameters** in each routing model, not decision variables. If $p_m$ is the unit price of product $m$, the additional cost is $P=p_1q_1+p_2(q_2-2)$, since the existing lights are sunk costs. There are $q_1+q_2$ controllers and $q_1+2q_2$ strands. I will return to the possibility of using a different product family, the Curtain, after considering the Dots-only configurations.
+
+Let $k$ index the Dots sets in the chosen configuration, and let $b_k$ denote the number of branches of set $k$. A Dots 400 has $b_k=2$ and a Dots 200 has $b_k=1$. Within set $k$, let $b\in\{1,\ldots,b_k\}$ index its branches.
 
 I now introduce the binary edge-use variable:
 
@@ -301,7 +302,7 @@ For a particular branch, say $k=b=1$, the value $x_{11,ij}=1$ means that the LED
 
 A strand is a single continuous piece of cable: independently choosing a collection of edges could leave disconnected sections, which cannot be installed as one strand. I therefore construct candidate routes before solving the selection problem.
 
-The physical graph in Figure 7 contains only the actual frame junctions. Rather than inserting an arbitrary grid of additional vertices for possible endpoints, I separate the discrete choice of edges from the continuous choice of where on the first and last edges the LEDs begin and end.
+The physical graph in Figure 7 contains only the actual frame junctions. Rather than inserting an arbitrary grid of additional vertices, I separate the discrete choice of edges from the continuous choice of where on the first edge the LEDs begin. I require the last edge to be traversed in full, so the strand ends at a physical junction.
 
 A candidate route $r$ is an ordered sequence of vertices in $G$,
 
@@ -310,13 +311,13 @@ r=(v_0,v_1,\ldots,v_m),\qquad
 (v_{t-1},v_t)\in E\quad (t=1,\ldots,m).
 $$
 
-The sequence specifies the walk and its orientation, not the exact strand endpoints. For instance, <span id="route-walk-example"></span> is a short connected walk around a corner of $G_8^L$, using the indices in Figure 7. An edge may occur more than once, and every traversal consumes cable. If the first and last edges are traversed in full, its length is
+The sequence specifies the walk and its orientation, including its ending vertex, but not the exact starting position. For instance, <span id="route-walk-example"></span> is a short connected walk around a corner of $G_8^L$, using the indices in Figure 7. An edge may occur more than once, and every traversal consumes cable. If the first and last edges are traversed in full, its length is
 
 $$
 L_r^{\mathrm{full}}=\sum_{t=1}^{m}d_{v_{t-1},v_t}.
 $$
 
-To generate candidate walks, I extend paths through adjacent physical edges, retaining those whose fully traversed intermediate edges fit the strand length. I permit partial traversal of both terminal edges, even if the full walk would exceed the cable budget. This leaves the exact terminal positions to the optimisation model.
+To generate candidate walks, I work backwards from possible ending vertices along the physical edges. I retain full traversals while the remaining LED length is greater than the next edge length, then traverse just enough of that first edge to consume the strand exactly. The initial fraction is determined analytically by the cable budget. A bounded candidate-generation search keeps diverse walks; the solver compares those walks rather than certifying a global optimum over every possible walk.
 
 Let $R_k$ denote the collection of candidate walks available to set $k$, accounting for its hardware and socket reach. I distinguish the route-selection binary from the edge-use binary by using a capital letter:
 
@@ -327,33 +328,45 @@ X_{kbr}=\begin{cases}
 \end{cases}
 $$
 
-By specifying a connected walk, every candidate already satisfies continuity. Each branch of a used set needs one walk; an unpurchased set has no routes:
+By specifying a connected walk, every candidate already satisfies continuity. Every branch of every set in the chosen configuration needs exactly one walk:
 
 $$
-\sum_{r\in R_k}X_{kbr}=\eta_k,\qquad \forall k,b.
+\sum_{r\in R_k}X_{kbr}=1,\qquad \forall k,b.
 $$
 
 Under my original assumption, $b_k=1$ and each route is allowed twice the usual branch length.
 
 ## Partial edges
 
-A strand need not cover a complete edge at its beginning or end. Let $f_{kb,ij}\in[0,1]$ be the fraction of lightable edge $(i,j)$ illuminated by branch $b$ of set $k$. An unused edge has $f_{kb,ij}=0$; an edge illuminated along its full length has $f_{kb,ij}=1$. On a lightable edge the fraction and the binary describe the same use at different levels of detail:
+A strand need not cover a complete edge at its beginning. Let $f_{kb,ij}\in[0,1]$ be the fraction of lightable edge $(i,j)$ illuminated by branch $b$ of set $k$. An unused edge has $f_{kb,ij}=0$; an edge illuminated along its full length has $f_{kb,ij}=1$. On a lightable edge the fraction and the binary describe the same use at different levels of detail:
 
 $$
 x_{kb,ij}=\mathbf{1}\{f_{kb,ij}>0\}.
 $$
 
-For a branch that selects a walk $r$ with at least two edge traversals, let $\alpha_{kb},\beta_{kb}\in[0,1]$ denote the fractions of the first and last traversals used. The strand length is then
+For a branch selecting a walk $r=(v_0,\ldots,v_m)$, let $\alpha_{kb}\in(0,1]$ be the fraction of the first edge traversed and $L_k$ its available LED strand length. I require every LED metre to be accounted for:
 
 $$
-L_{kb}=\alpha_{kb}d_{v_0v_1}
-+\sum_{t=2}^{m-1}d_{v_{t-1}v_t}
-+\beta_{kb}d_{v_{m-1}v_m}.
+\alpha_{kb}d_{v_0v_1}+\sum_{t=2}^{m}d_{v_{t-1}v_t}=L_k.
 $$
 
-All intermediate traversals use their entire measured lengths. The length $L_{kb}$ cannot exceed the available LED length of the branch. A strand entirely within a single edge instead has two continuous endpoint positions on that edge; its length is the distance between them.
+Consequently, for a given candidate walk, the initial fraction is
 
-For example, a branch may finish 70.4 cm along a vertical member if that is the best use of its remaining length. There is no need to decide in advance which positions along that member are allowed. The physical graph in Figure 7 remains unchanged. The trade-off is a more involved mixed-integer model, because the continuous endpoints affect both cable reach and how much two routes overlap. Connections in $J_0$ still consume cable but are not lighting targets.
+$$
+\alpha_{kb}=\frac{L_k-\sum_{t=2}^{m}d_{v_{t-1}v_t}}{d_{v_0v_1}},
+\qquad 0<\alpha_{kb}\leq1.
+$$
+
+For instance, the first LED may lie 70.4 cm from a junction. There is no need to decide in advance which starting positions are allowed. All subsequent edges are traversed in full. This is an equality, not merely an upper bound on cable usage: crossing cables and any repeated LED passes still consume the available length. Clear power and branch leads are separate.
+
+One could relax the requirement that a strand end at a junction by introducing another continuous fraction $\beta_{kb}$ for the last edge. That gives the more general formulation
+
+$$
+\alpha_{kb}d_{v_0v_1}+\sum_{t=2}^{m-1}d_{v_{t-1}v_t}
++\beta_{kb}d_{v_{m-1}v_m}=L_k,
+$$
+
+for walks with at least two traversals. Unlike the starting-only formulation, fixing the walk would then leave a continuous allocation decision between its two terminal edges.
 
 ## Sharing a controller
 
@@ -362,16 +375,20 @@ Let $s_k$ be the controller's position along the unfolded floor, $o_k$ the posit
 $$
 |s_k-o_k|\leq L_P,
 \qquad
-|s_k-a_{kb}|+h_{kb}\leq L_B\quad\text{if }\eta_k=1.
+|s_k-a_{kb}|+h_{kb}\leq L_B.
 $$
 
 The conditional inequality is implemented using auxiliary binary variables and big-$M$ constraints; the leads are not LED-bearing and never contribute to coverage.
 
 ## Measuring the frame
 
-To calculate overlap without pre-discretising the frame, split each physical lightable edge in $J_1\cup J_2\cup J_3$ at the actual strand endpoints, including their reflections when comparing symmetric sections. The locations of these interval boundaries are determined by the continuous decisions, not by a prescribed grid. Let $F$ denote the resulting elementary intervals of positive length. Within each such interval $e\in F$, the number of LED passes $n_e$ is constant and its length is $\ell_e$.
+The starting positions of candidate walks are derived from the length equality, not a prescribed grid. To measure exact coverage, split each lightable physical edge at those computed starting positions. These are only interval boundaries for coverage accounting, not additional routing vertices. Let $F$ denote the resulting elementary intervals of positive length. For interval $e\in F$, its length $\ell_e$ is known, and the number of LED passes is
 
-For fixed candidate walks the endpoints have a finite number of possible orderings; binary ordering decisions and continuous interval lengths can represent these cases in a mixed-integer model. Any product of a binary indicator with an interval length can be linearised using the measured physical edge length as an upper bound. This calculation adds no vertices to the routing graph. Connections in $J_0$ and clear leads remain excluded from coverage.
+$$
+n_e=\sum_{k,b,r} a_{re}X_{kbr},
+$$
+
+where $a_{re}$ counts the traversals of interval $e$ by candidate walk $r$, including repeated traversals by the same strand. Connections in $J_0$ and clear leads are excluded from frame-coverage accounting.
 
 Introduce the coverage decision variable
 
@@ -396,9 +413,9 @@ M &= \sum_{e\in F}\ell_e z_e.
 \end{aligned}
 $$
 
-Total coverage is $C=U+M=T-D$. A segment lit by three strands contributes its length **once** to $M$, not twice. Excess LED cable on the frame is instead $R=\sum_e\ell_e(n_e-y_e)$. This is useful for optimisation, but is not the same quantity as multiply lit frame length.
+Total coverage is $C=U+M=T-D$. A segment lit by three strands contributes its length **once** to $M$, not twice. Excess LED cable on the frame is instead $R=\sum_e\ell_e(n_e-y_e)$. To discourage concentrating the excess on one member, define an additional congestion measure $K=\sum_e\ell_e(n_e-y_e-z_e)$. This counts the third and every subsequent pass; two separate double-lit metres therefore cost less than one triple-lit metre with the same total redundant cable length. This is useful for optimisation, but is not the same quantity as multiply lit frame length.
 
-The coverage benchmarks were calculated from the measured geometry above. Curtain drops light an area rather than the frame, so they are reported separately.
+The coverage benchmarks were calculated from the measured geometry above.
 
 The preferred mullion faces in $J_3'$ are illustrated by the symmetry examples in <a href="#fig-symmetry" data-figure-ref>Figure 9</a>.
 
@@ -419,10 +436,10 @@ $$
 \qquad \forall w
 $$
 
-where $\delta$ is one millimetre, the resolution of the model. Thus, if any mullion is illuminated, the total unlit perimeter of **each** window must be strictly less than one complete side. Small partial gaps are allowed, but a complete side cannot be left dark. A window served by a Curtain is exempt. For the split-strand scenarios below, I further require complete coverage of each non-Curtain outer frame, since the two sets already make this feasible:
+where $\delta$ is one millimetre, the resolution of the model. Thus, if any mullion is illuminated, the total unlit perimeter of **each** window must be strictly less than one complete side. Small partial gaps are allowed, but a complete side cannot be left dark. For the split-strand scenarios below, I further require complete coverage of each outer frame, whenever a feasible combination can be found in the route pool:
 
 $$
-y_e=1\qquad\forall e\in E_{\mathrm{outer}}\text{ on a window without a Curtain}.
+y_e=1\qquad\forall e\in E_{\mathrm{outer}}.
 $$
 
 If a mullion is illuminated, I want the outer frame of that window to be symmetric as well. Let $p$ denote the designated mullion face and $e,e'$ a pair of reflected outer-frame segments in the same window. Then
@@ -454,41 +471,19 @@ It counts the length of mismatched reflected pairs once. I assign a high penalty
 <figcaption><span class="figure-number">Figure 9.</span> Green shows lit frame and mullion faces; dashed red in (b) shows the missing counterparts that violate symmetry. These examples illustrate the constraints, not complete strand routes. G₈ᴹ can have its own pattern.</figcaption>
 </figure>
 
-The purchase variables $q_m$ and prices $p_m$ introduced above determine the additional cost $P$.
-
-For each segment $e\in E_{\mathrm{outer}}$ belonging to $J_1$, let $g_e=1$ if it belongs to $G_5$ and $0$ otherwise. Let $h_C=1$ only if the Curtain spans the entire projected upper frame and meets the lead-reach rule. Then require
-
-$$
-y_e+g_e h_C q_3\geq 1\qquad\forall e\in E_{\mathrm{outer}}.
-$$
-
-Thus Dots must cover the outer perimeters of windows without a Curtain. A suitably fitted Curtain substitutes for the entire $G_5$ lighting requirement. It also excludes Dots on the upper rail, side jambs and mullions of $G_5$. Let $E_C$ be those segments; then
-
-$$
-y_e\leq 1-q_3\qquad\forall e\in E_C.
-$$
-
-The bottom rail lies below the curtain drops and may optionally carry Dots, but it is not required. Mullion lighting on windows without a Curtain is optional and must respect symmetry. Each socket accepts at most two controllers, including the Curtain. A Dots 400 supplies two branches and a Dots 200 supplies one. Minimising $P$ subject to this coverage requirement is one useful question: what is the least I need to spend to light the outer frames? But I am also willing to spend a little more for a better-looking setup. That is a **multi-objective optimisation** problem rather than a lexicographic one, since an extra ISK is not necessarily more important to me than every possible improvement in coverage.
-
-To compare the Dots and Curtain on the same preference scale, define $C^*=C+h_Cq_3\sum_{e\in E_{\mathrm{outer}}}\ell_e g_e$. A full-width, reachable Curtain receives a fixed frame-equivalent credit for satisfying the $G_5$ outer-frame requirement. The bottom rail is then optional coverage, counted in $C$ if illuminated by Dots. I would rather light this rail than overlap an already lit segment, although it is not a first priority. The credit represents preference satisfaction, not physical frame metres illuminated by the Curtain. The two objectives are
-
-$$
-\min P, \qquad \max C^*.
-$$
-
-Rather than assigning arbitrary weights to money and light, I first find the minimum-cost feasible configuration, then maximise coverage for each hardware alternative within my intended budget of at most one additional set. This approximates an $\epsilon$-constraint approach: in the full model, for each spending limit $B$, maximise $C^*$ subject to $P\leq B$. Here I evaluate the discrete choices individually, including the existing no-purchase solution, rather than claiming globally optimal coverage over all socket assignments. A configuration is dominated if another feasible configuration costs no more and provides at least as much coverage, with a strict improvement in at least one. A Curtain requiring extra lead reach is shown conditionally, outside the feasible trade-off set. The trade-off between non-dominated configurations is a decision for me, not for the solver.
+Cost and coverage are separate objectives: I want to minimise the additional price $P$ and obtain the best lighting arrangement. This is a **multi-objective optimisation** problem rather than a lexicographic one, since an extra ISK is not necessarily more important to me than every possible improvement in coverage. Instead of optimising purchase quantities and routes simultaneously, I solve each fixed hardware configuration and compare their costs and coverage afterwards.
 
 The preference model distinguishes these sets explicitly. Define the unique illuminated length in a set $S$ by $C(S)=\sum_{e\in F(S)}\ell_e y_e$, where $F(S)$ contains the intervals belonging to physical edges in $S$, and let $Q_2$ represent total cable traversal on moving sash edges. Its coverage objective is
 
 $$
-\max\quad w_1 C(J_1)+w_{3'}C(J_3')+w_3C(J_3\setminus J_3')-\rho Q_2-\lambda H-\epsilon R,
+\max\quad w_1 C(J_1)+w_{3'}C(J_3')+w_3C(J_3\setminus J_3')-\rho Q_2-\lambda H-\epsilon R-\gamma K-\kappa Q_0,
 $$
 
 with $w_1>w_{3'}>w_3>0$ and a large but finite $\rho>0$. This rewards the most desirable edges while allowing, but discouraging, moving sash traversals.
 
-Here $\lambda$ penalises outer-frame asymmetry and the smaller $\epsilon$ penalises redundant LED passes, favouring routes with less overlap. The original single-branch assumption uses the same route formulation with the longer strand length. The two-set configuration for 2024–2025 uses the outer-frame-first solution: all four outer frames are covered before any optional mullion lighting. For the three-set installation from 2026, I dedicate one complete Dots 400, connected to $S_3$, to $G_5$, covering its outer frame and both mullions, and use the other two sets for the three $G_8$ windows. For the latter scenario, the candidate routes of that controller are restricted to $G_5$, while all other controllers are restricted to the $G_8$ windows. The diagrams are modelled routes for the corresponding hardware configurations; solver gaps refer to the objectives used for each run.
+Here $\lambda$ penalises outer-frame asymmetry, $\epsilon>0$ penalises every redundant LED pass, and $\gamma>0$ adds a penalty for third and subsequent passes. $Q_0$ denotes the LED length on connections and $\kappa$ is its small penalty. The multiply lit metre statistic still counts each physical interval only once; it is distinct from the objective's congestion cost. The original single-branch assumption uses the same route formulation with the longer strand length. The two-set configuration for 2024–2025 uses the outer-frame-first solution: outer frames have priority before any optional mullion lighting. If full outer-frame coverage is not found in the candidate pool, the fallback searches for a strongly outer-frame-weighted arrangement subject to the mullion priority and symmetry rules. For the three-set installation from 2026, I dedicate one complete Dots 400, connected to $S_3$, to $G_5$, covering its outer frame and both mullions, and use the other two sets for the three $G_8$ windows. For the latter scenario, the candidate routes of that controller are restricted to $G_5$, while all other controllers are restricted to the $G_8$ windows. The diagrams are modelled routes for the corresponding hardware configurations; solver gaps refer to the restricted candidate-route master problem. A zero gap does not certify that the bounded walk-generation search found every possible route.
 
-The mixed-integer model is solved with [HiGHS](https://highs.dev/), an open-source mathematical optimisation solver for linear and mixed-integer programming. The solver and the implementation are freely available; no commercial licence is required. A zero optimality gap certifies optimality for the solved model; a nonzero gap means that a feasible route was found but optimality was not proven within the allotted time.
+The mixed-integer model is solved with [HiGHS](https://highs.dev/), an open-source mathematical optimisation solver for linear and mixed-integer programming. The solver and the implementation are freely available; no commercial licence is required. A zero optimality gap certifies optimality within the generated candidate pool; a nonzero gap means that a feasible route was found but optimality was not proven within the allotted time.
 
 # Different scenarios
 
@@ -498,7 +493,7 @@ The alternatives are shown together, using the same measured geometry, selected 
 
 # Results at a glance
 
-The frame lengths below are calculated from the union of the actual LED-bearing routes. These physical frame metres are different from the purchase coverage requirement: a full-width Curtain satisfies $G_5$ without lighting its perimeter. Clear leads, floor crossings and tucked cable cannot inflate frame coverage. Coverage is unique illuminated frame length, including portions with multiple passes. The percentage uses the routing-graph maximum for the corresponding window group. Overlit means two or more LED passes, counted once; underlit means no LED passes. In the Curtain scenario the $G_5$ percentages describe physical frame lighting, not the illumination provided by the Curtain.
+The frame lengths below are calculated from the union of the actual LED-bearing routes. Clear leads, floor crossings and tucked cable cannot inflate frame coverage. Coverage is unique illuminated frame length, including portions with multiple passes. The percentage uses the routing-graph maximum for the corresponding window group. Overlit means two or more LED passes, counted once; underlit means no LED passes.
 
 <div class="report-table coverage-heatmap">
 <table aria-label="Frame coverage by scenario and window group">
@@ -517,8 +512,8 @@ The colour intensity shows the proportion of the corresponding group's frame len
 
 <div class="report-table">
 <table>
-<caption><span class="table-number">Table 4.</span> Allocation of the available LEDs across frame coverage, overlap, off-frame routes, spare cable and Curtain drops.</caption>
-<thead><tr><th rowspan="2">Scenario</th><th colspan="2">LEDs available</th><th rowspan="2">Redundant LED (m)</th><th rowspan="2">Off-frame LED (m)</th><th rowspan="2">Spare LED (m)</th><th rowspan="2">Curtain drops (m)</th></tr><tr><th>#</th><th>m</th></tr></thead>
+<caption><span class="table-number">Table 4.</span> Allocation of the available LEDs across frame coverage, overlap (including third and subsequent passes), off-frame routes, and spare cable.</caption>
+<thead><tr><th rowspan="2">Scenario</th><th colspan="2">LEDs available</th><th rowspan="2">Redundant LED (m)</th><th rowspan="2">Third+ passes (m)</th><th rowspan="2">Off-frame LED (m)</th><th rowspan="2">Spare LED (m)</th></tr><tr><th>#</th><th>m</th></tr></thead>
 <tbody id="led-allocation"></tbody>
 </table>
 </div>
@@ -526,25 +521,33 @@ The colour intensity shows the proportion of the corresponding group's frame len
 <div class="report-table"><table>
 <caption><span class="table-number">Table 5.</span> Outer-frame coverage, symmetry and mullion-priority checks.</caption>
 <thead><tr><th>Scenario</th><th>Required outer frame dark (m)</th><th>Outer asymmetry (m)</th><th>Mullion priority</th></tr></thead><tbody id="priority-allocation"></tbody></table></div>
-The LED cable budget is distinct from the frame length: coverage plus redundant LED cable, off-frame LED cable, spare LED cable and curtain LED drops add up to the available LED length. Clear power and splitter leads can be bundled, and are not included in the frame-coverage or LED-allocation tables.
+The LED cable budget is distinct from the frame length: coverage plus redundant LED cable, off-frame LED cable, spare LED cable add up to the available LED length. The third-and-subsequent-pass column is a subset of redundant LED cable, not an additional allocation. Clear power and splitter leads can be bundled, and are not included in the frame-coverage or LED-allocation tables.
 
 <p id="mixed-result"></p>
 
 ## Cost versus coverage
 
-The least-cost solution and the coverage-seeking solutions answer different questions. The table compares the best routes for each purchase option, without prescribing what the additional coverage is worth to me. The incremental cost and coverage columns compare each option against the next cheaper eligible option. Curtain coverage credit is conditional on the lead requirement being met.
+The least-cost solution and the coverage-seeking solutions answer different questions. The table compares the best routes for each purchase option, without prescribing what the additional coverage is worth to me. The incremental cost and coverage columns compare each option against the next cheaper eligible option.
 
-<div class="report-table"><table><caption><span class="table-number">Table 6.</span> Additional purchase cost and coverage trade-offs.</caption><thead><tr><th>Additional purchase</th><th>Price (ISK)</th><th>Frame lit (m)</th><th>Frame-equivalent (m)</th><th>Extra cost (ISK)</th><th>Extra coverage (m)</th><th>Trade-off status</th></tr></thead><tbody id="purchase-results"></tbody></table></div>
+<div class="report-table"><table><caption><span class="table-number">Table 6.</span> Additional purchase cost and coverage trade-offs.</caption><thead><tr><th>Additional purchase</th><th>Price (ISK)</th><th>Frame lit (m)</th><th>Extra cost (ISK)</th><th>Extra coverage (m)</th><th>Trade-off status</th></tr></thead><tbody id="purchase-results"></tbody></table></div>
 
 <p id="purchase-recommendation"></p>
 
 <p id="tradeoff-summary"></p>
 
-A second Dots 200 would use another socket and could offer different routing flexibility, but costs more than a single Dots 400; I restrict this comparison to at most one additional product. The displayed trade-off is based on feasible incumbents, not a certified global Pareto frontier when solver gaps remain.
+Two additional Dots 200 sets provide the same LED length as one additional Dots 400, but use two controllers rather than one. Their additional routing flexibility must be weighed against the higher price. The displayed trade-off is based on feasible incumbents, not a certified global Pareto frontier.
+
+## A different product family: the Curtain
+
+A Curtain 400 changes what I want to illuminate on $G_5$. For this separate scenario, let $q_3\in\mathbb{Z}_0^+$ denote the number of Curtains used, fixed at one. Unlike the Dots, a Curtain lights an area rather than following the frame. I require it to span the entire projected upper frame and satisfy the lead-reach rule. When it does, I treat the $G_5$ outer-frame requirement as satisfied, exclude Dots from its upper rail, side jambs and mullions, and allow optional Dots on its bottom rail. The bottom rail adds physical coverage but is not a first priority. The Curtain uses one of the available socket receptacles.
 
 <p id="curtain-eligibility"></p>
 
-The 400-LED Curtain's width is compared with the **projected** width of $G_5$, rather than with the longer unfolded cable path. Its drops are drawn over the full header when the width is sufficient; they are not counted as frame LED metres. Any shortfall in the power lead is reported separately, and a Curtain requiring extra reach is conditional until the reach constraint is resolved.
+<div id="curtain-figure"></div>
+
+<p id="curtain-comparison"></p>
+
+The Curtain drops are reported separately from physical frame coverage. A full-width Curtain receives a frame-equivalent credit for satisfying the $G_5$ outer-frame requirement, not for physically illuminating its perimeter. A Curtain requiring extra reach remains conditional until the lead requirement is resolved.
 
 ## Solver performance
 

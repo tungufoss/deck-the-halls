@@ -242,7 +242,7 @@ function dotsInstallationLabel(sets) {
 
 const scenarioKey = item => item.id ?? String(item.sets);
 const guideScenarios= [...plan.scenarios,...(plan.purchaseOptimization?.best?.route?[plan.purchaseOptimization.best.route]:[])];
-const scenarioName = item => item.id==='purchase-optimal'?'Minimum-cost configuration':item.id==='mixed'?'2 Dots 400 + 1 Dots 200':dotsInstallationLabel(item.sets);
+const scenarioName = item => item.id==='purchase-optimal'?'Minimum-cost configuration':item.id==='mixed'?'2 Dots 400 + 1 Dots 200':item.id==='two-200'?'2 Dots 400 + 2 Dots 200':dotsInstallationLabel(item.sets);
 
 // Select two actual outer-frame edges from the same graph as Figure 7.
 function decisionExampleEdges(plan) {

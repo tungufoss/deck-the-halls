@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process';
 import './site/coverage.js';
 import { graphSvg } from './graph-svg.mjs';
 const plan=JSON.parse(readFileSync('site/plan.js','utf8').trim().slice('window.twinklyPlan = '.length,-1));
+if(plan.model==='continuous-start'){await import('./test-continuous.mjs');process.exit(0);}
 const geometry=JSON.parse(execFileSync(process.execPath,['solve.mjs','--geometry-only'],{encoding:'utf8'}));
 assert.deepEqual(plan.frameSegments,geometry,'the report geometry must match the current YAML and model');
 const graph=JSON.parse(readFileSync('site/graph.js','utf8').trim().slice('window.twinklyGraph = '.length,-1));

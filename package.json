@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "solve": "node solve.mjs",
-    "check": "node solve.mjs --validate-only",
+    "solve": "node solve-continuous.mjs",
+    "check": "node solve-continuous.mjs --validate-only",
     "test": "node test-coverage.mjs"
   },
   "dependencies": {

@@ -1,5 +1,5 @@
 <script>
-// Move the category pills into the title metadata grid, next to "Birt", under the heading "Þema"
+// Move the category pills into the title metadata grid, next to "Birt", under the heading "Keywords"
 document.addEventListener("DOMContentLoaded", function () {
   // The separate installation guide should carry Quarto’s external-link arrow too.
   document.querySelector('.quarto-other-links a[href="installation-guide.html"]')?.classList.add("external");
@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var meta = document.querySelector(".quarto-title-meta");
   if (!cats || !meta) return;
   var block = document.createElement("div");
-  block.innerHTML = '<div class="quarto-title-meta-heading">Þema</div>' +
+  block.innerHTML = '<div class="quarto-title-meta-heading">KEYWORDS</div>' +
                     '<div class="quarto-title-meta-contents"></div>';
   block.lastChild.appendChild(cats);
   meta.appendChild(block);

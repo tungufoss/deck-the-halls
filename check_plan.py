@@ -162,6 +162,77 @@ def check_symmetric_frames(plan, scenario):
                 f"{name}: centre post on a frame with asymmetric jamb coverage")
 
 
+def check_continuous(plan, config, config_path):
+    graph = json.loads(subprocess.check_output(
+        ["node", "solve-continuous.mjs", "--config", config_path, "--graph-only"],
+        cwd=ROOT, text=True))
+    vertices = {v["id"]: point(v) for v in graph["vertices"]}
+    edges = graph["edges"]
+    frame = {s["edge"]: s for s in plan["frameSegments"]}
+    for scenario in [plan["assumption"], *plan["scenarios"], plan["hybrid"]]:
+        original = scenario.get("originalAssumption")
+        budget = config["originalStrand"]["length"] if original else config["branchLength"]
+        lead_budget = config["originalStrand"]["lead"] if original else config["branchLead"]
+        ranges = {i: [] for i in frame}
+        connectors = 0
+        sources = Counter(c["source"] for c in scenario["controllers"])
+        if scenario.get("curtain"):
+            sources[scenario["curtain"]["source"]] += 1
+        require(all(n <= config["outlets"][i]["receptacles"] for i, n in sources.items()), "socket capacity")
+        require(Counter(r["owner"] for r in scenario["routes"]) ==
+                dict(enumerate(scenario["branches"])), "branch count")
+        for route in scenario["routes"]:
+            c = scenario["controllers"][route["owner"]]
+            require(close(c["plug"]/1000, config["outlets"][c["source"]]["x"]), "socket position")
+            require(abs(c["x"]-c["plug"])/1000 <= (0 if original else config["powerLead"]) + TOLERANCE, "mains lead")
+            require(close(route["length"], budget) and close(route["spare"], 0), "exact branch budget")
+            require(close(path_length(route["leadPoints"]), route["lead"]) and route["lead"] <= lead_budget+TOLERANCE, "clear lead")
+            require(point(route["leadPoints"][0]) == (c["x"], round(config["floorY"]*1000)), "lead starts at controller")
+            require(point(route["leadPoints"][-1]) == point(route["steps"][0]["from"]), "lead reaches first LED")
+            require(close(sum(s["length"] for s in route["steps"]), budget), "sum of traversals")
+            previous = None
+            for i, step in enumerate(route["steps"]):
+                edge = edges[step["edge"]]
+                a,b = vertices[edge["i"]],vertices[edge["j"]]
+                end = point(step["to"])
+                require(end in (a,b), "last point must be a real vertex")
+                require(close(path_length([step["from"], *step["via"], step["to"]]), step["length"]), "path length")
+                require(not i or (not step["partial"] and point(step["from"]) == previous), "connected full interior edges")
+                require(0 < step["length"] <= edge["length"]+1e-8, "positive edge fraction")
+                if not step["partial"]:
+                    require(point(step["from"]) in (a,b) and point(step["from"]) != end and close(step["length"],edge["length"]), "full edge")
+                require(step["connection"] == (edge["set"] == 0), "connection classification")
+                if edge["set"] == 0:
+                    connectors += step["length"]
+                else:
+                    lo,hi = (edge["length"]-step["length"],edge["length"]) if end==b else (0,step["length"])
+                    ranges[step["edge"]].append((lo,hi))
+                previous = end
+        dark = covered = multiple = excess = congestion = required_dark = 0
+        for i, intervals in ranges.items():
+            e = edges[i]
+            cuts = sorted({0,e["length"],*(v for bounds in intervals for v in bounds)})
+            for lo,hi in zip(cuts,cuts[1:]):
+                if hi-lo < 1e-9: continue
+                n = sum(a <= lo+1e-9 and b >= hi-1e-9 for a,b in intervals)
+                d=hi-lo
+                if not n:
+                    dark += d
+                    if e["set"]==1 and not(scenario.get("curtain",{}).get("fullTop") and e["window"]==config["curtain"]["window"]): required_dark += d
+                else:
+                    covered += d
+                    if n>1: multiple += d
+                    excess += max(0,n-1)*d
+                    congestion += max(0,n-2)*d
+        require(close(excess,scenario["overlap"]), "independent excess calculation")
+        require(close(required_dark,scenario["uncovered"]), "independent required dark calculation")
+        require(close(covered+excess+connectors,sum(r["length"] for r in scenario["routes"])), "independent LED balance")
+        require(close(covered+dark,sum(e["length"] for e in edges if e["set"])), "independent frame balance")
+        require(close(congestion,excess-multiple), "congestion is excess beyond two passes")
+        if scenario["benchmark"]["requiredOuter"]: require(close(required_dark,0), "full required outer frame")
+        print(f"{scenario.get('id') or scenario['sets']}: {covered:.2f} m covered, {multiple:.2f} m multiply lit, {required_dark:.2f} m required outer dark")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="living-room.yaml")
@@ -180,6 +251,9 @@ def main():
             f"generated plan is stale relative to {args.config}")
     require([(entry.get("id"), entry["sets"], entry.get("branches", [2] * entry["sets"])) for entry in plan["scenarios"]] == [(entry.get("id"), entry["sets"], entry.get("branches", [2] * entry["sets"])) for entry in config["scenarios"]],
             "scenario counts disagree with measurements.json")
+    if plan.get("model") == "continuous-start":
+        check_continuous(plan, config, args.config)
+        return
     for expected, scenario in zip(config["scenarios"], plan["scenarios"]):
         require([c["source"] for c in scenario["controllers"]] == expected["outlets"], "controller sockets disagree with configuration")
         if expected.get("requireOuter"):

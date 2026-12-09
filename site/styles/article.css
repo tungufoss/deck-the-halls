@@ -27,7 +27,7 @@
   color: #A6CE39;
 }
 
-/* Journal section labels as pills in the title metadata ("Þema") */
+/* Journal section labels as pills in the title metadata ("Keywords") */
 .quarto-title-meta .quarto-categories {
   display: flex;
   flex-wrap: wrap;

@@ -690,7 +690,7 @@ The Curtain drops are reported separately from physical frame coverage. A full-w
 
 The original assumption and individual split-strand models differ in the number of candidate decisions and in the requirement for the strands to share a controller. The comparison below comes directly from the solver results. Solver time and gap refer to the actual runs, rather than a theoretical complexity estimate.
 
-<div class="report-table"><table><caption><span class="table-number">Table 10.</span> Model sizes, solution times and final optimality gaps.</caption><thead><tr><th>Scenario</th><th>Candidate model columns</th><th>Constraints</th><th>Solver time</th><th>Final gap / status</th></tr></thead><tbody id="solve-results"></tbody></table></div>
+<div class="report-table"><table><caption><span class="table-number">Table 10.</span> Model sizes, solution times and final optimality gaps.</caption><thead><tr><th>Scenario</th><th>Decision variables</th><th>Constraints</th><th>Solver time (s)</th><th>Optimality gap / status</th></tr></thead><tbody id="solve-results"></tbody></table></div>
 
 # What I ended up hanging
 

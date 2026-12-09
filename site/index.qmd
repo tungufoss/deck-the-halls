@@ -351,7 +351,9 @@ Under my original assumption, $b_k=1$ and each route is allowed twice the usual 
 
 ## Partial edges
 
-A strand need not cover a complete edge at its beginning. Let $f_{kb,ij}\in[0,1]$ be the fraction of lightable edge $(i,j)$ illuminated by branch $b$ of set $k$. An unused edge has $f_{kb,ij}=0$; an edge illuminated along its full length has $f_{kb,ij}=1$. On a lightable edge the fraction and the binary describe the same use at different levels of detail:
+It would be quite a coincidence if the combined lengths of the frame edges and crossings in my living room added up to exactly the length of an LED strand. To use the entire strand, I therefore need to allow partial edge coverage. In principle, both the first and last edges could be partially illuminated, but for simplicity I require each strand to end at a frame junction and allow partial coverage only at its beginning.
+
+Let $f_{kb,ij}\in[0,1]$ be the fraction of lightable edge $(i,j)$ illuminated by branch $b$ of set $k$. An unused edge has $f_{kb,ij}=0$; an edge illuminated along its full length has $f_{kb,ij}=1$. On a lightable edge the fraction and the binary describe the same use at different levels of detail:
 
 $$
 x_{kb,ij}=\mathbf{1}\{f_{kb,ij}>0\}.
@@ -419,14 +421,14 @@ The routing-graph maximum, dark frame, lit-once frame, and multiply lit frame le
 
 $$
 \begin{aligned}
-T &= \sum_{e\in F}\ell_e, \\
-D &= \sum_{e\in F}\ell_e(1-y_e),\\
-U &= \sum_{e\in F}\ell_e(y_e-z_e),\\
-M &= \sum_{e\in F}\ell_e z_e.
+T &= \sum_{e\in F}\ell_e, &&\text{(Total lightable length)}\\
+D &= \sum_{e\in F}\ell_e(1-y_e), &&\text{(Dark: no LED passes)}\\
+U &= \sum_{e\in F}\ell_e(y_e-z_e), &&\text{(Uniquely lit: one LED pass)}\\
+M &= \sum_{e\in F}\ell_e z_e, &&\text{(Multiply lit: two or more passes).}
 \end{aligned}
 $$
 
-Total coverage is $C=U+M=T-D$. A segment lit by three strands contributes its length **once** to $M$, not twice. Excess LED cable on the frame is instead $R=\sum_e\ell_e(n_e-y_e)$. To discourage concentrating the excess on one member, define an additional congestion measure $K=\sum_e\ell_e(n_e-y_e-z_e)$. This counts the third and every subsequent pass; two separate double-lit metres therefore cost less than one triple-lit metre with the same total redundant cable length. This is useful for optimisation, but is not the same quantity as multiply lit frame length.
+The three categories partition the frame, so $T=D+U+M$. Total coverage is $C=U+M=T-D$. A segment lit by three strands contributes its length **once** to $M$, not twice. Excess LED cable on the frame is instead $R=\sum_e\ell_e(n_e-y_e)$. To discourage concentrating the excess on one member, define an additional congestion measure $K=\sum_e\ell_e(n_e-y_e-z_e)$. This counts the third and every subsequent pass; two separate double-lit metres therefore cost less than one triple-lit metre with the same total redundant cable length. This is useful for optimisation, but is not the same quantity as multiply lit frame length.
 
 The coverage benchmarks were calculated from the measured geometry above.
 

@@ -1,0 +1,41 @@
+---
+title: "Python package"
+format: haskoli-islands-html
+---
+
+## Installation
+
+From a repository checkout, install Python 3.10 or later and Node.js 22.
+
+```bash
+pip install -e .
+npm ci
+```
+
+## Command-line interface
+
+```bash
+deck-the-halls solve --all
+deck-the-halls solve --scenario F
+deck-the-halls validate
+```
+
+The scenario identifiers A–F correspond to the original assumption, two Dots 400, one additional Dots 200, two additional Dots 200, one additional Dots 400, and the Curtain respectively.
+
+## Python API
+
+```python
+from deck_the_halls.optimisation import solve_master
+
+result = solve_master(data)
+```
+
+The input is a generated candidate model containing physical edges, candidate walks, scenario, configuration, weights and time limit. The result includes selected candidate indices, controller positions and solver benchmarks.
+
+## Experimental results
+
+The experiment workflow archives full configuration and plan snapshots in SQLite. See the repository README for profiles and schema. The restricted master uses SciPy/HiGHS; zero gap certifies only the candidate pool.
+
+## Development status
+
+Candidate generation still uses Node.js. The package is not yet a standalone Python implementation.

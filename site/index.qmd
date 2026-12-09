@@ -235,7 +235,7 @@ $$
 t\leq L+M(1-x).
 $$
 
-When $x=1$, the original limit applies. When $x=0$, the sufficiently large constant $M$ relaxes it. Choose a valid $M$ as tight as possible: needlessly large values can weaken the model's linear relaxation. An early celebrated routing application is the travelling-salesman formulation of @miller1960; see @vielma2015 [Section 6.1] for a modern treatment of traditional Big-$M$ formulations.
+When $x=1$, the original limit applies. When $x=0$, the sufficiently large constant $M$ relaxes it. Choose a valid $M$ as tight as possible: needlessly large values can weaken the model's linear relaxation. An early celebrated routing application is the travelling-salesman formulation of @miller1960; see @hillier2015 [Section 12.3] for a textbook explanation of Big-$M$ formulations using binary variables.
 :::
 
 The saved experiments below still use a smaller routing graph with only the outer frames, the preferred mullion faces and the necessary cable connections. I will expand the candidate graph and rerun these experiments after reviewing the formulation; the reported results do not yet measure the effect of the softer priorities.

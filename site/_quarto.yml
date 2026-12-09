@@ -3,6 +3,8 @@ project:
   output-dir: _site
   render:
     - index.qmd
+    - methods.qmd
+    - package.qmd
   resources:
     - plan.js
     - graph.js

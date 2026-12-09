@@ -1,6 +1,6 @@
 # Twinkly window routes
 
-[Read the article](https://tungufoss.github.io/twinkly/) or open the [mobile installation guide](https://tungufoss.github.io/twinkly/installation-guide.html). The article is a Quarto document using the shared `tungufoss/quarto-hi` article layout (vendored theme and article styles from commit `3eb4c6683cdf78e5766a07061d4774368ee5d571`). The scenarios, all diagrams and every result are rendered from the same data and JavaScript coverage function; no scenario PNGs are stored.
+[Read the article](https://tungufoss.github.io/deck-the-halls/) or open the [mobile installation guide](https://tungufoss.github.io/deck-the-halls/installation-guide.html). The article is a Quarto document using the shared `tungufoss/quarto-hi` article layout (vendored theme and article styles from commit `3eb4c6683cdf78e5766a07061d4774368ee5d571`). The scenarios, all diagrams and every result are rendered from the same data and JavaScript coverage function; no scenario PNGs are stored.
 
 ## Update and solve a plan
 

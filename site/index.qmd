@@ -22,7 +22,7 @@ format:
         href: installation-guide.html
       - text: Source code
         icon: github
-        href: https://github.com/tungufoss/twinkly
+        href: https://github.com/tungufoss/deck-the-halls
     include-in-header:
       - text: |
           <link rel="icon" type="image/svg+xml" href="img/hi/favicon.svg">
@@ -408,7 +408,7 @@ The original assumption and individual split-strand models differ in the number 
 
 I preferred the Curtain for G5, so I went to my local hardware shop during the Christmas sale. The Curtain was sold out, and I came home with the runner-up: another Dots 400 set. Regardless, I’m happy with how the layout turned out, and this little research project can be reused year after year, with a handy little [installation guide](installation-guide.html) to help me remember.
 
-By the way, if you’re interested in doing this for yourself, the code is open source and freely available on my [GitHub repository](https://github.com/tungufoss/twinkly). You can edit the data configuration to suit your own windows. The model uses the open-source HiGHS solver, so you can reproduce the analysis without a commercial licence.
+By the way, if you’re interested in doing this for yourself, the code is open source and freely available on my [GitHub repository](https://github.com/tungufoss/deck-the-halls). You can edit the data configuration to suit your own windows. The model uses the open-source HiGHS solver, so you can reproduce the analysis without a commercial licence.
 
 Merry Christmas!
 

@@ -78,3 +78,17 @@ main table caption{caption-side:top;text-align:left;color:#55545f;font-size:.88r
 /* A compact, scalable schematic, with enlarged inset and crossover detail. */
 .measurement-figure{max-width:440px}
 .measurement-figure svg{width:100%;height:auto;display:block}
+
+/* HÍ orange for explanatory notes; turquoise remains the figure accent. */
+div.callout.callout-note.callout-style-default {
+  --note-accent: #FFA05F;
+  border-left-color: var(--note-accent);
+}
+div.callout.callout-note.callout-style-default > .callout-header {
+  background-color: #FFF0E6;
+  color: #262626;
+}
+div.callout.callout-note.callout-titled .callout-icon::before,
+div.callout.callout-note:not(.callout-titled) .callout-icon::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='%23FFA05F'/%3E%3Ccircle cx='8' cy='4.6' r='1' fill='%23262626'/%3E%3Cpath d='M8 7v4.5' stroke='%23262626' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+}

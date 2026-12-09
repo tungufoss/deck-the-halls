@@ -1,0 +1,4 @@
+profiles:
+  quick: {beam: 4, pool: 1000, master: 100, time_limit: 60}
+  standard: {beam: 7, pool: 2600, master: 220, time_limit: 600}
+  extended: {beam: 10, pool: 6000, master: 500, time_limit: 3600}

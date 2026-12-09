@@ -1,4 +1,82 @@
-# Deck the halls — Twinkly window routes
+# Deck the halls
+
+Research software for optimising decorative lighting routes.
+
+[Methods article](https://tungufoss.github.io/deck-the-halls/) · [Installation guide](https://tungufoss.github.io/deck-the-halls/installation-guide.html)
+
+## Installation (development version)
+
+```bash
+pip install -e .
+npm ci
+deck-the-halls solve --all
+deck-the-halls validate
+```
+
+The current development version still uses Node.js for candidate generation. The Python package provides the HiGHS restricted master and command-line interface.
+
+## Reproducible experiments
+
+```mermaid
+flowchart TD
+  A[Python package and YAML] --> B[Action 1: experiments]
+  B --> C[Quick, standard and extended profiles]
+  C --> D[Scenarios A–F and validation]
+  D --> E[(SQLite snapshots)]
+  E --> F[Action 2: website]
+  F --> G[Quarto HI documentation, methods and working paper]
+```
+
+The experiment workflow is implemented on the development branch. The downstream workflow and persistent historical consolidation are still being developed.
+
+```mermaid
+erDiagram
+  EXPERIMENTS ||--|{ SCENARIO_RUNS : contains
+  EXPERIMENTS {
+    text id PK
+    text commit_sha
+    text profile
+    text config_hash
+    real elapsed_seconds
+    text plan_json
+  }
+  SCENARIO_RUNS {
+    text experiment_id FK
+    text scenario
+    real solver_seconds
+    int decision_variables
+    int constraints
+    real gap
+    text result_json
+  }
+```
+
+Each snapshot preserves the full configuration and route results. Separate normalised coverage, route and solver-progress tables are planned.
+
+| Profile | Beam width | Generated pool per controller | Master limit per controller | Time limit per solve (s) |
+|---|---:|---:|---:|---:|
+| Quick | 4 | 1000 | 100 | 60 |
+| Standard | 7 | 2600 | 220 | 600 |
+| Extended | 10 | 6000 | 500 | 3600 |
+
+## Documentation and research
+
+The planned Quarto HI site separates package documentation, the accessible methods article and a formal working paper. All will use validated experiment snapshots.
+
+## Versions
+
+- 0.1.0 (development): Python restricted master, CLI and experiment archive.
+
+## Contact and citation
+
+Helga Ingimundardóttir, University of Iceland. Use the repository's GitHub issues for technical questions.
+
+## Licence
+
+Licence selection is pending; no open-source licence is asserted until one is selected.
+
+## Existing model and workflow
+
 
 [Read the article](https://tungufoss.github.io/deck-the-halls/) or open the [mobile installation guide](https://tungufoss.github.io/deck-the-halls/installation-guide.html). The Quarto site uses the shared `tungufoss/quarto-hi` article layout. The diagrams and results use the same geometry and JavaScript coverage function; no scenario PNGs are stored.
 
@@ -16,4 +94,4 @@ The open-source HiGHS MILP solver (through SciPy) selects connected walks from a
 
 The Dots-only scenarios compare the two owned sets, one additional Dots 200, two additional Dots 200, and one additional Dots 400. A separate Curtain scenario substitutes for G5's outer-frame requirement when its width and lead are sufficient; the bottom rail remains optional. Purchase price is calculated after solving each hardware configuration, rather than coupled to route selection.
 
-GitHub Actions checks the committed results and renders the Quarto site for Pages. It does not rerun the solver on publication.
+The existing Pages workflow checks committed results. The new experiment workflow runs the solver independently.

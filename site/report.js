@@ -17,6 +17,20 @@ setText('full-face-total',metres(targets.preferred-targets.outer));
 setText('fixed-frame-max',metres(targets.physicalPreferred)+' m');
 setText('routing-frame-max',metres(targets.maximum)+' m');
 setText('frame-inset-cm',Number((plan.frameInset*100).toFixed(3)));
+
+const measurementWindow=plan.windows.find(w=>w.name.startsWith('G8'));
+const cm=v=>Number((100*v).toFixed(3))+' cm';
+if(measurementWindow){
+  const wrap=measurementWindow.postWidth??plan.postWidth;
+  setText('g8-measurement-width','w = '+cm(measurementWindow.width));
+  setText('g8-measurement-height','h = '+cm(measurementWindow.height));
+  setText('g8-measurement-wrap','b = '+cm(wrap));
+  setText('g8-measurement-inset','a = '+cm(plan.frameInset));
+  setText('g8-measurement-count','n = '+(measurementWindow.optionalPosts?.length??(measurementWindow.post!=null?1:0)));
+  setText('g8-measurement-projection','Projected: '+cm(plan.postProjection));
+  setText('g8-measurement-wrap-detail','b = '+cm(wrap)+' along cable');
+}
+
 const routingLength=window=>plan.frameSegments.filter(e=>e.window===window.name).reduce((n,e)=>n+e.length,0);
 setText('routing-g8-length',metres(routingLength(plan.windows[0]))+' m');
 setText('routing-g5-length',metres(routingLength(plan.windows.find(w=>w.name===plan.curtain.window)))+' m');

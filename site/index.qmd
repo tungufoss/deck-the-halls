@@ -149,22 +149,22 @@ The intermediate benchmark adds the <span id="preferred-mullion-count"></span> m
 <path d="M80 24 H340"/><path d="M61 43 V196"/><path d="M199 76 H221"/><path d="M80 209 H92"/><path d="M352 43 V55"/>
 </g></g>
 <g font-family="system-ui,sans-serif" font-size="12" fill="#10099f" font-weight="600" text-anchor="middle">
-<text x="210" y="18">w — unfolded width</text>
-<text x="46" y="120" transform="rotate(-90 46 120)">h — height</text>
-<text x="210" y="91">b</text><text x="86" y="226">a</text><text x="365" y="53">a</text>
+<text x="210" y="18"><tspan id="g8-measurement-width">w — unfolded width</tspan></text>
+<text x="46" y="120" transform="rotate(-90 46 120)" id="g8-measurement-height">h — height</text>
+<text x="210" y="91" id="g8-measurement-wrap">b</text><text x="86" y="226" id="g8-measurement-inset">a</text><text x="365" y="53">a</text>
 </g>
 <g font-family="system-ui,sans-serif" font-size="11" fill="#55545f" text-anchor="middle">
-<text x="145" y="117">n = 1</text><text x="145" y="131">one mullion</text>
+<text x="145" y="117" id="g8-measurement-count">n = 1</text><text x="145" y="131">one mullion</text>
 <text x="210" y="240">Cross-section at the mullion (view from above)</text>
 </g>
 <path d="M80 276 H185 V253 H235 V276 H340" fill="none" stroke="#8c8d9a" stroke-width="2"/>
 <rect x="185" y="253" width="50" height="23" fill="#ccd1dc"/>
 <path d="M185 276 V250 H235 V276" fill="none" stroke="#006e91" stroke-width="2.8" stroke-linejoin="round"/>
 <path d="M185 280 V285 M235 280 V285 M185 284 H235" fill="none" stroke="#8c8d9a" stroke-width="1"/>
-<text x="210" y="294" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#55545f">projected width</text>
-<text x="245" y="256" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#006e91">b: follow the cable path</text>
+<text x="210" y="294" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#55545f" id="g8-measurement-projection">projected width</text>
+<text x="245" y="256" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#006e91" id="g8-measurement-wrap-detail">b: follow the cable path</text>
 </svg>
-<figcaption><span class="figure-number">Figure 5.</span> How to measure the routing geometry. The inset is exaggerated for clarity. The unfolded width includes the cable distance around each mullion; the crossing detail shows why this is longer than the projected width.</figcaption>
+<figcaption><span class="figure-number">Figure 5.</span> How to measure the routing geometry, using a G₈ window as the example. The inset is exaggerated for clarity. The unfolded width includes the cable distance around each mullion; the crossing detail shows why this is longer than the projected width.</figcaption>
 </figure>
 
 For a window with $n$ mullions of equal crossing length $b$, the lightable length in this simplified geometry is

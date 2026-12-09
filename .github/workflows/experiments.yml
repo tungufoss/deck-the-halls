@@ -55,3 +55,41 @@ jobs:
             site/plan.js
             site/graph.js
             site/graph.svg
+
+  consolidate:
+    needs: experiment
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: experiment-*
+          path: snapshots
+      - name: Consolidate history
+        run: |
+          git fetch origin experiment-history || true
+          mkdir -p results
+          git show origin/experiment-history:results/experiments.sqlite > results/experiments.sqlite || rm -f results/experiments.sqlite
+          python - <<'PY'
+          import sqlite3, pathlib, shutil
+          dest = pathlib.Path("results/experiments.sqlite")
+          for source in sorted(pathlib.Path("snapshots").rglob("experiments.sqlite")):
+              if not dest.exists():
+                  shutil.copyfile(source, dest)
+                  continue
+              with sqlite3.connect(dest) as db:
+                  db.execute("ATTACH DATABASE ? AS snapshot", (str(source),))
+                  for table in ("experiments", "scenario_runs"):
+                      db.execute(f"INSERT OR IGNORE INTO main.{table} SELECT * FROM snapshot.{table}")
+          PY
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -f results/experiments.sqlite
+          git commit -m "Archive experiment run $GITHUB_RUN_ID"
+          git push origin HEAD:refs/heads/experiment-history --force-with-lease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: experiment-history
+          path: results/experiments.sqlite

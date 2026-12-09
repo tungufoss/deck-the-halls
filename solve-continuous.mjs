@@ -186,7 +186,7 @@ function solveScenario(scenario){
     columns=scenario.outlets.flatMap((_,owner)=>candidates(scenario,owner));
     const input={edges,columns,scenario,config,weights,timeLimit};
     fs.writeFileSync(path,JSON.stringify(input));
-    const execution=spawnSync('python',['solve-continuous.py',path],{encoding:'utf8',maxBuffer:8*1024*1024});
+    const execution=spawnSync(process.env.DECK_THE_HALLS_PYTHON??'python',['-m','deck_the_halls.optimisation',path],{encoding:'utf8',maxBuffer:8*1024*1024});
     if(execution.stderr)console.log(execution.stderr.trim());
     if(execution.status!==0)throw Error(execution.stderr+'\n'+execution.stdout);
     result=JSON.parse(execution.stdout);

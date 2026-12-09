@@ -78,7 +78,8 @@ The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 3<
 To construct the routing graph, I measure the actual cable path rather than the overall window dimensions. Figure 4 illustrates the fitting inset and how to measure the cable distance around a mullion, including its depth. These measurements determine the physical edge lengths used in the optimisation model.
 
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
-<svg viewBox="0 0 420 388" role="img" aria-label="Window measurement schematic: estimated overall window dimensions, recessed projected width, unfolded routing width w, height h along the green lighting frame, additional fitting inset a, and mullion crossing b following its depth, with each side run split into the fitting inset a and the remaining depth. One mullion shown, n equals one.">
+<div class="indexed-graph" role="region" aria-label="Window measurement schematic; scroll horizontally to inspect" tabindex="0">
+<svg style="min-width:420px" viewBox="0 0 420 388" role="img" aria-label="Window measurement schematic: estimated overall window dimensions, recessed projected width, unfolded routing width w, height h along the green lighting frame, additional fitting inset a, and mullion crossing b following its depth, with each side run split into the fitting inset a and the remaining depth. One mullion shown, n equals one.">
 <defs><marker id="measurement-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#10099f"/></marker></defs>
 <g fill="none" stroke="#8c8d9a" stroke-width="1">
 <rect x="80" y="43" width="260" height="153" fill="#fff"/>
@@ -129,6 +130,7 @@ To construct the routing graph, I measure the actual cable path rather than the 
 </g>
 </g>
 </svg>
+</div>
 <figcaption><span class="figure-number">Figure 4.</span> How to measure the routing geometry, using a G₈ window as the example. The overall window measures approximately 200 × 230 cm. It is recessed into the wall, so the projected lighting-frame width is smaller: <span id="g8-projected-example"></span>. The unfolded routing width $w$ is <span id="g8-unfolded-example"></span>; its numerical equality to the estimated overall width is coincidental. The green height is the measured lighting-frame height. Only the measured routing geometry is used for optimisation. The blue dotted corner marks illustrate the additional fitting inset (exaggerated for clarity). The unfolded width includes the cable distance around each mullion. The cross-section separates each side run into the fitting inset $a$ on the recessed inner face and the remaining depth to the outer edge. Together with the projected mullion width, these give the measured crossing length $b$.</figcaption>
 </figure>
 

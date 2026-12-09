@@ -232,10 +232,17 @@
     const outer=sum(graph.edges.filter(e=>e.set===1));
     const fixed=sum(graph.edges.filter(e=>e.set===3));
     const sash=sum(graph.edges.filter(e=>e.set===2));
-    const preferred=outer+plan.windows.reduce((n,w)=>n+(w.post!=null?1:(w.optionalPosts??[]).length)*w.height,0);
+    // J3' comprises the full-height physical faces chosen for the routing
+    // graph, before frame inset. Other fixed J3 members remain outside it.
+    const routeFaces=new Set(plan.frameSegments.filter(e=>e.kind==='post')
+      .map(e=>JSON.stringify([e.window,e.from.x])));
+    const preferredMullions=graph.edges.filter(e=>e.set===3&&e.kind==='mullion face'
+      && e.from.y===0&&e.to.y===Math.round(plan.windows.find(w=>w.name===e.window).height*1000)
+      &&routeFaces.has(JSON.stringify([e.window,e.from.x])));
+    const preferred=outer+sum(preferredMullions);
     const maximum=sum(plan.frameSegments); // The existing routing model only.
     const counts=[1,2,3].map(set=>graph.edges.filter(e=>e.set===set).length);
-    return {outer,preferred,maximum,fixed,sash,physicalPreferred:outer+fixed,absolute:outer+fixed+sash,counts};
+    return {outer,preferred,preferredMullions,maximum,fixed,sash,physicalPreferred:outer+fixed,absolute:outer+fixed+sash,counts};
   }
   // If any mullion is lit, each non-curtain window must have less than
   // one complete side dark, measured using the shortest side.

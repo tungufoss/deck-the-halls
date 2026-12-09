@@ -28,9 +28,9 @@ format:
           <link rel="icon" type="image/svg+xml" href="img/hi/favicon.svg">
           <script defer src="plan.js?v=5"></script>
           <script defer src="graph.js?v=3"></script>
-          <script defer src="coverage.js?v=10"></script>
+          <script defer src="coverage.js?v=11"></script>
           <script defer src="guide.js?v=11"></script>
-          <script defer src="report.js?v=18"></script>
+          <script defer src="report.js?v=19"></script>
 ---
 
 ::: {.pub-note}
@@ -80,7 +80,7 @@ The first lighting set, $J_1$, contains the outer frame (the perimeter rails and
 
 The second, $J_2$, contains the internal members of the opening sashes, excluding the side along the outer frame. Each of the <span id="sash-count"></span> opening sashes has three such members (two horizontal rails and one vertical jamb). These are the parts I want to keep dark because they are on the moving sashes: opening the windows, particularly in strong winds, could put extra strain on the strands.
 
-The third set, $J_3$, contains the fixed internal frame edges: the mullion faces bordering fixed panes, and the fixed horizontal rails above and below each opening sash. I would like to illuminate these if there is sufficient strand length left, preferably in a symmetric arrangement. There are five such edges in each $G_8$ and seven in $G_5$.
+The third set, $J_3$, contains the fixed internal frame edges: the mullion faces bordering fixed panes, and the fixed horizontal rails above and below each opening sash. I would like to illuminate these if there is sufficient strand length left, preferably in a symmetric arrangement. There are five such edges in each $G_8$ and seven in $G_5$. Within $J_3$, I define a preferred subset $J_3'\subseteq J_3$: the full-height mullion face bordering the fixed pane of each $G_8$ window, and the two inward-facing mullion faces bordering the centre pane of $G_5$.
 
 Finally, $J_0$ contains cable connections rather than lighting targets:
 
@@ -120,13 +120,13 @@ Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}
 | Lighting target | Frame length |
 |:---|---:|
 | Baseline: outer frames only, $\sum_{(i,j)\in J_1}d_{ij}$ | <span id="baseline-coverage"></span> |
-| Outer frames plus one full-height fixed-pane face per mullion ($3+2$ faces) | <span id="preferred-coverage"></span> |
+| Outer frames and preferred mullions: $\sum_{(i,j)\in J_1\cup J_3'}d_{ij}$ | <span id="preferred-coverage"></span> |
 | Preferred maximum: $\sum_{(i,j)\in J_1\cup J_3}d_{ij}$ | <span id="fixed-frame-max"></span> |
 | Absolute maximum: $\sum_{(i,j)\in J_1\cup J_2\cup J_3}d_{ij}$ | <span id="absolute-max"></span> |
 
 : <span class="table-number">Table 2.</span> Frame-length benchmarks for different lighting targets.
 
-The intermediate benchmark adds five uninterrupted mullion faces of <span id="full-face-height"></span> cm each (one in each $G_8$ and two in $G_5$), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it. The numerical routing model uses only one uninterrupted fixed-pane face per mullion and excludes the sash-facing full-height routes. It does not enumerate the smaller fixed internal members around the sashes. Accounting for the frame inset, its separate route-coverage benchmark is <span id="routing-frame-max"></span>.
+The intermediate benchmark adds the <span id="preferred-mullion-count"></span> mullion faces in $J_3'$, each measuring <span id="full-face-height"></span> cm (one in each $G_8$ and two in $G_5$), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it. The numerical routing model restricts lighting targets to $J_1\cup J_3'$; it does not enumerate the remaining fixed internal members. Accounting for the frame inset, its separate route-coverage benchmark is <span id="routing-frame-max"></span>.
 
 I also want to use the existing double sockets S₁, S₂ and S₃, without a multi-socket extension. This limits where I can place the controllers and how far their branches can reach.
 
@@ -154,7 +154,7 @@ For the numerical comparison, I use the following prices listed by BYKO on <span
 
 My usual approach is a heuristic: a practical rule of thumb for finding a good route. To compare alternatives systematically, I translate the problem into a mixed-integer optimisation model. I first turn the measured window layout into a routing graph. Each candidate path must fit the available LED length, and each controller must be assigned to an existing socket.
 
-To describe the possible light routes, I represent the fixed frames and crossings as an undirected graph $G=(V,A)$. Each numbered vertex $i\in V$ is a physical junction. There are four vertices around each horizontal sash rail, and two at each end of a vertical mullion. The physical edges are precisely $J$, while the admissible routing edges are $A=J_0\cup J_1\cup J_3$. For a connected pair $(i,j)\in A$, $d_{ij}=d_{ji}$ denotes the measured cable distance along that edge, rather than the straight-line distance between the two points. For pairs that must not be traversed, such as moving sash members, a zero distance would make traversal free. Instead, we define a routing distance $\tilde d_{ij}$ using a prohibitive value $M_d$, without changing the physical measurements:
+To describe the possible light routes, I represent the fixed frames and crossings as an undirected graph $G=(V,A)$. Each numbered vertex $i\in V$ is a physical junction. There are four vertices around each horizontal sash rail, and two at each end of a vertical mullion. The physical edges are precisely $J$. For the simplified numerical model, the admissible physical edges are $A=J_0\cup J_1\cup J_3'$, before accounting for the frame inset and additional route stopping points. For a connected pair $(i,j)\in A$, $d_{ij}=d_{ji}$ denotes the measured cable distance along that edge, rather than the straight-line distance between the two points. For pairs that must not be traversed, such as moving sash members, a zero distance would make traversal free. Instead, we define a routing distance $\tilde d_{ij}$ using a prohibitive value $M_d$, without changing the physical measurements:
 
 $$
 \tilde d_{ij}=\begin{cases}
@@ -223,7 +223,7 @@ The conditional inequality is implemented using auxiliary binary variables and b
 
 ## Measuring the frame
 
-Let $E$ be the set of distinct lightable segments in the saved routing graph (outer frames and one uninterrupted fixed-pane face per mullion). This graph is a simplified representation of the physical placement preferences in Figure 4; the fixed horizontal rails are not enumerated. The moving sash members in $J_2$ are excluded from the candidate routes by construction. In particular, the full-height sash-facing face of each $G_8$ mullion is not a routing edge: only the opposite, fixed-pane face can be lit. $G_5$ uses the two faces bordering its centre pane. Each segment has length $\ell_e=d_{ij}$ for segment $e=(i,j)$. For each candidate route let $a_{kre}$ be the number of illuminated traversals of segment $e$. Connections in $J_0$ (tucked crossings, floor runs and socket links), and clear leads, are excluded from frame coverage and multiply lit frame length. The total number of passes is
+Let $E$ be the set of distinct lightable segments in the saved routing graph, derived from $J_1\cup J_3'$. This graph is a simplified representation of the physical placement preferences in Figure 4; the fixed horizontal rails are not enumerated. The moving sash members in $J_2$ are excluded from the candidate routes by construction. In particular, the full-height sash-facing face of each $G_8$ mullion is not a routing edge: only the opposite, fixed-pane face can be lit. $G_5$ uses the two faces bordering its centre pane. Each segment has length $\ell_e=d_{ij}$ for segment $e=(i,j)$. For each candidate route let $a_{kre}$ be the number of illuminated traversals of segment $e$. Connections in $J_0$ (tucked crossings, floor runs and socket links), and clear leads, are excluded from frame coverage and multiply lit frame length. The total number of passes is
 
 $$
 n_e=\sum_k\sum_{r\in R_k}a_{kre}x_{kr}.
@@ -256,7 +256,7 @@ Total coverage is $C=U+M=T-D$. A segment lit by three strands contributes its le
 
 The coverage benchmarks were calculated from the measured geometry above. Curtain drops light an area rather than the frame, so they are reported separately.
 
-Within $J_3$, I restrict the full-height mullion routes to the fixed-pane side, as shown in the symmetry examples in <a href="#fig-symmetry" data-figure-ref>Figure 8</a>.
+The preferred mullion faces in $J_3'$ are the only internal lighting targets in the numerical model, as shown in the symmetry examples in <a href="#fig-symmetry" data-figure-ref>Figure 8</a>.
 
 ## Symmetry and objective
 

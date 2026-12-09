@@ -11,6 +11,7 @@ setText('abstract-coverage',metres(frameCoverage(plan,actual).covered));
 const targets=coverageTargets(plan);
 setText('baseline-coverage',metres(targets.outer)+' m');
 setText('preferred-coverage',metres(targets.preferred)+' m');
+setText('preferred-mullion-count',targets.preferredMullions.length);
 setText('full-face-height',Math.round(plan.windows[0].height*100));
 setText('full-face-total',metres(targets.preferred-targets.outer));
 setText('fixed-frame-max',metres(targets.physicalPreferred)+' m');

@@ -30,7 +30,7 @@ format:
           <script defer src="graph.js?v=3"></script>
           <script defer src="coverage.js?v=10"></script>
           <script defer src="guide.js?v=11"></script>
-          <script defer src="report.js?v=17"></script>
+          <script defer src="report.js?v=18"></script>
 ---
 
 ::: {.pub-note}
@@ -111,6 +111,8 @@ $$
 | $J_3$ | Fixed internal edges — optional | <span id="j3-count"></span> |
 | **Total** | | **<span id="j-total-count"></span>** |
 
+: <span class="table-number">Table 1.</span> Partition of the physical graph edges by lighting priority.
+
 The physical graph uses only the frame junctions, rather than adding arbitrary stopping points along an edge.
 
 Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}$; the routing indices are introduced below. Counting each member once, the coverage benchmarks are:
@@ -121,6 +123,8 @@ Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}
 | Outer frames plus one full-height fixed-pane face per mullion ($3+2$ faces) | <span id="preferred-coverage"></span> |
 | Preferred maximum: $\sum_{(i,j)\in J_1\cup J_3}d_{ij}$ | <span id="fixed-frame-max"></span> |
 | Absolute maximum: $\sum_{(i,j)\in J_1\cup J_2\cup J_3}d_{ij}$ | <span id="absolute-max"></span> |
+
+: <span class="table-number">Table 2.</span> Frame-length benchmarks for different lighting targets.
 
 The intermediate benchmark adds five uninterrupted mullion faces of <span id="full-face-height"></span> cm each (one in each $G_8$ and two in $G_5$), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it. The numerical routing model uses only one uninterrupted fixed-pane face per mullion and excludes the sash-facing full-height routes. It does not enumerate the smaller fixed internal members around the sashes. Accounting for the frame inset, its separate route-coverage benchmark is <span id="routing-frame-max"></span>.
 
@@ -357,6 +361,7 @@ The frame lengths below are calculated from the union of the actual LED-bearing 
 
 <div class="report-table coverage-heatmap">
 <table aria-label="Frame coverage by scenario and window group">
+<caption><span class="table-number">Table 3.</span> Unique, multiply lit and unlit frame lengths by scenario and window group.</caption>
 <thead>
 <tr><th rowspan="2" scope="col">Scenario</th><th colspan="3" scope="colgroup" class="metric-start">Coverage (m / %)</th><th colspan="3" scope="colgroup" class="metric-start">Overlit (m)</th><th colspan="3" scope="colgroup" class="metric-start">Underlit (m)</th></tr>
 <tr><th scope="col" class="metric-start">All</th><th scope="col">G₈</th><th scope="col">G₅</th><th scope="col" class="metric-start">All</th><th scope="col">G₈</th><th scope="col">G₅</th><th scope="col" class="metric-start">All</th><th scope="col">G₈</th><th scope="col">G₅</th></tr>
@@ -371,14 +376,16 @@ The colour intensity shows the proportion of the corresponding group's frame len
 
 <div class="report-table">
 <table>
+<caption><span class="table-number">Table 4.</span> Allocation of the available LEDs across frame coverage, overlap, off-frame routes, spare cable and Curtain drops.</caption>
 <thead><tr><th rowspan="2">Scenario</th><th colspan="2">LEDs available</th><th rowspan="2">Redundant LED (m)</th><th rowspan="2">Off-frame LED (m)</th><th rowspan="2">Spare LED (m)</th><th rowspan="2">Curtain drops (m)</th></tr><tr><th>#</th><th>m</th></tr></thead>
 <tbody id="led-allocation"></tbody>
 </table>
 </div>
 
 <div class="report-table"><table>
+<caption><span class="table-number">Table 5.</span> Outer-frame coverage, symmetry and mullion-priority checks.</caption>
 <thead><tr><th>Scenario</th><th>Required outer frame dark (m)</th><th>Outer asymmetry (m)</th><th>Mullion priority</th></tr></thead><tbody id="priority-allocation"></tbody></table></div>
-The LED cable budget is distinct from the frame length: coverage plus redundant LED cable, off-frame LED cable, spare LED cable and curtain LED drops add up to the available LED length. Clear power and splitter leads can be bundled, and are not included in either table.
+The LED cable budget is distinct from the frame length: coverage plus redundant LED cable, off-frame LED cable, spare LED cable and curtain LED drops add up to the available LED length. Clear power and splitter leads can be bundled, and are not included in the frame-coverage or LED-allocation tables.
 
 <p id="mixed-result"></p>
 
@@ -386,7 +393,7 @@ The LED cable budget is distinct from the frame length: coverage plus redundant 
 
 The least-cost solution and the coverage-seeking solutions answer different questions. The table compares the best saved routes for each purchase option, without prescribing what the additional coverage is worth to me. The incremental cost and coverage columns compare each option against the next cheaper eligible option. Curtain coverage credit is conditional on the lead requirement being met.
 
-<div class="report-table"><table><thead><tr><th>Additional purchase</th><th>Price (ISK)</th><th>Frame lit (m)</th><th>Frame-equivalent (m)</th><th>Extra cost (ISK)</th><th>Extra coverage (m)</th><th>Trade-off status</th></tr></thead><tbody id="purchase-results"></tbody></table></div>
+<div class="report-table"><table><caption><span class="table-number">Table 6.</span> Additional purchase cost and coverage trade-offs.</caption><thead><tr><th>Additional purchase</th><th>Price (ISK)</th><th>Frame lit (m)</th><th>Frame-equivalent (m)</th><th>Extra cost (ISK)</th><th>Extra coverage (m)</th><th>Trade-off status</th></tr></thead><tbody id="purchase-results"></tbody></table></div>
 
 <p id="purchase-recommendation"></p>
 
@@ -402,7 +409,7 @@ The 400-LED Curtain's width is compared with the **projected** width of $G_5$, r
 
 The original assumption and individual split-strand models differ in the number of candidate decisions and in the requirement for the strands to share a controller. The comparison below comes directly from the solver results. Solver time and gap refer to the actual runs, rather than a theoretical complexity estimate.
 
-<div class="report-table"><table><thead><tr><th>Scenario</th><th>Candidate model columns</th><th>Constraints</th><th>Solver time</th><th>Final gap / status</th></tr></thead><tbody id="solve-results"></tbody></table></div>
+<div class="report-table"><table><caption><span class="table-number">Table 7.</span> Model sizes, solution times and final optimality gaps.</caption><thead><tr><th>Scenario</th><th>Candidate model columns</th><th>Constraints</th><th>Solver time</th><th>Final gap / status</th></tr></thead><tbody id="solve-results"></tbody></table></div>
 
 # What I ended up hanging
 

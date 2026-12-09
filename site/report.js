@@ -159,6 +159,11 @@ document.querySelectorAll('a[data-figure-ref]').forEach(link=>{
   const number=figureNumbers.get(link.getAttribute('href').slice(1));
   if(number)link.textContent='Figure '+number;
 });
+// The two Markdown tables and the five generated tables share one
+// independent table-number sequence, in article order.
+document.querySelectorAll('.table-number').forEach((label,index)=>{
+  label.textContent='Table '+(index+1)+'.';
+});
 const purchase=plan.purchaseOptimization;
 if(purchase){
   const name=p=>[[p.dots200,'Dots 200'],[p.dots400,'Dots 400'],[p.curtain400,'Curtain 400']].filter(([n])=>n).map(([n,product])=>n+' × '+product).join(' + ')||'None';

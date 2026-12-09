@@ -104,13 +104,13 @@ $$
 <figcaption><span class="figure-number">Figure 4.</span> Placement preferences on the interior layout. The three interior members of each opening sash are marked in dashed red, separate from the adjacent fixed frame. Dashed blue marks the preferred mullion faces (J₃′); dashed green marks the remaining optional fixed internal edges. Dashed grey marks the cable connections, including post wraps and links between windows and sockets.</figcaption>
 </figure>
 
-| Set | Description | Edges |
-|:---|:---|---:|
-| $J_0$ | Cable connections | <span id="j0-count"></span> |
-| $J_1$ | Outer frames — first priority | <span id="j1-count"></span> |
-| $J_2$ | Moving sashes — avoid | <span id="j2-count"></span> |
-| $J_3$ | Fixed internal edges — optional | <span id="j3-count"></span> |
-| **Total** | | **<span id="j-total-count"></span>** |
+| Set | Description | Priority | Edges |
+|:---|:---|:---|---:|
+| $J_0$ | Cable connections | Ignored | <span id="j0-count"></span> |
+| $J_1$ | Outer frames | First priority | <span id="j1-count"></span> |
+| $J_2$ | Moving sashes | Avoid | <span id="j2-count"></span> |
+| $J_3$ | Fixed internal edges | Optional | <span id="j3-count"></span> |
+| **Total** | | | **<span id="j-total-count"></span>** |
 
 : <span class="table-number">Table 1.</span> Partition of the physical graph edges by lighting priority.
 

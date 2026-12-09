@@ -307,6 +307,16 @@ A strand is a single continuous piece of cable: independently choosing a collect
 
 The physical graph in Figure 7 contains only the actual frame junctions. Rather than inserting an arbitrary grid of additional vertices, I separate the discrete choice of edges from the continuous choice of where on the first edge the LEDs begin. I require the last edge to be traversed in full, so the strand ends at a physical junction.
 
+::: {.callout-note title="From the bridges of Königsberg to Christmas lights"}
+At first glance, routing the Christmas lights might sound like a travelling salesman problem (TSP). However, the TSP is concerned with visiting **vertices** (such as cities), whereas I want to illuminate **edges** (the window-frame members).
+
+This distinction goes back to two classical mathematical puzzles. In the 1730s, Leonhard Euler investigated whether one could cross all seven bridges of Königsberg (now Kaliningrad) exactly once. He proved that this was impossible, in what is widely regarded as a foundational paper in graph theory [@euler1741]. A walk that traverses every edge of a graph exactly once is now known as an *Eulerian trail*; if it returns to its starting point, it is an *Eulerian circuit*.
+
+Over a century later, William Rowan Hamilton presented his Icosian game in Dublin in 1857. The challenge was to visit all 20 vertices of a dodecahedron and return to the starting point without revisiting any other vertex [@hamilton1858]. This is a *Hamiltonian cycle*, rather than an Eulerian circuit. Finding a shortest Hamiltonian cycle in a weighted graph is the classical TSP.
+
+My problem is closer to **arc routing**, particularly the Rural Postman Problem, where only certain edges require service and other edges may be used to connect them [@ghiani2015]. Ideally, I would cover every desired frame edge exactly once across all strands. But I have several strands of fixed length, limited socket reach, optional edges and symmetry preferences. I may therefore have to retrace parts of a route or leave some edges unlit. In the following model I use walks, not necessarily trails: a vertex or an edge may be revisited, although I penalise overlapping LEDs.
+:::
+
 A candidate route $r$ is an ordered sequence of vertices in $G$,
 
 $$

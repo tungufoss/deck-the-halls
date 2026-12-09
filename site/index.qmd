@@ -401,7 +401,11 @@ The conditional inequality is implemented using auxiliary binary variables and b
 
 ## Measuring the frame
 
-The starting positions of candidate walks are derived from the length equality, not a prescribed grid. To measure exact coverage, split each lightable physical edge at those computed starting positions. These are only interval boundaries for coverage accounting, not additional routing vertices. Let $F$ denote the resulting elementary intervals of positive length. For interval $e\in F$, its length $\ell_e$ is known, and the number of LED passes is
+Recall that $E$ is the set of physical edges in the routing graph. The starting positions of candidate walks are derived from the length equality, not a prescribed grid. To measure partial coverage and overlap exactly, I subdivide each lightable edge into smaller **frame intervals** at the computed starting positions of all candidate walks. I denote this collection of intervals by $F$ (for frame). The connections in $J_0$ are excluded.
+
+For example, if a strand starts 0.5 m from one end of a 2 m frame edge and runs towards the other end, that edge can be divided into a 0.5 m interval and a 1.5 m interval. The strand illuminates the second interval but not the first. Both intervals belong to $F$, while the original 2 m edge belongs to $E$. These subdivisions are used solely for coverage accounting; they do not introduce new vertices or change the routing graph.
+
+For each interval $e\in F$, its length $\ell_e$ is known, and the number of LED passes is
 
 $$
 n_e=\sum_{k,b,r} a_{re}X_{kbr},
@@ -430,6 +434,12 @@ D &= \sum_{e\in F}\ell_e(1-y_e), &&\text{(Dark: no LED passes)}\\
 U &= \sum_{e\in F}\ell_e(y_e-z_e), &&\text{(Uniquely lit: one LED pass)}\\
 M &= \sum_{e\in F}\ell_e z_e, &&\text{(Multiply lit: two or more passes).}
 \end{aligned}
+$$
+
+Subdividing the frame does not change its total length, so we can also calculate $T$ directly from the original physical edges:
+
+$$
+T=\sum_{(i,j)\in E\setminus J_0}d_{ij}=\sum_{(i,j)\in J_1\cup J_2\cup J_3}d_{ij}.
 $$
 
 The three categories partition the frame, so $T=D+U+M$. Total coverage is $C=U+M=T-D$. A segment lit by three strands contributes its length **once** to $M$, not twice. Excess LED cable on the frame is instead $R=\sum_e\ell_e(n_e-y_e)$. To discourage concentrating the excess on one member, define an additional congestion measure $K=\sum_e\ell_e(n_e-y_e-z_e)$. This counts the third and every subsequent pass; two separate double-lit metres therefore cost less than one triple-lit metre with the same total redundant cable length. This is useful for optimisation, but is not the same quantity as multiply lit frame length.

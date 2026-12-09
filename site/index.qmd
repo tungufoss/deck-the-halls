@@ -284,6 +284,8 @@ Each row below defines one Dots-only scenario.
 | Two Dots 200 | 2 | 2 |
 | One Dots 400 | 0 | 3 |
 
+: <span class="table-number">Table 3.</span> Dots-only hardware quantities held fixed in each optimisation scenario.
+
 The $q_m$ are **parameters**, meaning inputs whose values are known before solving the model, rather than decision variables whose values the solver must determine. Once I choose a row, there are $q_1+q_2$ controllers and $q_1+2q_2$ strands to route. I also consider the Curtain as a separate scenario later.
 
 If $p_m$ is the unit price of product $m$, the additional purchase cost for a Dots-only scenario is
@@ -547,6 +549,8 @@ How do we read this constraint? Think of $g_{ij}$ as a simple yes/no question: *
 | One lit, one completely dark | 1 | 0 (or vice versa) | Violated |
 | Both completely dark | 0 | 0 | Satisfied |
 
+: <span class="table-number">Table 4.</span> Binary examples showing when the conditional hard symmetry rule is satisfied.
+
 The table illustrates this particular constraint, not the feasibility of the whole lighting arrangement. Other rules still apply, including the priority given to outer-frame coverage. When $p_w=0$, the hard symmetry rule is inactive.
 
 This is the difference between **structural symmetry** (both corresponding edges are lit or both are dark) and **exact symmetry of coverage** (the illuminated portions also match when reflected). I prefer the latter, but I do not want to rule out an otherwise attractive arrangement because of a small gap. I therefore penalise mismatched reflected intervals regardless of whether a mullion is lit. For every pair $(e,e')\in\mathcal R$ of reflected outer-frame sections, I introduce a binary asymmetry indicator $t_{ee'}$:
@@ -597,6 +601,8 @@ The objective is a weighted score. Each positive term rewards a desirable featur
 | $-\gamma K$ | Third and subsequent passes | Discourages concentrating overlap |
 | $-\kappa Q_0$ | LED cable on connections | Small penalty for cable not lighting the frame |
 
+: <span class="table-number">Table 5.</span> Interpretation of the terms in the aesthetic objective function.
+
 The multiply lit metre statistic still counts each physical interval only once; it is distinct from the objective's congestion cost. The original single-branch assumption uses the same route formulation with the longer strand length. The two-set configuration for 2024–2025 uses the outer-frame-first solution: outer frames have priority before any optional mullion lighting. If full outer-frame coverage is not found in the candidate pool, the fallback searches for a strongly outer-frame-weighted arrangement subject to the mullion priority and symmetry rules. For the three-set installation from 2026, I dedicate one complete Dots 400, connected to $S_3$, to $G_5$, covering its outer frame and both mullions, and use the other two sets for the three $G_8$ windows. For the latter scenario, the candidate routes of that controller are restricted to $G_5$, while all other controllers are restricted to the $G_8$ windows. The diagrams are modelled routes for the corresponding hardware configurations; solver gaps refer to the restricted candidate-route master problem. A zero gap does not certify that the bounded walk-generation search found every possible route.
 
 The mixed-integer model is solved with [HiGHS](https://highs.dev/), an open-source mathematical optimisation solver for linear and mixed-integer programming. The solver and the implementation are freely available; no commercial licence is required. A zero optimality gap certifies optimality within the generated candidate pool; a nonzero gap means that a feasible route was found but optimality was not proven within the allotted time.
@@ -613,7 +619,7 @@ The frame lengths below are calculated from the union of the actual LED-bearing 
 
 <div class="report-table coverage-heatmap">
 <table aria-label="Frame coverage by scenario and window group">
-<caption><span class="table-number">Table 3.</span> Unique, multiply lit and unlit frame lengths by scenario and window group.</caption>
+<caption><span class="table-number">Table 6.</span> Unique, multiply lit and unlit frame lengths by scenario and window group.</caption>
 <thead>
 <tr><th rowspan="2" scope="col">Scenario</th><th colspan="3" scope="colgroup" class="metric-start">Coverage (m / %)</th><th colspan="3" scope="colgroup" class="metric-start">Overlit (m)</th><th colspan="3" scope="colgroup" class="metric-start">Underlit (m)</th></tr>
 <tr><th scope="col" class="metric-start">All</th><th scope="col">G₈</th><th scope="col">G₅</th><th scope="col" class="metric-start">All</th><th scope="col">G₈</th><th scope="col">G₅</th><th scope="col" class="metric-start">All</th><th scope="col">G₈</th><th scope="col">G₅</th></tr>
@@ -628,14 +634,14 @@ The colour intensity shows the proportion of the corresponding group's frame len
 
 <div class="report-table">
 <table>
-<caption><span class="table-number">Table 4.</span> Allocation of the available LEDs across frame coverage, overlap (including third and subsequent passes), off-frame routes, and spare cable.</caption>
+<caption><span class="table-number">Table 7.</span> Allocation of the available LEDs across frame coverage, overlap (including third and subsequent passes), off-frame routes, and spare cable.</caption>
 <thead><tr><th rowspan="2">Scenario</th><th colspan="2">LEDs available</th><th rowspan="2">Redundant LED (m)</th><th rowspan="2">Third+ passes (m)</th><th rowspan="2">Off-frame LED (m)</th><th rowspan="2">Spare LED (m)</th></tr><tr><th>#</th><th>m</th></tr></thead>
 <tbody id="led-allocation"></tbody>
 </table>
 </div>
 
 <div class="report-table"><table>
-<caption><span class="table-number">Table 5.</span> Outer-frame coverage, symmetry and mullion-priority checks.</caption>
+<caption><span class="table-number">Table 8.</span> Outer-frame coverage, symmetry and mullion-priority checks.</caption>
 <thead><tr><th>Scenario</th><th>Required outer frame dark (m)</th><th>Outer asymmetry (m)</th><th>Mullion priority</th></tr></thead><tbody id="priority-allocation"></tbody></table></div>
 The LED cable budget is distinct from the frame length: coverage plus redundant LED cable, off-frame LED cable, spare LED cable add up to the available LED length. The third-and-subsequent-pass column is a subset of redundant LED cable, not an additional allocation. Clear power and splitter leads can be bundled, and are not included in the frame-coverage or LED-allocation tables.
 
@@ -649,9 +655,9 @@ In optimisation, an **incumbent solution** is the best feasible solution found s
 
 When comparing two eligible purchase options (those meeting the outer-frame requirement), I prefer lower cost and greater coverage. An incumbent is **dominated** if another eligible option is at least as good on both measures and strictly better on at least one. For instance, if two lighting arrangements cover the same length of frame but one costs less, the more expensive one is dominated. An incumbent is **non-dominated** if no other eligible option found so far beats it in this sense. I might then have to decide whether the extra coverage of a more expensive arrangement is worth the additional price.
 
-Table 6 reports this trade-off. The incremental cost and coverage columns compare each option against the next cheaper eligible option.
+Table 9 reports this trade-off. The incremental cost and coverage columns compare each option against the next cheaper eligible option.
 
-<div class="report-table"><table><caption><span class="table-number">Table 6.</span> Additional purchase cost and coverage trade-offs.</caption><thead><tr><th>Additional purchase</th><th>Price (ISK)</th><th>Frame lit (m)</th><th>Extra cost (ISK)</th><th>Extra coverage (m)</th><th>Trade-off status</th></tr></thead><tbody id="purchase-results"></tbody></table></div>
+<div class="report-table"><table><caption><span class="table-number">Table 9.</span> Additional purchase cost and coverage trade-offs.</caption><thead><tr><th>Additional purchase</th><th>Price (ISK)</th><th>Frame lit (m)</th><th>Extra cost (ISK)</th><th>Extra coverage (m)</th><th>Trade-off status</th></tr></thead><tbody id="purchase-results"></tbody></table></div>
 
 <p id="purchase-recommendation"></p>
 
@@ -675,7 +681,7 @@ The Curtain drops are reported separately from physical frame coverage. A full-w
 
 The original assumption and individual split-strand models differ in the number of candidate decisions and in the requirement for the strands to share a controller. The comparison below comes directly from the solver results. Solver time and gap refer to the actual runs, rather than a theoretical complexity estimate.
 
-<div class="report-table"><table><caption><span class="table-number">Table 7.</span> Model sizes, solution times and final optimality gaps.</caption><thead><tr><th>Scenario</th><th>Candidate model columns</th><th>Constraints</th><th>Solver time</th><th>Final gap / status</th></tr></thead><tbody id="solve-results"></tbody></table></div>
+<div class="report-table"><table><caption><span class="table-number">Table 10.</span> Model sizes, solution times and final optimality gaps.</caption><thead><tr><th>Scenario</th><th>Candidate model columns</th><th>Constraints</th><th>Solver time</th><th>Final gap / status</th></tr></thead><tbody id="solve-results"></tbody></table></div>
 
 # What I ended up hanging
 

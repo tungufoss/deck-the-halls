@@ -307,7 +307,7 @@ A strand is a single continuous piece of cable: independently choosing a collect
 
 The physical graph in Figure 7 contains only the actual frame junctions. Rather than inserting an arbitrary grid of additional vertices, I separate the discrete choice of edges from the continuous choice of where on the first edge the LEDs begin. I require the last edge to be traversed in full, so the strand ends at a physical junction.
 
-::: {.callout-note title="From the bridges of Königsberg to Christmas lights"}
+::: {.callout-note title="From the bridges of Königsberg to Christmas lights in Garðabær"}
 At first glance, routing the Christmas lights might sound like a travelling salesman problem (TSP). However, the TSP is concerned with visiting **vertices** (such as cities), whereas I want to illuminate **edges** (the window-frame members).
 
 This distinction goes back to two classical mathematical puzzles. In the 1730s, Leonhard Euler investigated whether one could cross all seven bridges of Königsberg (now Kaliningrad) exactly once. He proved that this was impossible, in what is widely regarded as a foundational paper in graph theory [@euler1741]. A walk that traverses every edge of a graph exactly once is now known as an *Eulerian trail*; if it returns to its starting point, it is an *Eulerian circuit*.

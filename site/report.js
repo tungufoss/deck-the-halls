@@ -1,7 +1,7 @@
 'use strict';
 const comparedScenarios=plan.scenarios;
 const scenariosForReport=[['a','Original assumption',plan.assumption],...comparedScenarios.map((item,i)=>[String.fromCharCode(98+i),item.id?.startsWith('coverage-')?item.sets+' Dots · '+(item.outerAsymmetryWeight?'symmetry-penalised alternative':'coverage-optimised alternative'):scenarioName(item),item]),[String.fromCharCode(98+comparedScenarios.length),'Dots + Curtain',plan.hybrid]];
-const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=windowNotation(value);};
 const metres=v=>Number(v.toFixed(3)).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:3});
 const socket=socketId;
 const totalLED=(item,m)=>item.routes.reduce((sum,r)=>sum+r.length+r.spare,0)+m.curtainLED;
@@ -134,7 +134,7 @@ for(const [letter,name,item] of scenariosForReport){
   const caption=document.createElement('figcaption');caption.textContent=metres(m.covered)+' m covered · '+metres(m.dark)+' m dark · '+metres(m.multiple)+' m multiply lit'+(item.curtain?' · Curtain drops: '+metres(m.curtainLED)+' m (separate)':'');figure.append(caption);
   if(priorityViolations.length){
     const warning=document.createElement('p');warning.className='scenario-label';
-    warning.textContent='Candidate route — does not meet the outer-frame priority rule: '+priorityViolations.map(v=>v.window+' ('+metres(v.dark)+' m dark; must be less than '+metres(v.limit)+' m)').join('; ')+'.';
+    warning.textContent='Candidate route — does not meet the outer-frame priority rule: '+priorityViolations.map(v=>windowNotation(v.window)+' ('+metres(v.dark)+' m dark; must be less than '+metres(v.limit)+' m)').join('; ')+'.';
     figure.append(warning);
   }
   document.getElementById('scenario-figures').append(figure);

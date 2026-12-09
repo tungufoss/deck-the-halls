@@ -9,6 +9,10 @@ const branchPlug = document.getElementById('branch-plug');
 let active = null, activeStep = null, curtainZoom = false, showAnchors = false;
 const format = (value) => Number(value.toFixed(3)).toLocaleString('en', {maximumFractionDigits:3}) + ' m';
 const socketId = (index) => 'S' + String(index+1).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[Number(d)]);
+// Presentation only: keep stable names in the input and route certificates.
+const windowNotation = value => String(value).replace(/\bG8 (left|middle|right)\b/gi,
+  (_,side)=>'G₈'+({left:'ᴸ',middle:'ᴹ',right:'ᴿ'}[side.toLowerCase()]))
+  .replace(/\bG8\b/g,'G₈').replace(/\bG5\b/g,'G₅');
 const plain = (p) => p.name || 'the wall corner';
 function strandText(id) { return id.replace(/_([0-9]+)/g, ' sub $1'); }
 function renderStrandId(host, id) {
@@ -28,7 +32,7 @@ function select(route, step = null) {
   activeStep = step;
   branchPlug.hidden = !route;
   branchPlug.textContent = route
-    ? 'Strand ' + strandText(route.id) + ' → ' + socketId(scenario.controllers[route.owner].source) + ' · ' + route.outlet
+    ? 'Strand ' + strandText(route.id) + ' → ' + socketId(scenario.controllers[route.owner].source) + ' · ' + windowNotation(route.outlet)
     : '';
   filters.querySelectorAll('button[data-id]').forEach((b) => b.setAttribute('aria-pressed', String(Boolean(route && b.dataset.id === route.id))));
   routeList.querySelectorAll('.step').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === route?.id && Number(b.dataset.step) === step)));
@@ -138,7 +142,7 @@ function renderScenario() {
   renderStrandId(chip, route.id);
   const title = document.createElement('span');
   title.className = 'route-name';
-  title.textContent = socketId(scenario.controllers[route.owner].source) + ' · ' + route.outlet;
+  title.textContent = socketId(scenario.controllers[route.owner].source) + ' · ' + windowNotation(route.outlet);
   const metrics = document.createElement('small');
   metrics.textContent = format(route.length) + ' lit · ' + format(route.spare) + ' spare';
   title.append(metrics);
@@ -166,7 +170,7 @@ function renderScenario() {
     });
     for (const value of [i === 0 ? '↗' : i, s.title, format(s.length)]) {
       const span = document.createElement('span');
-      span.textContent = value;
+      span.textContent = windowNotation(value);
       button.append(span);
     }
     li.append(button);
@@ -184,7 +188,7 @@ function renderScenario() {
   document.getElementById('scenario-fit').textContent =
     (scenario.originalAssumption ? 'Hypothetical · continuous strands' : scenario.routes.length + ' branches') +
     ' · ' + format(metric.covered) + ' of frame lit · ' + format(metric.dark) + ' dark · ' + format(metric.multiple) + ' multiply lit' +
-    (scenario.curtain ? ' · Curtain on G5 (separate)' : '');
+    (scenario.curtain ? ' · Curtain on G₅ (separate)' : '');
   document.getElementById('power-fit').textContent = runs.length
     ? 'Minimum additional mains reach along the floor: ' + runs.join(', ') + '.'
     : scenario.originalAssumption
@@ -201,8 +205,8 @@ function renderScenario() {
   }
   for (const gap of scenario.missing) {
     const li = document.createElement('li');
-    li.textContent = gap.window + ' · ' + gap.label + ' · ' + plain(gap.from) +
-      ' to ' + plain(gap.to) + ' (' + format(gap.length) + ')';
+    li.textContent = windowNotation(gap.window + ' · ' + gap.label + ' · ' + plain(gap.from) +
+      ' to ' + plain(gap.to) + ' (' + format(gap.length) + ')');
     gaps.append(li);
   }
   if (!scenario.missing.length) {
@@ -221,8 +225,8 @@ function anchorList(route) {
   const list = document.createElement('ul');
   for (const anchor of route.anchors) {
     const li = document.createElement('li');
-    li.textContent = anchor.reasons.join(' / ') + ' · ' + (anchor.horizontal ? 'Horizontal' : 'Vertical') +
-      (anchor.corner ? ' clip at planned corner · ' : ' clip · ') + anchor.window + ' · ' +
+    li.textContent = windowNotation(anchor.reasons.join(' / ')) + ' · ' + (anchor.horizontal ? 'Horizontal' : 'Vertical') +
+      (anchor.corner ? ' clip at planned corner · ' : ' clip · ') + windowNotation(anchor.window) + ' · ' +
       Math.round(anchor.offset * 100) + ' cm from left edge, ' + Math.round(anchor.height * 100) + ' cm above floor';
     list.append(li);
   }
@@ -391,9 +395,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
       }
     }
     if (x((l+r)/2) > 30 && x((l+r)/2) < w-30) {
-      const parts=f.name.split(' ');
-      label(parts[0],x((l+r)/2),y(0)-(dimensions?32:18),'#262626',13);
-      if(parts[1])label(parts[1],x((l+r)/2),y(0)-(dimensions?19:5),'#55545f',10);
+      label(windowNotation(f.name),x((l+r)/2),y(0)-(dimensions?27:12),'#262626',14);
     }
   }
   if(decisionExample) {
@@ -662,7 +664,7 @@ new ResizeObserver(draw).observe(canvas);
 function renderColdRuns() {
   if (!document.getElementById('cold-gap-chart')) return;
   const setups = [['Original assumption', plan.assumption], ...plan.scenarios.map((casePlan) => [scenarioName(casePlan), casePlan]),
-    ['G5 Curtain', plan.hybrid]];
+    ['G₅ Curtain', plan.hybrid]];
   const runs = setups.filter(([, scenario]) => scenario.benchmark);
   const engines = new Set(runs.map(([, {benchmark}]) =>
     [benchmark.solver, benchmark.version].filter(Boolean).join(' ')));

@@ -153,7 +153,12 @@ function coverageRow(name,groups){
 }
 function row(id, cells){
   const tr=document.createElement('tr');
-  cells.forEach((value,i)=>{const cell=document.createElement(i?'td':'th');if(!i)cell.scope='row';cell.textContent=value;tr.append(cell);});
+  cells.forEach((value,i)=>{const cell=document.createElement(i?'td':'th');if(!i)cell.scope='row';cell.textContent=value;
+    if(id==='priority-allocation' && (i===1||i===2)) cell.classList.add(parseFloat(value)===0?'status-good':'status-bad');
+    if(id==='priority-allocation' && i===3) cell.classList.add(value==='Meets rule'?'status-good':'status-bad');
+    if(id==='purchase-results' && i===5) cell.classList.add(value==='Non-dominated incumbent'?'status-good':value==='Conditional · curtain lead'?'status-neutral':'status-bad');
+    if(id==='solve-results' && i===4) cell.classList.add(String(value).startsWith('0.00%')?'status-good':'status-neutral');
+    tr.append(cell);});
   document.getElementById(id).append(tr);
 }
 for(const [letter,name,item] of scenariosForReport){

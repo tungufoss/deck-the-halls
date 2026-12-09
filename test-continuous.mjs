@@ -16,6 +16,11 @@ const vertex=new Map(graph.vertices.map(v=>[v.id,v]));
 const pt=(a,b)=>assert.equal(dist(a,b),0);
 const counts=[0,0,0,0];graph.edges.forEach(e=>{counts[e.set]++;assert.ok(vertex.has(e.i)&&vertex.has(e.j)&&e.length>0)});
 if(plan.windows.map(w=>w.name).join('|')==='G8 left|G8 middle|G8 right|G5')assert.deepEqual(counts,[33,34,12,22]);
+const targets=coverageTargets(plan);
+assert.equal(targets.preferredMullions.length,plan.windows.reduce((sum,w)=>sum+(w.post!=null?1:(w.optionalPosts??[]).length),0));
+assert.equal(targets.preferredMullions.length,plan.frameSegments.filter(e=>e.preferred).length);
+for(const e of targets.preferredMullions)assert.ok(plan.frameSegments.some(s=>s.preferred&&s.from.x===e.from.x&&s.window===e.window));
+
 for(const s of [plan.assumption,...plan.scenarios,plan.hybrid]){
   const m=frameCoverage(plan,s);
   const [all,g8,g5]=coverageByGroup(plan,m);

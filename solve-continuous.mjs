@@ -13,7 +13,7 @@ const mm=x=>Math.round(1000*x);
 const floor=mm(config.floorY);
 const point=(x,y)=>({x,y});
 const g5=config.curtain.window;
-const preferred=e=>e.set===3&&e.kind==='mullion face'&&e.from.y===0&&e.to.y===mm(config.windows.find(w=>w.name===e.window).height);
+const preferred=e=>isPreferredMullion(config,e);
 function label(e){
   const w=config.windows.find(w=>w.name===e.window);
   if(e.kind==='outer rail')return e.from.y===0?'Top rail':'Bottom rail';
@@ -215,7 +215,15 @@ if(process.argv.includes('--scenario-only')){
   const name=process.argv[process.argv.indexOf('--scenario-only')+1],task=tasks.find(([n])=>n===name);if(!task)throw Error('Unknown scenario '+name);
   solveScenario(task[1]);process.exit(0);
 }
-const results=Object.fromEntries(tasks.map(([name,s])=>[name,solveScenario(s)]));
+// Assemble completed scenario-only runs without repeating their solves.
+const results=Object.fromEntries(tasks.map(([name,s])=>{
+  if(!process.argv.includes('--assemble-results'))return [name,solveScenario(s)];
+  const modelPath='/tmp/twinkly-continuous-'+name+'.json',resultPath='/tmp/twinkly-result-'+name+'.json';
+  const saved=JSON.parse(fs.readFileSync(modelPath,'utf8'));
+  const scenario={...s,branches:s.branches??Array(s.sets).fill(2)};
+  if(JSON.stringify(saved.config)!==JSON.stringify(config)||JSON.stringify(saved.edges)!==JSON.stringify(edges)||JSON.stringify(saved.scenario)!==JSON.stringify(scenario)||fs.statSync(resultPath).mtimeMs<fs.statSync(modelPath).mtimeMs)throw Error('Missing or stale scenario result: '+name);
+  return [name,JSON.parse(fs.readFileSync(resultPath,'utf8'))];
+}));
 const plan={...config,model:'continuous-start',benchmark:{timeLimit,beamWidth,poolLimit,masterLimit:Number(process.env.TWINKLY_MASTER_LIMIT??220)},preferenceWeights:weights,scenarios:config.scenarios.map(s=>results[String(s.id??s.sets)]),hybrid:results.hybrid,assumption:results.original,cornerAnchors,frameSegments};
 const alternatives=purchaseTradeoffs(plan);
 const eligible=alternatives.filter(r=>r.eligible).sort((a,b)=>a.cost-b.cost);

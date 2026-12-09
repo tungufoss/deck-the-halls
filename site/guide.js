@@ -424,15 +424,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     const g5=plan.pairedPostWindow;
     const group=plan.postSymmetryGroups[0];
     for(const seg of plan.frameSegments) {
-      const opposite=seg.label.includes('(opposite face)');
-      const f=plan.windows.find(w=>w.name===seg.window);
-      // Both explanatory diagrams show exactly one preferred face per
-      // mullion: on the fixed-pane side, with G5's paired inward faces.
-      const fixedFace=f?.post!=null
-        ? ((f.openingSide??plan.opening?.side)==='right'
-            ? seg.from.x<(f.x+f.post)*1000
-            : seg.from.x>(f.x+f.post)*1000)
-        : !opposite;
+      const fixedFace=seg.preferred??seg.kind==='post';
       if(preferences) {
         // J1 and J3 are drawn from the physical graph below.
         // J3 is drawn separately from its physical member geometry.

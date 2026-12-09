@@ -27,11 +27,11 @@ format:
     include-in-header:
       - text: |
           <link rel="icon" type="image/svg+xml" href="img/hi/favicon.svg">
-          <script defer src="plan.js?v=6"></script>
+          <script defer src="plan.js?v=7"></script>
           <script defer src="graph.js?v=4"></script>
-          <script defer src="coverage.js?v=13"></script>
-          <script defer src="guide.js?v=13"></script>
-          <script defer src="report.js?v=24"></script>
+          <script defer src="coverage.js?v=14"></script>
+          <script defer src="guide.js?v=14"></script>
+          <script defer src="report.js?v=25"></script>
 ---
 
 ::: {.pub-note}
@@ -126,6 +126,9 @@ Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}
 | Absolute maximum: $\sum_{(i,j)\in J_1\cup J_2\cup J_3}d_{ij}$ | <span id="absolute-max"></span> |
 
 : <span class="table-number">Table 2.</span> Frame-length benchmarks for different lighting targets.
+
+From the lighting targets in Table 2, I can already estimate how many sets I need. Each Dots 400 provides a total LED length $L_{400}$ of <span id="target-set-length"></span>. For a lighting target of length $L$, the theoretical minimum number of sets is $\lceil L/L_{400}\rceil$. Covering just the outer frames requires at least <span id="target-baseline-sets"></span> sets. With that many sets, I have <span id="target-baseline-budget"></span> of LEDs, so I could theoretically come quite close to lighting the preferred mullions as well. But I am already <span id="target-preferred-shortfall"></span> short of that target, even before accounting for crossings and overlaps: the outer frames and preferred mullions together require at least <span id="target-preferred-sets"></span> sets. These are lower bounds, assuming every metre of LED cable contributes to the desired coverage; the actual routes also need crossings and may overlap.
+
 
 The intermediate benchmark adds the <span id="preferred-mullion-count"></span> mullion faces in $J_3'$, each measuring <span id="full-face-height"></span> cm (one in each $G_8$ and two in $G_5$), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it. For the simplified frame-length calculation in Figure 5, I place the strand centreline <span id="frame-inset-cm"></span> cm inside the outer frame, an installation allowance, and represent each fixed outer jamb as a continuous vertical run. The measurements needed for this calculation are shown in <a href="#fig-measurement" data-figure-ref>Figure 5</a>. Measure the unfolded routing width $w$ and the straight height $h$ of the lighting frame (green in Figure 5), rather than the overall window height. Choose the additional fitting inset $a$ where the strand sits, count the $n$ mullions, and measure the cable distance $b$ around one mullion (not its projected width).
 

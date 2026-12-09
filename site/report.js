@@ -11,6 +11,15 @@ setText('abstract-coverage',metres(frameCoverage(plan,actual).covered));
 const targets=coverageTargets(plan);
 setText('baseline-coverage',metres(targets.outer)+' m');
 setText('preferred-coverage',metres(targets.preferred)+' m');
+const setLength=2*plan.branchLength;
+const minimumSets=length=>'⌈'+metres(length)+' / '+Number(setLength.toFixed(3))+'⌉ = '+Math.ceil(length/setLength-1e-10);
+setText('target-set-length',Number(setLength.toFixed(3))+' m');
+setText('target-baseline-sets',minimumSets(targets.outer));
+const baselineBudget=Math.ceil(targets.outer/setLength-1e-10)*setLength;
+setText('target-baseline-budget',Number(baselineBudget.toFixed(3))+' m');
+setText('target-preferred-shortfall',metres(Math.max(0,targets.preferred-baselineBudget))+' m');
+setText('target-preferred-sets',minimumSets(targets.preferred));
+
 setText('preferred-mullion-count',targets.preferredMullions.length);
 setText('full-face-height',Math.round(plan.windows[0].height*100));
 setText('full-face-total',metres(targets.preferred-targets.outer));

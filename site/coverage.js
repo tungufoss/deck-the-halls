@@ -226,19 +226,27 @@
     }
     return {vertices,edges};
   }
+  // One preferred face per mullion: the fixed-pane side for G8,
+  // and the two inward-facing sides of the central pane for G5.
+  function isPreferredMullion(plan,e){
+    if(e.set!==3||e.kind!=='mullion face')return false;
+    const w=plan.windows.find(w=>w.name===e.window);
+    if(!w||e.from.y!==0||e.to.y!==Math.round(w.height*1000))return false;
+    const posts=w.post!=null?[w.post]:w.optionalPosts??[];
+    const half=(w.postWidth??plan.postWidth)/2;
+    const openingRight=(w.openingSide??plan.opening?.side)==='right';
+    return posts.some((p,i)=>{
+      const inwardRight=posts.length===2?i===0:!openingRight;
+      return e.from.x===Math.round((w.x+p+(inwardRight?half:-half))*1000);
+    });
+  }
   function coverageTargets(plan){
     const graph=physicalGraph(plan);
     const sum=edges=>edges.reduce((n,e)=>n+e.length,0);
     const outer=sum(graph.edges.filter(e=>e.set===1));
     const fixed=sum(graph.edges.filter(e=>e.set===3));
     const sash=sum(graph.edges.filter(e=>e.set===2));
-    // J3' comprises the full-height physical faces chosen for the routing
-    // graph, before frame inset. Other fixed J3 members remain outside it.
-    const routeFaces=new Set(plan.frameSegments.filter(e=>e.kind==='post')
-      .map(e=>JSON.stringify([e.window,e.from.x])));
-    const preferredMullions=graph.edges.filter(e=>e.set===3&&e.kind==='mullion face'
-      && e.from.y===0&&e.to.y===Math.round(plan.windows.find(w=>w.name===e.window).height*1000)
-      &&routeFaces.has(JSON.stringify([e.window,e.from.x])));
+    const preferredMullions=graph.edges.filter(e=>isPreferredMullion(plan,e));
     const preferred=outer+sum(preferredMullions);
     const maximum=sum(plan.frameSegments); // The lightable edges of the solver graph.
     const counts=[1,2,3].map(set=>graph.edges.filter(e=>e.set===set).length);
@@ -261,6 +269,7 @@
     });
   }
   root.physicalGraph=physicalGraph;
+  root.isPreferredMullion=isPreferredMullion;
   root.connectionMembers=connectionMembers;
   root.placementMembers=placementMembers;
   root.coverageTargets=coverageTargets;

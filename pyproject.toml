@@ -11,3 +11,6 @@ dependencies = ["numpy", "scipy>=1.11", "PyYAML>=6"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[project.scripts]
+deck-the-halls = "deck_the_halls.cli:main"

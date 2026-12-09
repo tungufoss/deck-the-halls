@@ -417,7 +417,7 @@ $$
 
 Similarly, $z_e=1$ if $n_e\geq2$, and 0 otherwise. These indicators can be linked to the selected routes by linear inequalities using a valid upper bound on the number of passes. The coverage indicators distinguish unlit intervals, intervals lit once, and intervals lit more than once.
 
-The routing-graph maximum, dark frame, lit-once frame, and multiply lit frame lengths are therefore:
+Table 2 established the lighting targets from the measured window geometry. I now use the intervals in $F$ to measure how much of that frame is dark, lit once or lit more than once. The total lightable frame length and its three constituent parts are:
 
 $$
 \begin{aligned}
@@ -430,13 +430,9 @@ $$
 
 The three categories partition the frame, so $T=D+U+M$. Total coverage is $C=U+M=T-D$. A segment lit by three strands contributes its length **once** to $M$, not twice. Excess LED cable on the frame is instead $R=\sum_e\ell_e(n_e-y_e)$. To discourage concentrating the excess on one member, define an additional congestion measure $K=\sum_e\ell_e(n_e-y_e-z_e)$. This counts the third and every subsequent pass; two separate double-lit metres therefore cost less than one triple-lit metre with the same total redundant cable length. This is useful for optimisation, but is not the same quantity as multiply lit frame length.
 
-The coverage benchmarks were calculated from the measured geometry above.
-
-The preferred mullion faces in $J_3'$ are illustrated by the symmetry examples in <a href="#fig-symmetry" data-figure-ref>Figure 9</a>.
-
 ## Symmetry and objective
 
-I also want the lighting to look balanced when viewed from across the room. On $G_5$, lighting just one of its two mullions would look lopsided. On the other wall, I can leave the centre post of a $G_8$ window unlit or light its fixed-pane face, but $G_8^L$ and $G_8^R$ must follow the same pattern. $G_8^M$ can differ. For every corresponding pair of mullion faces $e,e'$ in these groups, I require
+I also want the lighting to look balanced when viewed from across the room. The symmetry examples in <a href="#fig-symmetry" data-figure-ref>Figure 9</a> show how I would like to illuminate the preferred mullion faces in $J_3'$. On $G_5$, lighting just one of its two mullions would look lopsided. On the other wall, I can leave the centre post of a $G_8$ window unlit or light its fixed-pane face, but $G_8^L$ and $G_8^R$ must follow the same pattern. $G_8^M$ can differ. For every corresponding pair of mullion faces $e,e'$ in these groups, I require
 
 $$
 y_e=y_{e'}.
@@ -542,7 +538,13 @@ The LED cable budget is distinct from the frame length: coverage plus redundant 
 
 ## Cost versus coverage
 
-The least-cost solution and the coverage-seeking solutions answer different questions. The table compares the best routes for each purchase option, without prescribing what the additional coverage is worth to me. The incremental cost and coverage columns compare each option against the next cheaper eligible option.
+The least-cost solution and the coverage-seeking solutions answer different questions. Rather than deciding in advance how much an extra metre of illuminated frame is worth to me, I compare the best routes found for each purchase option.
+
+In optimisation, an **incumbent solution** is the best feasible solution found so far for a particular problem. It satisfies all the hard constraints, but it need not be optimal: the solver may still find a better solution, or the route-generation search may not have considered every possible route.
+
+When comparing two eligible purchase options (those meeting the outer-frame requirement), I prefer lower cost and greater coverage. An incumbent is **dominated** if another eligible option is at least as good on both measures and strictly better on at least one. For instance, if two lighting arrangements cover the same length of frame but one costs less, the more expensive one is dominated. An incumbent is **non-dominated** if no other eligible option found so far beats it in this sense. I might then have to decide whether the extra coverage of a more expensive arrangement is worth the additional price.
+
+Table 6 reports this trade-off. The incremental cost and coverage columns compare each option against the next cheaper eligible option.
 
 <div class="report-table"><table><caption><span class="table-number">Table 6.</span> Additional purchase cost and coverage trade-offs.</caption><thead><tr><th>Additional purchase</th><th>Price (ISK)</th><th>Frame lit (m)</th><th>Extra cost (ISK)</th><th>Extra coverage (m)</th><th>Trade-off status</th></tr></thead><tbody id="purchase-results"></tbody></table></div>
 
@@ -550,7 +552,7 @@ The least-cost solution and the coverage-seeking solutions answer different ques
 
 <p id="tradeoff-summary"></p>
 
-Two additional Dots 200 sets provide the same LED length as one additional Dots 400, but use two controllers rather than one. Their additional routing flexibility must be weighed against the higher price. The displayed trade-off is based on feasible incumbents, not a certified global Pareto frontier.
+Two additional Dots 200 sets provide the same LED length as one additional Dots 400, but use two controllers rather than one. Their additional routing flexibility must be weighed against the higher price. The set of non-dominated cost–coverage outcomes is known as a *Pareto frontier*. Here I compare only the incumbents found in the experiments, rather than claiming to have established the global Pareto frontier.
 
 ## A different product family: the Curtain
 

@@ -383,6 +383,10 @@ $$
 
 for walks with at least two traversals. Unlike the starting-only formulation, fixing the walk would then leave a continuous allocation decision between its two terminal edges.
 
+There is also a practical reason for keeping the end of each strand at a junction. When hanging the lights, I find it easier to start with the last LED at a recognisable corner and work backwards towards the controller. This saves me from having to get out a measuring tape to locate a precise starting point halfway along a frame member. The anchors are also less conspicuous at the corners and junctions than in the middle of a frame.
+
+I allow a little slack in my measurements, as I do not want to pull the strands too tight and risk damaging them. Any small difference between the measured and installed route can be accommodated along the first edge, which will generally be only partially illuminated. If the fitted route uses less cable than anticipated, that edge may receive slightly more coverage in practice.
+
 ## Sharing a controller
 
 Let $s_k$ be the controller's position along the unfolded floor, $o_k$ the position of its socket, $L_P$ the power-lead length, and $L_B$ the branch-lead length. Branch $b$ of set $k$ starts at horizontal coordinate $a_{kb}$ and height $h_{kb}$ above the floor, determined by its selected walk and continuous starting position. The controller and unlit cable must be able to reach that start:

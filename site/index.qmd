@@ -424,7 +424,7 @@ $$
 |s_k-a_{kb}|+h_{kb}\leq L_B.
 $$
 
-The conditional inequality is implemented using auxiliary binary variables and big-$M$ constraints; the leads are not LED-bearing and never contribute to coverage.
+The conditional inequality is implemented using the route-selection binary variables and big-$M$ constraints; the leads are not LED-bearing and never contribute to coverage.
 
 ## Measuring the frame
 
@@ -615,6 +615,69 @@ The objective is a weighted score. Each positive term rewards a desirable featur
 The multiply lit metre statistic still counts each physical interval only once; it is distinct from the objective's congestion cost. The original single-branch assumption uses the same route formulation with the longer strand length. The two-set configuration for 2024–2025 uses the outer-frame-first solution: outer frames have priority before any optional mullion lighting. If full outer-frame coverage is not found in the candidate pool, the fallback searches for a strongly outer-frame-weighted arrangement subject to the mullion priority and symmetry rules. For the three-set installation from 2026, I dedicate one complete Dots 400, connected to $S_3$, to $G_5$, covering its outer frame and both mullions, and use the other two sets for the three $G_8$ windows. For the latter scenario, the candidate routes of that controller are restricted to $G_5$, while all other controllers are restricted to the $G_8$ windows. The diagrams are modelled routes for the corresponding hardware configurations; solver gaps refer to the restricted candidate-route master problem. A zero gap does not certify that the bounded walk-generation search found every possible route.
 
 The mixed-integer model is solved with [HiGHS](https://highs.dev/), an open-source mathematical optimisation solver for linear and mixed-integer programming. The solver and the implementation are freely available; no commercial licence is required. A zero optimality gap certifies optimality within the generated candidate pool; a nonzero gap means that a feasible route was found but optimality was not proven within the allotted time.
+
+
+## Exact correspondence with the implemented MILP
+
+The branch-indexed variables above explain the physical problem. In the implemented restricted master, branches of the same controller are interchangeable. I use one binary variable $X_{kr}$ per retained candidate record, with
+
+$
+\sum_{r\in R_k}X_{kr}=b_k.
+$
+
+Each candidate record can be selected at most once. This is an additional restriction relative to the branch-indexed formulation, which would permit two branches to select the same candidate. Branch labels are assigned after solving. The edge-use variables $x_{kb,ij}$ and fractions $f_{kb,ij}$ are descriptive quantities recovered from selected walks, not independent MILP variables.
+
+### Controller reach
+
+For each candidate $r$, let $[\underline s_{kr},\overline s_{kr}]$ be its precomputed feasible controller interval. The socket bounds are $l_k=o_k-L_P$ and $u_k=o_k+L_P$. The implemented conditional bounds are
+
+$
+s_k\ge l_k+(\underline s_{kr}-l_k)X_{kr},
+\qquad
+s_k\le u_k-(u_k-\overline s_{kr})X_{kr},
+$
+
+where only bounds tighter than the socket bounds are added. The original single-strand assumption fixes the controller at the socket instead. No separate lead-selection binary is necessary.
+
+### Counting passes
+
+Let $j(e)$ denote the physical edge containing interval $e$. The code introduces an integer full-pass count $v_j$ for each lightable physical edge. If $A_{krj}$ counts full traversals and $B_{kre}$ counts partial traversals covering interval $e$, then
+
+$
+v_j=\sum_{k,r}A_{krj}X_{kr},\qquad
+n_e=v_{j(e)}+\sum_{k,r}B_{kre}X_{kr}.
+$
+
+For a valid upper bound $N_e$ on passes, the exact indicator constraints are
+
+$
+y_e\le n_e\le N_e y_e,\qquad
+2z_e\le n_e\le 1+N_e z_e.
+$
+
+The code stores $n_e$ as a linear expression, rather than a separate variable. Lengths are represented in integer millimetres. Cuts also include matching subdivisions on paired internal edges of equal length.
+
+### Objective coefficients
+
+Let $c_e$ denote the coverage reward for interval $e$ (zero on moving sashes). Expanding the redundancy and congestion terms gives the equivalent minimisation objective used by SciPy:
+
+$
+\min\quad
+\rho Q_2+\kappa Q_0+
+(\epsilon+\gamma)\sum_{e\in F}\ell_e n_e
+-\sum_{e\in F}\ell_e(c_e+\epsilon+\gamma)y_e
+-\gamma\sum_{e\in F}\ell_e z_e+\lambda H.
+$
+
+The traversal costs are assigned to candidate variables; the coverage credits are assigned to the interval indicators. This is an algebraic rearrangement, not a different aesthetic objective.
+
+### Scope of the hard constraints
+
+The implementation first attempts full outer-frame coverage, then solves a fallback model if no incumbent is obtained. This is not a proof that full coverage is impossible if the first attempt times out. In the fallback, the global internal-lighting flag is linked by $y_e\le u$ to every fixed internal interval (not only preferred faces). The code does not impose the reverse implication for this global flag; setting it to zero when no internal interval is lit is always possible. The per-window flag $p_w$ is linked in both directions.
+
+The G8 end-window pairing matches corresponding fixed internal physical edges by local geometry, not only preferred faces. G5 pairs its two preferred faces when their lengths match. Matching interval indicators are constrained to equality. Reflected outer-edge indicators and the soft mismatch variables are constructed only in the fallback model. In the full-outer model, required outer intervals already have equal coverage. The Curtain window is excluded from the outer-coverage requirement and fallback outer symmetry constraints; its lower-rail priority revision remains to be implemented. The dedicated G5 controller scenario also requires full coverage of its preferred faces.
+
+These details describe the current implementation, including its restrictions. They are not claims that every possible physical walk has been searched.
 
 # Different scenarios
 

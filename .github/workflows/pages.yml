@@ -1,10 +1,13 @@
 name: Publish Twinkly article and installation guide
 on:
-  push:
+  workflow_run:
+    workflows: [Run lighting experiments]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -12,12 +15,31 @@ concurrency:
   cancel-in-progress: true
 jobs:
   publish:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/download-artifact@v4
+        if: github.event_name == 'workflow_run'
+        with:
+          name: experiment-standard
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: .
+      - name: Export validated plan from SQLite
+        if: github.event_name == 'workflow_run'
+        run: |
+          python - <<'PY'
+          import sqlite3, pathlib
+          with sqlite3.connect('results/experiments.sqlite') as db:
+              plan = db.execute("SELECT plan_json FROM experiments WHERE profile='standard' ORDER BY created_at DESC LIMIT 1").fetchone()[0]
+          pathlib.Path('site/plan.js').write_text('window.twinklyPlan = '+plan+';\n')
+          PY
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

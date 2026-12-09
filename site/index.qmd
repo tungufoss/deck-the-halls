@@ -163,6 +163,7 @@ $$
 <figcaption><span class="figure-number">Figure 5.</span> Placement preferences on the interior layout. The three interior members of each opening sash are marked in dashed red, separate from the adjacent fixed frame. Dashed blue marks the preferred mullion faces (J₃′); dashed green marks the remaining optional fixed internal edges. Dashed grey marks the cable connections, including post wraps and links between windows and sockets.</figcaption>
 </figure>
 
+::: {.semantic-table .table-1}
 | Set | Description | Priority | Edges |
 |:---|:---|:---|---:|
 | $J_0$ | Cable connections | Ignored | <span id="j0-count"></span> |
@@ -172,11 +173,13 @@ $$
 | **Total** | | | **<span id="j-total-count"></span>** |
 
 : <span class="table-number">Table 1.</span> Partition of the physical graph edges by lighting priority.
+:::
 
 Each edge in Table 1 represents a physical section of the window frame or a cable connection. For example, a vertical mullion face can be a single edge, even though a strand may start or finish partway along it.
 
 Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}$; the routing indices are introduced below. Counting each member once, the coverage benchmarks are:
 
+::: {.semantic-table .table-2}
 | Lighting target | Frame length |
 |:---|---:|
 | Baseline: outer frames only, $\sum_{(i,j)\in J_1}d_{ij}$ | <span id="baseline-coverage"></span> |
@@ -185,6 +188,7 @@ Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}
 | Absolute maximum: $\sum_{(i,j)\in J_1\cup J_2\cup J_3}d_{ij}$ | <span id="absolute-max"></span> |
 
 : <span class="table-number">Table 2.</span> Frame-length benchmarks for different lighting targets.
+:::
 
 From the lighting targets in Table 2, I can already estimate how many sets I need. Each Dots 400 provides a total LED length $L_{400}$ of <span id="target-set-length"></span>. For a lighting target of length $L$, the theoretical minimum number of sets is $\lceil L/L_{400}\rceil$. Covering just the outer frames requires at least <span id="target-baseline-sets"></span> sets. With that many sets, I have <span id="target-baseline-budget"></span> of LEDs, so I could theoretically come quite close to lighting the preferred mullions as well. But I am already <span id="target-preferred-shortfall"></span> short of that target, even before accounting for crossings and overlaps: the outer frames and preferred mullions together require at least <span id="target-preferred-sets"></span> sets. These are lower bounds, assuming every metre of LED cable contributes to the desired coverage; the actual routes also need crossings and may overlap.
 
@@ -273,6 +277,7 @@ $$
 
 Each row below defines one Dots-only scenario.
 
+::: {.semantic-table .table-3}
 | Additional purchase | Dots 200 ($q_1$) | Dots 400 ($q_2$) |
 |:--|--:|--:|
 | None (existing installation) | 0 | 2 |
@@ -281,6 +286,7 @@ Each row below defines one Dots-only scenario.
 | One Dots 400 | 0 | 3 |
 
 : <span class="table-number">Table 3.</span> Dots-only hardware quantities held fixed in each optimisation scenario.
+:::
 
 The $q_m$ are **parameters**, meaning inputs whose values are known before solving the model, rather than decision variables whose values the solver must determine. Once I choose a row, there are $q_1+q_2$ controllers and $q_1+2q_2$ strands to route. I also consider the Curtain as a separate scenario later.
 
@@ -540,6 +546,7 @@ $$
 
 How do we read this constraint? Think of $g_{ij}$ as a simple yes/no question: **is any part of this edge lit?** It does not tell us how much of the edge is illuminated. When $p_w=1$, the two reflected edges must have the same answer.
 
+::: {.semantic-table .table-4}
 | Reflected outer-frame edges | $g_{ij}$ | $g_{i'j'}$ | Hard symmetry rule ($p_w=1$) |
 |:--|:--:|:--:|:--|
 | Both fully lit | 1 | 1 | Satisfied |
@@ -549,6 +556,7 @@ How do we read this constraint? Think of $g_{ij}$ as a simple yes/no question: *
 | Both completely dark | 0 | 0 | Satisfied |
 
 : <span class="table-number">Table 4.</span> Binary examples showing when the conditional hard symmetry rule is satisfied.
+:::
 
 The table illustrates this particular constraint, not the feasibility of the whole lighting arrangement. Other rules still apply, including the priority given to outer-frame coverage. When $p_w=0$, the hard symmetry rule is inactive.
 
@@ -589,6 +597,7 @@ with $w_1>w_{3'}>w_3>0$ and a large but finite $\rho>0$. This rewards the most d
 
 The objective is a weighted score. Each positive term rewards a desirable feature, and each negative term makes an undesirable feature less attractive.
 
+::: {.semantic-table .table-5}
 | Term | What it measures | Effect on the arrangement |
 |:--|:--|:--|
 | $w_1 C(J_1)$ | Outer-frame coverage | Highest coverage reward |
@@ -601,6 +610,7 @@ The objective is a weighted score. Each positive term rewards a desirable featur
 | $-\kappa Q_0$ | LED cable on connections | Small penalty for cable not lighting the frame |
 
 : <span class="table-number">Table 5.</span> Interpretation of the terms in the aesthetic objective function.
+:::
 
 The multiply lit metre statistic still counts each physical interval only once; it is distinct from the objective's congestion cost. The original single-branch assumption uses the same route formulation with the longer strand length. The two-set configuration for 2024–2025 uses the outer-frame-first solution: outer frames have priority before any optional mullion lighting. If full outer-frame coverage is not found in the candidate pool, the fallback searches for a strongly outer-frame-weighted arrangement subject to the mullion priority and symmetry rules. For the three-set installation from 2026, I dedicate one complete Dots 400, connected to $S_3$, to $G_5$, covering its outer frame and both mullions, and use the other two sets for the three $G_8$ windows. For the latter scenario, the candidate routes of that controller are restricted to $G_5$, while all other controllers are restricted to the $G_8$ windows. The diagrams are modelled routes for the corresponding hardware configurations; solver gaps refer to the restricted candidate-route master problem. A zero gap does not certify that the bounded walk-generation search found every possible route.
 
@@ -634,7 +644,7 @@ The colour intensity shows the proportion of the corresponding group's frame len
 <div class="report-table">
 <table>
 <caption><span class="table-number">Table 7.</span> Allocation of the available LEDs across frame coverage, overlap (including third and subsequent passes), off-frame routes, and spare cable.</caption>
-<thead><tr><th rowspan="2">Scenario</th><th colspan="2">LEDs available</th><th rowspan="2">Redundant LED (m)</th><th rowspan="2">Third+ passes (m)</th><th rowspan="2">Off-frame LED (m)</th><th rowspan="2">Spare LED (m)</th></tr><tr><th>#</th><th>m</th></tr></thead>
+<thead><tr><th rowspan="2">Scenario</th><th colspan="2">LEDs available</th><th rowspan="2">Redundant LED (m)</th><th rowspan="2">Third+ passes (m)</th><th rowspan="2">Off-frame LED (m)</th><th rowspan="2">Spare LED (m)</th></tr><tr><th style="text-align:right">#</th><th>m</th></tr></thead>
 <tbody id="led-allocation"></tbody>
 </table>
 </div>

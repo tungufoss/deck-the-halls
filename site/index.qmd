@@ -508,6 +508,15 @@ A segment lit by three strands contributes its length **once** to $M$, not twice
 
 ## Symmetry and objective
 
+### Three scales of architectural symmetry
+
+I distinguish local symmetry within a window, global reflection across a wall, and typological consistency between windows of the same architectural type. The latter does not require a common wall or reflection axis. Ideally all three G8 windows receive the same treatment; if this is not possible, the middle window may differ while the end windows remain balanced. For G5 I look past the asymmetric moving sash and prioritise the two vertical mullion faces. Additional fixed members are desirable when spare cable can illuminate them instead of retracing already lit faces.
+
+![Three scales of symmetry: local, wall-wide and same-type correspondence. Schematic, not to scale.](assets/symmetry-scales.svg)
+
+The intended extension uses separate correspondence sets for local reflection, wall reflection and same-type matching. Wall symmetry takes precedence over same-type consistency. The existing implementation matches G8 end windows by local coordinates, rather than true wall reflection; a separate same-type penalty and the revised correspondence rules are not yet implemented. Their weights and interaction with coverage must be verified before reporting new results.
+
+
 I also want the lighting to look balanced when viewed from across the room. The symmetry examples in <a href="#fig-symmetry" data-figure-ref>Figure 10</a> show how I would like to illuminate the preferred mullion faces in $J_3'$. On $G_5$, lighting just one of its two mullions would look lopsided. On the other wall, I can leave the centre post of a $G_8$ window unlit or light its fixed-pane face, but $G_8^L$ and $G_8^R$ must follow the same pattern. $G_8^M$ can differ. For every corresponding pair of mullion faces $e,e'$ in these groups, I require
 
 $$

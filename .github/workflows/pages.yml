@@ -1,5 +1,10 @@
 name: Publish Twinkly article and installation guide
 on:
+  push:
+    branches: [main, docs]
+    paths:
+      - 'site/**'
+      - '.github/workflows/pages.yml'
   workflow_run:
     workflows: [Run lighting experiments]
     types: [completed]
@@ -15,7 +20,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   publish:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -38,14 +43,17 @@ jobs:
           import sqlite3, pathlib
           with sqlite3.connect('results/experiments.sqlite') as db:
               plan = db.execute("SELECT plan_json FROM experiments WHERE profile='standard' ORDER BY created_at DESC LIMIT 1").fetchone()[0]
-          pathlib.Path('site/plan.js').write_text('window.twinklyPlan = '+plan+';\n')
+          pathlib.Path('site/plan.js').write_text('window.twinklyPlan = '+plan+';\\n')
           PY
       - uses: actions/setup-node@v4
+        if: github.event_name != 'push'
         with:
           node-version: '22'
           cache: npm
       - run: npm ci
+        if: github.event_name != 'push'
       - run: npm run check && npm run test && python check_plan.py
+        if: github.event_name != 'push'
       - uses: quarto-dev/quarto-actions/setup@v2
         with:
           version: '1.8.27'

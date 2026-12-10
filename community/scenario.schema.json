@@ -18,6 +18,7 @@
     "units": {
       "const": "m"
     },
+    "routingPreferences": {"type":"object","additionalProperties":false,"properties":{"connectionWeight":{"type":"number","minimum":0},"repeatedWeight":{"type":"number","minimum":0},"optionalWeight":{"type":"number","minimum":0},"cornerTraversalWeight":{"type":"number","minimum":0},"splitterVertices":{"type":"array","items":{"$ref":"#/$defs/id"}}}},
     "paneFaces": {
       "description": "Unfolded x bounds of full-height fixed panes whose graph edges already represent inside faces.",
       "type": "array",

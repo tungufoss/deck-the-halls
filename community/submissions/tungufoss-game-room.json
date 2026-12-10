@@ -543,11 +543,11 @@
   "outlets": [
     {
       "vertex": "s1",
-      "receptacles": null
+      "receptacles": 2
     },
     {
       "vertex": "s2",
-      "receptacles": null
+      "receptacles": 2
     }
   ],
   "products": [],
@@ -561,7 +561,7 @@
     "H4 to adjacent G7 nominal 0.20 m gap; other G7 on perpendicular wall, nominal unfolded gap 1.20 + 1.80 m before corner/inset corrections.",
     "All inter-window traversal follows baseboard; no airborne links. Corner 1.20 m after first G7 and 1.80 m before second G7. No existing lighting; products not selected.",
     "Measured sash specification: 0.91 m opening width, clear vertical spans 0.65 / 0.78 / 0.65 m, separated by two projected 0.055 m rail gaps; full drop 2.19 m. Each rail wrap costs 0.18 m, not the nominal drawing sash dimensions. Graph uses nominal overall assembly widths; sash rails use measured 0.91 m cable length.",
-    "S1 and S2 provisionally shown 0.30 m beyond right edge of each G7 assembly (fixed-pane side); confirm whether offset is from assembly edge or fixed-pane edge. Both socket heights 0.20 m; receptacle counts unknown."
+    "S1 and S2 provisionally shown 0.30 m beyond right edge of each G7 assembly (fixed-pane side); confirm whether offset is from assembly edge or fixed-pane edge. Both socket heights 0.20 m; two receptacles each."
   ],
   "corners": [
     5.4

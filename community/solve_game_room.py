@@ -5,10 +5,10 @@ from pathlib import Path
 from validate import validate,metrics
 P=Path(__file__).parent/'submissions/tungufoss-game-room.json'
 
-def solve(d, omit_h4=False, split_sockets=False):
+def solve(d, omit_h4=False, split_sockets=False, local_walls=False):
     es=d['segments'];ls=[round(e['length']*200) for e in es];off=[];z=0
     for l in ls:off.append(z);z+=l
-    excluded={'e50','e51'}|({'e1','e3','e4','e45'} if omit_h4 else set())
+    excluded={'e50','e51'}|({'e1','e3','e4','e45'} if omit_h4 else set())|({'e47','e48'} if local_walls else set())
     adj=defaultdict(list)
     for i,e in enumerate(es):
         if e['id'] in excluded or e['target']=='avoid':continue
@@ -58,7 +58,8 @@ def solve(d, omit_h4=False, split_sockets=False):
         return beam[0]
     scenarios=[('one-dots400',{'dots400':1},[(0,0),(1,1)]),('dots400-plus-dots200',{'dots400':1,'dots200':1},[(0,0,1),(1,1,0),(0,0,0),(1,1,1)]),('two-dots400',{'dots400':2},[(0,0,1,1),(0,0,0,0),(1,1,1,1)])]
     if omit_h4:scenarios=[('one-dots400-no-h4',{'dots400':1},[(0,0),(1,1)]),('dots400-plus-dots200-no-h4',{'dots400':1,'dots200':1},[(0,0,1),(1,1,0),(0,0,0),(1,1,1)])]
-    if split_sockets:scenarios=[("two-dots400-split-sockets",{"dots400":2},[(0,0,1,1)])]
+    if split_sockets:scenarios=[("two-dots200-split-sockets",{"dots200":2},[(0,1)]),("dots400-plus-dots200-split-sockets",{"dots400":1,"dots200":1},[(0,0,1),(1,1,0)]),("two-dots400-split-sockets",{"dots400":2},[(0,0,1,1)])]
+    if local_walls:scenarios=[('two-dots400-local-walls',{'dots400':2},[(0,0,1,1)]),('dots400-plus-dots200-local-walls',{'dots400':1,'dots200':1},[(0,0,1),(1,1,0)])]
     alternatives=[]
     for id,counts,assignments in scenarios:
         options=[(evaluate(a),a) for a in assignments]
@@ -73,7 +74,7 @@ def solve(d, omit_h4=False, split_sockets=False):
 if __name__=='__main__':
     d=json.loads(P.read_text())
     d['products']=[dict(id='dots200',quantity=2,powerLead=.9,branches=[dict(litLength=9.95,lead=1.4)],unitPrice=22999,currency='ISK'),dict(id='dots400',quantity=2,powerLead=.9,branches=[dict(litLength=9.95,lead=1.4)]*2,unitPrice=26999,currency='ISK')]
-    d['alternatives']=solve(d)+solve(d,omit_h4=True)+solve(d,split_sockets=True)
+    d['alternatives']=solve(d)+solve(d,omit_h4=True)+solve(d,split_sockets=True)+solve(d,local_walls=True)
     d['notes']=[n for n in d['notes'] if not n.startswith(('Search:','Curtain:'))]
     d['notes'].append('Search: continuous 9.95 m lit walks, splitters at G7 right bottom corners, 0.50 m power-lead paths; 1.40 m maximum branch lead distance. No avoid edges or door threshold. Sampled starts and beam search, not proven optimal. Prices are reference estimates.')
     d['notes'].append('Curtain: consider a separate G7 curtain installation; the 3 m wide curtain exceeds the nominal 2 m window width, so no curtain route has been assumed feasible. Confirm fitting or use a narrower product. Never hang drops across the H4 opening.')

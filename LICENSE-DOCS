@@ -1,0 +1,19 @@
+Documentation licence notice
+
+Except for code, data, and third-party material identified below, the original
+documentation text, educational material, and original diagrams in this
+repository are licensed under the Creative Commons Attribution 4.0
+International licence (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+You may share and adapt that material, including commercially, provided you
+give appropriate credit, link to the licence, and indicate changes.
+
+Scope: this licence covers human-authored prose and original explanatory
+figures in the documentation and publication sources. Source code and
+software are covered by LICENSE (MIT). Configuration files, measured inputs,
+generated plans, experiment outputs, and other data are not relicensed by this
+notice; check their accompanying metadata and repository guidance before
+reuse. Third-party images, fonts, libraries, trademarks, and other assets are
+excluded and remain under their respective owners' terms. Attribution and
+permissions for such material must be checked individually.

@@ -10,11 +10,6 @@
       "y": 0
     },
     {
-      "id": "v2",
-      "x": 1.09,
-      "y": 0
-    },
-    {
       "id": "v3",
       "x": 2,
       "y": 0
@@ -190,11 +185,6 @@
       "y": 1.99
     },
     {
-      "id": "v34",
-      "x": 1.09,
-      "y": 2.19
-    },
-    {
       "id": "v35",
       "x": 3.29,
       "y": 0
@@ -218,31 +208,14 @@
       "id": "v4",
       "x": 0,
       "y": 2.19
-    },
-    {
-      "id": "v39",
-      "x": 0.91,
-      "y": 0
-    },
-    {
-      "id": "v40",
-      "x": 0.91,
-      "y": 2.19
     }
   ],
   "segments": [
     {
       "id": "e1",
       "from": "v1",
-      "to": "v39",
-      "length": 0.91,
-      "target": "required"
-    },
-    {
-      "id": "e2",
-      "from": "v2",
       "to": "v3",
-      "length": 0.91,
+      "length": 2.0,
       "target": "required"
     },
     {
@@ -568,20 +541,6 @@
       "target": "connection"
     },
     {
-      "id": "e52",
-      "from": "v2",
-      "to": "v34",
-      "length": 2.19,
-      "target": "required"
-    },
-    {
-      "id": "e53",
-      "from": "v34",
-      "to": "v5",
-      "length": 0.91,
-      "target": "required"
-    },
-    {
       "id": "e54",
       "from": "v35",
       "to": "v36",
@@ -629,20 +588,6 @@
       "to": "v4",
       "length": 2.19,
       "target": "required"
-    },
-    {
-      "id": "e60",
-      "from": "v39",
-      "to": "v40",
-      "length": 2.19,
-      "target": "required"
-    },
-    {
-      "id": "e61",
-      "from": "v39",
-      "to": "v2",
-      "length": 0.18,
-      "target": "connection"
     }
   ],
   "outlets": [
@@ -667,19 +612,19 @@
     "All inter-window traversal follows baseboard; no airborne links. Corner 1.20 m after first G7 and 1.80 m before second G7. No existing lighting; products not selected.",
     "Measured sash specification: 0.91 m opening width, clear vertical spans 0.65 / 0.78 / 0.65 m, separated by two projected 0.055 m rail gaps; full drop 2.19 m. Each rail wrap costs 0.18 m, not the nominal drawing sash dimensions. Both G7 panes and sash rails use measured 0.91 m cable lengths.",
     "S1 and S2 provisionally shown 0.30 m beyond right edge of each G7 assembly (fixed-pane side); confirm whether offset is from assembly edge or fixed-pane edge. Both socket heights 0.20 m; two receptacles each.",
-    "Explicit inside faces: G7 and H4 use 91 cm clear pane widths and 18 cm mullion crossings, as in the living room. H4 sliding opening has required top and side edges, no bottom edge; its adjacent fixed pane has a full perimeter. Only the top mullion crossing connects the sliding opening to the fixed pane."
+    "Explicit inside faces: G7 uses 91 cm pane widths and 18 cm mullion crossings. H4 is one 2.00 m wide mullionless sliding opening, with required top and both outer sides only; no lower edge or centre mullion."
   ],
   "corners": [
     5.4
   ],
   "labels": [
     {
-      "x": 0.5,
-      "y": 1.095,
+      "x": 1,
+      "y": 1.25,
       "text": "Sliding door"
     },
     {
-      "x": 1.5,
+      "x": 1,
       "y": 0,
       "text": "H4"
     },
@@ -697,10 +642,6 @@
   "paneFaces": [
     [
       0,
-      0.91
-    ],
-    [
-      1.09,
       2
     ],
     [

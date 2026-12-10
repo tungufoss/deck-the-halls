@@ -1,0 +1,12 @@
+# Copy to community/config.local.yaml and edit if desired.
+# username: your-github-name
+# rooms:
+#   - community/rooms/your-github-name-bedroom.yaml
+# inventories:
+#   one-dots400: {dots400: 1}
+#   two-dots400: {dots400: 2}
+# routing_preferences:
+#   typeSymmetryWeight: 2.0
+beam_width: 8
+output: community-preview.html
+cache_dir: community/.cache

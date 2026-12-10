@@ -22,10 +22,15 @@ def validate(data):
             raise ValueError("Invalid segment endpoints")
     if any(o["vertex"] not in vertices for o in data["outlets"]):
         raise ValueError("Unknown outlet vertex")
-    for key in ("baseline", "proposed"):
-        if key not in data:
-            continue
-        layout = data[key]
+    layouts = {key: data[key] for key in ("baseline", "proposed") if key in data}
+    for alternative in data.get("alternatives", []):
+        key = alternative["id"]
+        if key in ("baseline", "proposed", "geometry") or key in layouts:
+            raise ValueError("Duplicate or reserved alternative identifier")
+        layouts[key] = alternative["layout"]
+    if "preference" in data and data["preference"]["choice"] not in layouts:
+        raise ValueError("Preference must name an available layout")
+    for layout in layouts.values():
         for p in layout["passes"]:
             if p["segment"] not in segments or p["start"] == p["end"]:
                 raise ValueError("Invalid coverage pass")

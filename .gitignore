@@ -5,3 +5,4 @@ node_modules/
 site/_site/
 site/.quarto/
 scenario-*.json
+community-preview.html

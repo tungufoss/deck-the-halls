@@ -31,3 +31,22 @@ class CommunityTests(unittest.TestCase):
         self.data["products"] = []
         with self.assertRaises(ValidationError):
             validate(self.data)
+    def test_preference(self):
+        self.data["alternatives"] = [{"id":"alternative-a","layout":copy.deepcopy(self.data["baseline"])}]
+        self.data["preference"] = {"choice":"alternative-a","reason":"More symmetric"}
+        validate(self.data)
+        self.data["preference"]["choice"] = "missing"
+        with self.assertRaises(ValueError):
+            validate(self.data)
+    def test_duplicate_alternative(self):
+        self.data["alternatives"] = [{"id":"baseline","layout":self.data["baseline"]}]
+        with self.assertRaises(ValueError):
+            validate(self.data)
+    def test_offline_viewer(self):
+        import tempfile
+        from visualise import build
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "preview.html"
+            build([Path(__file__).parent / "examples/single-window.json"], out)
+            self.assertIn("single-window", out.read_text())
+            self.assertNotIn("__ROOM_DATA__", out.read_text())

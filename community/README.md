@@ -58,3 +58,22 @@ If you want Helga to use the submitted instance for research, make a branch in y
 If something is missing, open an upstream issue or submit a separate code PR. Describe the limitation and the smallest safe example rather than posting private drawings.
 
 Draft instances may use `"status": "draft"` and empty product or outlet arrays when equipment or outlet details are unknown. Document uncertainties in `notes` without personal details. A confirmed unlit room has an empty baseline; a room whose existing lighting is unknown has no baseline. Do not treat draft validation as solver readiness.
+
+## Compare layouts and record preferences offline
+
+From the checkout, run:
+
+```bash
+python -m pip install jsonschema
+python community/visualise.py
+```
+
+Open the generated `community-preview.html` directly in a browser. No server or solver runs. Select a room and compare its recorded baseline, proposed layout and any additional alternatives. You can also pass specific JSON files and an output path:
+
+```bash
+python community/visualise.py community/submissions/tungufoss-kitchen.json -o kitchen-preview.html
+```
+
+Additional computed layouts belong in the optional `alternatives` array, each with a unique neutral `id` and a `layout` following the same pass format as the baseline. Only insert real solver results or explicitly approximate observations. The viewer does not generate solutions or certify route feasibility. Drafts without solutions remain visible.
+
+Choose a preferred layout and optionally describe why (e.g. symmetry, fewer products or easier installation). Download the updated JSON, review it for private information and replace the corresponding file in your fork if you wish to contribute. The preference records the selected layout ID and optional reason; it is independent of the mathematical objective. The generated HTML is local output, not a contribution.

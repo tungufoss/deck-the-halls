@@ -193,6 +193,41 @@
       "type": "number",
       "minimum": 0,
       "description": "Physical socket height above floor, in metres."
+    },
+    "alternatives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "layout"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "layout": {
+            "$ref": "#/$defs/layout"
+          }
+        }
+      }
+    },
+    "preference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "choice"
+      ],
+      "properties": {
+        "choice": {
+          "$ref": "#/$defs/id"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
     }
   },
   "$defs": {

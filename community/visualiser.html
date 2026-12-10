@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deck the halls — community layouts</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#1c3e64;background:#f6f8fa}body{max-width:1050px;margin:auto;padding:24px}h1{margin-bottom:4px}p{line-height:1.5}section{background:white;border:1px solid #dce2e8;border-radius:12px;padding:18px;margin:16px 0}label{display:block;font-weight:600;margin:12px 0 5px}select,textarea,button{font:inherit;padding:9px;border:1px solid #a8b4bf;border-radius:6px;max-width:100%;box-sizing:border-box}textarea{width:100%}button{background:#1c3e64;color:white;cursor:pointer}button:disabled{opacity:.5;cursor:default}.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}.panel{min-width:0;border:1px solid #dce2e8;border-radius:8px;padding:10px}.panel svg{width:100%;height:auto;display:block}small{color:#526575}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.85rem}.key{display:inline-block;width:20px;border-top:3px solid;vertical-align:middle;margin-right:5px}.metrics{font-size:.9rem;line-height:1.5}ul{padding-left:20px}h3{margin:4px 0}
+</style>
+<h1>Deck the halls</h1><p>Community lighting layouts · offline comparison</p>
+<section><label for="room">Room</label><select id="room"></select><p id="status"></p>
+<div class="legend"><span><i class="key" style="color:#1c3e64"></i>Required</span><span><i class="key" style="color:#438c8b"></i>Optional</span><span><i class="key" style="color:#bc6666"></i>Avoid</span><span><i class="key" style="color:#a7a7a7"></i>Connection</span><span><i class="key" style="color:#d69a37"></i>Recorded lit pass</span><span>● Socket</span></div>
+<div class="panels" id="panels"></div><ul id="notes"></ul></section>
+<section><h2>Which layout do you prefer?</h2><p>Compare coverage, equipment and appearance. Your choice is subjective, not an optimality claim.</p>
+<label for="choice">Preferred layout</label><select id="choice"></select>
+<label for="reason">Why? (optional)</label><textarea id="reason" maxlength="500" rows="3" placeholder="E.g. fewer products, better symmetry, easier installation, lower cost…"></textarea>
+<p><button id="download">Download updated scenario JSON</button></p><small>No data is sent anywhere. Review the JSON for personal information before contributing it via GitHub.</small></section>
+<script type="application/json" id="data">__ROOM_DATA__</script>
+<script>
+const rooms=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+const ns='http://www.w3.org/2000/svg';
+const colors={required:'#1c3e64',optional:'#438c8b',avoid:'#bc6666',connection:'#a7a7a7'};
+const edits=new Map();
+function node(tag,attrs={},parent){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(parent)parent.append(el);return el}
+function option(select,id,label){const o=document.createElement('option');o.value=id;o.textContent=label;select.append(o)}
+function layouts(data){return [['baseline',data.baseline],['proposed',data.proposed],...(data.alternatives||[]).map(a=>[a.id,a.layout])].filter(x=>x[1])}
+function label(id){return id==='baseline'?'Existing installation':id==='proposed'?'Proposed layout':id==='geometry'?'Geometry only':id}
+function diagram(data,layout){
+ const svg=node('svg',{role:'img','aria-label':'Unfolded window routing graph'});
+ const xs=data.vertices.map(v=>v.x),ys=data.vertices.map(v=>v.y),xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
+ const scale=480/Math.max(xmax-xmin,ymax-ymin,1),w=(xmax-xmin)*scale+40,h=(ymax-ymin)*scale+40;
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ const points=Object.fromEntries(data.vertices.map(v=>[v.id,{x:(v.x-xmin)*scale+20,y:(v.y-ymin)*scale+20}]));
+ const edges=Object.fromEntries(data.segments.map(e=>[e.id,e]));
+ function line(e,a,b,style){const p=points[e.from],q=points[e.to];node('line',{x1:p.x+(q.x-p.x)*a,y1:p.y+(q.y-p.y)*a,x2:p.x+(q.x-p.x)*b,y2:p.y+(q.y-p.y)*b,...style},svg)}
+ for(const e of data.segments)line(e,0,1,{stroke:colors[e.target],'stroke-width':2,'stroke-dasharray':e.target==='connection'?'4 3':e.target==='avoid'?'2 2':'none'});
+ for(const p of layout?.passes||[])line(edges[p.segment],p.start,p.end,{stroke:'#d69a37','stroke-width':5,'stroke-linecap':'round','stroke-opacity':.8});
+ data.outlets.forEach((o,i)=>{const p=points[o.vertex];node('circle',{cx:p.x,cy:p.y,r:5,fill:'#1c3e64'},svg);const t=node('text',{x:p.x,y:p.y-8,'text-anchor':'middle','font-size':10,fill:'#1c3e64'},svg);t.textContent='S'+(i+1)+' ('+o.receptacles+')'});
+ return svg;
+}
+function panel(room,id,layout){
+ const div=document.createElement('div');div.className='panel';const h=document.createElement('h3');h.textContent=label(id);div.append(h,diagram(room.data,layout));
+ const p=document.createElement('p');p.className='metrics';
+ if(!layout)p.textContent='No layout recorded. Geometry only.';
+ else {const m=room.metrics[id].required;const counts=layout.productCounts;const n=counts?Object.values(counts).reduce((a,b)=>a+b,0):null;const prices={};for(const product of room.data.products){if((counts?.[product.id]||0)>0&&product.unitPrice!==undefined)prices[product.currency]=(prices[product.currency]||0)+counts[product.id]*product.unitPrice}const cost=Object.entries(prices).map(([currency,value])=>currency+' '+value.toLocaleString()).join(', ');p.textContent=(m.target_m?100*m.covered_m/m.target_m:0).toFixed(1)+'% required coverage · '+(m.target_m-m.covered_m).toFixed(2)+' m uncovered · '+m.repeated_m.toFixed(2)+' m repeated'+(n===null?'':' · '+n+' products')+(cost?' · priced equipment '+cost:'')+(layout.approximate?' · approximate':'');}
+ div.append(p);return div;
+}
+function remember(){const room=rooms[Number($('room').value)];if(room)edits.set(room.name,{choice:$('choice').value,reason:$('reason').value});}
+function render(){
+ const room=rooms[Number($('room').value)],data=room.data,ls=layouts(data);$('panels').replaceChildren();$('notes').replaceChildren();$('choice').replaceChildren();
+ $('status').textContent=(data.status==='draft'?'Draft — not solver-ready. ':'')+(ls.some(([k])=>k!=='baseline')?'Recorded alternatives below.':'No proposed solution recorded.');
+ if(!ls.length)$('panels').append(panel(room,'geometry',null));
+ for(const [id,l] of ls)$('panels').append(panel(room,id,l));
+ for(const note of data.notes||[]){const li=document.createElement('li');li.textContent=note;$('notes').append(li)}
+ option($('choice'),'','Choose a layout…');for(const [id] of ls)option($('choice'),id,label(id));
+ const edit=edits.get(room.name)||data.preference||{};$('choice').value=edit.choice||'';$('reason').value=edit.reason||'';$('download').disabled=!$('choice').value;
+}
+rooms.forEach((r,i)=>option($('room'),String(i),r.name));
+$('room').addEventListener('change',render);
+$('choice').addEventListener('change',()=>{remember();$('download').disabled=!$('choice').value});
+$('reason').addEventListener('input',remember);
+$('download').addEventListener('click',()=>{const room=rooms[Number($('room').value)],data=JSON.parse(JSON.stringify(room.data));data.preference={choice:$('choice').value};if($('reason').value.trim())data.preference.reason=$('reason').value.trim();const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=room.name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+render();
+</script>
+</html>

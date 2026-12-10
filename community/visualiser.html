@@ -4,11 +4,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Deck the halls — community layouts</title>
 <style>
-:root{font-family:system-ui,sans-serif;color:#1c3e64;background:#f6f8fa}body{max-width:1050px;margin:auto;padding:24px}h1{margin-bottom:4px}p{line-height:1.5}section{background:white;border:1px solid #dce2e8;border-radius:12px;padding:18px;margin:16px 0}label{display:block;font-weight:600;margin:12px 0 5px}select,textarea,button{font:inherit;padding:9px;border:1px solid #a8b4bf;border-radius:6px;max-width:100%;box-sizing:border-box}textarea{width:100%}button{background:#1c3e64;color:white;cursor:pointer}button:disabled{opacity:.5;cursor:default}.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}.panel{min-width:0;border:1px solid #dce2e8;border-radius:8px;padding:10px}.panel svg{width:100%;height:auto;display:block}small{color:#526575}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.85rem}.key{display:inline-block;width:20px;border-top:3px solid;vertical-align:middle;margin-right:5px}.metrics{font-size:.9rem;line-height:1.5}ul{padding-left:20px}h3{margin:4px 0}
+:root{font-family:system-ui,sans-serif;color:#1c3e64;background:#f6f8fa}body{max-width:1050px;margin:auto;padding:24px}h1{margin-bottom:4px}p{line-height:1.5}section{background:white;border:1px solid #dce2e8;border-radius:12px;padding:18px;margin:16px 0}label{display:block;font-weight:600;margin:12px 0 5px}select,textarea,button{font:inherit;padding:9px;border:1px solid #a8b4bf;border-radius:6px;max-width:100%;box-sizing:border-box}textarea{width:100%}button{background:#1c3e64;color:white;cursor:pointer}button:disabled{opacity:.5;cursor:default}.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}.panel{min-width:0;border:1px solid #dce2e8;border-radius:8px;padding:10px}.diagram-scroll{overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:8px}.panel svg{height:auto;display:block;max-width:none}.zoom-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}.zoom-controls label{margin:0}@media(max-width:600px){body{padding:10px}section{padding:10px}.panel{padding:6px}}small{color:#526575}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.85rem}.key{display:inline-block;width:20px;border-top:3px solid;vertical-align:middle;margin-right:5px}.metrics{font-size:.9rem;line-height:1.5}ul{padding-left:20px}h3{margin:4px 0}
 </style>
 <h1>Deck the halls</h1><p>Community lighting layouts · offline comparison</p>
-<section><label for="room">Room</label><select id="room"></select><p id="status"></p><label for="indices">Measurement labels</label><select id="indices"><option value="edges">Segment IDs and lengths</option><option value="vertices">Vertex IDs</option><option value="none">Hide labels</option></select>
-<div class="legend"><span><i class="key" style="color:#aab2ba;border-top-width:7px"></i>Physical frame</span><span><i class="key" style="color:#1c3e64"></i>Required</span><span><i class="key" style="color:#438c8b"></i>Optional</span><span><i class="key" style="color:#bc6666"></i>Avoid</span><span><i class="key" style="color:#a7a7a7"></i>Connection</span><span><i class="key" style="color:#d69a37"></i>Recorded lit pass</span><span>● Socket</span></div>
+<section><label for="room">Room</label><select id="room"></select><p id="status"></p><label for="indices">Measurement labels</label><select id="indices"><option value="edges">Segment IDs and lengths</option><option value="ids">Segment IDs only</option><option value="vertices">Vertex IDs</option><option value="none">Hide labels</option></select>
+<div class="zoom-controls"><label for="zoom">Zoom</label><button id="zoom-out" type="button">−</button><input id="zoom" type="range" min="50" max="250" step="25" value="100"><button id="zoom-in" type="button">+</button><output id="zoom-value">100%</output></div><small>Swipe horizontally to explore wider rooms.</small><div class="legend"><span><i class="key" style="color:#aab2ba;border-top-width:7px"></i>Physical frame</span><span><i class="key" style="color:#1c3e64"></i>Required</span><span><i class="key" style="color:#438c8b"></i>Optional</span><span><i class="key" style="color:#bc6666"></i>Avoid</span><span><i class="key" style="color:#a7a7a7"></i>Connection</span><span><i class="key" style="color:#d69a37"></i>Recorded lit pass</span><span>● Socket</span></div>
 <small>Coloured guides show the inside face of outer frames and both sides of mullions. For explicitly modelled pane faces, each guide is a separate graph edge; older schematic layouts may show mirrored guides. Recorded passes follow their stored graph coordinates.</small><div class="panels" id="panels"></div><ul id="notes"></ul><div id="grouped-lengths"></div><details id="measurement-details"><summary>Measurement reference (IDs in JSON)</summary><div id="measurements" style="overflow-x:auto"></div></details></section>
 <section><h2>Which layout do you prefer?</h2><p>Compare coverage, equipment and appearance. Your choice is subjective, not an optimality claim.</p>
 <label for="choice">Preferred layout</label><select id="choice"></select>
@@ -28,8 +28,8 @@ function label(id){return id==='baseline'?'Existing installation':id==='proposed
 function diagram(data,layout){
  const svg=node('svg',{role:'img','aria-label':'Unfolded window routing graph'});
  const xs=data.vertices.map(v=>v.x),ys=data.vertices.map(v=>v.y),xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
- const scale=480/Math.max(xmax-xmin,ymax-ymin,1),w=(xmax-xmin)*scale+40,h=(ymax-ymin)*scale+55;
- svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ const scale=130,w=(xmax-xmin)*scale+40,h=(ymax-ymin)*scale+55;
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.dataset.width=w;svg.style.width=(w*Number($('zoom').value)/100)+'px';
  const points=Object.fromEntries(data.vertices.map(v=>[v.id,{x:(v.x-xmin)*scale+20,y:(v.y-ymin)*scale+35}]));
  const edges=Object.fromEntries(data.segments.map(e=>[e.id,e]));
  const vertices=Object.fromEntries(data.vertices.map(v=>[v.id,v]));
@@ -45,7 +45,7 @@ function diagram(data,layout){
   if(e.target==='connection'){line(e,0,1,{stroke:colors.connection,'stroke-width':1.5,'stroke-dasharray':'4 3'});continue}
   const a=points[e.from],b=points[e.to],dx=b.x-a.x,dy=b.y-a.y;
   const rawA=vertices[e.from],rawB=vertices[e.to],midX=(rawA.x+rawB.x)/2;
-  if(data.paneFaces){line(e,0,1,{stroke:colors[e.target],'stroke-width':1.5});continue}
+  if(data.paneFaces){if(Math.abs(dy)<.001&&rawA.y>ymin+.001&&rawA.y<ymax-.001&&e.target!=='avoid')line(e,0,1,{stroke:'#aab2ba','stroke-width':6});line(e,0,1,{stroke:colors[e.target],'stroke-width':1.5});continue}
   let offsets=[-5.5,5.5];
   if(Math.abs(dy)<.001 && Math.abs(rawA.y-ymin)<.001)offsets=[Math.sign(dx)*5.5];
   else if(Math.abs(dy)<.001 && Math.abs(rawA.y-ymax)<.001)offsets=[-Math.sign(dx)*5.5];
@@ -76,21 +76,21 @@ function diagram(data,layout){
  data.outlets.forEach((o,i)=>{const p=points[o.vertex];node('circle',{cx:p.x,cy:p.y,r:5,fill:'#1c3e64'},svg);const t=node('text',{x:p.x,y:p.y-8,'text-anchor':'middle','font-size':10,fill:'#1c3e64'},svg);t.textContent='S'+(i+1)+' ('+(o.receptacles??'?')+')'});
  const mode=$('indices').value;
  function indexText(x,y,value,rotation=0){const t=node('text',{x,y,'text-anchor':'middle','font-size':8,'font-weight':600,fill:'#1c3e64',stroke:'white','stroke-width':2.5,'paint-order':'stroke',transform:rotation?'rotate('+rotation+' '+x+' '+y+')':''},svg);t.textContent=value}
- if(mode==='edges')for(const e of data.segments){
+ if(mode==='edges'||mode==='ids')for(const e of data.segments){
   const p=points[e.from],q=points[e.to],dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy)||1,vertical=Math.abs(dy)>Math.abs(dx);
   let x=(p.x+q.x)/2-dy/len*10,y=(p.y+q.y)/2+dx/len*10;
   if(data.paneFaces&&e.target!=='connection'){
    const a=vertices[e.from],b=vertices[e.to],mx=(a.x+b.x)/2;
    const pane=data.paneFaces.find(([l,r])=>mx>=l-.001&&mx<=r+.001);
-   if(pane){x=(p.x+q.x)/2;y=(p.y+q.y)/2;if(vertical)x+=Math.abs(mx-pane[0])<.001?13:-13;else y+=Math.abs(a.y-ymin)<.001?15:-10;}
+   if(pane){x=(p.x+q.x)/2;y=(p.y+q.y)/2;if(vertical)x+=Math.abs(mx-pane[0])<.001?13:-13;else y+=Math.abs(a.y-ymin)<.001?15:Math.abs(a.y-ymax)<.001?-10:(Math.abs(a.y-.65)<.001||Math.abs(a.y-1.485)<.001?-10:14);}
   }
-  indexText(x,y,e.id+' · '+Number((e.length*100).toFixed(2))+' cm',vertical?-90:0)
+  indexText(x,y,e.id+(mode==='ids'||len<45?'':' · '+Number((e.length*100).toFixed(2))+' cm'),vertical?-90:0)
  }
  if(mode==='vertices')for(const v of data.vertices){const p=points[v.id];node('circle',{cx:p.x,cy:p.y,r:2.5,fill:'#1c3e64'},svg);indexText(p.x+10,p.y-5,v.id)}
  return svg;
 }
 function panel(room,id,layout){
- const div=document.createElement('div');div.className='panel';const h=document.createElement('h3');h.textContent=label(id);div.append(h,diagram(room.data,layout));
+ const div=document.createElement('div');div.className='panel';const h=document.createElement('h3');h.textContent=label(id);const scroll=document.createElement('div');scroll.className='diagram-scroll';scroll.append(diagram(room.data,layout));div.append(h,scroll);
  const p=document.createElement('p');p.className='metrics';
  if(!layout)p.textContent='No layout recorded. Geometry only.';
  else {const m=room.metrics[id].required;const counts=layout.productCounts;const n=counts?Object.values(counts).reduce((a,b)=>a+b,0):null;const prices={};for(const product of room.data.products){if((counts?.[product.id]||0)>0&&product.unitPrice!==undefined)prices[product.currency]=(prices[product.currency]||0)+counts[product.id]*product.unitPrice}const cost=Object.entries(prices).map(([currency,value])=>currency+' '+value.toLocaleString()).join(', ');p.textContent=(m.target_m?100*m.covered_m/m.target_m:0).toFixed(1)+'% required coverage · '+(m.target_m-m.covered_m).toFixed(2)+' m uncovered · '+m.repeated_m.toFixed(2)+' m repeated'+(n===null?'':' · '+n+' products')+(cost?' · priced equipment '+cost:'')+(layout.approximate?' · approximate':'');}
@@ -120,6 +120,8 @@ function render(){
  option($('choice'),'','Choose a layout…');for(const [id] of ls)option($('choice'),id,label(id));
  groupedLengths(data);measurementTable(data);const edit=edits.get(room.name)||data.preference||{};$('choice').value=edit.choice||'';$('reason').value=edit.reason||'';$('download').disabled=!$('choice').value;
 }
+function updateZoom(){const z=Number($('zoom').value);$('zoom-value').textContent=z+'%';document.querySelectorAll('.diagram-scroll svg').forEach(svg=>svg.style.width=(Number(svg.dataset.width)*z/100)+'px')}
+$('zoom').addEventListener('input',updateZoom);for(const [id,delta] of [['zoom-in',25],['zoom-out',-25]])$(id).addEventListener('click',()=>{$('zoom').value=Number($('zoom').value)+delta;updateZoom()});
 rooms.forEach((r,i)=>option($('room'),String(i),r.name));
 $('room').addEventListener('change',render);$('indices').addEventListener('change',()=>{remember();render()});
 $('choice').addEventListener('change',()=>{remember();$('download').disabled=!$('choice').value});

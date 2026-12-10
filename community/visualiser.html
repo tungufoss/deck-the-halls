@@ -76,7 +76,16 @@ function diagram(data,layout){
  data.outlets.forEach((o,i)=>{const p=points[o.vertex];node('circle',{cx:p.x,cy:p.y,r:5,fill:'#1c3e64'},svg);const t=node('text',{x:p.x,y:p.y-8,'text-anchor':'middle','font-size':10,fill:'#1c3e64'},svg);t.textContent='S'+(i+1)+' ('+(o.receptacles??'?')+')'});
  const mode=$('indices').value;
  function indexText(x,y,value,rotation=0){const t=node('text',{x,y,'text-anchor':'middle','font-size':8,'font-weight':600,fill:'#1c3e64',stroke:'white','stroke-width':2.5,'paint-order':'stroke',transform:rotation?'rotate('+rotation+' '+x+' '+y+')':''},svg);t.textContent=value}
- if(mode==='edges')for(const e of data.segments){const p=points[e.from],q=points[e.to],dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy)||1;indexText((p.x+q.x)/2-dy/len*10,(p.y+q.y)/2+dx/len*10,e.id+' · '+Number((e.length*100).toFixed(2))+' cm',Math.abs(dy)>Math.abs(dx)?-90:0)}
+ if(mode==='edges')for(const e of data.segments){
+  const p=points[e.from],q=points[e.to],dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy)||1,vertical=Math.abs(dy)>Math.abs(dx);
+  let x=(p.x+q.x)/2-dy/len*10,y=(p.y+q.y)/2+dx/len*10;
+  if(data.paneFaces&&e.target!=='connection'){
+   const a=vertices[e.from],b=vertices[e.to],mx=(a.x+b.x)/2;
+   const pane=data.paneFaces.find(([l,r])=>mx>=l-.001&&mx<=r+.001);
+   if(pane){x=(p.x+q.x)/2;y=(p.y+q.y)/2;if(vertical)x+=Math.abs(mx-pane[0])<.001?13:-13;else y+=Math.abs(a.y-ymin)<.001?15:-10;}
+  }
+  indexText(x,y,e.id+' · '+Number((e.length*100).toFixed(2))+' cm',vertical?-90:0)
+ }
  if(mode==='vertices')for(const v of data.vertices){const p=points[v.id];node('circle',{cx:p.x,cy:p.y,r:2.5,fill:'#1c3e64'},svg);indexText(p.x+10,p.y-5,v.id)}
  return svg;
 }

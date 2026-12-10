@@ -15,7 +15,7 @@ Each Dots 400 controller supplies two separate 10 m LED branches, rather than on
 
 A Curtain product is another possibility for G5. It illuminates an area rather than tracing each frame edge, so its benefit cannot simply be counted as ordinary frame coverage.
 
-The repository contains the measured configuration and product assumptions in the living-room.yaml file. Read the inputs critically and record any assumptions you would change.
+The repository contains the measured configuration and product assumptions in the [living-room.yaml file](https://github.com/tungufoss/deck-the-halls/blob/main/living-room.yaml). Read the inputs critically and record any assumptions you would change.
 
 ## Questions to investigate
 

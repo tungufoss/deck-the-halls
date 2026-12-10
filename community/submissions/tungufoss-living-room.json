@@ -1411,5 +1411,27 @@
   "socketHeight": 0.2,
   "notes": [
     "Native solver input retains its original floor-projected outlets for reproducibility; the community graph represents the measured 0.20 m socket height explicitly."
+  ],
+  "labels": [
+    {
+      "x": 1,
+      "y": 0,
+      "text": "G8"
+    },
+    {
+      "x": 3.8,
+      "y": 0,
+      "text": "G8"
+    },
+    {
+      "x": 6.6,
+      "y": 0,
+      "text": "G8"
+    },
+    {
+      "x": 10.04,
+      "y": 0,
+      "text": "G5"
+    }
   ]
 }

@@ -259,7 +259,15 @@
           "text": {
             "enum": [
               "Door",
-              "Sliding door"
+              "Sliding door",
+              "H1",
+              "H4",
+              "G2",
+              "G5",
+              "G6",
+              "G7",
+              "G8",
+              "G11"
             ]
           }
         }

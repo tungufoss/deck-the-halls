@@ -9,7 +9,7 @@
 <h1>Deck the halls</h1><p>Community lighting layouts · offline comparison</p>
 <section><label for="room">Room</label><select id="room"></select><p id="status"></p><label for="indices">Measurement labels</label><select id="indices"><option value="edges">Segment IDs and lengths</option><option value="ids">Segment IDs only</option><option value="vertices">Vertex IDs</option><option value="none">Hide labels</option></select>
 <div class="zoom-controls"><label for="zoom">Zoom</label><button id="zoom-out" type="button">−</button><input id="zoom" type="range" min="50" max="250" step="25" value="100"><button id="zoom-in" type="button">+</button><output id="zoom-value">100%</output></div><small>Swipe horizontally to explore wider rooms.</small><div class="legend"><span><i class="key" style="color:#aab2ba;border-top-width:7px"></i>Physical frame</span><span><i class="key" style="color:#1c3e64"></i>Required</span><span><i class="key" style="color:#438c8b"></i>Optional</span><span><i class="key" style="color:#bc6666"></i>Avoid</span><span><i class="key" style="color:#a7a7a7"></i>Connection</span><span><i class="key" style="color:#d69a37"></i>Recorded lit pass</span><span>● Socket</span></div>
-<small>Coloured guides show the inside face of outer frames and both sides of mullions. 18 cm wrap lengths are drawn as 5 cm physical posts. For explicitly modelled pane faces, each guide is a separate graph edge; older schematic layouts may show mirrored guides. Recorded passes follow their stored graph coordinates.</small><div class="panels" id="panels"></div><ul id="notes"></ul><div id="grouped-lengths"></div><details id="measurement-details"><summary>Measurement reference (IDs in JSON)</summary><div id="measurements" style="overflow-x:auto"></div></details></section>
+<small>Coloured guides show the inside face of outer frames and both sides of mullions. 18 cm wrap lengths are drawn as 5 cm physical posts. For explicitly modelled pane faces, each guide is a separate graph edge; older schematic layouts may show mirrored guides. In solution panels unlit target guides are muted; solid coloured lines are lit strands, dashed coloured lines are unlit leads.</small><div class="panels" id="panels"></div><ul id="notes"></ul><div id="grouped-lengths"></div><details id="measurement-details"><summary>Measurement reference (IDs in JSON)</summary><div id="measurements" style="overflow-x:auto"></div></details></section>
 <section><h2>Which layout do you prefer?</h2><p>Compare coverage, equipment and appearance. Your choice is subjective, not an optimality claim.</p>
 <label for="choice">Preferred layout</label><select id="choice"></select>
 <label for="reason">Why? (optional)</label><textarea id="reason" maxlength="500" rows="3" placeholder="E.g. fewer products, better symmetry, easier installation, lower cost…"></textarea>
@@ -25,9 +25,11 @@ function node(tag,attrs={},parent){const el=document.createElementNS(ns,tag);for
 function option(select,id,label){const o=document.createElement('option');o.value=id;o.textContent=label;select.append(o)}
 function layouts(data){return [['baseline',data.baseline],['proposed',data.proposed],...(data.alternatives||[]).map(a=>[a.id,a.layout])].filter(x=>x[1])}
 const scenarioNames={'one-dots200':'1 × Dots 200','one-dots400':'1 × Dots 400','two-dots200':'2 × Dots 200','dots400-plus-dots200':'1 × Dots 400 + 1 × Dots 200','two-dots400':'2 × Dots 400','two-dots400-split-sockets':'2 × Dots 400 (one per socket)','one-dots400-no-h4':'1 × Dots 400 (G7 only)','dots400-plus-dots200-no-h4':'1 × Dots 400 + 1 × Dots 200 (G7 only)'};
-const strandColors={A:'#d69a37',B:'#438c8b',C:'#813db1',D:'#c54d63'};
+const strandColors={A:'#d69a37',B:'#0075d4',C:'#813db1',D:'#c54d63'};
 function label(id){if(scenarioNames[id])return scenarioNames[id];return id==='baseline'?'Existing installation':id==='proposed'?'Proposed layout':id==='geometry'?'Geometry only':id}
-function diagram(data,layout){
+function diagram(data,layout,audits=[]){
+ const hasRoutes=Boolean(layout?.passes?.length);
+ const guideColor=e=>hasRoutes?(e.target==="avoid"?"#c7b0b0":"#c4c9ce"):colors[e.target];
  const svg=node('svg',{role:'img','aria-label':'Unfolded window routing graph'});
  const xs=data.vertices.map(v=>v.x),ys=data.vertices.map(v=>v.y),xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
  const scale=130,panes=[...(data.paneFaces||[])].sort((a,b)=>a[0]-b[0]),wrapGaps=[];
@@ -70,7 +72,7 @@ function diagram(data,layout){
   if(e.target==='connection'){line(e,0,1,{stroke:colors.connection,'stroke-width':2.5,'stroke-dasharray':'4 3'});continue}
   const a=points[e.from],b=points[e.to],dx=b.x-a.x,dy=b.y-a.y;
   const rawA=vertices[e.from],rawB=vertices[e.to],midX=(rawA.x+rawB.x)/2;
-  if(data.paneFaces){line(e,0,1,{stroke:colors[e.target],'stroke-width':3,'stroke-dasharray':e.target==='avoid'?'4 3':'none'});continue}
+  if(data.paneFaces){line(e,0,1,{stroke:guideColor(e),'stroke-width':3,'stroke-dasharray':e.target==='avoid'?'4 3':'none'});continue}
   let offsets=[-5.5,5.5];
   if(Math.abs(dy)<.001 && Math.abs(rawA.y-ymin)<.001)offsets=[Math.sign(dx)*5.5];
   else if(Math.abs(dy)<.001 && Math.abs(rawA.y-ymax)<.001)offsets=[-Math.sign(dx)*5.5];
@@ -95,8 +97,17 @@ function diagram(data,layout){
   if(da<=5.6||da<=db)trim(a,t);
   if(db<=5.6||db<=da)trim(b,u);
  }
- for(const g of guides)if(g.start<g.end)line(g.e,g.start,g.end,{stroke:colors[g.e.target],'stroke-width':3,'stroke-dasharray':g.e.target==='avoid'?'2 2':'none'},g.offset);
- for(const p of layout?.passes||[])line(edges[p.segment],p.start,p.end,{stroke:strandColors[p.strand]||'#d69a37','stroke-width':4.5,'stroke-linecap':'round','stroke-opacity':.85},p.strand?('ABCD'.indexOf(p.strand)-1.5)*2:0);
+ for(const g of guides)if(g.start<g.end)line(g.e,g.start,g.end,{stroke:guideColor(g.e),'stroke-width':3,'stroke-dasharray':g.e.target==='avoid'?'2 2':'none'},g.offset);
+ function at(p,f){const e=edges[p.segment],a=points[e.from],b=points[e.to];return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f}}
+ for(const a of audits)for(const p of a.lead)line(edges[p.segment],p.start,p.end,{stroke:strandColors[a.strand],'stroke-width':2,'stroke-dasharray':'5 4','stroke-opacity':.8});
+ for(const p of layout?.passes||[])line(edges[p.segment],p.start,p.end,{stroke:strandColors[p.strand]||'#d69a37','stroke-width':4.5,'stroke-linecap':'round','stroke-opacity':.9});
+ for(const a of audits){
+  const first=a.passes[0],last=a.passes.at(-1),start=at(first,first.start),end=at(last,last.end),color=strandColors[a.strand];
+  node('circle',{cx:start.x,cy:start.y,r:5,fill:'white',stroke:color,'stroke-width':2.5},svg);
+  node('rect',{x:end.x-4,y:end.y-4,width:8,height:8,fill:color,stroke:'white','stroke-width':1},svg);
+  for(const [p,label] of [[start,a.strand+' start'],[end,a.strand+' end']]){const t=node('text',{x:p.x+8,y:p.y-10,'font-size':9,'font-weight':700,fill:color,stroke:'white','stroke-width':2,'paint-order':'stroke'},svg);t.textContent=label}
+ }
+
  for(const l of data.labels||[]){const x=px(l.x),y=(l.y-ymin)*scale+35,isWindow=/^[GH][0-9]+$/.test(l.text);if(isWindow)node('circle',{cx:x,cy:y+1.095*scale,r:10,fill:'white',stroke:'#1c3e64','stroke-width':1.2},svg);const t=node('text',{x,y:isWindow?y+1.095*scale+3.5:y+17,'text-anchor':'middle','font-size':isWindow?9:11,fill:'#1c3e64'},svg);t.textContent=l.text}
  data.outlets.forEach((o,i)=>{const p=points[o.vertex];node('circle',{cx:p.x,cy:p.y,r:5,fill:'#1c3e64'},svg);const t=node('text',{x:p.x,y:p.y-8,'text-anchor':'middle','font-size':10,fill:'#1c3e64'},svg);t.textContent='S'+(i+1)+' ('+(o.receptacles??'?')+')'});
  const mode=$('indices').value;
@@ -115,7 +126,7 @@ function diagram(data,layout){
  return svg;
 }
 function panel(room,id,layout){
- const div=document.createElement('div');div.className='panel';const h=document.createElement('h3');h.textContent=label(id);const scroll=document.createElement('div');scroll.className='diagram-scroll';scroll.append(diagram(room.data,layout));div.append(h,scroll);
+ const div=document.createElement('div');div.className='panel';const h=document.createElement('h3');h.textContent=label(id);const scroll=document.createElement('div');scroll.className='diagram-scroll';scroll.append(diagram(room.data,layout,room.routeAudits?.[id]||[]));div.append(h,scroll);
  const p=document.createElement('p');p.className='metrics';
  if(!layout)p.textContent='No layout recorded. Geometry only.';
  else {const m=room.metrics[id].required;const counts=layout.productCounts;const n=counts?Object.values(counts).reduce((a,b)=>a+b,0):null;const prices={};for(const product of room.data.products){if((counts?.[product.id]||0)>0&&product.unitPrice!==undefined)prices[product.currency]=(prices[product.currency]||0)+counts[product.id]*product.unitPrice}const cost=Object.entries(prices).map(([currency,value])=>currency+' '+value.toLocaleString()).join(', ');p.textContent=(m.target_m?100*m.covered_m/m.target_m:0).toFixed(1)+'% required coverage · '+(m.target_m-m.covered_m).toFixed(2)+' m uncovered · '+m.repeated_m.toFixed(2)+' m repeated'+(n===null?'':' · '+n+' products')+(cost?' · priced equipment '+cost:'')+(layout.approximate?' · approximate':'');}
@@ -125,6 +136,8 @@ function panel(room,id,layout){
  if(layout&&id!=='baseline'){
   const strands=[...new Set(layout.passes.map(p=>p.strand).filter(Boolean))];
   if(strands.length){const key=document.createElement('div');key.className='legend';for(const a of strands){const span=document.createElement('span');span.style.color=strandColors[a];span.textContent='● Strand '+a+(layout.strandSockets?.[a]?' · '+layout.strandSockets[a]:'');key.append(span)}div.append(key)}
+  const audits=room.routeAudits?.[id]||[];
+  if(audits.length){const detail=document.createElement('details');const heading=document.createElement('summary');heading.textContent='Strand audit · dashed = unlit lead, circle = start, square = end';detail.append(heading);for(const a of audits){const p=document.createElement('p');p.className='metrics';p.textContent='Strand '+a.strand+' · '+a.socket+' · '+a.power_m.toFixed(2)+' m power lead + '+a.lead_m.toFixed(2)+' m branch lead · '+a.lit_m.toFixed(2)+' m lit · '+(a.valid?'continuous route verified':'CHECK ROUTE')+' · '+a.passes.map(p=>p.segment).join(' → ');detail.append(p)}div.append(detail)}
   const edit=edits.get(room.name)||room.data.preference||{},value=edit.assessments?.[id]||{};
   const rating=document.createElement('select');rating.dataset.rating=id;for(const [v,l] of [['','Not rated'],['like','Like'],['mixed','Mixed feelings'],['dislike','Dislike']])option(rating,v,l);rating.value=value.rating||'';
   const note=document.createElement('textarea');note.dataset.note=id;note.rows=2;note.maxLength=500;note.placeholder='What do you think of this configuration?';note.value=value.note||'';

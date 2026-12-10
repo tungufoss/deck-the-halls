@@ -6,3 +6,8 @@ site/_site/
 site/.quarto/
 scenario-*.json
 community-preview.html
+
+community/.cache/
+community/config.local.yaml
+community/rooms/
+__pycache__/

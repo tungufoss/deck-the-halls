@@ -61,72 +61,72 @@
     },
     {
       "id": "v12",
-      "x": 2.06,
+      "x": 0.0,
       "y": 0
     },
     {
       "id": "v13",
-      "x": 2.06,
+      "x": 0.0,
       "y": 2.19
     },
     {
       "id": "v14",
-      "x": 1.005,
+      "x": 1.055,
       "y": 0
     },
     {
       "id": "v15",
-      "x": 1.005,
+      "x": 1.055,
       "y": 2.19
     },
     {
       "id": "v16",
-      "x": 0.0,
+      "x": 2.06,
       "y": 0
     },
     {
       "id": "v17",
-      "x": 0.0,
+      "x": 2.06,
       "y": 2.19
     },
     {
       "id": "v18",
-      "x": 1.005,
+      "x": 1.055,
       "y": 0.65
     },
     {
       "id": "v19",
-      "x": 0.0,
+      "x": 2.06,
       "y": 0.65
     },
     {
       "id": "v20",
-      "x": 1.005,
+      "x": 1.055,
       "y": 0.705
     },
     {
       "id": "v21",
-      "x": 0.0,
+      "x": 2.06,
       "y": 0.705
     },
     {
       "id": "v22",
-      "x": 1.005,
+      "x": 1.055,
       "y": 1.485
     },
     {
       "id": "v23",
-      "x": 0.0,
+      "x": 2.06,
       "y": 1.485
     },
     {
       "id": "v24",
-      "x": 1.005,
+      "x": 1.055,
       "y": 1.54
     },
     {
       "id": "v25",
-      "x": 0.0,
+      "x": 2.06,
       "y": 1.54
     }
   ],
@@ -204,14 +204,14 @@
     {
       "id": "e12",
       "from": "v8",
-      "to": "v12",
+      "to": "v16",
       "length": 1.06,
       "target": "required"
     },
     {
       "id": "e13",
       "from": "v10",
-      "to": "v13",
+      "to": "v17",
       "length": 1.06,
       "target": "required"
     },
@@ -370,10 +370,17 @@
   },
   "notes": [
     "G2 and G6 each nominal 2.06 m front plus 1.06 m return, height 2.19 m. Unfolded along walls.",
-    "G2 sliding door on 1.005 m pane; entire 2.06 m sliding assembly threshold is prohibited, with routing above fixed frame only. G6 opening sash on 1.005 m pane.",
+    "G2 sliding door on 1.005 m pane; entire 2.06 m sliding assembly threshold is prohibited, with routing above fixed frame only. G6 opening sash on right-hand 1.005 m pane of front pair.",
     "Double socket 0.927 m from G2 and 0.463 m from G6 along the 1.39 m intervening wall (two-thirds / one-third).",
     "No existing lighting; products not selected. Frame inset dimensions pending.",
     "Measured sash specification: 0.91 m opening width, clear vertical spans 0.65 / 0.78 / 0.65 m, separated by two projected 0.055 m rail gaps; full drop 2.19 m. Each rail wrap costs 0.18 m, not the nominal drawing sash dimensions. Graph uses nominal overall assembly widths; sash rails use measured 0.91 m cable length.",
     "Interior view: G6 is left, G2 sliding door right. Between assemblies, route only along the baseboard near S1; no overhead or mid-air crossing."
+  ],
+  "labels": [
+    {
+      "x": 6.6,
+      "y": 1.095,
+      "text": "Sliding door"
+    }
   ]
 }

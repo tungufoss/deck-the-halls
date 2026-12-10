@@ -26,22 +26,22 @@
     {
       "id": "v5",
       "x": 0,
-      "y": 0.98
+      "y": 0.65
     },
     {
       "id": "v6",
       "x": 1.06,
-      "y": 0.98
+      "y": 0.65
     },
     {
       "id": "v7",
       "x": 0,
-      "y": 1.32
+      "y": 1.43
     },
     {
       "id": "v8",
       "x": 1.06,
-      "y": 1.32
+      "y": 1.43
     },
     {
       "id": "v9",
@@ -126,42 +126,42 @@
       "id": "e7",
       "from": "v1",
       "to": "v5",
-      "length": 0.98,
+      "length": 0.65,
       "target": "required"
     },
     {
       "id": "e8",
       "from": "v5",
       "to": "v7",
-      "length": 0.34,
+      "length": 0.78,
       "target": "required"
     },
     {
       "id": "e9",
       "from": "v7",
       "to": "v3",
-      "length": 0.98,
+      "length": 0.87,
       "target": "required"
     },
     {
       "id": "e10",
       "from": "v2",
       "to": "v6",
-      "length": 0.98,
+      "length": 0.65,
       "target": "optional"
     },
     {
       "id": "e11",
       "from": "v6",
       "to": "v8",
-      "length": 0.34,
-      "target": "optional"
+      "length": 0.78,
+      "target": "avoid"
     },
     {
       "id": "e12",
       "from": "v8",
       "to": "v4",
-      "length": 0.98,
+      "length": 0.87,
       "target": "optional"
     },
     {
@@ -217,6 +217,7 @@
   "notes": [
     "G11: two 1.06 m panes around corner, 2.30 m height; opening sash on first pane. H4: 2.00 m wide sliding door assembly, 2.30 m high.",
     "Nominal intervening wall 0.70 m; overhead connection provisionally modelled. No cable below sliding-door assembly; route across overhead fixed frame only. Verify actual routing and sliding leaf orientation.",
-    "Socket position/count unknown. No existing lighting; products not selected."
+    "Socket position/count unknown. No existing lighting; products not selected.",
+    "Opening sashes use the living-room measured specification: 0.91 m opening width, top 0.65 m, height 0.78 m (bottom 1.43 m), not the nominal drawing sash dimensions. Graph uses nominal pane boundaries pending refinement of measured frame insets and wrap lengths."
   ]
 }

@@ -86,22 +86,22 @@
     {
       "id": "v17",
       "x": 6.625,
-      "y": 0.98
+      "y": 0.65
     },
     {
       "id": "v18",
       "x": 7.63,
-      "y": 0.98
+      "y": 0.65
     },
     {
       "id": "v19",
       "x": 6.625,
-      "y": 1.32
+      "y": 1.43
     },
     {
       "id": "v20",
       "x": 7.63,
-      "y": 1.32
+      "y": 1.43
     }
   ],
   "segments": [
@@ -249,42 +249,42 @@
       "id": "e21",
       "from": "v13",
       "to": "v17",
-      "length": 0.98,
+      "length": 0.65,
       "target": "optional"
     },
     {
       "id": "e22",
       "from": "v17",
       "to": "v19",
-      "length": 0.34,
-      "target": "optional"
+      "length": 0.78,
+      "target": "avoid"
     },
     {
       "id": "e23",
       "from": "v19",
       "to": "v14",
-      "length": 0.98,
+      "length": 0.87,
       "target": "optional"
     },
     {
       "id": "e24",
       "from": "v15",
       "to": "v18",
-      "length": 0.98,
+      "length": 0.65,
       "target": "required"
     },
     {
       "id": "e25",
       "from": "v18",
       "to": "v20",
-      "length": 0.34,
+      "length": 0.78,
       "target": "required"
     },
     {
       "id": "e26",
       "from": "v20",
       "to": "v16",
-      "length": 0.98,
+      "length": 0.87,
       "target": "required"
     }
   ],
@@ -304,6 +304,7 @@
     "G2 and G6 each nominal 2.06 m front plus 1.06 m return, height 2.30 m. Unfolded along walls.",
     "G2 sliding door on 1.005 m pane; entire 2.06 m sliding assembly threshold is prohibited, with routing above fixed frame only. G6 opening sash on 1.005 m pane.",
     "Double socket midway between assemblies; 1.39 m intervening wall nominal from plan, verify actual cable distance and outlet height.",
-    "No existing lighting; products not selected. Frame wraps and inset dimensions pending."
+    "No existing lighting; products not selected. Frame wraps and inset dimensions pending.",
+    "Opening sashes use the living-room measured specification: 0.91 m opening width, top 0.65 m, height 0.78 m (bottom 1.43 m), not the nominal drawing sash dimensions. Graph uses nominal pane boundaries pending refinement of measured frame insets and wrap lengths."
   ]
 }

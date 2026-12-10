@@ -70,7 +70,7 @@ def solve(d):
 if __name__=='__main__':
     d=json.loads(P.read_text());r=solve(d)
     d['products']=[dict(id='dots200',quantity=2,powerLead=.9,branches=[dict(litLength=9.95,lead=1.4)],unitPrice=22999,currency='ISK'),dict(id='dots400',quantity=2,powerLead=.9,branches=[dict(litLength=9.95,lead=1.4)]*2,unitPrice=26999,currency='ISK')]
-    d['alternatives']=[dict(id=id,layout=dict(approximate=True,passes=r[n],productCounts=counts)) for id,n,counts in [('one-dots200',1,{'dots200':1}),('one-dots400',2,{'dots400':1}),('two-dots200',2,{'dots200':2}),('dots400-plus-dots200',3,{'dots400':1,'dots200':1}),('two-dots400',4,{'dots400':2})]]
+    d['alternatives']=[dict(id=id,layout=dict(approximate=True,passes=r[n],productCounts=counts,strandSockets={s:'S1' for s in 'ABCD'[:n]},strandSplitters={s:'v10' for s in 'ABCD'[:n]})) for id,n,counts in [('one-dots200',1,{'dots200':1}),('one-dots400',2,{'dots400':1}),('two-dots200',2,{'dots200':2}),('dots400-plus-dots200',3,{'dots400':1,'dots200':1}),('two-dots400',4,{'dots400':2})]]
     d['notes']=[x for x in d['notes'] if not x.startswith('Search:')]
     d['notes'].append('Search: 9.95 m continuous lit walks, shared splitter(s) at v10, 0.50 m power-lead route with 0.40 m slack; each branch starts within 1.40 m of v10. Sampled starts and beam search; no global optimality claim. Prices are reference estimates from the living-room project. No floor crossing at door.')
     validate(d); P.write_text(json.dumps(d,indent=2)+'\n')

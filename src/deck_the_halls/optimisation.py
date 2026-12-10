@@ -197,6 +197,51 @@ def solve_master(data):
                                 if overlap<=0:continue
                                 t=var(config.get('outerAsymmetryWeight',10)*overlap)
                                 row({y:1,z:-1,t:-1},hi=0);row({z:1,y:-1,t:-1},hi=0)
+        # Same-type consistency is a soft preference, independent of wall
+        # placement. Match overlapping intervals in local window coordinates.
+        symmetry=config.get('symmetry',{})
+        type_weight=float(symmetry.get('typeWeight',0))
+        windows={v['name']:v for v in config['windows']}
+        def compare_members(left,right,weight,hard=False,reflect=False):
+            wl,wr=windows[left],windows[right]
+            xl,xr=round(wl['x']*1000),round(wr['x']*1000)
+            width=round(wl['width']*1000)
+            for e in edges:
+                if e['window']!=left or e['set'] not in (1,3):continue
+                for q in edges:
+                    if q['window']!=right or q['set']!=e['set']:continue
+                    if e['preferred']!=q['preferred']:continue
+                    ex,ey=e['from']['x']-xl,e['from']['y']
+                    qx,qy=q['from']['x']-xr,q['from']['y']
+                    eh=e['from']['y']==e['to']['y']
+                    qh=q['from']['y']==q['to']['y']
+                    if eh!=qh:continue
+                    if eh:
+                        if ey!=qy:continue
+                    elif e['from']['x']==e['to']['x'] and q['from']['x']==q['to']['x']:
+                        if (width-ex if reflect else ex)!=qx:continue
+                    else:continue
+                    for a,b,y in Y[e['index']]:
+                        for d,f,z in Y[q['index']]:
+                            if eh:
+                                al,ah=(width-ex-b,width-ex-a) if reflect else (ex+a,ex+b)
+                                bl,bh=qx+d,qx+f
+                            else:al,ah,bl,bh=ey+a,ey+b,qy+d,qy+f
+                            overlap=min(ah,bh)-max(al,bl)
+                            if overlap<=0:continue
+                            if hard:row({y:1,z:-1},0,0)
+                            elif weight>0:
+                                t=var(weight*overlap)
+                                row({y:1,z:-1,t:-1},hi=0)
+                                row({z:1,y:-1,t:-1},hi=0)
+        for group in symmetry.get('typeGroups',[]):
+            for i,left in enumerate(group):
+                for right in group[i+1:]:
+                    compare_members(left,right,type_weight)
+        # Wall reflection is a separate soft score on matching geometric
+        # members; legacy hard internal pairing remains in force.
+        for left,right in symmetry.get('wallPairs',[]):
+            compare_members(left,right,float(symmetry.get('wallWeight',0)),reflect=True)
         rr=[];cc=[];vv=[]
         for k,terms in enumerate(rows):
             for i,val in terms.items():rr.append(k);cc.append(i);vv.append(val)

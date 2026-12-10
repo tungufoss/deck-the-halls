@@ -3,7 +3,9 @@ project:
   output-dir: _site
   render:
     - index.qmd
+    - tldr.qmd
     - methods.qmd
+    - student-challenge.qmd
     - package.qmd
   resources:
     - plan.js

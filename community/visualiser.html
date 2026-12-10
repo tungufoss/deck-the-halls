@@ -13,7 +13,7 @@
 <section><h2>Which layout do you prefer?</h2><p>Compare coverage, equipment and appearance. Your choice is subjective, not an optimality claim.</p>
 <label for="choice">Preferred layout</label><select id="choice"></select>
 <label for="reason">Why? (optional)</label><textarea id="reason" maxlength="500" rows="3" placeholder="E.g. fewer products, better symmetry, easier installation, lower cost…"></textarea>
-<p><button id="save">Save scenario JSON</button> <button id="choose-repo" type="button">Choose repository folder</button> <button id="download">Download JSON instead</button></p><small>Select the Git repository folder (the folder containing community-rooms.html) once. Saves go directly into community/submissions. If direct saving is unavailable, download the JSON and move it there manually.</small><p id="save-status" role="status"></p><label for="import-review">Restore a previously downloaded review</label><input id="import-review" type="file" accept=".json,application/json"><small>No data is sent anywhere. Review the JSON for personal information before contributing it via GitHub.</small></section>
+<p><button id="download">Save scenario JSON</button></p><small>This downloads the JSON to your browser's usual download location. Review it, then deliberately move it into your Git checkout's community/submissions folder if you want to contribute.</small><p id="save-status" role="status"></p><label for="import-review">Restore a previously downloaded review</label><input id="import-review" type="file" accept=".json,application/json"><small>No data is sent anywhere. Review the JSON for personal information before contributing it via GitHub.</small></section>
 <script type="application/json" id="data">__ROOM_DATA__</script>
 <script>
 const rooms=JSON.parse(document.getElementById('data').textContent);
@@ -138,7 +138,7 @@ function render(){
  for(const [id,l] of ls)$('panels').append(panel(room,id,l));
  for(const note of data.notes||[]){const li=document.createElement('li');li.textContent=note;$('notes').append(li)}
  option($('choice'),'','Choose a layout…');for(const [id] of ls)option($('choice'),id,label(id));
- groupedLengths(data);measurementTable(data);const edit=edits.get(room.name)||data.preference||{};$('choice').value=edit.choice||'';$('reason').value=edit.reason||'';$('download').disabled=$('save').disabled=!$('choice').value;
+ groupedLengths(data);measurementTable(data);const edit=edits.get(room.name)||data.preference||{};$('choice').value=edit.choice||'';$('reason').value=edit.reason||'';$('download').disabled=!$('choice').value;
 }
 function updateZoom(){const z=Number($('zoom').value);$('zoom-value').textContent=z+'%';document.querySelectorAll('.diagram-scroll svg').forEach(svg=>svg.style.width=(Number(svg.dataset.width)*z/100)+'px')}
 $('zoom').addEventListener('input',updateZoom);for(const [id,delta] of [['zoom-in',25],['zoom-out',-25]])$(id).addEventListener('click',()=>{$('zoom').value=Number($('zoom').value)+delta;updateZoom()});
@@ -147,27 +147,7 @@ $('room').addEventListener('change',render);$('indices').addEventListener('chang
 $('choice').addEventListener('change',()=>{remember();$('download').disabled=!$('choice').value});
 $('reason').addEventListener('input',remember);
 function exportReview(){const room=rooms[Number($('room').value)],data=JSON.parse(JSON.stringify(room.data));remember();data.preference={choice:$('choice').value,assessments:edits.get(room.name)?.assessments||{}};if($('reason').value.trim())data.preference.reason=$('reason').value.trim();return {name:room.name+'.json',content:JSON.stringify(data,null,2)+'\n'}}
-$('download').addEventListener('click',()=>{const {name,content}=exportReview();const url=URL.createObjectURL(new Blob([content],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-let submissionsHandle;
-async function chooseRepository(){
- if(!window.showDirectoryPicker)throw Error('This browser does not support directory access. Use Download JSON instead.');
- const root=await window.showDirectoryPicker({id:'deck-the-halls-repository',mode:'readwrite'});
- const community=await root.getDirectoryHandle('community');
- await community.getFileHandle('scenario.schema.json');
- submissionsHandle=await community.getDirectoryHandle('submissions');
- $('save-status').textContent='Selected '+root.name+'/community/submissions.';
- return submissionsHandle;
-}
-$('choose-repo').addEventListener('click',async()=>{try{await chooseRepository()}catch(error){$('save-status').textContent=error.name==='AbortError'?'Folder selection cancelled.':'Choose the repository root containing community/scenario.schema.json. '+error.message}});
-$('save').addEventListener('click',async()=>{
- const {name,content}=exportReview();
- try{
- const dir=submissionsHandle||await chooseRepository();
- const handle=await dir.getFileHandle(name,{create:true});
- const writable=await handle.createWritable();await writable.write(content);await writable.close();
- $('save-status').textContent='Saved community/submissions/'+name+'.';
- }catch(error){$('save-status').textContent=error.name==='AbortError'?'Save cancelled.':'Unable to save: '+error.message}
-});
+$('download').addEventListener('click',()=>{const {name,content}=exportReview();const url=URL.createObjectURL(new Blob([content],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('save-status').textContent='Download requested for '+name+'. Move the reviewed file to community/submissions when ready.'});
 $('import-review').addEventListener('change',async()=>{
  try{
  const file=$('import-review').files[0];if(!file)return;
@@ -177,7 +157,7 @@ $('import-review').addEventListener('change',async()=>{
  const valid=new Set(layouts(rooms[i].data).map(([id])=>id));
  if(!valid.has(data.preference.choice)||Object.keys(data.preference.assessments||{}).some(id=>!valid.has(id)))throw Error('Review refers to unavailable configurations.');
  remember();edits.set(rooms[i].name,data.preference);$('room').value=String(i);render();
- $('save-status').textContent='Restored review for '+rooms[i].name+'. You can now save it to your repository.';
+ $('save-status').textContent='Restored review for '+rooms[i].name+'. You can now download the updated review.';
  }catch(error){$('save-status').textContent='Could not restore review: '+error.message}finally{$('import-review').value=''}
 });
 render();

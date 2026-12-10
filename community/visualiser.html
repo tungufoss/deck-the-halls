@@ -63,6 +63,8 @@ function diagram(data,layout){
   }
  }
  for(const x of data.corners||[]){const cx=px(x);node('line',{x1:cx,x2:cx,y1:5,y2:h-5,stroke:'#89949c','stroke-dasharray':'5 4'},svg)}
+ const cuts=[xmin,...(data.corners||[]).slice().sort((a,b)=>a-b),xmax];
+ for(let i=0;i<cuts.length-1;i++){const t=node('text',{x:(px(cuts[i])+px(cuts[i+1]))/2,y:12,'text-anchor':'middle','font-size':10,fill:'#526575'},svg);t.textContent='Wall '+(i+1)}
  const guides=[];
  for(const e of data.segments){
   if(e.target==='connection'){line(e,0,1,{stroke:colors.connection,'stroke-width':2.5,'stroke-dasharray':'4 3'});continue}
@@ -118,6 +120,8 @@ function panel(room,id,layout){
  if(!layout)p.textContent='No layout recorded. Geometry only.';
  else {const m=room.metrics[id].required;const counts=layout.productCounts;const n=counts?Object.values(counts).reduce((a,b)=>a+b,0):null;const prices={};for(const product of room.data.products){if((counts?.[product.id]||0)>0&&product.unitPrice!==undefined)prices[product.currency]=(prices[product.currency]||0)+counts[product.id]*product.unitPrice}const cost=Object.entries(prices).map(([currency,value])=>currency+' '+value.toLocaleString()).join(', ');p.textContent=(m.target_m?100*m.covered_m/m.target_m:0).toFixed(1)+'% required coverage · '+(m.target_m-m.covered_m).toFixed(2)+' m uncovered · '+m.repeated_m.toFixed(2)+' m repeated'+(n===null?'':' · '+n+' products')+(cost?' · priced equipment '+cost:'')+(layout.approximate?' · approximate':'');}
  div.append(p);
+ if(layout&&room.wallMetrics?.[id]){const walls=document.createElement('div');walls.className='metrics';for(const [i,m] of room.wallMetrics[id].entries()){const line=document.createElement('div');const c=m.coverage;line.textContent='Wall '+(i+1)+': '+(c.target_m?100*c.covered_m/c.target_m:0).toFixed(1)+'% required coverage · '+(m.pair_count?m.mismatch_m.toFixed(2)+' m reflected mismatch ('+m.pair_count+' comparable pairs)':'no directly comparable reflected edges');walls.append(line)}div.append(walls)}
+
  if(layout&&id!=='baseline'){
   const strands=[...new Set(layout.passes.map(p=>p.strand).filter(Boolean))];
   if(strands.length){const key=document.createElement('div');key.className='legend';for(const a of strands){const span=document.createElement('span');span.style.color=strandColors[a];span.textContent='● Strand '+a+(layout.strandSockets?.[a]?' · '+layout.strandSockets[a]:'');key.append(span)}div.append(key)}

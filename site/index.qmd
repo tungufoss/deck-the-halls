@@ -66,7 +66,7 @@ flowchart TD
   style F stroke-dasharray: 5 5
 ```
 
-The formal paper is marked as a work in progress; the short and detailed articles are reader guides to the current project. Results and route illustrations should be interpreted with the validation status and limits described in the article.
+The formal paper is marked as a work in progress. The committed route plan is currently marked draft; numerical outputs are not presented here as validated results. The reader guides describe the model and its limits. Validated, versioned result snapshots will be linked when available.
 
 ## Explore further
 

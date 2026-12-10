@@ -95,7 +95,10 @@
             "$ref": "#/$defs/id"
           },
           "receptacles": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "minimum": 1
           }
         }
@@ -228,6 +231,13 @@
           "maxLength": 500
         }
       }
+    },
+    "corners": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Unfolded x positions of wall corners."
     }
   },
   "$defs": {
@@ -301,7 +311,14 @@
       "else": {
         "properties": {
           "outlets": {
-            "minItems": 1
+            "minItems": 1,
+            "items": {
+              "properties": {
+                "receptacles": {
+                  "type": "integer"
+                }
+              }
+            }
           },
           "products": {
             "minItems": 1

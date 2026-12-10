@@ -1,7 +1,7 @@
 'use strict';
 const plan = window.twinklyPlan;
 let scenario;
-const colors = ['#007f91', '#527f00', '#bd176e', '#a65a00', '#6353ae', '#b73f2e'];
+const colors = globalThis.routeRender.colors;
 const canvas = document.getElementById('map');
 const filters = document.getElementById('filters');
 const routeList = document.getElementById('routes');
@@ -590,14 +590,11 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
   }
   function arrow(from, to, color) {
     const ax = x(from.x), ay = y(from.y), bx = x(to.x), by = y(to.y);
-    if (Math.hypot(bx - ax, by - ay) < 16) return;
-    const direction = Math.atan2(by - ay, bx - ax);
-    const mx = (ax + bx) / 2, my = (ay + by) / 2;
+    const points=globalThis.routeRender.arrow(ax,ay,bx,by);
+    if (!points) return;
     g.beginPath();
-    g.moveTo(mx + 6 * Math.cos(direction), my + 6 * Math.sin(direction));
-    for (const side of [-2.45, 2.45]) {
-      g.lineTo(mx + 7 * Math.cos(direction + side), my + 7 * Math.sin(direction + side));
-    }
+    g.moveTo(...points[0]);
+    points.slice(1).forEach(p=>g.lineTo(...p));
     g.closePath();
     g.fillStyle = color;
     g.fill();

@@ -7,9 +7,9 @@
 :root{font-family:system-ui,sans-serif;color:#1c3e64;background:#f6f8fa}body{max-width:1050px;margin:auto;padding:24px}h1{margin-bottom:4px}p{line-height:1.5}section{background:white;border:1px solid #dce2e8;border-radius:12px;padding:18px;margin:16px 0}label{display:block;font-weight:600;margin:12px 0 5px}select,textarea,button{font:inherit;padding:9px;border:1px solid #a8b4bf;border-radius:6px;max-width:100%;box-sizing:border-box}textarea{width:100%}button{background:#1c3e64;color:white;cursor:pointer}button:disabled{opacity:.5;cursor:default}.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}.panel{min-width:0;border:1px solid #dce2e8;border-radius:8px;padding:10px}.panel svg{width:100%;height:auto;display:block}small{color:#526575}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.85rem}.key{display:inline-block;width:20px;border-top:3px solid;vertical-align:middle;margin-right:5px}.metrics{font-size:.9rem;line-height:1.5}ul{padding-left:20px}h3{margin:4px 0}
 </style>
 <h1>Deck the halls</h1><p>Community lighting layouts · offline comparison</p>
-<section><label for="room">Room</label><select id="room"></select><p id="status"></p>
+<section><label for="room">Room</label><select id="room"></select><p id="status"></p><label for="indices">Measurement labels</label><select id="indices"><option value="edges">Segment IDs and lengths</option><option value="vertices">Vertex IDs</option><option value="none">Hide labels</option></select>
 <div class="legend"><span><i class="key" style="color:#aab2ba;border-top-width:7px"></i>Physical frame</span><span><i class="key" style="color:#1c3e64"></i>Required</span><span><i class="key" style="color:#438c8b"></i>Optional</span><span><i class="key" style="color:#bc6666"></i>Avoid</span><span><i class="key" style="color:#a7a7a7"></i>Connection</span><span><i class="key" style="color:#d69a37"></i>Recorded lit pass</span><span>● Socket</span></div>
-<small>Coloured lines show schematic frame-side guides, not additional independent graph edges. Recorded passes follow their stored graph coordinates.</small><div class="panels" id="panels"></div><ul id="notes"></ul></section>
+<small>Coloured lines show schematic frame-side guides, not additional independent graph edges. Recorded passes follow their stored graph coordinates.</small><div class="panels" id="panels"></div><ul id="notes"></ul><details id="measurement-details"><summary>Measurement reference (IDs in JSON)</summary><div id="measurements" style="overflow-x:auto"></div></details></section>
 <section><h2>Which layout do you prefer?</h2><p>Compare coverage, equipment and appearance. Your choice is subjective, not an optimality claim.</p>
 <label for="choice">Preferred layout</label><select id="choice"></select>
 <label for="reason">Why? (optional)</label><textarea id="reason" maxlength="500" rows="3" placeholder="E.g. fewer products, better symmetry, easier installation, lower cost…"></textarea>
@@ -42,6 +42,10 @@ function diagram(data,layout){
  for(const p of layout?.passes||[])line(edges[p.segment],p.start,p.end,{stroke:'#d69a37','stroke-width':3,'stroke-linecap':'round','stroke-opacity':.8});
  for(const l of data.labels||[]){const x=(l.x-xmin)*scale+20,y=(l.y-ymin)*scale+35,isWindow=/^[GH][0-9]+$/.test(l.text);if(isWindow)node('circle',{cx:x,cy:y+1.095*scale,r:10,fill:'white',stroke:'#1c3e64','stroke-width':1.2},svg);const t=node('text',{x,y:isWindow?y+1.095*scale+3.5:y+17,'text-anchor':'middle','font-size':isWindow?9:11,fill:'#1c3e64'},svg);t.textContent=l.text}
  data.outlets.forEach((o,i)=>{const p=points[o.vertex];node('circle',{cx:p.x,cy:p.y,r:5,fill:'#1c3e64'},svg);const t=node('text',{x:p.x,y:p.y-8,'text-anchor':'middle','font-size':10,fill:'#1c3e64'},svg);t.textContent='S'+(i+1)+' ('+(o.receptacles??'?')+')'});
+ const mode=$('indices').value;
+ function indexText(x,y,value){const t=node('text',{x,y,'text-anchor':'middle','font-size':8,'font-weight':600,fill:'#1c3e64',stroke:'white','stroke-width':2.5,'paint-order':'stroke'},svg);t.textContent=value}
+ if(mode==='edges')for(const e of data.segments){const p=points[e.from],q=points[e.to],dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy)||1;indexText((p.x+q.x)/2-dy/len*10,(p.y+q.y)/2+dx/len*10,e.id+' · '+Number((e.length*100).toFixed(2))+' cm')}
+ if(mode==='vertices')for(const v of data.vertices){const p=points[v.id];node('circle',{cx:p.x,cy:p.y,r:2.5,fill:'#1c3e64'},svg);indexText(p.x+10,p.y-5,v.id)}
  return svg;
 }
 function panel(room,id,layout){
@@ -51,6 +55,12 @@ function panel(room,id,layout){
  else {const m=room.metrics[id].required;const counts=layout.productCounts;const n=counts?Object.values(counts).reduce((a,b)=>a+b,0):null;const prices={};for(const product of room.data.products){if((counts?.[product.id]||0)>0&&product.unitPrice!==undefined)prices[product.currency]=(prices[product.currency]||0)+counts[product.id]*product.unitPrice}const cost=Object.entries(prices).map(([currency,value])=>currency+' '+value.toLocaleString()).join(', ');p.textContent=(m.target_m?100*m.covered_m/m.target_m:0).toFixed(1)+'% required coverage · '+(m.target_m-m.covered_m).toFixed(2)+' m uncovered · '+m.repeated_m.toFixed(2)+' m repeated'+(n===null?'':' · '+n+' products')+(cost?' · priced equipment '+cost:'')+(layout.approximate?' · approximate':'');}
  div.append(p);return div;
 }
+function measurementTable(data){
+ const container=$('measurements');container.replaceChildren();
+ const mode=$('indices').value,rows=mode==='vertices'?data.vertices.map(v=>[v.id,v.x*100,v.y*100]):data.segments.map(e=>[e.id,e.from,e.to,e.length*100,e.target]),headers=mode==='vertices'?['Vertex','x (cm)','y (cm from top)']:['Segment','From','To','Cable length (cm)','Target'];
+ const table=document.createElement('table');table.style.cssText='border-collapse:collapse;width:100%;font-size:.85rem;white-space:nowrap';
+ for(const [i,values] of [headers,...rows].entries()){const tr=document.createElement('tr');for(const value of values){const cell=document.createElement(i?'td':'th');cell.textContent=typeof value==='number'?Number(value.toFixed(2)):value;cell.style.cssText='padding:5px 8px;border-bottom:1px solid #dce2e8;text-align:left';tr.append(cell)}table.append(tr)}container.append(table);
+}
 function remember(){const room=rooms[Number($('room').value)];if(room)edits.set(room.name,{choice:$('choice').value,reason:$('reason').value});}
 function render(){
  const room=rooms[Number($('room').value)],data=room.data,ls=layouts(data);$('panels').replaceChildren();$('notes').replaceChildren();$('choice').replaceChildren();
@@ -59,10 +69,10 @@ function render(){
  for(const [id,l] of ls)$('panels').append(panel(room,id,l));
  for(const note of data.notes||[]){const li=document.createElement('li');li.textContent=note;$('notes').append(li)}
  option($('choice'),'','Choose a layout…');for(const [id] of ls)option($('choice'),id,label(id));
- const edit=edits.get(room.name)||data.preference||{};$('choice').value=edit.choice||'';$('reason').value=edit.reason||'';$('download').disabled=!$('choice').value;
+ measurementTable(data);const edit=edits.get(room.name)||data.preference||{};$('choice').value=edit.choice||'';$('reason').value=edit.reason||'';$('download').disabled=!$('choice').value;
 }
 rooms.forEach((r,i)=>option($('room'),String(i),r.name));
-$('room').addEventListener('change',render);
+$('room').addEventListener('change',render);$('indices').addEventListener('change',()=>{remember();render()});
 $('choice').addEventListener('change',()=>{remember();$('download').disabled=!$('choice').value});
 $('reason').addEventListener('input',remember);
 $('download').addEventListener('click',()=>{const room=rooms[Number($('room').value)],data=JSON.parse(JSON.stringify(room.data));data.preference={choice:$('choice').value};if($('reason').value.trim())data.preference.reason=$('reason').value.trim();const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=room.name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});

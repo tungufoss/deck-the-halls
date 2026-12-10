@@ -82,7 +82,7 @@
     },
     "outlets": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 0,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -103,7 +103,7 @@
     },
     "products": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 0,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -175,6 +175,19 @@
     "nativeConfig": {
       "type": "object",
       "description": "Optional exact native solver input; manually review all fields for private information."
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "ready"
+      ]
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 400
+      }
     }
   },
   "$defs": {
@@ -232,5 +245,29 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "draft"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "else": {
+        "properties": {
+          "outlets": {
+            "minItems": 1
+          },
+          "products": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
 }

@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "units": "m",
+  "status": "draft",
+  "vertices": [
+    {
+      "id": "v1",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "v2",
+      "x": 1.06,
+      "y": 0
+    },
+    {
+      "id": "v3",
+      "x": 0,
+      "y": 2.3
+    },
+    {
+      "id": "v4",
+      "x": 1.06,
+      "y": 2.3
+    },
+    {
+      "id": "v5",
+      "x": 0,
+      "y": 0.98
+    },
+    {
+      "id": "v6",
+      "x": 1.06,
+      "y": 0.98
+    },
+    {
+      "id": "v7",
+      "x": 0,
+      "y": 1.32
+    },
+    {
+      "id": "v8",
+      "x": 1.06,
+      "y": 1.32
+    },
+    {
+      "id": "v9",
+      "x": 2.12,
+      "y": 0
+    },
+    {
+      "id": "v10",
+      "x": 2.12,
+      "y": 2.3
+    },
+    {
+      "id": "v11",
+      "x": 2.82,
+      "y": 0
+    },
+    {
+      "id": "v12",
+      "x": 3.82,
+      "y": 0
+    },
+    {
+      "id": "v13",
+      "x": 4.82,
+      "y": 0
+    },
+    {
+      "id": "v14",
+      "x": 2.82,
+      "y": 2.3
+    },
+    {
+      "id": "v15",
+      "x": 4.82,
+      "y": 2.3
+    }
+  ],
+  "segments": [
+    {
+      "id": "e1",
+      "from": "v1",
+      "to": "v2",
+      "length": 1.06,
+      "target": "required"
+    },
+    {
+      "id": "e2",
+      "from": "v3",
+      "to": "v4",
+      "length": 1.06,
+      "target": "required"
+    },
+    {
+      "id": "e3",
+      "from": "v5",
+      "to": "v6",
+      "length": 1.06,
+      "target": "avoid"
+    },
+    {
+      "id": "e4",
+      "from": "v7",
+      "to": "v8",
+      "length": 1.06,
+      "target": "avoid"
+    },
+    {
+      "id": "e5",
+      "from": "v2",
+      "to": "v9",
+      "length": 1.06,
+      "target": "required"
+    },
+    {
+      "id": "e6",
+      "from": "v4",
+      "to": "v10",
+      "length": 1.06,
+      "target": "required"
+    },
+    {
+      "id": "e7",
+      "from": "v1",
+      "to": "v5",
+      "length": 0.98,
+      "target": "required"
+    },
+    {
+      "id": "e8",
+      "from": "v5",
+      "to": "v7",
+      "length": 0.34,
+      "target": "required"
+    },
+    {
+      "id": "e9",
+      "from": "v7",
+      "to": "v3",
+      "length": 0.98,
+      "target": "required"
+    },
+    {
+      "id": "e10",
+      "from": "v2",
+      "to": "v6",
+      "length": 0.98,
+      "target": "optional"
+    },
+    {
+      "id": "e11",
+      "from": "v6",
+      "to": "v8",
+      "length": 0.34,
+      "target": "optional"
+    },
+    {
+      "id": "e12",
+      "from": "v8",
+      "to": "v4",
+      "length": 0.98,
+      "target": "optional"
+    },
+    {
+      "id": "e13",
+      "from": "v9",
+      "to": "v10",
+      "length": 2.3,
+      "target": "required"
+    },
+    {
+      "id": "e14",
+      "from": "v9",
+      "to": "v11",
+      "length": 0.7,
+      "target": "connection"
+    },
+    {
+      "id": "e15",
+      "from": "v11",
+      "to": "v12",
+      "length": 1.0,
+      "target": "required"
+    },
+    {
+      "id": "e16",
+      "from": "v12",
+      "to": "v13",
+      "length": 1.0,
+      "target": "required"
+    },
+    {
+      "id": "e17",
+      "from": "v11",
+      "to": "v14",
+      "length": 2.3,
+      "target": "required"
+    },
+    {
+      "id": "e18",
+      "from": "v13",
+      "to": "v15",
+      "length": 2.3,
+      "target": "required"
+    }
+  ],
+  "outlets": [],
+  "products": [],
+  "baseline": {
+    "approximate": false,
+    "passes": [],
+    "productCounts": {}
+  },
+  "notes": [
+    "G11: two 1.06 m panes around corner, 2.30 m height; opening sash on first pane. H4: 2.00 m wide sliding door assembly, 2.30 m high.",
+    "Nominal intervening wall 0.70 m; overhead connection provisionally modelled. No cable below sliding-door assembly; route across overhead fixed frame only. Verify actual routing and sliding leaf orientation.",
+    "Socket position/count unknown. No existing lighting; products not selected."
+  ]
+}

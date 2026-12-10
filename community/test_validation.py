@@ -20,3 +20,14 @@ class CommunityTests(unittest.TestCase):
         self.data["address"] = "not allowed"
         with self.assertRaises(ValidationError):
             validate(self.data)
+    def test_draft_missing_inventory(self):
+        self.data["status"] = "draft"
+        self.data["outlets"] = []
+        self.data["products"] = []
+        self.data.pop("baseline")
+        validate(self.data)
+    def test_ready_missing_inventory(self):
+        from jsonschema import ValidationError
+        self.data["products"] = []
+        with self.assertRaises(ValidationError):
+            validate(self.data)

@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 1,
+  "units": "m",
+  "status": "draft",
+  "vertices": [
+    {
+      "id": "v1",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "v2",
+      "x": 1.005,
+      "y": 0
+    },
+    {
+      "id": "v3",
+      "x": 2.06,
+      "y": 0
+    },
+    {
+      "id": "v4",
+      "x": 3.12,
+      "y": 0
+    },
+    {
+      "id": "v5",
+      "x": 2.06,
+      "y": 2.3
+    },
+    {
+      "id": "v6",
+      "x": 3.12,
+      "y": 2.3
+    },
+    {
+      "id": "v7",
+      "x": 0,
+      "y": 2.3
+    },
+    {
+      "id": "v8",
+      "x": 4.51,
+      "y": 0
+    },
+    {
+      "id": "v9",
+      "x": 3.815,
+      "y": 2.3
+    },
+    {
+      "id": "v10",
+      "x": 4.51,
+      "y": 2.3
+    },
+    {
+      "id": "v11",
+      "x": 5.57,
+      "y": 0
+    },
+    {
+      "id": "v12",
+      "x": 5.57,
+      "y": 2.3
+    },
+    {
+      "id": "v13",
+      "x": 6.625,
+      "y": 0
+    },
+    {
+      "id": "v14",
+      "x": 6.625,
+      "y": 2.3
+    },
+    {
+      "id": "v15",
+      "x": 7.63,
+      "y": 0
+    },
+    {
+      "id": "v16",
+      "x": 7.63,
+      "y": 2.3
+    },
+    {
+      "id": "v17",
+      "x": 6.625,
+      "y": 0.98
+    },
+    {
+      "id": "v18",
+      "x": 7.63,
+      "y": 0.98
+    },
+    {
+      "id": "v19",
+      "x": 6.625,
+      "y": 1.32
+    },
+    {
+      "id": "v20",
+      "x": 7.63,
+      "y": 1.32
+    }
+  ],
+  "segments": [
+    {
+      "id": "e1",
+      "from": "v1",
+      "to": "v2",
+      "length": 1.005,
+      "target": "required"
+    },
+    {
+      "id": "e2",
+      "from": "v2",
+      "to": "v3",
+      "length": 1.055,
+      "target": "required"
+    },
+    {
+      "id": "e3",
+      "from": "v3",
+      "to": "v4",
+      "length": 1.06,
+      "target": "required"
+    },
+    {
+      "id": "e4",
+      "from": "v5",
+      "to": "v6",
+      "length": 1.06,
+      "target": "required"
+    },
+    {
+      "id": "e5",
+      "from": "v1",
+      "to": "v7",
+      "length": 2.3,
+      "target": "required"
+    },
+    {
+      "id": "e6",
+      "from": "v3",
+      "to": "v5",
+      "length": 2.3,
+      "target": "required"
+    },
+    {
+      "id": "e7",
+      "from": "v4",
+      "to": "v6",
+      "length": 2.3,
+      "target": "required"
+    },
+    {
+      "id": "e8",
+      "from": "v4",
+      "to": "v8",
+      "length": 1.39,
+      "target": "connection"
+    },
+    {
+      "id": "e9",
+      "from": "v6",
+      "to": "v9",
+      "length": 0.695,
+      "target": "connection"
+    },
+    {
+      "id": "e10",
+      "from": "v9",
+      "to": "v10",
+      "length": 0.695,
+      "target": "connection"
+    },
+    {
+      "id": "e11",
+      "from": "v8",
+      "to": "v11",
+      "length": 1.06,
+      "target": "required"
+    },
+    {
+      "id": "e12",
+      "from": "v10",
+      "to": "v12",
+      "length": 1.06,
+      "target": "required"
+    },
+    {
+      "id": "e13",
+      "from": "v11",
+      "to": "v13",
+      "length": 1.055,
+      "target": "required"
+    },
+    {
+      "id": "e14",
+      "from": "v12",
+      "to": "v14",
+      "length": 1.055,
+      "target": "required"
+    },
+    {
+      "id": "e15",
+      "from": "v13",
+      "to": "v15",
+      "length": 1.005,
+      "target": "required"
+    },
+    {
+      "id": "e16",
+      "from": "v14",
+      "to": "v16",
+      "length": 1.005,
+      "target": "required"
+    },
+    {
+      "id": "e17",
+      "from": "v17",
+      "to": "v18",
+      "length": 1.005,
+      "target": "avoid"
+    },
+    {
+      "id": "e18",
+      "from": "v19",
+      "to": "v20",
+      "length": 1.005,
+      "target": "avoid"
+    },
+    {
+      "id": "e19",
+      "from": "v8",
+      "to": "v10",
+      "length": 2.3,
+      "target": "required"
+    },
+    {
+      "id": "e20",
+      "from": "v11",
+      "to": "v12",
+      "length": 2.3,
+      "target": "optional"
+    },
+    {
+      "id": "e21",
+      "from": "v13",
+      "to": "v17",
+      "length": 0.98,
+      "target": "optional"
+    },
+    {
+      "id": "e22",
+      "from": "v17",
+      "to": "v19",
+      "length": 0.34,
+      "target": "optional"
+    },
+    {
+      "id": "e23",
+      "from": "v19",
+      "to": "v14",
+      "length": 0.98,
+      "target": "optional"
+    },
+    {
+      "id": "e24",
+      "from": "v15",
+      "to": "v18",
+      "length": 0.98,
+      "target": "required"
+    },
+    {
+      "id": "e25",
+      "from": "v18",
+      "to": "v20",
+      "length": 0.34,
+      "target": "required"
+    },
+    {
+      "id": "e26",
+      "from": "v20",
+      "to": "v16",
+      "length": 0.98,
+      "target": "required"
+    }
+  ],
+  "outlets": [
+    {
+      "vertex": "v9",
+      "receptacles": 2
+    }
+  ],
+  "products": [],
+  "baseline": {
+    "approximate": false,
+    "passes": [],
+    "productCounts": {}
+  },
+  "notes": [
+    "G2 and G6 each nominal 2.06 m front plus 1.06 m return, height 2.30 m. Unfolded along walls.",
+    "G2 sliding door on 1.005 m pane; entire 2.06 m sliding assembly threshold is prohibited, with routing above fixed frame only. G6 opening sash on 1.005 m pane.",
+    "Double socket midway between assemblies; 1.39 m intervening wall nominal from plan, verify actual cable distance and outlet height.",
+    "No existing lighting; products not selected. Frame wraps and inset dimensions pending."
+  ]
+}

@@ -1,0 +1,370 @@
+{
+  "schemaVersion": 1,
+  "units": "m",
+  "status": "draft",
+  "vertices": [
+    {
+      "id": "v1",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "v2",
+      "x": 1,
+      "y": 0
+    },
+    {
+      "id": "v3",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "id": "v4",
+      "x": 0,
+      "y": 2.3
+    },
+    {
+      "id": "v5",
+      "x": 2,
+      "y": 2.3
+    },
+    {
+      "id": "v6",
+      "x": 2.2,
+      "y": 0
+    },
+    {
+      "id": "v7",
+      "x": 3.2,
+      "y": 0
+    },
+    {
+      "id": "v8",
+      "x": 2.2,
+      "y": 2.3
+    },
+    {
+      "id": "v9",
+      "x": 3.2,
+      "y": 2.3
+    },
+    {
+      "id": "v10",
+      "x": 4.2,
+      "y": 0
+    },
+    {
+      "id": "v11",
+      "x": 4.2,
+      "y": 2.3
+    },
+    {
+      "id": "v12",
+      "x": 3.2,
+      "y": 0.98
+    },
+    {
+      "id": "v13",
+      "x": 4.2,
+      "y": 0.98
+    },
+    {
+      "id": "v14",
+      "x": 3.2,
+      "y": 1.32
+    },
+    {
+      "id": "v15",
+      "x": 4.2,
+      "y": 1.32
+    },
+    {
+      "id": "v16",
+      "x": 7.2,
+      "y": 0
+    },
+    {
+      "id": "v17",
+      "x": 8.2,
+      "y": 0
+    },
+    {
+      "id": "v18",
+      "x": 7.2,
+      "y": 2.3
+    },
+    {
+      "id": "v19",
+      "x": 8.2,
+      "y": 2.3
+    },
+    {
+      "id": "v20",
+      "x": 9.2,
+      "y": 0
+    },
+    {
+      "id": "v21",
+      "x": 9.2,
+      "y": 2.3
+    },
+    {
+      "id": "v22",
+      "x": 8.2,
+      "y": 0.98
+    },
+    {
+      "id": "v23",
+      "x": 9.2,
+      "y": 0.98
+    },
+    {
+      "id": "v24",
+      "x": 8.2,
+      "y": 1.32
+    },
+    {
+      "id": "v25",
+      "x": 9.2,
+      "y": 1.32
+    }
+  ],
+  "segments": [
+    {
+      "id": "e1",
+      "from": "v1",
+      "to": "v2",
+      "length": 1,
+      "target": "required"
+    },
+    {
+      "id": "e2",
+      "from": "v2",
+      "to": "v3",
+      "length": 1,
+      "target": "required"
+    },
+    {
+      "id": "e3",
+      "from": "v1",
+      "to": "v4",
+      "length": 2.3,
+      "target": "required"
+    },
+    {
+      "id": "e4",
+      "from": "v3",
+      "to": "v5",
+      "length": 2.3,
+      "target": "required"
+    },
+    {
+      "id": "e5",
+      "from": "v3",
+      "to": "v6",
+      "length": 0.2,
+      "target": "connection"
+    },
+    {
+      "id": "e6",
+      "from": "v6",
+      "to": "v7",
+      "length": 1.0,
+      "target": "required"
+    },
+    {
+      "id": "e7",
+      "from": "v8",
+      "to": "v9",
+      "length": 1.0,
+      "target": "required"
+    },
+    {
+      "id": "e8",
+      "from": "v7",
+      "to": "v10",
+      "length": 1.0,
+      "target": "required"
+    },
+    {
+      "id": "e9",
+      "from": "v9",
+      "to": "v11",
+      "length": 1.0,
+      "target": "required"
+    },
+    {
+      "id": "e10",
+      "from": "v12",
+      "to": "v13",
+      "length": 1.0,
+      "target": "avoid"
+    },
+    {
+      "id": "e11",
+      "from": "v14",
+      "to": "v15",
+      "length": 1.0,
+      "target": "avoid"
+    },
+    {
+      "id": "e12",
+      "from": "v6",
+      "to": "v8",
+      "length": 2.3,
+      "target": "required"
+    },
+    {
+      "id": "e13",
+      "from": "v7",
+      "to": "v12",
+      "length": 0.98,
+      "target": "optional"
+    },
+    {
+      "id": "e14",
+      "from": "v12",
+      "to": "v14",
+      "length": 0.34,
+      "target": "optional"
+    },
+    {
+      "id": "e15",
+      "from": "v14",
+      "to": "v9",
+      "length": 0.98,
+      "target": "optional"
+    },
+    {
+      "id": "e16",
+      "from": "v10",
+      "to": "v13",
+      "length": 0.98,
+      "target": "required"
+    },
+    {
+      "id": "e17",
+      "from": "v13",
+      "to": "v15",
+      "length": 0.34,
+      "target": "required"
+    },
+    {
+      "id": "e18",
+      "from": "v15",
+      "to": "v11",
+      "length": 0.98,
+      "target": "required"
+    },
+    {
+      "id": "e19",
+      "from": "v10",
+      "to": "v16",
+      "length": 3.0,
+      "target": "connection"
+    },
+    {
+      "id": "e20",
+      "from": "v16",
+      "to": "v17",
+      "length": 1.0,
+      "target": "required"
+    },
+    {
+      "id": "e21",
+      "from": "v18",
+      "to": "v19",
+      "length": 1.0,
+      "target": "required"
+    },
+    {
+      "id": "e22",
+      "from": "v17",
+      "to": "v20",
+      "length": 1.0,
+      "target": "required"
+    },
+    {
+      "id": "e23",
+      "from": "v19",
+      "to": "v21",
+      "length": 1.0,
+      "target": "required"
+    },
+    {
+      "id": "e24",
+      "from": "v22",
+      "to": "v23",
+      "length": 1.0,
+      "target": "avoid"
+    },
+    {
+      "id": "e25",
+      "from": "v24",
+      "to": "v25",
+      "length": 1.0,
+      "target": "avoid"
+    },
+    {
+      "id": "e26",
+      "from": "v16",
+      "to": "v18",
+      "length": 2.3,
+      "target": "required"
+    },
+    {
+      "id": "e27",
+      "from": "v17",
+      "to": "v22",
+      "length": 0.98,
+      "target": "optional"
+    },
+    {
+      "id": "e28",
+      "from": "v22",
+      "to": "v24",
+      "length": 0.34,
+      "target": "optional"
+    },
+    {
+      "id": "e29",
+      "from": "v24",
+      "to": "v19",
+      "length": 0.98,
+      "target": "optional"
+    },
+    {
+      "id": "e30",
+      "from": "v20",
+      "to": "v23",
+      "length": 0.98,
+      "target": "required"
+    },
+    {
+      "id": "e31",
+      "from": "v23",
+      "to": "v25",
+      "length": 0.34,
+      "target": "required"
+    },
+    {
+      "id": "e32",
+      "from": "v25",
+      "to": "v21",
+      "length": 0.98,
+      "target": "required"
+    }
+  ],
+  "outlets": [],
+  "products": [],
+  "baseline": {
+    "approximate": false,
+    "passes": [],
+    "productCounts": {}
+  },
+  "notes": [
+    "H4 and two G7 assemblies, each nominal 2.00 m wide and 2.30 m high. H4 sliding door, G7 opening sash on one pane each. No cable below sliding-door assembly; route across overhead fixed frame only.",
+    "H4 to adjacent G7 nominal 0.20 m gap; other G7 on perpendicular wall, nominal unfolded gap 1.20 + 1.80 m before corner/inset corrections.",
+    "Overhead connections provisional; verify orientation, gaps, and socket position/count. No existing lighting; products not selected."
+  ]
+}

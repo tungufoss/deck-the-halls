@@ -327,6 +327,7 @@
             }
           }
         },
+        "strandSplitters": {"type":"object","additionalProperties":{"type":"string"}},
         "strandSockets": {"type":"object","additionalProperties":{"type":"string"}},
         "productCounts": {
           "type": "object",

@@ -6,7 +6,7 @@
   "vertices": [
     {
       "id": "v1",
-      "x": 0,
+      "x": 2.12,
       "y": 0
     },
     {
@@ -16,7 +16,7 @@
     },
     {
       "id": "v3",
-      "x": 0,
+      "x": 2.12,
       "y": 2.19
     },
     {
@@ -26,7 +26,7 @@
     },
     {
       "id": "v5",
-      "x": 0,
+      "x": 2.12,
       "y": 0.65
     },
     {
@@ -36,7 +36,7 @@
     },
     {
       "id": "v7",
-      "x": 0,
+      "x": 2.12,
       "y": 0.705
     },
     {
@@ -46,7 +46,7 @@
     },
     {
       "id": "v9",
-      "x": 0,
+      "x": 2.12,
       "y": 1.485
     },
     {
@@ -56,7 +56,7 @@
     },
     {
       "id": "v11",
-      "x": 0,
+      "x": 2.12,
       "y": 1.54
     },
     {
@@ -66,12 +66,12 @@
     },
     {
       "id": "v13",
-      "x": 2.12,
+      "x": 0.0,
       "y": 0
     },
     {
       "id": "v14",
-      "x": 2.12,
+      "x": 0.0,
       "y": 2.19
     },
     {
@@ -98,6 +98,16 @@
       "id": "v19",
       "x": 4.82,
       "y": 2.19
+    },
+    {
+      "id": "socket-floor",
+      "x": 1.26,
+      "y": 2.19
+    },
+    {
+      "id": "socket-tv",
+      "x": 1.26,
+      "y": 1.99
     }
   ],
   "segments": [
@@ -111,8 +121,8 @@
     {
       "id": "e2",
       "from": "v3",
-      "to": "v4",
-      "length": 1.06,
+      "to": "socket-floor",
+      "length": 0.86,
       "target": "required"
     },
     {
@@ -236,8 +246,8 @@
     },
     {
       "id": "e20",
-      "from": "v13",
-      "to": "v15",
+      "from": "v3",
+      "to": "v18",
       "length": 0.7,
       "target": "connection"
     },
@@ -268,9 +278,28 @@
       "to": "v19",
       "length": 2.19,
       "target": "required"
+    },
+    {
+      "id": "socket-floor-link",
+      "from": "socket-floor",
+      "to": "v4",
+      "length": 0.2,
+      "target": "required"
+    },
+    {
+      "id": "socket-lead",
+      "from": "socket-tv",
+      "to": "socket-floor",
+      "length": 0.2,
+      "target": "connection"
     }
   ],
-  "outlets": [],
+  "outlets": [
+    {
+      "vertex": "socket-tv",
+      "receptacles": null
+    }
+  ],
   "products": [],
   "baseline": {
     "approximate": false,
@@ -278,9 +307,13 @@
     "productCounts": {}
   },
   "notes": [
-    "G11: two 1.06 m panes around corner, 2.19 m height; opening sash on first pane. H4: 2.00 m wide sliding door assembly, 2.19 m high.",
-    "Nominal intervening wall 0.70 m; overhead connection provisionally modelled. No cable below sliding-door assembly; route across overhead fixed frame only. Verify actual routing and sliding leaf orientation.",
-    "Socket position/count unknown. No existing lighting; products not selected.",
-    "Measured sash specification: 0.91 m opening width, clear vertical spans 0.65 / 0.78 / 0.65 m, separated by two projected 0.055 m rail gaps; full drop 2.19 m. Each rail wrap costs 0.18 m, not the nominal drawing sash dimensions. Graph uses nominal overall assembly widths; sash rails use measured 0.91 m cable length."
+    "G11: two 1.06 m panes around corner, 2.19 m height; opening sash on right pane. H4: 2.00 m wide sliding door assembly, 2.19 m high.",
+    "Nominal intervening wall 0.70 m; baseboard connection only; no airborne traversal. No cable below sliding-door assembly; route across overhead fixed frame only. Verify actual routing and sliding leaf orientation.",
+    "Socket 0.20 m from corner and 0.20 m above floor; provisionally shown on right side of corner, side and receptacle count to confirm. No existing lighting; products not selected.",
+    "Measured sash specification: 0.91 m opening width, clear vertical spans 0.65 / 0.78 / 0.65 m, separated by two projected 0.055 m rail gaps; full drop 2.19 m. Each rail wrap costs 0.18 m, not the nominal drawing sash dimensions. Graph uses nominal overall assembly widths; sash rails use measured 0.91 m cable length.",
+    "Unfolded G11 corner at x=1.06 m, between the two panes."
+  ],
+  "corners": [
+    1.06
   ]
 }

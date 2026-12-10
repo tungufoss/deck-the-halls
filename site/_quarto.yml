@@ -10,6 +10,7 @@ project:
     - graph.js
     - graph.svg
     - coverage.js
+    - route-render.js
     - guide.js
     - report.js
     - style.css

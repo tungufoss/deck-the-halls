@@ -34,8 +34,8 @@ function diagram(data,layout){
  const edges=Object.fromEntries(data.segments.map(e=>[e.id,e]));
  function line(e,a,b,style){const p=points[e.from],q=points[e.to];node('line',{x1:p.x+(q.x-p.x)*a,y1:p.y+(q.y-p.y)*a,x2:p.x+(q.x-p.x)*b,y2:p.y+(q.y-p.y)*b,...style},svg)}
  for(const x of data.corners||[]){const px=(x-xmin)*scale+20;node('line',{x1:px,x2:px,y1:5,y2:h-5,stroke:'#89949c','stroke-dasharray':'5 4'},svg)}
- for(const e of data.segments)line(e,0,1,{stroke:colors[e.target],'stroke-width':2,'stroke-dasharray':e.target==='connection'?'4 3':e.target==='avoid'?'2 2':'none'});
- for(const p of layout?.passes||[])line(edges[p.segment],p.start,p.end,{stroke:'#d69a37','stroke-width':5,'stroke-linecap':'round','stroke-opacity':.8});
+ for(const e of data.segments)line(e,0,1,{stroke:colors[e.target],'stroke-width':e.target==='connection'?2:e.target==='avoid'?4:7,'stroke-dasharray':e.target==='connection'?'4 3':e.target==='avoid'?'2 2':'none'});
+ for(const p of layout?.passes||[])line(edges[p.segment],p.start,p.end,{stroke:'#d69a37','stroke-width':3,'stroke-linecap':'round','stroke-opacity':.8});
  for(const l of data.labels||[]){const x=(l.x-xmin)*scale+20,y=(l.y-ymin)*scale+35,isWindow=/^[GH][0-9]+$/.test(l.text);if(isWindow)node('circle',{cx:x,cy:y+1.095*scale,r:10,fill:'white',stroke:'#1c3e64','stroke-width':1.2},svg);const t=node('text',{x,y:isWindow?y+1.095*scale+3.5:y+17,'text-anchor':'middle','font-size':isWindow?9:11,fill:'#1c3e64'},svg);t.textContent=l.text}
  data.outlets.forEach((o,i)=>{const p=points[o.vertex];node('circle',{cx:p.x,cy:p.y,r:5,fill:'#1c3e64'},svg);const t=node('text',{x:p.x,y:p.y-8,'text-anchor':'middle','font-size':10,fill:'#1c3e64'},svg);t.textContent='S'+(i+1)+' ('+(o.receptacles??'?')+')'});
  return svg;

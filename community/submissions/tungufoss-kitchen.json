@@ -6,57 +6,52 @@
   "vertices": [
     {
       "id": "v1",
-      "x": 7.63,
-      "y": 0
-    },
-    {
-      "id": "v2",
-      "x": 6.625,
+      "x": 8.075,
       "y": 0
     },
     {
       "id": "v3",
-      "x": 5.57,
+      "x": 5.835,
       "y": 0
     },
     {
       "id": "v4",
-      "x": 4.51,
+      "x": 4.775,
       "y": 0
     },
     {
       "id": "v5",
-      "x": 5.57,
+      "x": 5.835,
       "y": 2.19
     },
     {
       "id": "v6",
-      "x": 4.51,
+      "x": 4.775,
       "y": 2.19
     },
     {
       "id": "v7",
-      "x": 7.63,
+      "x": 8.075,
       "y": 2.19
     },
     {
       "id": "v8",
-      "x": 3.12,
+      "x": 3.385,
       "y": 0
     },
     {
       "id": "v9",
-      "x": 3.583,
+      "x": 3.848,
       "y": 2.19
     },
     {
       "id": "v10",
-      "x": 3.12,
+      "x": 3.385,
       "y": 2.19
     },
     {
       "id": "v11",
-      "x": 3.583,
+      "x": 3.848,
       "y": 1.99
     },
     {
@@ -81,68 +76,91 @@
     },
     {
       "id": "v16",
-      "x": 2.115,
+      "x": 2.475,
       "y": 0
     },
     {
       "id": "v17",
-      "x": 2.115,
+      "x": 2.475,
       "y": 2.19
     },
     {
       "id": "v18",
-      "x": 2.115,
+      "x": 2.475,
       "y": 0.65
     },
     {
       "id": "v19",
-      "x": 2.115,
+      "x": 2.475,
       "y": 0.705
     },
     {
       "id": "v20",
-      "x": 2.115,
+      "x": 2.475,
       "y": 1.485
     },
     {
       "id": "v21",
-      "x": 2.115,
+      "x": 2.475,
       "y": 1.54
     },
     {
       "id": "v22",
-      "x": 3.12,
+      "x": 3.385,
       "y": 0.65
     },
     {
       "id": "v23",
-      "x": 3.12,
+      "x": 3.385,
       "y": 0.705
     },
     {
       "id": "v24",
-      "x": 3.12,
+      "x": 3.385,
       "y": 1.485
     },
     {
       "id": "v25",
-      "x": 3.12,
+      "x": 3.385,
       "y": 1.54
+    },
+    {
+      "id": "v26",
+      "x": 1.24,
+      "y": 0
+    },
+    {
+      "id": "v27",
+      "x": 1.24,
+      "y": 2.19
+    },
+    {
+      "id": "v28",
+      "x": 2.295,
+      "y": 0
+    },
+    {
+      "id": "v29",
+      "x": 2.295,
+      "y": 2.19
+    },
+    {
+      "id": "v30",
+      "x": 6.015,
+      "y": 0
+    },
+    {
+      "id": "v31",
+      "x": 6.015,
+      "y": 2.19
     }
   ],
   "segments": [
     {
       "id": "e1",
       "from": "v1",
-      "to": "v2",
-      "length": 1.005,
-      "target": "required"
-    },
-    {
-      "id": "e2",
-      "from": "v2",
-      "to": "v3",
-      "length": 1.055,
+      "to": "v30",
+      "length": 2.06,
       "target": "required"
     },
     {
@@ -217,15 +235,15 @@
     },
     {
       "id": "e14",
-      "from": "v13",
-      "to": "v16",
+      "from": "v26",
+      "to": "v28",
       "length": 1.055,
       "target": "required"
     },
     {
       "id": "e15",
-      "from": "v15",
-      "to": "v17",
+      "from": "v27",
+      "to": "v29",
       "length": 1.055,
       "target": "required"
     },
@@ -233,14 +251,14 @@
       "id": "e16",
       "from": "v16",
       "to": "v8",
-      "length": 1.005,
+      "length": 0.91,
       "target": "required"
     },
     {
       "id": "e17",
       "from": "v17",
       "to": "v10",
-      "length": 1.005,
+      "length": 0.91,
       "target": "required"
     },
     {
@@ -255,7 +273,7 @@
       "from": "v13",
       "to": "v15",
       "length": 2.19,
-      "target": "optional"
+      "target": "required"
     },
     {
       "id": "e20",
@@ -354,6 +372,62 @@
       "to": "v25",
       "length": 0.91,
       "target": "optional"
+    },
+    {
+      "id": "e34",
+      "from": "v26",
+      "to": "v27",
+      "length": 2.19,
+      "target": "required"
+    },
+    {
+      "id": "e35",
+      "from": "v28",
+      "to": "v29",
+      "length": 2.19,
+      "target": "optional"
+    },
+    {
+      "id": "e36",
+      "from": "v13",
+      "to": "v26",
+      "length": 0.18,
+      "target": "connection"
+    },
+    {
+      "id": "e37",
+      "from": "v15",
+      "to": "v27",
+      "length": 0.18,
+      "target": "connection"
+    },
+    {
+      "id": "e38",
+      "from": "v28",
+      "to": "v16",
+      "length": 0.18,
+      "target": "connection"
+    },
+    {
+      "id": "e39",
+      "from": "v29",
+      "to": "v17",
+      "length": 0.18,
+      "target": "connection"
+    },
+    {
+      "id": "e40",
+      "from": "v30",
+      "to": "v31",
+      "length": 2.19,
+      "target": "required"
+    },
+    {
+      "id": "e41",
+      "from": "v3",
+      "to": "v30",
+      "length": 0.18,
+      "target": "connection"
     }
   ],
   "outlets": [
@@ -370,16 +444,16 @@
   },
   "notes": [
     "G2 and G6 each nominal 2.06 m front plus 1.06 m return, height 2.19 m. Unfolded along walls.",
-    "G2 sliding door on 1.005 m pane; entire 2.06 m sliding assembly threshold is prohibited, with routing above fixed frame only. G6 opening sash on rightmost of three panes, closest to S1; return pane at left.",
+    "G2 has a single 2.06 m mullionless sliding opening with required top and outer sides, no threshold edge; its 1.06 m return is a fixed pane. G6 opening sash is rightmost, closest to S1.",
     "Double socket 0.927 m from G2 and 0.463 m from G6 along the 1.39 m intervening wall (two-thirds / one-third).",
     "No existing lighting; products not selected. Frame inset dimensions pending.",
-    "Measured sash specification: 0.91 m opening width, clear vertical spans 0.65 / 0.78 / 0.65 m, separated by two projected 0.055 m rail gaps; full drop 2.19 m. Each rail wrap costs 0.18 m, not the nominal drawing sash dimensions. Graph uses nominal overall assembly widths; sash rails use measured 0.91 m cable length.",
+    "Measured sash specification: 0.91 m opening width, clear vertical spans 0.65 / 0.78 / 0.65 m, separated by two projected 0.055 m rail gaps; full drop 2.19 m. Each rail wrap costs 0.18 m, not the nominal drawing sash dimensions. Sash width 0.91 m; other pane and opening widths remain nominal. Explicit separate faces use estimated 18 cm corner and mullion crossings.",
     "Interior view: G6 is left, G2 sliding door right. Between assemblies, route only along the baseboard near S1; no overhead or mid-air crossing."
   ],
   "labels": [
     {
-      "x": 7.1275,
-      "y": 1.095,
+      "x": 7.045,
+      "y": 1.25,
       "text": "Sliding door"
     },
     {
@@ -388,13 +462,35 @@
       "text": "G6"
     },
     {
-      "x": 5.04,
+      "x": 5.305,
       "y": 0,
       "text": "G2"
     }
   ],
   "corners": [
-    1.06,
-    5.57
+    1.15,
+    5.925
+  ],
+  "paneFaces": [
+    [
+      0,
+      1.06
+    ],
+    [
+      1.24,
+      2.295
+    ],
+    [
+      2.475,
+      3.385
+    ],
+    [
+      4.775,
+      5.835
+    ],
+    [
+      6.015,
+      8.075
+    ]
   ]
 }

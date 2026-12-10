@@ -151,14 +151,14 @@
       "target": "required"
     },
     {
-      "id": "socket-lead",
+      "id": "e13",
       "from": "socket-left",
       "to": "socket-floor",
       "length": 0.2,
       "target": "connection"
     },
     {
-      "id": "socket-baseboard",
+      "id": "e14",
       "from": "socket-floor",
       "to": "v10",
       "length": 0.3,

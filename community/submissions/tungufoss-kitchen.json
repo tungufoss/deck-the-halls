@@ -202,154 +202,154 @@
       "target": "connection"
     },
     {
-      "id": "g6-11",
+      "id": "e12",
       "from": "v12",
       "to": "v13",
       "length": 1.06,
       "target": "required"
     },
     {
-      "id": "g6-12",
+      "id": "e13",
       "from": "v14",
       "to": "v15",
       "length": 1.06,
       "target": "required"
     },
     {
-      "id": "g6-13",
+      "id": "e14",
       "from": "v13",
       "to": "v16",
       "length": 1.055,
       "target": "required"
     },
     {
-      "id": "g6-14",
+      "id": "e15",
       "from": "v15",
       "to": "v17",
       "length": 1.055,
       "target": "required"
     },
     {
-      "id": "g6-15",
+      "id": "e16",
       "from": "v16",
       "to": "v8",
       "length": 1.005,
       "target": "required"
     },
     {
-      "id": "g6-16",
+      "id": "e17",
       "from": "v17",
       "to": "v10",
       "length": 1.005,
       "target": "required"
     },
     {
-      "id": "g6-17",
+      "id": "e18",
       "from": "v12",
       "to": "v14",
       "length": 2.19,
       "target": "required"
     },
     {
-      "id": "g6-18",
+      "id": "e19",
       "from": "v13",
       "to": "v15",
       "length": 2.19,
       "target": "optional"
     },
     {
-      "id": "g6-19",
+      "id": "e20",
       "from": "v16",
       "to": "v18",
       "length": 0.65,
       "target": "optional"
     },
     {
-      "id": "g6-20",
+      "id": "e21",
       "from": "v18",
       "to": "v19",
       "length": 0.18,
       "target": "connection"
     },
     {
-      "id": "g6-21",
+      "id": "e22",
       "from": "v19",
       "to": "v20",
       "length": 0.78,
       "target": "avoid"
     },
     {
-      "id": "g6-22",
+      "id": "e23",
       "from": "v20",
       "to": "v21",
       "length": 0.18,
       "target": "connection"
     },
     {
-      "id": "g6-23",
+      "id": "e24",
       "from": "v21",
       "to": "v17",
       "length": 0.65,
       "target": "optional"
     },
     {
-      "id": "g6-24",
+      "id": "e25",
       "from": "v8",
       "to": "v22",
       "length": 0.65,
       "target": "required"
     },
     {
-      "id": "g6-25",
+      "id": "e26",
       "from": "v22",
       "to": "v23",
       "length": 0.18,
       "target": "connection"
     },
     {
-      "id": "g6-26",
+      "id": "e27",
       "from": "v23",
       "to": "v24",
       "length": 0.78,
       "target": "required"
     },
     {
-      "id": "g6-27",
+      "id": "e28",
       "from": "v24",
       "to": "v25",
       "length": 0.18,
       "target": "connection"
     },
     {
-      "id": "g6-28",
+      "id": "e29",
       "from": "v25",
       "to": "v10",
       "length": 0.65,
       "target": "required"
     },
     {
-      "id": "g6-29",
+      "id": "e30",
       "from": "v18",
       "to": "v22",
       "length": 0.91,
       "target": "optional"
     },
     {
-      "id": "g6-30",
+      "id": "e31",
       "from": "v19",
       "to": "v23",
       "length": 0.91,
       "target": "avoid"
     },
     {
-      "id": "g6-31",
+      "id": "e32",
       "from": "v20",
       "to": "v24",
       "length": 0.91,
       "target": "avoid"
     },
     {
-      "id": "g6-32",
+      "id": "e33",
       "from": "v21",
       "to": "v25",
       "length": 0.91,

@@ -280,14 +280,14 @@
       "target": "required"
     },
     {
-      "id": "socket-floor-link",
+      "id": "e25",
       "from": "socket-floor",
       "to": "v14",
       "length": 0.86,
       "target": "required"
     },
     {
-      "id": "socket-lead",
+      "id": "e26",
       "from": "socket-tv",
       "to": "socket-floor",
       "length": 0.2,

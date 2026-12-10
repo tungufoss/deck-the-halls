@@ -491,49 +491,49 @@
       "target": "required"
     },
     {
-      "id": "baseboard-h4-g7",
+      "id": "e45",
       "from": "v5",
       "to": "v11",
       "length": 0.2,
       "target": "connection"
     },
     {
-      "id": "baseboard-1",
+      "id": "e46",
       "from": "v8",
       "to": "s1-floor",
       "length": 0.3,
       "target": "connection"
     },
     {
-      "id": "baseboard-2",
+      "id": "e47",
       "from": "s1-floor",
       "to": "corner-floor",
       "length": 0.9,
       "target": "connection"
     },
     {
-      "id": "baseboard-3",
+      "id": "e48",
       "from": "corner-floor",
       "to": "v25",
       "length": 1.8,
       "target": "connection"
     },
     {
-      "id": "baseboard-4",
+      "id": "e49",
       "from": "v22",
       "to": "s2-floor",
       "length": 0.3,
       "target": "connection"
     },
     {
-      "id": "socket-lead-1",
+      "id": "e50",
       "from": "s1",
       "to": "s1-floor",
       "length": 0.2,
       "target": "connection"
     },
     {
-      "id": "socket-lead-2",
+      "id": "e51",
       "from": "s2",
       "to": "s2-floor",
       "length": 0.2,

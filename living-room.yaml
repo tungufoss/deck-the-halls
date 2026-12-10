@@ -172,3 +172,11 @@ focalCoverage:
     G8 middle: 0
     G8 right: 1
     G5: 2
+
+symmetry:
+  wallPairs:
+    - [G8 left, G8 right]
+  typeGroups:
+    - [G8 left, G8 middle, G8 right]
+  wallWeight: 10
+  typeWeight: 1

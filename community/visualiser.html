@@ -36,6 +36,7 @@ function diagram(data,layout){
  for(const x of data.corners||[]){const px=(x-xmin)*scale+20;node('line',{x1:px,x2:px,y1:5,y2:h-5,stroke:'#89949c','stroke-dasharray':'5 4'},svg)}
  for(const e of data.segments)line(e,0,1,{stroke:colors[e.target],'stroke-width':2,'stroke-dasharray':e.target==='connection'?'4 3':e.target==='avoid'?'2 2':'none'});
  for(const p of layout?.passes||[])line(edges[p.segment],p.start,p.end,{stroke:'#d69a37','stroke-width':5,'stroke-linecap':'round','stroke-opacity':.8});
+ for(const l of data.labels||[]){const t=node('text',{x:(l.x-xmin)*scale+20,y:(l.y-ymin)*scale+20,'text-anchor':'middle','font-size':11,fill:'#1c3e64'},svg);t.textContent=l.text}
  data.outlets.forEach((o,i)=>{const p=points[o.vertex];node('circle',{cx:p.x,cy:p.y,r:5,fill:'#1c3e64'},svg);const t=node('text',{x:p.x,y:p.y-8,'text-anchor':'middle','font-size':10,fill:'#1c3e64'},svg);t.textContent='S'+(i+1)+' ('+(o.receptacles??'?')+')'});
  return svg;
 }

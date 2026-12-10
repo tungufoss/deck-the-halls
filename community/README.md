@@ -39,15 +39,24 @@ Ask your assistant to render a local schematic for review. Compare required cove
 
 ## 4. Try solving locally (optional)
 
-Install the package and Node dependencies as described in the root README. The existing native configuration is `living-room.yaml`; JSON is also accepted by the YAML parser. The neutral community schema is a benchmark interchange format, **not yet a direct solver input**. The present generator assumes aspects of the original window geometry and uniform branch lengths and includes Twinkly-specific scenarios. Do not silently substitute product specifications or geometry. For compatible cases, keep a separate native JSON configuration locally and use:
+Install Python dependencies:
 
 ```bash
-npm run check -- --config path/to/native-config.json
-npm run solve -- --config path/to/native-config.json
-python check_plan.py --config path/to/native-config.json
+python -m pip install jsonschema PyYAML
+make render
 ```
 
-These commands write local site outputs; do not commit them. If adaptation is needed, open the feature-gap issue template with a minimal non-identifying example, or propose a separate code PR. Generalizing conversion and solver support is a future task. A valid unsolved instance is welcome.
+By default the workflow resolves your GitHub username from an explicit config value, `GITHUB_USER`, authenticated `gh`, or the origin fork owner. It selects only `community/rooms/<username>-*.yaml` (or .yml) and matching legacy JSON submissions; a YAML file takes precedence over a JSON with the same name. To use another room or set custom inventories, copy `community/config.example.yaml` to `community/config.local.yaml` and edit `rooms`, `inventories`, and `routing_preferences`. Paths are relative to the repository root.
+
+```bash
+make export-yaml                   # optional: convert selected JSON to editable YAML
+make optimize                      # local search, caches validated results
+make render                        # offline review; never runs optimization
+make review                        # optimize and render in one command
+make render CONFIG=path/to/config.yaml
+```
+
+The current sampled graph search supports Dots 200/400 with measured 9.95 m branches, 1.40 m branch leads and 0.90 m power leads; other products remain valid for submission and recorded-layout rendering but are explicitly rejected by the solver. Room geometry is the neutral graph schema in YAML or JSON. The optimizer uses product inventories and freely chooses legal socket assignments. The search is heuristic, not a global optimality proof. Unchanged inputs use matching cached results; otherwise render shows recorded layouts only. The source is not overwritten, and output files are local. The original native solver remains available separately.
 
 ## 5. Share only if comfortable
 
@@ -65,7 +74,7 @@ From the checkout, run:
 
 ```bash
 python -m pip install jsonschema
-python community/visualise.py
+make render
 ```
 
 Open the generated `community-preview.html` directly in a browser. No server or solver runs. Select a room and compare its recorded baseline, proposed layout and any additional alternatives. You can also pass specific JSON files and an output path:
@@ -76,7 +85,7 @@ python community/visualise.py community/submissions/tungufoss-kitchen.json -o ki
 
 Additional computed layouts belong in the optional `alternatives` array, each with a unique neutral `id` and a `layout` following the same pass format as the baseline. Only insert real solver results or explicitly approximate observations. The viewer does not generate solutions or certify route feasibility. Drafts without solutions remain visible.
 
-Choose a preferred layout and optionally describe why (e.g. symmetry, fewer products or easier installation). Download the updated JSON, review it for private information and replace the corresponding file in your fork if you wish to contribute. The preference records the selected layout ID and optional reason; it is independent of the mathematical objective. The generated HTML is local output, not a contribution.
+Use the All strands / individual strand buttons, directional arrows and route audit to inspect installation. Edge and vertex labels are optional. Choose a preferred layout and optionally describe why (e.g. symmetry, fewer products or easier installation). Download the updated JSON, review it for private information and replace the corresponding file in your fork if you wish to contribute. The preference records the selected layout ID and optional reason; it is independent of the mathematical objective. The generated HTML is local output, not a contribution.
 
 ### Wall-local symmetry
 

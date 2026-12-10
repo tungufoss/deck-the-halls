@@ -206,10 +206,36 @@ def solve_master(data):
         res=milp(np.array(costs),integrality=np.array(integ),bounds=Bounds(lb,ub),constraints=LinearConstraint(A,lows,highs),options={'time_limit':data['timeLimit'],'mip_rel_gap':0.0})
         seconds=time.monotonic()-start
         if res.x is None:return {'status':int(res.status),'message':res.message,'requiredOuter':require_outer}
+        # Lexicographic focal coverage: preserve the certified primary score.
+        focal=config.get('focalCoverage',{})
+        priorities={window['name']:float(focal.get('priorities',{}).get(window['name'],0)) for window in config['windows']}
+        baseline=min(priorities.values(),default=0)
+        secondary=np.zeros(len(costs))
+        for e in edges:
+            for a,b,y in Y.get(e['index'],[]):
+                secondary[y]=-(priorities.get(e['window'],0)-baseline)*(b-a)
+        focal_status='disabled'
+        focal_seconds=0.0
+        primary_score=float(res.fun)
+        if focal.get('enabled',False) and np.any(secondary):
+            focal_status='primary not certified'
+            if res.status==0:
+                from scipy.sparse import vstack
+                # The existing objective has rational coefficients; tolerance
+                # is in objective units (millimetres), not a relative gap.
+                A2=vstack([A,coo_matrix(np.asarray(costs).reshape(1,-1))]).tocsc()
+                start2=time.monotonic()
+                tie=milp(secondary,integrality=np.array(integ),bounds=Bounds(lb,ub),
+                    constraints=LinearConstraint(A2,[*lows,-np.inf],[*highs,primary_score+1e-6]),
+                    options={'time_limit':data['timeLimit'],'mip_rel_gap':0.0})
+                focal_seconds=time.monotonic()-start2
+                focal_status='optimal in candidate pool' if tie.status==0 else 'not certified'
+                if tie.x is not None and np.dot(costs,tie.x)<=primary_score+1e-6:
+                    res.x=tie.x
         selected=[i for i in range(n) if res.x[i]>.5]
         if len(selected)!=B:return {'status':int(res.status),'message':'Invalid incumbent branch count'}
         return {'selected':[indices[i] for i in selected],'controllers':[float(res.x[i]) for i in ctrl],
-                'benchmark':{'solver':'HiGHS (SciPy)','coldStart':True,'seconds':seconds,'finalGap':100*float(res.mip_gap or 0),'nodes':int(res.mip_node_count or 0),'rows':len(rows),'columns':len(costs),'samples':[],'status':'Optimal in candidate pool' if res.status==0 else 'Time limit (candidate pool)','candidatePool':n,'generatedPool':len(original_cols),'globallyCertified':False,'requiredOuter':require_outer}}
+                'benchmark':{'solver':'HiGHS (SciPy)','coldStart':True,'seconds':seconds,'finalGap':100*float(res.mip_gap or 0),'nodes':int(res.mip_node_count or 0),'rows':len(rows),'columns':len(costs),'samples':[],'status':'Optimal in candidate pool' if res.status==0 else 'Time limit (candidate pool)','candidatePool':n,'generatedPool':len(original_cols),'globallyCertified':False,'requiredOuter':require_outer,'primaryObjective':primary_score,'focalStatus':focal_status,'focalSeconds':focal_seconds,'focalCoverage':float(-secondary@res.x)/1000}}
     try: result=solve(True)
     except ValueError: result={'status':2,'message':'infeasible outer rows'}
     if 'selected' not in result:

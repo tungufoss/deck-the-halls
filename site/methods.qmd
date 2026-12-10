@@ -30,7 +30,8 @@ format:
           <script defer src="plan.js?v=7"></script>
           <script defer src="graph.js?v=4"></script>
           <script defer src="coverage.js?v=14"></script>
-          <script defer src="guide.js?v=14"></script>
+          <script defer src="route-render.js"></script>
+          <script defer src="guide.js?v=15"></script>
           <script defer src="report.js?v=25"></script>
 ---
 

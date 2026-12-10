@@ -2,7 +2,7 @@ name: Run lighting experiments
 on:
   workflow_dispatch:
   push:
-    branches: [main, python-refactor]
+    branches: [main]
     paths:
       - 'src/**'
       - 'configs/**'

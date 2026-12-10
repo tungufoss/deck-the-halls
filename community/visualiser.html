@@ -39,6 +39,7 @@ function diagram(data,layout){
  function line(e,a,b,style,offset=0){const p=points[e.from],q=points[e.to],dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy)||1,ox=-dy/len*offset,oy=dx/len*offset;node('line',{x1:p.x+dx*a+ox,y1:p.y+dy*a+oy,x2:p.x+dx*b+ox,y2:p.y+dy*b+oy,...style},svg)}
  for(const x of data.corners||[]){const px=(x-xmin)*scale+20;node('line',{x1:px,x2:px,y1:5,y2:h-5,stroke:'#89949c','stroke-dasharray':'5 4'},svg)}
  for(const e of data.segments)if(e.target!=='connection')line(e,0,1,{stroke:'#aab2ba','stroke-width':9,'stroke-linecap':'square'});
+ const guides=[];
  for(const e of data.segments){
   if(e.target==='connection'){line(e,0,1,{stroke:colors.connection,'stroke-width':1.5,'stroke-dasharray':'4 3'});continue}
   const a=points[e.from],b=points[e.to],dx=b.x-a.x,dy=b.y-a.y;
@@ -51,8 +52,23 @@ function diagram(data,layout){
    if(group&&Math.abs(midX-group[0])<.001)offsets=[-Math.sign(dy)*5.5];
    else if(group&&Math.abs(midX-group[1])<.001)offsets=[Math.sign(dy)*5.5];
   }
-  for(const offset of offsets)line(e,0,1,{stroke:colors[e.target],'stroke-width':1.5,'stroke-dasharray':e.target==='avoid'?'2 2':'none'},offset);
+  for(const offset of offsets){
+   const len=Math.hypot(dx,dy)||1,ox=-dy/len*offset,oy=dx/len*offset;
+   guides.push({e,offset,x:a.x+ox,y:a.y+oy,dx,dy,len,start:0,end:1});
+  }
  }
+ // Miter offset guides at perpendicular junctions rather than letting their ends overlap.
+ for(let i=0;i<guides.length;i++)for(let j=i+1;j<guides.length;j++){
+  const a=guides[i],b=guides[j],det=a.dx*b.dy-a.dy*b.dx;
+  if(Math.abs(det)<1e-8)continue;
+  const x=b.x-a.x,y=b.y-a.y,t=(x*b.dy-y*b.dx)/det,u=(x*a.dy-y*a.dx)/det;
+  if(t<=0||t>=1||u<=0||u>=1)continue;
+  const trim=(g,v)=>{if(v<.5)g.start=Math.max(g.start,v);else g.end=Math.min(g.end,v)};
+  const da=Math.min(t,1-t)*a.len,db=Math.min(u,1-u)*b.len;
+  if(da<=5.6||da<=db)trim(a,t);
+  if(db<=5.6||db<=da)trim(b,u);
+ }
+ for(const g of guides)if(g.start<g.end)line(g.e,g.start,g.end,{stroke:colors[g.e.target],'stroke-width':1.5,'stroke-dasharray':g.e.target==='avoid'?'2 2':'none'},g.offset);
  for(const p of layout?.passes||[])line(edges[p.segment],p.start,p.end,{stroke:'#d69a37','stroke-width':3,'stroke-linecap':'round','stroke-opacity':.8});
  for(const l of data.labels||[]){const x=(l.x-xmin)*scale+20,y=(l.y-ymin)*scale+35,isWindow=/^[GH][0-9]+$/.test(l.text);if(isWindow)node('circle',{cx:x,cy:y+1.095*scale,r:10,fill:'white',stroke:'#1c3e64','stroke-width':1.2},svg);const t=node('text',{x,y:isWindow?y+1.095*scale+3.5:y+17,'text-anchor':'middle','font-size':isWindow?9:11,fill:'#1c3e64'},svg);t.textContent=l.text}
  data.outlets.forEach((o,i)=>{const p=points[o.vertex];node('circle',{cx:p.x,cy:p.y,r:5,fill:'#1c3e64'},svg);const t=node('text',{x:p.x,y:p.y-8,'text-anchor':'middle','font-size':10,fill:'#1c3e64'},svg);t.textContent='S'+(i+1)+' ('+(o.receptacles??'?')+')'});

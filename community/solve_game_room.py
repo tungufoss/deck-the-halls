@@ -67,7 +67,7 @@ def solve(d, omit_h4=False, split_sockets=False):
         for k,path in enumerate(paths):
             for i,a,b in path:passes.append(dict(segment=es[i]['id'],start=a/ls[i],end=b/ls[i],strand='ABCD'[k]))
         print(id,assignment,m.bit_count()/200,(r-m.bit_count())/200,flush=True)
-        alternatives.append(dict(id=id,layout=dict(approximate=True,passes=passes,productCounts=counts,strandSockets={ 'ABCD'[k]:'S'+str(socket+1) for k,socket in enumerate(assignment)})))
+        alternatives.append(dict(id=id,layout=dict(approximate=True,passes=passes,productCounts=counts,strandSockets={ 'ABCD'[k]:'S'+str(socket+1) for k,socket in enumerate(assignment)},strandSplitters={'ABCD'[k]:('v8','v22')[socket] for k,socket in enumerate(assignment)})))
     return alternatives
 
 if __name__=='__main__':

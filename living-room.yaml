@@ -164,3 +164,11 @@ originalStrand:
     - 1
   length: 20
   lead: 2.5
+
+focalCoverage:
+  enabled: true
+  priorities:
+    G8 left: 0
+    G8 middle: 0
+    G8 right: 1
+    G5: 2

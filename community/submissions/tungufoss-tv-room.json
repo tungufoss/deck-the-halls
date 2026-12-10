@@ -315,5 +315,12 @@
   ],
   "corners": [
     1.06
+  ],
+  "labels": [
+    {
+      "x": 3.82,
+      "y": 1.095,
+      "text": "Sliding door"
+    }
   ]
 }

@@ -1,3 +1,9 @@
+Scope: this MIT licence applies to the repository's software source code,
+command-line tools, and software implementation. Original documentation prose
+and explanatory figures are licensed under CC BY 4.0 as described in
+LICENSE-DOCS. Configuration and experimental data are not relicensed by these
+notices. Third-party materials are excluded and remain under their own terms.
+
 MIT License
 
 Copyright (c) 2026 Helga Ingimundardóttir

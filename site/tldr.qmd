@@ -1,0 +1,32 @@
+---
+title: "The short story"
+subtitle: "A little operations research for a recurring Christmas tradition"
+---
+
+# Can mathematics help hang Christmas lights?
+
+Every year, putting up lights means making small decisions: which strand goes where, where the controller can sit, which parts of a window to light, and what to do when a product is unavailable.
+
+In 2024, I planned around a wrong assumption: I thought a 400-light set was one long strand. When I opened the box, I found a controller splitting into two shorter strands. The installation still worked, but there were dark patches and places where the lights doubled back.
+
+For the next setup, I asked a different question: **could I plan the routes more carefully, and could that help compare possible purchases?**
+
+## What is operations research?
+
+Operations research (OR) is a way to make decisions more systematically. We describe the choices we can make, the limits we must respect and the outcomes we care about. A computer can then help search for good options.
+
+Here, the choices include which window edges each strand follows and where a strand starts. Limits include strand lengths, controller reach, sockets and the physical connections between windows. Outcomes include useful frame coverage, dark sections, overlap, symmetry and cost.
+
+## Why model it?
+
+A route that lights the most metres may not be the route that looks best. Some edges matter more than others; repeated passes use cable without lighting new frame; and a product that lights an area changes the goal altogether. The model makes those trade-offs visible so a person can decide what matters.
+
+The project compares hardware scenarios using a measured room graph. It also distinguishes a feasible route from a proven best route: the software searches a bounded set of candidate walks, so solver optimality applies to that candidate set, not every route that could exist.
+
+## From a route to a decision
+
+The analysis first considers the equipment already on hand, then compares extra-product scenarios. That comparison helped shape the eventual choice: I preferred the Curtain for one window, but it was sold out, so I chose another Dots set. The model supports a decision; it does not make aesthetic preferences disappear.
+
+[Continue to the detailed article](methods.html) for the diagrams, graph model, constraints, scenario comparisons and discussion of limitations.
+
+[Return to the reader guide](index.html) · [Try the unsolved student challenge](student-challenge.html)

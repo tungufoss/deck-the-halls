@@ -297,7 +297,7 @@
   "outlets": [
     {
       "vertex": "socket-tv",
-      "receptacles": null
+      "receptacles": 2
     }
   ],
   "products": [],
@@ -309,7 +309,7 @@
   "notes": [
     "G11: two 1.06 m panes around corner, 2.19 m height; opening sash on right pane. H4: 2.00 m wide sliding door assembly, 2.19 m high.",
     "Nominal intervening wall 0.70 m; baseboard connection only; no airborne traversal. No cable below sliding-door assembly; route across overhead fixed frame only. Verify actual routing and sliding leaf orientation.",
-    "Socket 0.20 m from corner and 0.20 m above floor; on left side of corner; receptacle count to confirm. No existing lighting; products not selected.",
+    "Socket 0.20 m from corner and 0.20 m above floor; on left side of corner; two receptacles. No existing lighting; products not selected.",
     "Measured sash specification: 0.91 m opening width, clear vertical spans 0.65 / 0.78 / 0.65 m, separated by two projected 0.055 m rail gaps; full drop 2.19 m. Each rail wrap costs 0.18 m, not the nominal drawing sash dimensions. Graph uses nominal overall assembly widths; sash rails use measured 0.91 m cable length.",
     "Unfolded G11 corner at x=1.06 m, between the two panes."
   ],

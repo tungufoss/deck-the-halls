@@ -6,7 +6,7 @@ from pathlib import Path
 from validate import validate,metrics
 P=Path(__file__).parent/'submissions/tungufoss-game-room.json'
 
-def solve(d, inventory_ids=None):
+def solve(d, inventory_ids=None, beam_width=35):
     pref=d.get("routingPreferences",{});cw=pref.get("connectionWeight",.2);rw=pref.get("repeatedWeight",.1);ow=pref.get("optionalWeight",.05)
     es=d['segments'];ls=[round(e['length']*200) for e in es];off=[];z=0
     for l in ls:off.append(z);z+=l
@@ -20,7 +20,14 @@ def solve(d, inventory_ids=None):
         crosses=any(a-1e-8<=x<=b+1e-8 for x in d.get('corners',[]))
         conn_weights.append(cw+corner_weight if crosses else cw)
         if crosses and e["target"]=="connection":corner_edges.add(len(conn_weights)-1)
-    excluded={'e50','e51'}
+    stationary_weight=pref.get('stationaryMullionWeight',.5)
+    height=max(e['length'] for e in es if e['target']=='required' and abs(vertices[e['from']]['x']-vertices[e['to']]['x'])<1e-6)
+    stationary_mask=0
+    for i,e in enumerate(es):
+        a,b=vertices[e['from']],vertices[e['to']]
+        if e['target']=='optional' and abs(a['x']-b['x'])<1e-6 and abs(e['length']-height)<1e-6:
+            stationary_mask|=((1<<ls[i])-1)<<off[i]
+    excluded={e['id'] for e in es if any(o['vertex'] in (e['from'],e['to']) for o in d['outlets'])}
     adj=defaultdict(list)
     for i,e in enumerate(es):
         if e['id'] in excluded or e['target']=='avoid':continue
@@ -42,7 +49,7 @@ def solve(d, inventory_ids=None):
             target=es[i]['target'];mm=m|bits if target=='required' else m;oo=o|bits if target=='optional' else o
             rr=req+step if target=='required' else req;cc=conn+step*conn_weights[i] if target=='connection' else conn;p=path+[(i,a,end)]
             if step==left:
-                score=cc+rw*(rr-mm.bit_count())-ow*oo.bit_count()
+                score=cc+rw*(rr-mm.bit_count())-ow*oo.bit_count()-stationary_weight*(oo&stationary_mask).bit_count()
                 if mm not in cand or score<cand[mm][0]:cand[mm]=(score,p,oo,rr,cc)
                 return
             for j,c,f,u in adj[w]:
@@ -88,13 +95,6 @@ def solve(d, inventory_ids=None):
             if e['target']=='required' and all(l-1e-6<=vertices[e[k]]['x']<=r+1e-6 for k in ('from','to')):
                 mask|=((1<<ls[i])-1)<<off[i]
         if mask:window_masks.append((mask,mask.bit_count()))
-    stationary_mask=0
-    height=max(v['y'] for v in vertices.values())-min(v['y'] for v in vertices.values())
-    for i,e in enumerate(es):
-        a,b=vertices[e['from']],vertices[e['to']]
-        if e['target']=='optional' and abs(a['x']-b['x'])<1e-6 and abs(abs(a['y']-b['y'])-height)<1e-6:
-            stationary_mask|=((1<<ls[i])-1)<<off[i]
-    stationary_weight=pref.get('stationaryMullionWeight',.5)
     completeness=pref.get('windowCompletenessWeight',.35)
     type_coverage=pref.get('typeCoverageWeight',.5)
     def objective(m,o,r,c):
@@ -110,9 +110,9 @@ def solve(d, inventory_ids=None):
                     u=m|b;v=o|bo;t=r+br;cc=c+bc
                     score=(-((u&type_mask).bit_count()),objective(u,v,t,cc)) if type_first else (-u.bit_count(),t-u.bit_count(),cc,-v.bit_count()) if coverage_first else objective(u,v,t,cc)
                     if u not in best or score<best[u][0]:best[u]=(score,v,t,cc,p+[bp])
-            beam=[(m,v,t,cc,p) for m,(_,v,t,cc,p) in heapq.nsmallest(35,best.items(),key=lambda item:item[1][0])]
+            beam=[(m,v,t,cc,p) for m,(_,v,t,cc,p) in heapq.nsmallest(beam_width,best.items(),key=lambda item:item[1][0])]
         return min(beam,key=lambda a:objective(*a[:4])) if beam else None
-    scenarios=[('one-dots400',{'dots400':1}),('two-dots200',{'dots200':2}),('dots400-plus-dots200',{'dots400':1,'dots200':1}),('two-dots400',{'dots400':2})]
+    scenarios=[('one-dots200',{'dots200':1}),('one-dots400',{'dots400':1}),('two-dots200',{'dots200':2}),('dots400-plus-dots200',{'dots400':1,'dots200':1}),('two-dots400',{'dots400':2}),('three-dots400',{'dots400':3})]
     alternatives=[]
     for id,counts in scenarios:
         if inventory_ids is not None and id not in inventory_ids:continue
@@ -148,7 +148,7 @@ def solve(d, inventory_ids=None):
                 oldpaths.append(path);assignment.append(int(layout['strandSockets'][strand][1:])-1)
             if tuple(assignment) in assignments and len(oldpaths)==sum(controllers):options.append(((m,o,r,c,oldpaths),tuple(assignment)))
         # For two independent single-strand products, seed exactly matching G7 coverage.
-        if controllers==[1,1] and pair_masks:
+        if controllers==[1,1] and pair_masks and len(roots)==2:
             def signature(row):
                 m,o,_,_,_=row
                 return tuple((bits&mask)|((bits>>shift)&mask) for (target,shift),mask in pair_masks.items() for bits in [m if target=='required' else o])
@@ -163,16 +163,16 @@ def solve(d, inventory_ids=None):
         (m,o,r,c,paths),assignment=min(options,key=lambda x:objective(*x[0][:4]))
         passes=[]
         for k,path in enumerate(paths):
-            for i,a,b in path:passes.append(dict(segment=es[i]['id'],start=a/ls[i],end=b/ls[i],strand='ABCD'[k]))
+            for i,a,b in path:passes.append(dict(segment=es[i]['id'],start=a/ls[i],end=b/ls[i],strand='ABCDEF'[k]))
         print(id,assignment,m.bit_count()/200,(r-m.bit_count())/200,flush=True)
-        alternatives.append(dict(id=id,layout=dict(approximate=True,passes=passes,productCounts=counts,strandSockets={ 'ABCD'[k]:'S'+str(socket+1) for k,socket in enumerate(assignment)},strandSplitters={'ABCD'[k]:roots[socket] for k,socket in enumerate(assignment)})))
+        alternatives.append(dict(id=id,layout=dict(approximate=True,passes=passes,productCounts=counts,strandSockets={ 'ABCDEF'[k]:'S'+str(socket+1) for k,socket in enumerate(assignment)},strandSplitters={'ABCDEF'[k]:roots[socket] for k,socket in enumerate(assignment)})))
     return alternatives
 
 if __name__=='__main__':
     d=json.loads(P.read_text())
     d['products']=[dict(id='dots200',quantity=2,powerLead=.9,branches=[dict(litLength=9.95,lead=1.4)],unitPrice=22999,currency='ISK'),dict(id='dots400',quantity=2,powerLead=.9,branches=[dict(litLength=9.95,lead=1.4)]*2,unitPrice=26999,currency='ISK')]
     d.setdefault('routingPreferences',{'connectionWeight':.2,'repeatedWeight':.1,'optionalWeight':.05});d['routingPreferences'].setdefault('splitterVertices',['v8','v22']);d['routingPreferences'].setdefault('cornerTraversalWeight',1.0);d['routingPreferences'].setdefault('typeSymmetryWeight',1.0);d['routingPreferences'].setdefault('typeSymmetryGroups',[[[2.2,4.2],[7.2,9.2]]]);d['routingPreferences'].setdefault('typeCoverageWeight',.5);d['routingPreferences'].setdefault('windowCompletenessWeight',.35);d['routingPreferences'].setdefault('windowRanges',[[0,2],[2.2,4.2],[7.2,9.2]]);d['routingPreferences'].setdefault('stationaryMullionWeight',.5)
-    d['alternatives']=solve(d)
+    d['alternatives']=solve(d,['one-dots400','two-dots200','dots400-plus-dots200','two-dots400'])
     d['notes']=[n for n in d['notes'] if not n.startswith(('Search:','Curtain:'))]
     d['notes'].append('Search: continuous 9.95 m lit walks, splitters at G7 right bottom corners, 0.50 m power-lead paths; 1.40 m maximum branch lead distance. No avoid edges or door threshold. All socket assignments evaluated; weighted required coverage, connection use, repetition, optional coverage and same-type symmetry. Sampled beam search, not proven optimal.')
     d['notes'].append('Curtain: consider a separate G7 curtain installation; the 3 m wide curtain exceeds the nominal 2 m window width, so no curtain route has been assumed feasible. Confirm fitting or use a narrower product. Never hang drops across the H4 opening.')

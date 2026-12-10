@@ -1,0 +1,38 @@
+---
+title: "Student challenge: plan a room of decorative lights"
+subtitle: "An unsolved operations research case study"
+---
+
+::: {.callout-warning}
+This is the **challenge version**. It intentionally does not give the mathematical formulation, optimized routes or final route comparison. The [detailed article](methods.html) is a separate worked solution; open it after you have made your own model.
+:::
+
+## The situation
+
+A household wants to decorate four living-room windows with LED strands. Three windows of type G8 sit along one wall, and a wider G5 window is around a corner. The window frames, internal bars, nearby sockets and connecting paths form a physical routing network.
+
+Each Dots 400 controller supplies two separate 10 m LED branches, rather than one continuous 20 m strand. A branch must remain within reach of its controller. Connections between windows and clear lead cable use distance but do not illuminate the frame. Some frame edges are more desirable than others; moving sash edges should preferably stay dark. The household values symmetry and wants to understand overlap, unlit sections and cost.
+
+A Curtain product is another possibility for G5. It illuminates an area rather than tracing each frame edge, so its benefit cannot simply be counted as ordinary frame coverage.
+
+The repository contains the measured configuration and product assumptions in the living-room.yaml file. Read the inputs critically and record any assumptions you would change.
+
+## Questions to investigate
+
+1. **Decisions:** What must the model decide about branches, controllers, start locations and paths? Which decisions are fixed by a purchase scenario?
+2. **Network:** What should be a vertex and an edge? How will you represent frame edges, sockets, clear leads, window links and the corner?
+3. **Feasibility:** How do branch length, controller reach and the two branches sharing a controller constrain a route?
+4. **Objectives:** What does “a good installation” mean? Separate new frame coverage from overlap, dark frame, moving-sash exposure, asymmetry and cost.
+5. **Preferences:** Which constraints should be hard, and which should be soft penalties? How could priorities differ among frame parts or windows?
+6. **Scenarios:** How would you compare the current equipment with additional Dots products? What changes when evaluating a Curtain?
+7. **Evidence:** What would you validate independently? What does a solver’s optimality gap establish, and what does a bounded route search leave unresolved?
+
+## Your submission
+
+Draw or describe your graph, list decision variables, define one or more objective functions, and state the hard and soft constraints. Then explain how you would validate a returned route and present the trade-offs to a household decision-maker.
+
+Do not treat a solver status alone as proof that every possible physical route was searched. State the candidate-generation and data limitations in your conclusions.
+
+## When you are ready
+
+Compare your formulation and assumptions with the [friendly detailed article and worked solution](methods.html). You can also inspect the [Python package documentation](package.html) and contribute a new room configuration through the repository’s issue and contribution process.

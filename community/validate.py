@@ -30,6 +30,8 @@ def validate(data):
         layouts[key] = alternative["layout"]
     if "preference" in data and data["preference"]["choice"] not in layouts:
         raise ValueError("Preference must name an available layout")
+    if set(data.get("preference", {}).get("assessments", {})) - layouts.keys():
+        raise ValueError("Assessment must name an available layout")
     for layout in layouts.values():
         for p in layout["passes"]:
             if p["segment"] not in segments or p["start"] == p["end"]:

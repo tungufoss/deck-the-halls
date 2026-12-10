@@ -46,7 +46,7 @@
     },
     {
       "id": "v9",
-      "x": 3.815,
+      "x": 4.047,
       "y": 2.19
     },
     {
@@ -56,7 +56,7 @@
     },
     {
       "id": "v11",
-      "x": 3.815,
+      "x": 4.047,
       "y": 1.99
     },
     {
@@ -191,14 +191,14 @@
       "id": "e9",
       "from": "v6",
       "to": "v9",
-      "length": 0.695,
+      "length": 0.927,
       "target": "connection"
     },
     {
       "id": "e10",
       "from": "v9",
       "to": "v10",
-      "length": 0.695,
+      "length": 0.463,
       "target": "connection"
     },
     {
@@ -378,7 +378,7 @@
   "notes": [
     "G2 and G6 each nominal 2.06 m front plus 1.06 m return, height 2.19 m. Unfolded along walls.",
     "G2 sliding door on 1.005 m pane; entire 2.06 m sliding assembly threshold is prohibited, with routing above fixed frame only. G6 opening sash on 1.005 m pane.",
-    "Double socket midway between assemblies; 1.39 m intervening wall nominal from plan, verify actual cable distance.",
+    "Double socket 0.927 m from G2 and 0.463 m from G6 along the 1.39 m intervening wall (two-thirds / one-third).",
     "No existing lighting; products not selected. Frame inset dimensions pending.",
     "Measured sash specification: 0.91 m opening width, clear vertical spans 0.65 / 0.78 / 0.65 m, separated by two projected 0.055 m rail gaps; full drop 2.19 m. Each rail wrap costs 0.18 m, not the nominal drawing sash dimensions. Graph uses nominal overall assembly widths; sash rails use measured 0.91 m cable length."
   ]

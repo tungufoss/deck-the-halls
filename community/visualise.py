@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from validate import validate, metrics
 from route_audit import audit_routes
-from symmetry import wall_planes, symmetry_metrics
+from symmetry import wall_planes, symmetry_metrics, type_symmetry_metrics
 
 ROOT = Path(__file__).resolve().parent
 
@@ -17,6 +17,7 @@ def load_rooms(paths):
         layouts.update({a["id"]: a["layout"] for a in data.get("alternatives", [])})
         rooms.append({"name": path.stem, "data": data,
                       "metrics": {k: metrics(segments, v) for k, v in layouts.items()},
+                      "typeMetrics": {k:type_symmetry_metrics(data,v) for k,v in layouts.items()},
                       "routeAudits": {k:audit_routes(data,v) for k,v in layouts.items()},
                       "walls": [{ "edges": list(e), "target_m": sum(s["length"] for s in e.values() if s["target"]=="required")} for e in wall_planes(data)],
                       "wallMetrics": {k: [{"coverage":metrics(e,v)["required"], **sym} for e,sym in zip(wall_planes(data),symmetry_metrics(data,v))] for k,v in layouts.items()}})

@@ -11,7 +11,16 @@ In 2024, I planned around a wrong assumption: I thought a 400-light set was one 
 
 For the next setup, I asked a different question: **could I plan the routes more carefully, and could that help compare possible purchases?**
 
-## What is operations research?
+## What is operations research?\n\n## The idea at a glance
+
+```{mermaid}
+flowchart LR
+  A[Room and products] --> B[Model routes and preferences]
+  B --> C[Compare feasible options]
+  C --> D[Human purchase decision]
+```
+
+
 
 Operations research (OR) is a way to make decisions more systematically. We describe the choices we can make, the limits we must respect and the outcomes we care about. A computer can then help search for good options.
 

@@ -701,81 +701,93 @@
         "approximate": true,
         "passes": [
           {
+            "segment": "e48",
+            "start": 0.08333333333333333,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e47",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e46",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
             "segment": "e7",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e56",
             "start": 1.0,
             "end": 0.0,
             "strand": "A"
           },
           {
-            "segment": "e14",
-            "start": 1.0,
-            "end": 0.0,
-            "strand": "A"
-          },
-          {
-            "segment": "e6",
-            "start": 0.0,
-            "end": 1.0,
-            "strand": "A"
-          },
-          {
-            "segment": "e55",
-            "start": 1.0,
-            "end": 0.0,
-            "strand": "A"
-          },
-          {
-            "segment": "e8",
-            "start": 0.0,
-            "end": 1.0,
-            "strand": "A"
-          },
-          {
-            "segment": "e20",
-            "start": 0.0,
-            "end": 1.0,
-            "strand": "A"
-          },
-          {
-            "segment": "e21",
-            "start": 0.0,
-            "end": 1.0,
-            "strand": "A"
-          },
-          {
-            "segment": "e22",
-            "start": 0.0,
-            "end": 1.0,
-            "strand": "A"
-          },
-          {
-            "segment": "e23",
+            "segment": "e9",
             "start": 0.0,
             "end": 1.0,
             "strand": "A"
           },
           {
             "segment": "e24",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e23",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e22",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e21",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e20",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e8",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e55",
             "start": 0.0,
             "end": 1.0,
             "strand": "A"
           },
           {
-            "segment": "e9",
+            "segment": "e6",
             "start": 1.0,
             "end": 0.0,
             "strand": "A"
           },
           {
-            "segment": "e19",
-            "start": 1.0,
-            "end": 0.0,
-            "strand": "A"
-          },
-          {
-            "segment": "e13",
+            "segment": "e14",
             "start": 0.0,
-            "end": 0.9340659340659341,
+            "end": 0.9863013698630136,
             "strand": "A"
           },
           {
@@ -1087,38 +1099,8 @@
             "strand": "A"
           },
           {
-            "segment": "e9",
-            "start": 0.054945054945054944,
-            "end": 1.0,
-            "strand": "B"
-          },
-          {
-            "segment": "e24",
-            "start": 1.0,
-            "end": 0.0,
-            "strand": "B"
-          },
-          {
-            "segment": "e13",
-            "start": 1.0,
-            "end": 0.0,
-            "strand": "B"
-          },
-          {
-            "segment": "e19",
-            "start": 0.0,
-            "end": 1.0,
-            "strand": "B"
-          },
-          {
-            "segment": "e56",
-            "start": 0.0,
-            "end": 1.0,
-            "strand": "B"
-          },
-          {
-            "segment": "e7",
-            "start": 1.0,
+            "segment": "e46",
+            "start": 0.8333333333333334,
             "end": 0.0,
             "strand": "B"
           },
@@ -1135,111 +1117,129 @@
             "strand": "B"
           },
           {
-            "segment": "e55",
+            "segment": "e54",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e56",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e9",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e24",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e23",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e22",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e21",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e20",
             "start": 1.0,
             "end": 0.0,
             "strand": "B"
           },
           {
             "segment": "e8",
-            "start": 0.0,
-            "end": 1.0,
+            "start": 1.0,
+            "end": 0.03296703296703297,
             "strand": "B"
           },
           {
-            "segment": "e20",
-            "start": 0.0,
-            "end": 1.0,
-            "strand": "B"
-          },
-          {
-            "segment": "e21",
-            "start": 0.0,
-            "end": 1.0,
-            "strand": "B"
-          },
-          {
-            "segment": "e22",
-            "start": 0.0,
-            "end": 0.9871794871794872,
-            "strand": "B"
-          },
-          {
-            "segment": "e39",
-            "start": 0.9230769230769231,
-            "end": 0.0,
-            "strand": "C"
-          },
-          {
-            "segment": "e33",
+            "segment": "e29",
             "start": 0.0,
             "end": 1.0,
             "strand": "C"
           },
           {
             "segment": "e44",
-            "start": 0.0,
-            "end": 1.0,
-            "strand": "C"
-          },
-          {
-            "segment": "e29",
             "start": 1.0,
             "end": 0.0,
             "strand": "C"
           },
           {
-            "segment": "e59",
-            "start": 0.0,
-            "end": 1.0,
-            "strand": "C"
-          },
-          {
-            "segment": "e27",
+            "segment": "e43",
             "start": 1.0,
             "end": 0.0,
             "strand": "C"
           },
           {
-            "segment": "e34",
+            "segment": "e42",
             "start": 1.0,
             "end": 0.0,
             "strand": "C"
           },
           {
-            "segment": "e26",
-            "start": 0.0,
-            "end": 1.0,
+            "segment": "e41",
+            "start": 1.0,
+            "end": 0.0,
             "strand": "C"
           },
           {
-            "segment": "e58",
+            "segment": "e40",
             "start": 1.0,
             "end": 0.0,
             "strand": "C"
           },
           {
             "segment": "e28",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e58",
             "start": 0.0,
             "end": 1.0,
             "strand": "C"
           },
           {
-            "segment": "e40",
+            "segment": "e26",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e34",
             "start": 0.0,
             "end": 1.0,
             "strand": "C"
           },
           {
-            "segment": "e41",
+            "segment": "e27",
             "start": 0.0,
             "end": 1.0,
             "strand": "C"
           },
           {
-            "segment": "e42",
-            "start": 0.0,
-            "end": 0.9871794871794872,
+            "segment": "e57",
+            "start": 1.0,
+            "end": 0.3150684931506849,
             "strand": "C"
           }
         ],
@@ -1580,7 +1580,7 @@
       "v22"
     ],
     "cornerTraversalWeight": 1.0,
-    "typeSymmetryWeight": 1.0,
+    "typeSymmetryWeight": 2.0,
     "typeSymmetryGroups": [
       [
         [

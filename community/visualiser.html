@@ -9,7 +9,7 @@
 <h1>Deck the halls</h1><p>Community lighting layouts · offline comparison</p>
 <section><label for="room">Room</label><select id="room"></select><p id="status"></p><label for="indices">Measurement labels</label><select id="indices"><option value="edges">Segment IDs and lengths</option><option value="vertices">Vertex IDs</option><option value="none">Hide labels</option></select>
 <div class="legend"><span><i class="key" style="color:#aab2ba;border-top-width:7px"></i>Physical frame</span><span><i class="key" style="color:#1c3e64"></i>Required</span><span><i class="key" style="color:#438c8b"></i>Optional</span><span><i class="key" style="color:#bc6666"></i>Avoid</span><span><i class="key" style="color:#a7a7a7"></i>Connection</span><span><i class="key" style="color:#d69a37"></i>Recorded lit pass</span><span>● Socket</span></div>
-<small>Coloured lines show schematic frame-side guides, not additional independent graph edges. Recorded passes follow their stored graph coordinates.</small><div class="panels" id="panels"></div><ul id="notes"></ul><details id="measurement-details"><summary>Measurement reference (IDs in JSON)</summary><div id="measurements" style="overflow-x:auto"></div></details></section>
+<small>Coloured guides show the inside face of outer frames and both sides of mullions. These are schematic, not additional independent graph edges. Recorded passes follow their stored graph coordinates.</small><div class="panels" id="panels"></div><ul id="notes"></ul><details id="measurement-details"><summary>Measurement reference (IDs in JSON)</summary><div id="measurements" style="overflow-x:auto"></div></details></section>
 <section><h2>Which layout do you prefer?</h2><p>Compare coverage, equipment and appearance. Your choice is subjective, not an optimality claim.</p>
 <label for="choice">Preferred layout</label><select id="choice"></select>
 <label for="reason">Why? (optional)</label><textarea id="reason" maxlength="500" rows="3" placeholder="E.g. fewer products, better symmetry, easier installation, lower cost…"></textarea>
@@ -32,12 +32,26 @@ function diagram(data,layout){
  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
  const points=Object.fromEntries(data.vertices.map(v=>[v.id,{x:(v.x-xmin)*scale+20,y:(v.y-ymin)*scale+35}]));
  const edges=Object.fromEntries(data.segments.map(e=>[e.id,e]));
+ const vertices=Object.fromEntries(data.vertices.map(v=>[v.id,v]));
+ const top=data.segments.filter(e=>e.target!=='connection'&&Math.abs(vertices[e.from].y-ymin)<.001&&Math.abs(vertices[e.to].y-ymin)<.001).map(e=>[Math.min(vertices[e.from].x,vertices[e.to].x),Math.max(vertices[e.from].x,vertices[e.to].x)]).sort((a,b)=>a[0]-b[0]);
+ const assemblies=[];for(const [l,r] of top){const last=assemblies.at(-1);if(last&&l-last[1]<=.181)last[1]=Math.max(last[1],r);else assemblies.push([l,r]);}
+
  function line(e,a,b,style,offset=0){const p=points[e.from],q=points[e.to],dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy)||1,ox=-dy/len*offset,oy=dx/len*offset;node('line',{x1:p.x+dx*a+ox,y1:p.y+dy*a+oy,x2:p.x+dx*b+ox,y2:p.y+dy*b+oy,...style},svg)}
  for(const x of data.corners||[]){const px=(x-xmin)*scale+20;node('line',{x1:px,x2:px,y1:5,y2:h-5,stroke:'#89949c','stroke-dasharray':'5 4'},svg)}
  for(const e of data.segments)if(e.target!=='connection')line(e,0,1,{stroke:'#aab2ba','stroke-width':9,'stroke-linecap':'square'});
  for(const e of data.segments){
   if(e.target==='connection'){line(e,0,1,{stroke:colors.connection,'stroke-width':1.5,'stroke-dasharray':'4 3'});continue}
-  for(const offset of [-5.5,5.5])line(e,0,1,{stroke:colors[e.target],'stroke-width':1.5,'stroke-dasharray':e.target==='avoid'?'2 2':'none'},offset);
+  const a=points[e.from],b=points[e.to],dx=b.x-a.x,dy=b.y-a.y;
+  const rawA=vertices[e.from],rawB=vertices[e.to],midX=(rawA.x+rawB.x)/2;
+  let offsets=[-5.5,5.5];
+  if(Math.abs(dy)<.001 && Math.abs(rawA.y-ymin)<.001)offsets=[Math.sign(dx)*5.5];
+  else if(Math.abs(dy)<.001 && Math.abs(rawA.y-ymax)<.001)offsets=[-Math.sign(dx)*5.5];
+  else if(Math.abs(dx)<.001){
+   const group=assemblies.find(([l,r])=>midX>=l-.001&&midX<=r+.001);
+   if(group&&Math.abs(midX-group[0])<.001)offsets=[-Math.sign(dy)*5.5];
+   else if(group&&Math.abs(midX-group[1])<.001)offsets=[Math.sign(dy)*5.5];
+  }
+  for(const offset of offsets)line(e,0,1,{stroke:colors[e.target],'stroke-width':1.5,'stroke-dasharray':e.target==='avoid'?'2 2':'none'},offset);
  }
  for(const p of layout?.passes||[])line(edges[p.segment],p.start,p.end,{stroke:'#d69a37','stroke-width':3,'stroke-linecap':'round','stroke-opacity':.8});
  for(const l of data.labels||[]){const x=(l.x-xmin)*scale+20,y=(l.y-ymin)*scale+35,isWindow=/^[GH][0-9]+$/.test(l.text);if(isWindow)node('circle',{cx:x,cy:y+1.095*scale,r:10,fill:'white',stroke:'#1c3e64','stroke-width':1.2},svg);const t=node('text',{x,y:isWindow?y+1.095*scale+3.5:y+17,'text-anchor':'middle','font-size':isWindow?9:11,fill:'#1c3e64'},svg);t.textContent=l.text}

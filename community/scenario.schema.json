@@ -238,6 +238,32 @@
         "type": "number"
       },
       "description": "Unfolded x positions of wall corners."
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "x",
+          "y",
+          "text"
+        ],
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "text": {
+            "enum": [
+              "Door",
+              "Sliding door"
+            ]
+          }
+        }
+      }
     }
   },
   "$defs": {

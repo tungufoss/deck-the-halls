@@ -80,11 +80,6 @@
       "y": 0
     },
     {
-      "id": "v16",
-      "x": 3.82,
-      "y": 0
-    },
-    {
       "id": "v17",
       "x": 4.82,
       "y": 0
@@ -254,15 +249,8 @@
     {
       "id": "e21",
       "from": "v15",
-      "to": "v16",
-      "length": 1.0,
-      "target": "required"
-    },
-    {
-      "id": "e22",
-      "from": "v16",
       "to": "v17",
-      "length": 1.0,
+      "length": 2.0,
       "target": "required"
     },
     {
@@ -307,7 +295,7 @@
     "productCounts": {}
   },
   "notes": [
-    "G11: two 1.06 m panes around corner, 2.19 m height; opening sash on right pane. H4: 2.00 m wide sliding door assembly, 2.19 m high.",
+    "G11: two 1.06 m panes around corner, 2.19 m height; opening sash on right pane. H4: one 2.00 m wide mullionless sliding opening, 2.19 m high; only top and both sides are required.",
     "Nominal intervening wall 0.70 m; baseboard connection only; no airborne traversal. No cable below sliding-door assembly; route across overhead fixed frame only. Verify actual routing and sliding leaf orientation.",
     "Socket 0.20 m from corner and 0.20 m above floor; on left side of corner; two receptacles. No existing lighting; products not selected.",
     "Measured sash specification: 0.91 m opening width, clear vertical spans 0.65 / 0.78 / 0.65 m, separated by two projected 0.055 m rail gaps; full drop 2.19 m. Each rail wrap costs 0.18 m, not the nominal drawing sash dimensions. Graph uses nominal overall assembly widths; sash rails use measured 0.91 m cable length.",
@@ -318,8 +306,8 @@
   ],
   "labels": [
     {
-      "x": 3.32,
-      "y": 1.095,
+      "x": 3.82,
+      "y": 1.25,
       "text": "Sliding door"
     },
     {
@@ -328,7 +316,7 @@
       "text": "G11"
     },
     {
-      "x": 4.32,
+      "x": 3.82,
       "y": 0,
       "text": "H4"
     }

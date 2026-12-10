@@ -24,7 +24,7 @@ const edits=new Map();
 function node(tag,attrs={},parent){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(parent)parent.append(el);return el}
 function option(select,id,label){const o=document.createElement('option');o.value=id;o.textContent=label;select.append(o)}
 function layouts(data){return [['baseline',data.baseline],['proposed',data.proposed],...(data.alternatives||[]).map(a=>[a.id,a.layout])].filter(x=>x[1])}
-const scenarioNames={'one-dots200':'1 × Dots 200','one-dots400':'1 × Dots 400','two-dots200':'2 × Dots 200','dots400-plus-dots200':'1 × Dots 400 + 1 × Dots 200','two-dots400':'2 × Dots 400'};
+const scenarioNames={'one-dots200':'1 × Dots 200','one-dots400':'1 × Dots 400','two-dots200':'2 × Dots 200','dots400-plus-dots200':'1 × Dots 400 + 1 × Dots 200','two-dots400':'2 × Dots 400','two-dots400-split-sockets':'2 × Dots 400 (one per socket)','one-dots400-no-h4':'1 × Dots 400 (G7 only)','dots400-plus-dots200-no-h4':'1 × Dots 400 + 1 × Dots 200 (G7 only)'};
 const strandColors={A:'#d69a37',B:'#438c8b',C:'#813db1',D:'#c54d63'};
 function label(id){if(scenarioNames[id])return scenarioNames[id];return id==='baseline'?'Existing installation':id==='proposed'?'Proposed layout':id==='geometry'?'Geometry only':id}
 function diagram(data,layout){
@@ -97,7 +97,7 @@ function diagram(data,layout){
   }
   indexText(x,y,e.id+(mode==='ids'||len<45?'':' · '+Number((e.length*100).toFixed(2))+' cm'),vertical?-90:0)
  }
- if(mode==='vertices')for(const v of data.vertices){const p=points[v.id];node('circle',{cx:p.x,cy:p.y,r:2.5,fill:'#1c3e64'},svg);indexText(p.x+10,p.y-5,v.id)}
+ if(mode==='vertices')for(const v of data.vertices){const p=points[v.id];node('circle',{cx:p.x,cy:p.y,r:2.5,fill:'#1c3e64'},svg);const pane=data.paneFaces?.find(([l,r])=>v.x>=l-.001&&v.x<=r+.001);let x=p.x+10,y=p.y-5;if(pane){x=p.x+(Math.abs(v.x-pane[0])<.001?14:-14);y=p.y+(Math.abs(v.y-ymin)<.001?12:Math.abs(v.y-ymax)<.001?-7:0)}indexText(x,y,v.id)}
  return svg;
 }
 function panel(room,id,layout){
@@ -108,7 +108,7 @@ function panel(room,id,layout){
  div.append(p);
  if(layout&&id!=='baseline'){
   const strands=[...new Set(layout.passes.map(p=>p.strand).filter(Boolean))];
-  if(strands.length){const key=document.createElement('div');key.className='legend';for(const a of strands){const span=document.createElement('span');span.style.color=strandColors[a];span.textContent='● Strand '+a;key.append(span)}div.append(key)}
+  if(strands.length){const key=document.createElement('div');key.className='legend';for(const a of strands){const span=document.createElement('span');span.style.color=strandColors[a];span.textContent='● Strand '+a+(layout.strandSockets?.[a]?' · '+layout.strandSockets[a]:'');key.append(span)}div.append(key)}
   const edit=edits.get(room.name)||room.data.preference||{},value=edit.assessments?.[id]||{};
   const rating=document.createElement('select');rating.dataset.rating=id;for(const [v,l] of [['','Not rated'],['like','Like'],['mixed','Mixed feelings'],['dislike','Dislike']])option(rating,v,l);rating.value=value.rating||'';
   const note=document.createElement('textarea');note.dataset.note=id;note.rows=2;note.maxLength=500;note.placeholder='What do you think of this configuration?';note.value=value.note||'';

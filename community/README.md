@@ -32,7 +32,7 @@ Run:
 ```bash
 python -m pip install jsonschema
 python community/validate.py community/examples/single-window.json
-python community/validate.py community/submissions/room-001.json
+python community/validate.py community/submissions/yourusername-living-room.json
 ```
 
 Ask your assistant to render a local schematic for review. Compare required coverage, uncovered length (target minus covered), repeated length, avoid and connection coverage, equipment counts and purchase cost on the same geometry. Do not equate approximate observed savings with proven optimum. A lower product count can matter substantially for expensive lighting systems.
@@ -53,6 +53,6 @@ These commands write local site outputs; do not commit them. If adaptation is ne
 
 Review the JSON yourself. Remove addresses, exact geographic coordinates, names, private identifiers, contact information and metadata. Do not commit raw plans, photos or sketches, even to a public fork; keep them outside the checkout. A GitHub PR is public and associated with your account. Schema validation cannot guarantee anonymity.
 
-If you want Helga to use the submitted instance for research, make a branch in your fork, add only the reviewed JSON under `community/submissions/` and open a PR to the upstream repository. Include explicit permission to use the instance for research and publish the abstracted data/results; do not include anything you would not want public. No obligation to share or to solve. If you solved with a native configuration, the exact sanitized input is valuable too: discuss its inclusion with the maintainer rather than changing the schema or committing unrelated files. The repository's software licence is currently pending; do not assume a specific licence for contributions.
+If you want Helga to use the submitted instance for research, make a branch in your fork, add only the reviewed JSON under `community/submissions/` named `<githubusername>-<shortname>.json` (e.g. `yourusername-bedroom.json`) and open a PR to the upstream repository. Include explicit permission to use the instance for research and publish the abstracted data/results; do not include anything you would not want public. No obligation to share or to solve. If you solved with a native configuration, include the exact sanitized input in the optional `nativeConfig` field of the same JSON. The first shared instance, [tungufoss-living-room.json](submissions/tungufoss-living-room.json), demonstrates this. Extract it for the native solver with `python -c 'import json; print(json.dumps(json.load(open("community/submissions/tungufoss-living-room.json"))["nativeConfig"]))' > native-config.json`. Review nested fields for private information too. Baseline and proposed coverage are optional and must not be invented. The repository's software licence is currently pending; do not assume a specific licence for contributions.
 
 If something is missing, open an upstream issue or submit a separate code PR. Describe the limitation and the smallest safe example rather than posting private drawings.

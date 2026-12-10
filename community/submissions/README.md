@@ -1,3 +1,3 @@
 # Community instances
 
-Add one reviewed, non-identifying JSON instance per pull request. Use a neutral filename such as `room-001.json`. No drawings, photos, addresses, contact details or generated solver files. Public GitHub contributions are attributable to your GitHub account; do not contribute if uncomfortable with that.
+Add one reviewed, non-identifying JSON instance per pull request. Use `<githubusername>-<shortname>.json`, for example `tungufoss-living-room.json`. Use a different short name for each room or scenario. The GitHub username is intentionally public attribution; do not include real names or addresses. The first contributed instance is [tungufoss-living-room.json](tungufoss-living-room.json). No drawings, photos, addresses, contact details or generated solver files. Public GitHub contributions are attributable to your GitHub account; do not contribute if uncomfortable with that.

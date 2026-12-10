@@ -13,7 +13,7 @@
 <section><h2>Which layout do you prefer?</h2><p>Compare coverage, equipment and appearance. Your choice is subjective, not an optimality claim.</p>
 <label for="choice">Preferred layout</label><select id="choice"></select>
 <label for="reason">Why? (optional)</label><textarea id="reason" maxlength="500" rows="3" placeholder="E.g. fewer products, better symmetry, easier installation, lower cost…"></textarea>
-<p><button id="download">Download updated scenario JSON</button></p><small>No data is sent anywhere. Review the JSON for personal information before contributing it via GitHub.</small></section>
+<p><button id="save">Save scenario JSON</button> <button id="download">Download JSON instead</button></p><small>Choose your checkout’s community/submissions folder when saving. If direct saving is unavailable, download the JSON and move it there manually.</small><p id="save-status" role="status"></p><label for="import-review">Restore a previously downloaded review</label><input id="import-review" type="file" accept=".json,application/json"><small>No data is sent anywhere. Review the JSON for personal information before contributing it via GitHub.</small></section>
 <script type="application/json" id="data">__ROOM_DATA__</script>
 <script>
 const rooms=JSON.parse(document.getElementById('data').textContent);
@@ -129,7 +129,7 @@ function render(){
  for(const [id,l] of ls)$('panels').append(panel(room,id,l));
  for(const note of data.notes||[]){const li=document.createElement('li');li.textContent=note;$('notes').append(li)}
  option($('choice'),'','Choose a layout…');for(const [id] of ls)option($('choice'),id,label(id));
- groupedLengths(data);measurementTable(data);const edit=edits.get(room.name)||data.preference||{};$('choice').value=edit.choice||'';$('reason').value=edit.reason||'';$('download').disabled=!$('choice').value;
+ groupedLengths(data);measurementTable(data);const edit=edits.get(room.name)||data.preference||{};$('choice').value=edit.choice||'';$('reason').value=edit.reason||'';$('download').disabled=$('save').disabled=!$('choice').value;
 }
 function updateZoom(){const z=Number($('zoom').value);$('zoom-value').textContent=z+'%';document.querySelectorAll('.diagram-scroll svg').forEach(svg=>svg.style.width=(Number(svg.dataset.width)*z/100)+'px')}
 $('zoom').addEventListener('input',updateZoom);for(const [id,delta] of [['zoom-in',25],['zoom-out',-25]])$(id).addEventListener('click',()=>{$('zoom').value=Number($('zoom').value)+delta;updateZoom()});
@@ -137,7 +137,31 @@ rooms.forEach((r,i)=>option($('room'),String(i),r.name));
 $('room').addEventListener('change',render);$('indices').addEventListener('change',()=>{remember();render()});
 $('choice').addEventListener('change',()=>{remember();$('download').disabled=!$('choice').value});
 $('reason').addEventListener('input',remember);
-$('download').addEventListener('click',()=>{const room=rooms[Number($('room').value)],data=JSON.parse(JSON.stringify(room.data));remember();data.preference={choice:$('choice').value,assessments:edits.get(room.name)?.assessments||{}};if($('reason').value.trim())data.preference.reason=$('reason').value.trim();const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=room.name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+function exportReview(){const room=rooms[Number($('room').value)],data=JSON.parse(JSON.stringify(room.data));remember();data.preference={choice:$('choice').value,assessments:edits.get(room.name)?.assessments||{}};if($('reason').value.trim())data.preference.reason=$('reason').value.trim();return {name:room.name+'.json',content:JSON.stringify(data,null,2)+'\n'}}
+$('download').addEventListener('click',()=>{const {name,content}=exportReview();const url=URL.createObjectURL(new Blob([content],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+let lastSaveHandle;
+$('save').addEventListener('click',async()=>{
+ const {name,content}=exportReview();
+ if(!window.showSaveFilePicker){$('save-status').textContent='Direct file saving is not supported in this browser. Use Download JSON instead, then move the file into community/submissions.';return}
+ try{
+ const handle=await window.showSaveFilePicker({suggestedName:name,id:'community-submissions',...(lastSaveHandle?{startIn:lastSaveHandle}:{}),types:[{description:'Scenario JSON',accept:{'application/json':['.json']}}]});
+ if(handle.name!==name){$('save-status').textContent='Please save using the original filename: '+name;return}
+ const writable=await handle.createWritable();await writable.write(content);await writable.close();lastSaveHandle=handle;
+ $('save-status').textContent='Saved '+name+'.';
+ }catch(error){$('save-status').textContent=error.name==='AbortError'?'Save cancelled.':'Unable to save directly. Use Download JSON instead.'}
+});
+$('import-review').addEventListener('change',async()=>{
+ try{
+ const file=$('import-review').files[0];if(!file)return;
+ const data=JSON.parse(await file.text());
+ const i=rooms.findIndex(r=>r.name+'.json'===file.name||JSON.stringify(r.data.vertices)===JSON.stringify(data.vertices));
+ if(i<0||!data.preference)throw Error('No matching reviewed room found.');
+ const valid=new Set(layouts(rooms[i].data).map(([id])=>id));
+ if(!valid.has(data.preference.choice)||Object.keys(data.preference.assessments||{}).some(id=>!valid.has(id)))throw Error('Review refers to unavailable configurations.');
+ remember();edits.set(rooms[i].name,data.preference);$('room').value=String(i);render();
+ $('save-status').textContent='Restored review for '+rooms[i].name+'. You can now save it to your repository.';
+ }catch(error){$('save-status').textContent='Could not restore review: '+error.message}finally{$('import-review').value=''}
+});
 render();
 </script>
 </html>

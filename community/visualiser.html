@@ -42,12 +42,21 @@ function diagram(data,layout){
  for(const x of data.corners||[]){const px=(x-xmin)*scale+20;node('line',{x1:px,x2:px,y1:5,y2:h-5,stroke:'#89949c','stroke-dasharray':'5 4'},svg)}
  if(data.paneFaces){for(const [l,r] of data.paneFaces){const x=(l-xmin)*scale+20,y=35;node('rect',{x:x-4.5,y:y-4.5,width:(r-l)*scale+9,height:(ymax-ymin)*scale+9,fill:'none',stroke:'#aab2ba','stroke-width':9},svg)}}
  else for(const e of data.segments)if(e.target!=='connection')line(e,0,1,{stroke:'#aab2ba','stroke-width':9,'stroke-linecap':'square'});
+ // A sash rail occupies the space BETWEEN its fixed and moving faces.
+ if(data.paneFaces){
+  const rails=data.segments.filter(e=>e.target==='optional'||e.target==='avoid').filter(e=>{const a=vertices[e.from],b=vertices[e.to];return Math.abs(a.y-b.y)<.001&&a.y>ymin+.001&&a.y<ymax-.001});
+  for(const e of rails.filter(e=>e.target==='optional')){
+   const a=vertices[e.from],b=vertices[e.to],l=Math.min(a.x,b.x),r=Math.max(a.x,b.x);
+   const other=rails.find(f=>f.target==='avoid'&&Math.abs(vertices[f.from].y-a.y)>.001&&Math.abs(vertices[f.from].y-a.y)<.08&&Math.abs(Math.min(vertices[f.from].x,vertices[f.to].x)-l)<.001&&Math.abs(Math.max(vertices[f.from].x,vertices[f.to].x)-r)<.001);
+   if(other){const y=vertices[other.from].y;node('rect',{x:(l-xmin)*scale+20,y:(Math.min(a.y,y)-ymin)*scale+35,width:(r-l)*scale,height:Math.abs(y-a.y)*scale,fill:'#aab2ba'},svg)}
+  }
+ }
  const guides=[];
  for(const e of data.segments){
-  if(e.target==='connection'){line(e,0,1,{stroke:colors.connection,'stroke-width':1.5,'stroke-dasharray':'4 3'});continue}
+  if(e.target==='connection'){line(e,0,1,{stroke:colors.connection,'stroke-width':2.5,'stroke-dasharray':'4 3'});continue}
   const a=points[e.from],b=points[e.to],dx=b.x-a.x,dy=b.y-a.y;
   const rawA=vertices[e.from],rawB=vertices[e.to],midX=(rawA.x+rawB.x)/2;
-  if(data.paneFaces){if(Math.abs(dy)<.001&&rawA.y>ymin+.001&&rawA.y<ymax-.001&&e.target!=='avoid')line(e,0,1,{stroke:'#aab2ba','stroke-width':6});line(e,0,1,{stroke:colors[e.target],'stroke-width':1.5});continue}
+  if(data.paneFaces){line(e,0,1,{stroke:colors[e.target],'stroke-width':3,'stroke-dasharray':e.target==='avoid'?'4 3':'none'});continue}
   let offsets=[-5.5,5.5];
   if(Math.abs(dy)<.001 && Math.abs(rawA.y-ymin)<.001)offsets=[Math.sign(dx)*5.5];
   else if(Math.abs(dy)<.001 && Math.abs(rawA.y-ymax)<.001)offsets=[-Math.sign(dx)*5.5];
@@ -72,8 +81,8 @@ function diagram(data,layout){
   if(da<=5.6||da<=db)trim(a,t);
   if(db<=5.6||db<=da)trim(b,u);
  }
- for(const g of guides)if(g.start<g.end)line(g.e,g.start,g.end,{stroke:colors[g.e.target],'stroke-width':1.5,'stroke-dasharray':g.e.target==='avoid'?'2 2':'none'},g.offset);
- for(const p of layout?.passes||[])line(edges[p.segment],p.start,p.end,{stroke:strandColors[p.strand]||'#d69a37','stroke-width':3,'stroke-linecap':'round','stroke-opacity':.85},p.strand?('ABCD'.indexOf(p.strand)-1.5)*2:0);
+ for(const g of guides)if(g.start<g.end)line(g.e,g.start,g.end,{stroke:colors[g.e.target],'stroke-width':3,'stroke-dasharray':g.e.target==='avoid'?'2 2':'none'},g.offset);
+ for(const p of layout?.passes||[])line(edges[p.segment],p.start,p.end,{stroke:strandColors[p.strand]||'#d69a37','stroke-width':4.5,'stroke-linecap':'round','stroke-opacity':.85},p.strand?('ABCD'.indexOf(p.strand)-1.5)*2:0);
  for(const l of data.labels||[]){const x=(l.x-xmin)*scale+20,y=(l.y-ymin)*scale+35,isWindow=/^[GH][0-9]+$/.test(l.text);if(isWindow)node('circle',{cx:x,cy:y+1.095*scale,r:10,fill:'white',stroke:'#1c3e64','stroke-width':1.2},svg);const t=node('text',{x,y:isWindow?y+1.095*scale+3.5:y+17,'text-anchor':'middle','font-size':isWindow?9:11,fill:'#1c3e64'},svg);t.textContent=l.text}
  data.outlets.forEach((o,i)=>{const p=points[o.vertex];node('circle',{cx:p.x,cy:p.y,r:5,fill:'#1c3e64'},svg);const t=node('text',{x:p.x,y:p.y-8,'text-anchor':'middle','font-size':10,fill:'#1c3e64'},svg);t.textContent='S'+(i+1)+' ('+(o.receptacles??'?')+')'});
  const mode=$('indices').value;

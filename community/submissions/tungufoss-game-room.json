@@ -31,7 +31,7 @@
     },
     {
       "id": "v6",
-      "x": 2.2,
+      "x": 4.2,
       "y": 0
     },
     {
@@ -41,7 +41,7 @@
     },
     {
       "id": "v8",
-      "x": 2.2,
+      "x": 4.2,
       "y": 2.19
     },
     {
@@ -51,12 +51,12 @@
     },
     {
       "id": "v10",
-      "x": 4.2,
+      "x": 2.2,
       "y": 0
     },
     {
       "id": "v11",
-      "x": 4.2,
+      "x": 2.2,
       "y": 2.19
     },
     {
@@ -66,7 +66,7 @@
     },
     {
       "id": "v13",
-      "x": 4.2,
+      "x": 2.2,
       "y": 0.65
     },
     {
@@ -76,7 +76,7 @@
     },
     {
       "id": "v15",
-      "x": 4.2,
+      "x": 2.2,
       "y": 0.705
     },
     {
@@ -86,7 +86,7 @@
     },
     {
       "id": "v17",
-      "x": 4.2,
+      "x": 2.2,
       "y": 1.485
     },
     {
@@ -96,12 +96,12 @@
     },
     {
       "id": "v19",
-      "x": 4.2,
+      "x": 2.2,
       "y": 1.54
     },
     {
       "id": "v20",
-      "x": 7.2,
+      "x": 9.2,
       "y": 0
     },
     {
@@ -111,7 +111,7 @@
     },
     {
       "id": "v22",
-      "x": 7.2,
+      "x": 9.2,
       "y": 2.19
     },
     {
@@ -121,12 +121,12 @@
     },
     {
       "id": "v24",
-      "x": 9.2,
+      "x": 7.2,
       "y": 0
     },
     {
       "id": "v25",
-      "x": 9.2,
+      "x": 7.2,
       "y": 2.19
     },
     {
@@ -136,7 +136,7 @@
     },
     {
       "id": "v27",
-      "x": 9.2,
+      "x": 7.2,
       "y": 0.65
     },
     {
@@ -146,7 +146,7 @@
     },
     {
       "id": "v29",
-      "x": 9.2,
+      "x": 7.2,
       "y": 0.705
     },
     {
@@ -156,7 +156,7 @@
     },
     {
       "id": "v31",
-      "x": 9.2,
+      "x": 7.2,
       "y": 1.485
     },
     {
@@ -166,7 +166,7 @@
     },
     {
       "id": "v33",
-      "x": 9.2,
+      "x": 7.2,
       "y": 1.54
     },
     {
@@ -493,13 +493,13 @@
     {
       "id": "baseboard-h4-g7",
       "from": "v5",
-      "to": "v8",
+      "to": "v11",
       "length": 0.2,
       "target": "connection"
     },
     {
       "id": "baseboard-1",
-      "from": "v11",
+      "from": "v8",
       "to": "s1-floor",
       "length": 0.3,
       "target": "connection"
@@ -514,13 +514,13 @@
     {
       "id": "baseboard-3",
       "from": "corner-floor",
-      "to": "v22",
+      "to": "v25",
       "length": 1.8,
       "target": "connection"
     },
     {
       "id": "baseboard-4",
-      "from": "v25",
+      "from": "v22",
       "to": "s2-floor",
       "length": 0.3,
       "target": "connection"
@@ -557,11 +557,11 @@
     "productCounts": {}
   },
   "notes": [
-    "H4 and two G7 assemblies, each nominal 2.00 m wide and 2.19 m high. H4 sliding door, G7 opening sash to right of fixed pane on each. No cable below sliding-door assembly; route across overhead fixed frame only.",
+    "H4 and two G7 assemblies, each nominal 2.00 m wide and 2.19 m high. H4 sliding door, G7 opening sash to left of fixed pane on each. No cable below sliding-door assembly; route across overhead fixed frame only.",
     "H4 to adjacent G7 nominal 0.20 m gap; other G7 on perpendicular wall, nominal unfolded gap 1.20 + 1.80 m before corner/inset corrections.",
     "All inter-window traversal follows baseboard; no airborne links. Corner 1.20 m after first G7 and 1.80 m before second G7. No existing lighting; products not selected.",
     "Measured sash specification: 0.91 m opening width, clear vertical spans 0.65 / 0.78 / 0.65 m, separated by two projected 0.055 m rail gaps; full drop 2.19 m. Each rail wrap costs 0.18 m, not the nominal drawing sash dimensions. Graph uses nominal overall assembly widths; sash rails use measured 0.91 m cable length.",
-    "S1 and S2 provisionally shown 0.30 m beyond right edge of each G7 assembly; confirm whether offset is from assembly edge or fixed-pane edge. Both socket heights 0.20 m; receptacle counts unknown."
+    "S1 and S2 provisionally shown 0.30 m beyond right edge of each G7 assembly (fixed-pane side); confirm whether offset is from assembly edge or fixed-pane edge. Both socket heights 0.20 m; receptacle counts unknown."
   ],
   "corners": [
     5.4

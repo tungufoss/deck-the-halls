@@ -29,7 +29,7 @@ def build(paths, output):
         raise ValueError("No scenario JSON files found")
     payload = json.dumps(rooms, allow_nan=False).replace("<", "\\u003c")
     template = ROOT.joinpath("visualiser.html").read_text()
-    output.write_text(template.replace("__ROOM_DATA__", payload), encoding="utf-8")
+    output.write_text(template.replace("__ROUTE_RENDER__", (ROOT.parent / "site/route-render.js").read_text()).replace("__ROOM_DATA__", payload), encoding="utf-8")
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

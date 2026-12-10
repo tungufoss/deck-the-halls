@@ -168,6 +168,31 @@
       "id": "v33",
       "x": 9.2,
       "y": 1.54
+    },
+    {
+      "id": "s1-floor",
+      "x": 4.5,
+      "y": 2.19
+    },
+    {
+      "id": "s1",
+      "x": 4.5,
+      "y": 1.99
+    },
+    {
+      "id": "corner-floor",
+      "x": 5.4,
+      "y": 2.19
+    },
+    {
+      "id": "s2-floor",
+      "x": 9.5,
+      "y": 2.19
+    },
+    {
+      "id": "s2",
+      "x": 9.5,
+      "y": 1.99
     }
   ],
   "segments": [
@@ -198,13 +223,6 @@
       "to": "v5",
       "length": 2.19,
       "target": "required"
-    },
-    {
-      "id": "e5",
-      "from": "v3",
-      "to": "v6",
-      "length": 0.2,
-      "target": "connection"
     },
     {
       "id": "e6",
@@ -340,13 +358,6 @@
       "target": "required"
     },
     {
-      "id": "e25",
-      "from": "v10",
-      "to": "v20",
-      "length": 3.0,
-      "target": "connection"
-    },
-    {
       "id": "e26",
       "from": "v20",
       "to": "v21",
@@ -478,9 +489,67 @@
       "to": "v25",
       "length": 0.65,
       "target": "required"
+    },
+    {
+      "id": "baseboard-h4-g7",
+      "from": "v5",
+      "to": "v8",
+      "length": 0.2,
+      "target": "connection"
+    },
+    {
+      "id": "baseboard-1",
+      "from": "v11",
+      "to": "s1-floor",
+      "length": 0.3,
+      "target": "connection"
+    },
+    {
+      "id": "baseboard-2",
+      "from": "s1-floor",
+      "to": "corner-floor",
+      "length": 0.9,
+      "target": "connection"
+    },
+    {
+      "id": "baseboard-3",
+      "from": "corner-floor",
+      "to": "v22",
+      "length": 1.8,
+      "target": "connection"
+    },
+    {
+      "id": "baseboard-4",
+      "from": "v25",
+      "to": "s2-floor",
+      "length": 0.3,
+      "target": "connection"
+    },
+    {
+      "id": "socket-lead-1",
+      "from": "s1",
+      "to": "s1-floor",
+      "length": 0.2,
+      "target": "connection"
+    },
+    {
+      "id": "socket-lead-2",
+      "from": "s2",
+      "to": "s2-floor",
+      "length": 0.2,
+      "target": "connection"
     }
   ],
-  "outlets": [],
+  "outlets": [
+    {
+      "vertex": "s1",
+      "receptacles": null
+    },
+    {
+      "vertex": "s2",
+      "receptacles": null
+    }
+  ],
   "products": [],
   "baseline": {
     "approximate": false,
@@ -488,9 +557,13 @@
     "productCounts": {}
   },
   "notes": [
-    "H4 and two G7 assemblies, each nominal 2.00 m wide and 2.19 m high. H4 sliding door, G7 opening sash on one pane each. No cable below sliding-door assembly; route across overhead fixed frame only.",
+    "H4 and two G7 assemblies, each nominal 2.00 m wide and 2.19 m high. H4 sliding door, G7 opening sash to right of fixed pane on each. No cable below sliding-door assembly; route across overhead fixed frame only.",
     "H4 to adjacent G7 nominal 0.20 m gap; other G7 on perpendicular wall, nominal unfolded gap 1.20 + 1.80 m before corner/inset corrections.",
-    "Overhead connections provisional; verify orientation, gaps, and socket position/count. No existing lighting; products not selected.",
-    "Measured sash specification: 0.91 m opening width, clear vertical spans 0.65 / 0.78 / 0.65 m, separated by two projected 0.055 m rail gaps; full drop 2.19 m. Each rail wrap costs 0.18 m, not the nominal drawing sash dimensions. Graph uses nominal overall assembly widths; sash rails use measured 0.91 m cable length."
+    "All inter-window traversal follows baseboard; no airborne links. Corner 1.20 m after first G7 and 1.80 m before second G7. No existing lighting; products not selected.",
+    "Measured sash specification: 0.91 m opening width, clear vertical spans 0.65 / 0.78 / 0.65 m, separated by two projected 0.055 m rail gaps; full drop 2.19 m. Each rail wrap costs 0.18 m, not the nominal drawing sash dimensions. Graph uses nominal overall assembly widths; sash rails use measured 0.91 m cable length.",
+    "S1 and S2 provisionally shown 0.30 m beyond right edge of each G7 assembly; confirm whether offset is from assembly edge or fixed-pane edge. Both socket heights 0.20 m; receptacle counts unknown."
+  ],
+  "corners": [
+    5.4
   ]
 }

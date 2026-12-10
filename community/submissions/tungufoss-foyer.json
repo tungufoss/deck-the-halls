@@ -53,6 +53,11 @@
       "id": "v10",
       "x": 0.0,
       "y": 2.19
+    },
+    {
+      "id": "socket-left",
+      "x": 0.835,
+      "y": 1.99
     }
   ],
   "segments": [
@@ -139,9 +144,21 @@
       "to": "v10",
       "length": 2.19,
       "target": "required"
+    },
+    {
+      "id": "socket-lead",
+      "from": "socket-left",
+      "to": "v9",
+      "length": 0.2,
+      "target": "connection"
     }
   ],
-  "outlets": [],
+  "outlets": [
+    {
+      "vertex": "socket-left",
+      "receptacles": null
+    }
+  ],
   "products": [],
   "baseline": {
     "approximate": false,
@@ -150,9 +167,12 @@
   },
   "notes": [
     "H1: measured 2.19 m height; return 1.06 m, front 2.67 m including 1.00 m door. Equal 0.835 m sidelights inferred pending measurement.",
-    "Socket near bottom left by door wall; exact offset and receptacle count unknown.",
-    "No routing across doorway at floor level or on moving door pane; overhead frame path only. Corner unfolded at 1.06 m.",
+    "Socket immediately left of door pane, provisionally at left jamb; exact offset and receptacle count unknown.",
+    "No routing across doorway at floor level or on moving door pane; overhead frame path only. Interior corner at x=2.67 m, between the two fixed panes to the right of the door.",
     "No existing lighting; product inventory not selected. Nominal drawing dimensions, not measured cable paths.",
     "Interior view: mirrored relative to exterior drawing. Door threshold remains prohibited; cross only above the fixed door frame."
+  ],
+  "corners": [
+    2.67
   ]
 }

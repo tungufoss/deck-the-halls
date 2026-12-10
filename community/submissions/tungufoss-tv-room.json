@@ -1,4 +1,5 @@
 {
+  "socketHeight": 0.2,
   "schemaVersion": 1,
   "units": "m",
   "status": "draft",
@@ -16,12 +17,12 @@
     {
       "id": "v3",
       "x": 0,
-      "y": 2.3
+      "y": 2.19
     },
     {
       "id": "v4",
       "x": 1.06,
-      "y": 2.3
+      "y": 2.19
     },
     {
       "id": "v5",
@@ -36,47 +37,67 @@
     {
       "id": "v7",
       "x": 0,
-      "y": 1.43
+      "y": 0.705
     },
     {
       "id": "v8",
       "x": 1.06,
-      "y": 1.43
+      "y": 0.705
     },
     {
       "id": "v9",
-      "x": 2.12,
-      "y": 0
+      "x": 0,
+      "y": 1.485
     },
     {
       "id": "v10",
-      "x": 2.12,
-      "y": 2.3
+      "x": 1.06,
+      "y": 1.485
     },
     {
       "id": "v11",
-      "x": 2.82,
-      "y": 0
+      "x": 0,
+      "y": 1.54
     },
     {
       "id": "v12",
-      "x": 3.82,
-      "y": 0
+      "x": 1.06,
+      "y": 1.54
     },
     {
       "id": "v13",
-      "x": 4.82,
+      "x": 2.12,
       "y": 0
     },
     {
       "id": "v14",
-      "x": 2.82,
-      "y": 2.3
+      "x": 2.12,
+      "y": 2.19
     },
     {
       "id": "v15",
+      "x": 2.82,
+      "y": 0
+    },
+    {
+      "id": "v16",
+      "x": 3.82,
+      "y": 0
+    },
+    {
+      "id": "v17",
       "x": 4.82,
-      "y": 2.3
+      "y": 0
+    },
+    {
+      "id": "v18",
+      "x": 2.82,
+      "y": 2.19
+    },
+    {
+      "id": "v19",
+      "x": 4.82,
+      "y": 2.19
     }
   ],
   "segments": [
@@ -98,112 +119,154 @@
       "id": "e3",
       "from": "v5",
       "to": "v6",
-      "length": 1.06,
-      "target": "avoid"
+      "length": 0.91,
+      "target": "optional"
     },
     {
       "id": "e4",
       "from": "v7",
       "to": "v8",
-      "length": 1.06,
+      "length": 0.91,
       "target": "avoid"
     },
     {
       "id": "e5",
-      "from": "v2",
-      "to": "v9",
-      "length": 1.06,
-      "target": "required"
+      "from": "v9",
+      "to": "v10",
+      "length": 0.91,
+      "target": "avoid"
     },
     {
       "id": "e6",
-      "from": "v4",
-      "to": "v10",
+      "from": "v11",
+      "to": "v12",
+      "length": 0.91,
+      "target": "optional"
+    },
+    {
+      "id": "e7",
+      "from": "v2",
+      "to": "v13",
       "length": 1.06,
       "target": "required"
     },
     {
-      "id": "e7",
+      "id": "e8",
+      "from": "v4",
+      "to": "v14",
+      "length": 1.06,
+      "target": "required"
+    },
+    {
+      "id": "e9",
       "from": "v1",
       "to": "v5",
       "length": 0.65,
       "target": "required"
     },
     {
-      "id": "e8",
+      "id": "e10",
       "from": "v5",
       "to": "v7",
+      "length": 0.18,
+      "target": "connection"
+    },
+    {
+      "id": "e11",
+      "from": "v7",
+      "to": "v9",
       "length": 0.78,
       "target": "required"
     },
     {
-      "id": "e9",
-      "from": "v7",
+      "id": "e12",
+      "from": "v9",
+      "to": "v11",
+      "length": 0.18,
+      "target": "connection"
+    },
+    {
+      "id": "e13",
+      "from": "v11",
       "to": "v3",
-      "length": 0.87,
+      "length": 0.65,
       "target": "required"
     },
     {
-      "id": "e10",
+      "id": "e14",
       "from": "v2",
       "to": "v6",
       "length": 0.65,
       "target": "optional"
     },
     {
-      "id": "e11",
+      "id": "e15",
       "from": "v6",
       "to": "v8",
+      "length": 0.18,
+      "target": "connection"
+    },
+    {
+      "id": "e16",
+      "from": "v8",
+      "to": "v10",
       "length": 0.78,
       "target": "avoid"
     },
     {
-      "id": "e12",
-      "from": "v8",
+      "id": "e17",
+      "from": "v10",
+      "to": "v12",
+      "length": 0.18,
+      "target": "connection"
+    },
+    {
+      "id": "e18",
+      "from": "v12",
       "to": "v4",
-      "length": 0.87,
+      "length": 0.65,
       "target": "optional"
     },
     {
-      "id": "e13",
-      "from": "v9",
-      "to": "v10",
-      "length": 2.3,
+      "id": "e19",
+      "from": "v13",
+      "to": "v14",
+      "length": 2.19,
       "target": "required"
     },
     {
-      "id": "e14",
-      "from": "v9",
-      "to": "v11",
+      "id": "e20",
+      "from": "v13",
+      "to": "v15",
       "length": 0.7,
       "target": "connection"
     },
     {
-      "id": "e15",
-      "from": "v11",
-      "to": "v12",
+      "id": "e21",
+      "from": "v15",
+      "to": "v16",
       "length": 1.0,
       "target": "required"
     },
     {
-      "id": "e16",
-      "from": "v12",
-      "to": "v13",
+      "id": "e22",
+      "from": "v16",
+      "to": "v17",
       "length": 1.0,
       "target": "required"
     },
     {
-      "id": "e17",
-      "from": "v11",
-      "to": "v14",
-      "length": 2.3,
+      "id": "e23",
+      "from": "v15",
+      "to": "v18",
+      "length": 2.19,
       "target": "required"
     },
     {
-      "id": "e18",
-      "from": "v13",
-      "to": "v15",
-      "length": 2.3,
+      "id": "e24",
+      "from": "v17",
+      "to": "v19",
+      "length": 2.19,
       "target": "required"
     }
   ],
@@ -215,10 +278,9 @@
     "productCounts": {}
   },
   "notes": [
-    "G11: two 1.06 m panes around corner, 2.30 m height; opening sash on first pane. H4: 2.00 m wide sliding door assembly, 2.30 m high.",
+    "G11: two 1.06 m panes around corner, 2.19 m height; opening sash on first pane. H4: 2.00 m wide sliding door assembly, 2.19 m high.",
     "Nominal intervening wall 0.70 m; overhead connection provisionally modelled. No cable below sliding-door assembly; route across overhead fixed frame only. Verify actual routing and sliding leaf orientation.",
     "Socket position/count unknown. No existing lighting; products not selected.",
-    "Opening sashes use the living-room measured specification: 0.91 m opening width, top 0.65 m, height 0.78 m (bottom 1.43 m), not the nominal drawing sash dimensions. Graph uses nominal pane boundaries pending refinement of measured frame insets and wrap lengths."
-  ],
-  "socketHeight": 0.2
+    "Measured sash specification: 0.91 m opening width, clear vertical spans 0.65 / 0.78 / 0.65 m, separated by two projected 0.055 m rail gaps; full drop 2.19 m. Each rail wrap costs 0.18 m, not the nominal drawing sash dimensions. Graph uses nominal overall assembly widths; sash rails use measured 0.91 m cable length."
+  ]
 }

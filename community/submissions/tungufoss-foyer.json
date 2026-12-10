@@ -1,4 +1,5 @@
 {
+  "socketHeight": 0.2,
   "schemaVersion": 1,
   "units": "m",
   "status": "draft",
@@ -16,12 +17,12 @@
     {
       "id": "v3",
       "x": 0,
-      "y": 2.3
+      "y": 2.19
     },
     {
       "id": "v4",
       "x": 1.06,
-      "y": 2.3
+      "y": 2.19
     },
     {
       "id": "v5",
@@ -31,7 +32,7 @@
     {
       "id": "v6",
       "x": 1.895,
-      "y": 2.3
+      "y": 2.19
     },
     {
       "id": "v7",
@@ -46,12 +47,12 @@
     {
       "id": "v9",
       "x": 2.895,
-      "y": 2.3
+      "y": 2.19
     },
     {
       "id": "v10",
       "x": 3.73,
-      "y": 2.3
+      "y": 2.19
     }
   ],
   "segments": [
@@ -108,35 +109,35 @@
       "id": "e8",
       "from": "v1",
       "to": "v3",
-      "length": 2.3,
+      "length": 2.19,
       "target": "required"
     },
     {
       "id": "e9",
       "from": "v2",
       "to": "v4",
-      "length": 2.3,
+      "length": 2.19,
       "target": "optional"
     },
     {
       "id": "e10",
       "from": "v5",
       "to": "v6",
-      "length": 2.3,
+      "length": 2.19,
       "target": "required"
     },
     {
       "id": "e11",
       "from": "v7",
       "to": "v9",
-      "length": 2.3,
+      "length": 2.19,
       "target": "required"
     },
     {
       "id": "e12",
       "from": "v8",
       "to": "v10",
-      "length": 2.3,
+      "length": 2.19,
       "target": "required"
     }
   ],
@@ -148,10 +149,9 @@
     "productCounts": {}
   },
   "notes": [
-    "H1: nominal 2.30 m height; return 1.06 m, front 2.67 m including 1.00 m door. Equal 0.835 m sidelights inferred pending measurement.",
+    "H1: measured 2.19 m height; return 1.06 m, front 2.67 m including 1.00 m door. Equal 0.835 m sidelights inferred pending measurement.",
     "Socket near bottom left by door wall; exact offset and receptacle count unknown.",
     "No routing across doorway at floor level or on moving door pane; overhead frame path only. Corner unfolded at 1.06 m.",
     "No existing lighting; product inventory not selected. Nominal drawing dimensions, not measured cable paths."
-  ],
-  "socketHeight": 0.2
+  ]
 }

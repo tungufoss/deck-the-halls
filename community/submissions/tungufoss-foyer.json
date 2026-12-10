@@ -6,22 +6,22 @@
   "vertices": [
     {
       "id": "v1",
-      "x": 3.73,
+      "x": 3.91,
       "y": 0
     },
     {
       "id": "v2",
-      "x": 2.67,
+      "x": 2.85,
       "y": 0
     },
     {
       "id": "v3",
-      "x": 3.73,
+      "x": 3.91,
       "y": 2.19
     },
     {
       "id": "v4",
-      "x": 2.67,
+      "x": 2.85,
       "y": 2.19
     },
     {
@@ -63,6 +63,16 @@
       "id": "socket-floor",
       "x": -0.3,
       "y": 2.19
+    },
+    {
+      "id": "v11",
+      "x": 2.67,
+      "y": 0
+    },
+    {
+      "id": "v12",
+      "x": 2.67,
+      "y": 2.19
     }
   ],
   "segments": [
@@ -82,14 +92,14 @@
     },
     {
       "id": "e3",
-      "from": "v2",
+      "from": "v11",
       "to": "v5",
       "length": 0.835,
       "target": "required"
     },
     {
       "id": "e4",
-      "from": "v4",
+      "from": "v12",
       "to": "v6",
       "length": 0.835,
       "target": "required"
@@ -99,7 +109,7 @@
       "from": "v5",
       "to": "v7",
       "length": 1.0,
-      "target": "required"
+      "target": "connection"
     },
     {
       "id": "e6",
@@ -127,7 +137,7 @@
       "from": "v2",
       "to": "v4",
       "length": 2.19,
-      "target": "optional"
+      "target": "required"
     },
     {
       "id": "e10",
@@ -163,6 +173,27 @@
       "to": "v10",
       "length": 0.3,
       "target": "connection"
+    },
+    {
+      "id": "e15",
+      "from": "v11",
+      "to": "v12",
+      "length": 2.19,
+      "target": "required"
+    },
+    {
+      "id": "e16",
+      "from": "v11",
+      "to": "v2",
+      "length": 0.18,
+      "target": "connection"
+    },
+    {
+      "id": "e17",
+      "from": "v12",
+      "to": "v4",
+      "length": 0.18,
+      "target": "connection"
     }
   ],
   "outlets": [
@@ -182,10 +213,11 @@
     "Socket on wall to left of entire window assembly, not on glazing; 0.30 m horizontal offset; two receptacles.",
     "No routing across doorway at floor level or on moving door pane; overhead frame path only. Interior corner at x=2.67 m, between the two fixed panes to the right of the door.",
     "No existing lighting; product inventory not selected. Nominal drawing dimensions, not measured cable paths.",
-    "Interior view: mirrored relative to exterior drawing. Door threshold remains prohibited; cross only above the fixed door frame."
+    "Interior view: mirrored relative to exterior drawing. Door threshold remains prohibited; cross only above the fixed door frame.",
+    "Each fixed pane has its own four inside-face vertices and required perimeter. The corner has two separate faces linked by estimated 18 cm top and bottom wraps, as in the living room. Only the overhead connection crosses the door; no door-pane lighting edges."
   ],
   "corners": [
-    2.67
+    2.76
   ],
   "labels": [
     {
@@ -194,9 +226,23 @@
       "text": "Door"
     },
     {
-      "x": 3.2,
+      "x": 3.38,
       "y": 0,
       "text": "H1"
     }
+  ],
+  "paneFaces": [
+    [
+      0,
+      0.835
+    ],
+    [
+      1.835,
+      2.67
+    ],
+    [
+      2.85,
+      3.91
+    ]
   ]
 }

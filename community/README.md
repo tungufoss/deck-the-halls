@@ -77,3 +77,7 @@ python community/visualise.py community/submissions/tungufoss-kitchen.json -o ki
 Additional computed layouts belong in the optional `alternatives` array, each with a unique neutral `id` and a `layout` following the same pass format as the baseline. Only insert real solver results or explicitly approximate observations. The viewer does not generate solutions or certify route feasibility. Drafts without solutions remain visible.
 
 Choose a preferred layout and optionally describe why (e.g. symmetry, fewer products or easier installation). Download the updated JSON, review it for private information and replace the corresponding file in your fork if you wish to contribute. The preference records the selected layout ID and optional reason; it is independent of the mathematical objective. The generated HTML is local output, not a contribution.
+
+### Wall-local symmetry
+
+Each corner partitions the unfolded graph into independent wall planes. Routing can cross corners where permitted, but symmetry comparisons must never pair edges across walls. The viewer reports required coverage and reflected mismatch separately for each wall. Only geometrically matching edges of the same target class are compared; asymmetric geometry is not penalized merely for lacking a counterpart. The mismatch is the length of the symmetric difference between covered intervals after reflection. This is an evaluation metric, not a claim of a symmetry-optimized route.

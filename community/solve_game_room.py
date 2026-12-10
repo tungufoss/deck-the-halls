@@ -4,9 +4,10 @@ from itertools import product, combinations
 from collections import defaultdict
 from pathlib import Path
 from validate import validate,metrics
+from symmetry import wall_planes,symmetry_pairs
 P=Path(__file__).parent/'submissions/tungufoss-game-room.json'
 
-def solve(d, inventory_ids=None, beam_width=35):
+def solve(d, inventory_ids=None, beam_width=35, inventories=None):
     pref=d.get("routingPreferences",{});cw=pref.get("connectionWeight",.2);rw=pref.get("repeatedWeight",.1);ow=pref.get("optionalWeight",.05)
     es=d['segments'];ls=[round(e['length']*200) for e in es];off=[];z=0
     for l in ls:off.append(z);z+=l
@@ -21,7 +22,7 @@ def solve(d, inventory_ids=None, beam_width=35):
         conn_weights.append(cw+corner_weight if crosses else cw)
         if crosses and e["target"]=="connection":corner_edges.add(len(conn_weights)-1)
     stationary_weight=pref.get('stationaryMullionWeight',.5)
-    height=max(e['length'] for e in es if e['target']=='required' and abs(vertices[e['from']]['x']-vertices[e['to']]['x'])<1e-6)
+    height=max((e['length'] for e in es if e['target']=='required' and abs(vertices[e['from']]['x']-vertices[e['to']]['x'])<1e-6),default=0)
     stationary_mask=0
     for i,e in enumerate(es):
         a,b=vertices[e['from']],vertices[e['to']]
@@ -97,9 +98,21 @@ def solve(d, inventory_ids=None, beam_width=35):
         if mask:window_masks.append((mask,mask.bit_count()))
     completeness=pref.get('windowCompletenessWeight',.35)
     type_coverage=pref.get('typeCoverageWeight',.5)
+    # Wall-local balance uses corresponding reflected edge coverage lengths.
+    # Exact reflected interval mismatch is reported separately in the viewer.
+    wall_weight=pref.get('wallSymmetryWeight',0.25)
+    idx={e['id']:i for i,e in enumerate(es)}
+    wall_pairs=[]
+    for wall in wall_planes(d):
+        for a,b,_ in symmetry_pairs(d,wall):
+            if a==b: continue
+            i,j=idx[a],idx[b]
+            wall_pairs.append((es[i]['target'],((1<<ls[i])-1)<<off[i],((1<<ls[j])-1)<<off[j]))
+    def wall_mismatch(m,o):
+        return sum(abs((bits&a).bit_count()-(bits&b).bit_count()) for target,a,b in wall_pairs for bits in [m if target=='required' else o])
     def objective(m,o,r,c):
         partial=sum(size-n for mask,size in window_masks if 0<(n:=(m&mask).bit_count())<size)
-        return -m.bit_count()+c+rw*(r-m.bit_count())-ow*o.bit_count()+tw*type_mismatch(m,o)+completeness*partial-type_coverage*(m&type_mask).bit_count()-stationary_weight*(o&stationary_mask).bit_count()
+        return -m.bit_count()+wall_weight*wall_mismatch(m,o)+c+rw*(r-m.bit_count())-ow*o.bit_count()+tw*type_mismatch(m,o)+completeness*partial-type_coverage*(m&type_mask).bit_count()-stationary_weight*(o&stationary_mask).bit_count()
     local_rows=[[row for row in pool if not any(i in corner_edges for i,_,_ in row[-1])] for pool in rows]
     def evaluate(assignment,pools=rows,coverage_first=False,type_first=False):
         beam=[(0,0,0,0,[])]
@@ -113,10 +126,12 @@ def solve(d, inventory_ids=None, beam_width=35):
             beam=[(m,v,t,cc,p) for m,(_,v,t,cc,p) in heapq.nsmallest(beam_width,best.items(),key=lambda item:item[1][0])]
         return min(beam,key=lambda a:objective(*a[:4])) if beam else None
     scenarios=[('one-dots200',{'dots200':1}),('one-dots400',{'dots400':1}),('two-dots200',{'dots200':2}),('dots400-plus-dots200',{'dots400':1,'dots200':1}),('two-dots400',{'dots400':2}),('three-dots400',{'dots400':3})]
+    if inventories is not None: scenarios=list(inventories.items())
     alternatives=[]
     for id,counts in scenarios:
         if inventory_ids is not None and id not in inventory_ids:continue
         controllers=[2]*counts.get('dots400',0)+[1]*counts.get('dots200',0)
+        if not controllers or sum(controllers)>6: raise ValueError('Supported inventories require 1–6 Dots branches')
         assignments=set()
         data_outlets=d['outlets']
         for sockets in product(range(len(data_outlets)),repeat=len(controllers)):
@@ -160,6 +175,7 @@ def solve(d, inventory_ids=None, beam_width=35):
                 b=bysig.get(signature(a))
                 if b is None:continue
                 options.append(((a[0]|b[0],a[1]|b[1],a[2]+b[2],a[3]+b[3],[a[4],b[4]]),(0,1)))
+        if not options: raise ValueError(f'No feasible sampled routes for inventory {id}')
         (m,o,r,c,paths),assignment=min(options,key=lambda x:objective(*x[0][:4]))
         passes=[]
         for k,path in enumerate(paths):

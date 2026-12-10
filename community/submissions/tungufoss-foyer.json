@@ -334,6 +334,12 @@
         ],
         "productCounts": {
           "dots200": 1
+        },
+        "strandSockets": {
+          "A": "S1"
+        },
+        "strandSplitters": {
+          "A": "v10"
         }
       }
     },
@@ -435,6 +441,14 @@
         ],
         "productCounts": {
           "dots400": 1
+        },
+        "strandSockets": {
+          "A": "S1",
+          "B": "S1"
+        },
+        "strandSplitters": {
+          "A": "v10",
+          "B": "v10"
         }
       }
     },
@@ -536,6 +550,14 @@
         ],
         "productCounts": {
           "dots200": 2
+        },
+        "strandSockets": {
+          "A": "S1",
+          "B": "S1"
+        },
+        "strandSplitters": {
+          "A": "v10",
+          "B": "v10"
         }
       }
     },
@@ -692,6 +714,16 @@
         "productCounts": {
           "dots400": 1,
           "dots200": 1
+        },
+        "strandSockets": {
+          "A": "S1",
+          "B": "S1",
+          "C": "S1"
+        },
+        "strandSplitters": {
+          "A": "v10",
+          "B": "v10",
+          "C": "v10"
         }
       }
     },
@@ -901,6 +933,18 @@
         ],
         "productCounts": {
           "dots400": 2
+        },
+        "strandSockets": {
+          "A": "S1",
+          "B": "S1",
+          "C": "S1",
+          "D": "S1"
+        },
+        "strandSplitters": {
+          "A": "v10",
+          "B": "v10",
+          "C": "v10",
+          "D": "v10"
         }
       }
     }

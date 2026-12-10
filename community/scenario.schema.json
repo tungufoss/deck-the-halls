@@ -231,6 +231,10 @@
         "choice": {
           "$ref": "#/$defs/id"
         },
+        "assessments": {
+          "type": "object",
+          "additionalProperties": {"type": "object", "additionalProperties": false, "properties": {"rating": {"enum": ["like", "mixed", "dislike"]}, "note": {"type": "string", "maxLength": 500}}}
+        },
         "reason": {
           "type": "string",
           "maxLength": 500
@@ -306,6 +310,7 @@
               "end"
             ],
             "properties": {
+              "strand": {"$ref": "#/$defs/id"},
               "segment": {
                 "$ref": "#/$defs/id"
               },

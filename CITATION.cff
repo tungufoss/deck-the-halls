@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Deck the Halls, Pareto Boxes"
+abstract: >-
+  Research software for modelling and comparing decorative lighting routes
+  using graph representations and mathematical optimisation.
+authors:
+  - family-names: Ingimundardóttir
+    given-names: Helga
+    affiliation: University of Iceland
+    orcid: "https://orcid.org/0000-0002-2780-3546"
+version: 0.1.0
+date-released: 2026-12-10
+repository-code: "https://github.com/tungufoss/deck-the-halls"
+license: MIT

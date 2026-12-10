@@ -49,3 +49,32 @@ def symmetry_metrics(data,layout):
                 if any(x<=mid<=y for x,y in a)!=any(x<=mid<=y for x,y in b):mismatch+=(r-l)*length
         result.append({'matched_m':matched,'mismatch_m':mismatch,'pair_count':len(pairs)})
     return result
+
+def type_symmetry_metrics(data,layout):
+    """Translated corresponding edges of repeated window types, across walls."""
+    from itertools import combinations
+    v={a['id']:a for a in data['vertices']}
+    intervals={}
+    for p in layout.get('passes',[]):intervals.setdefault(p['segment'],[]).append(sorted((p['start'],p['end'])))
+    results=[]
+    for group in data.get('routingPreferences',{}).get('typeSymmetryGroups',[]):
+        windows=[]
+        for l,r in group:
+            lookup={}
+            for e in data['segments']:
+                a,b=v[e['from']],v[e['to']]
+                if e['target'] not in ('required','optional') or min(a['x'],b['x'])<l-1e-6 or max(a['x'],b['x'])>r+1e-6:continue
+                k=(e['target'],round(a['x']-l,5),round(a['y'],5),round(b['x']-l,5),round(b['y'],5),round(e['length'],5))
+                lookup[k]=e
+            windows.append(lookup)
+        mismatch=matched=0.;pairs=0
+        for a,b in combinations(windows,2):
+            for k in a.keys()&b.keys():
+                x,y=intervals.get(a[k]['id'],[]),intervals.get(b[k]['id'],[])
+                cuts=sorted({0,1,*[t for p in x+y for t in p]})
+                matched+=a[k]['length'];pairs+=1
+                for l,r in zip(cuts,cuts[1:]):
+                    mid=(l+r)/2
+                    if any(s<=mid<=t for s,t in x)!=any(s<=mid<=t for s,t in y):mismatch+=(r-l)*a[k]['length']
+        results.append({'matched_m':matched,'mismatch_m':mismatch,'pair_count':pairs})
+    return results

@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from validate import validate, metrics
+from symmetry import wall_planes, symmetry_metrics
 
 ROOT = Path(__file__).resolve().parent
 
@@ -14,7 +15,9 @@ def load_rooms(paths):
         layouts = {k: data[k] for k in ("baseline", "proposed") if k in data}
         layouts.update({a["id"]: a["layout"] for a in data.get("alternatives", [])})
         rooms.append({"name": path.stem, "data": data,
-                      "metrics": {k: metrics(segments, v) for k, v in layouts.items()}})
+                      "metrics": {k: metrics(segments, v) for k, v in layouts.items()},
+                      "walls": [{ "edges": list(e), "target_m": sum(s["length"] for s in e.values() if s["target"]=="required")} for e in wall_planes(data)],
+                      "wallMetrics": {k: [{"coverage":metrics(e,v)["required"], **sym} for e,sym in zip(wall_planes(data),symmetry_metrics(data,v))] for k,v in layouts.items()}})
     return rooms
 
 def build(paths, output):

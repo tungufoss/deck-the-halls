@@ -688,6 +688,31 @@ The G8 end-window pairing matches corresponding fixed internal physical edges by
 
 These details describe the current implementation, including its restrictions. They are not claims that every possible physical walk has been searched.
 
+
+## Focal areas and lexicographic optimisation
+
+My dining table is near $G_8^R$ and $G_5$, so gaps in these frames are more noticeable. When two arrangements are otherwise equally good, I prefer the one that lights this focal area.
+
+Think of a tournament: competitors are ranked by their scores first, and a tie-breaker is used only when scores are equal. This is called **lexicographic optimisation**, named after dictionary ordering, where the second letter determines order only when the first letters agree.
+
+Let $A(X)$ be the original aesthetic score and $p_w$ the visual priority of window $w$. To make equal priorities neutral, define $\tilde p_w=p_w-\min_{v\in W}p_v$. The secondary score is
+
+$
+C_{\mathrm{focal}}=\sum_{w\in W}\tilde p_w\sum_{e\in F_w}\ell_e y_e.
+$
+
+First maximise $A(X)$ to obtain $A^*$. Then maximise $C_{\mathrm{focal}}$ subject to $A(X)\ge A^*$ and the same constraints.
+
+| Arrangement | Overall score | Focal coverage | Outcome |
+|:--|--:|--:|:--|
+| A | 100 | 12 m | |
+| B | 100 | 15 m | Preferred |
+| C | 99 | 17 m | Lower primary score |
+
+These numbers are illustrative, not experimental results. The secondary objective cannot compensate for a worse primary score.
+
+The configured priorities for the four windows are 0, 0, 1 and 2, respectively. Equal priorities (including all zero) skip the secondary solve. The implementation runs the second stage only after the primary restricted master is certified optimal, retaining its score within a numerical tolerance. Neutral priorities preserve the original optimisation problem, not necessarily a particular optimal route. Whether the focal preference improves the original-assumption arrangement remains to be tested.
+
 # Different scenarios
 
 The alternatives are shown together, using the same measured geometry, selected routes and coverage calculation as the results table. Each coloured line represents a strand; dashed coloured lines are clear or tucked cable. Dashed grey segments show frame left dark, and dark magenta dashed segments mark multiply lit frame sections.

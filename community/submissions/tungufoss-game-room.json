@@ -11,18 +11,13 @@
     },
     {
       "id": "v2",
-      "x": 1,
+      "x": 1.09,
       "y": 0
     },
     {
       "id": "v3",
       "x": 2,
       "y": 0
-    },
-    {
-      "id": "v4",
-      "x": 0,
-      "y": 2.19
     },
     {
       "id": "v5",
@@ -36,7 +31,7 @@
     },
     {
       "id": "v7",
-      "x": 3.2,
+      "x": 3.11,
       "y": 0
     },
     {
@@ -46,7 +41,7 @@
     },
     {
       "id": "v9",
-      "x": 3.2,
+      "x": 3.11,
       "y": 2.19
     },
     {
@@ -61,7 +56,7 @@
     },
     {
       "id": "v12",
-      "x": 3.2,
+      "x": 3.11,
       "y": 0.65
     },
     {
@@ -71,7 +66,7 @@
     },
     {
       "id": "v14",
-      "x": 3.2,
+      "x": 3.11,
       "y": 0.705
     },
     {
@@ -81,7 +76,7 @@
     },
     {
       "id": "v16",
-      "x": 3.2,
+      "x": 3.11,
       "y": 1.485
     },
     {
@@ -91,7 +86,7 @@
     },
     {
       "id": "v18",
-      "x": 3.2,
+      "x": 3.11,
       "y": 1.54
     },
     {
@@ -106,7 +101,7 @@
     },
     {
       "id": "v21",
-      "x": 8.2,
+      "x": 8.11,
       "y": 0
     },
     {
@@ -116,7 +111,7 @@
     },
     {
       "id": "v23",
-      "x": 8.2,
+      "x": 8.11,
       "y": 2.19
     },
     {
@@ -131,7 +126,7 @@
     },
     {
       "id": "v26",
-      "x": 8.2,
+      "x": 8.11,
       "y": 0.65
     },
     {
@@ -141,7 +136,7 @@
     },
     {
       "id": "v28",
-      "x": 8.2,
+      "x": 8.11,
       "y": 0.705
     },
     {
@@ -151,7 +146,7 @@
     },
     {
       "id": "v30",
-      "x": 8.2,
+      "x": 8.11,
       "y": 1.485
     },
     {
@@ -161,7 +156,7 @@
     },
     {
       "id": "v32",
-      "x": 8.2,
+      "x": 8.11,
       "y": 1.54
     },
     {
@@ -193,6 +188,31 @@
       "id": "s2",
       "x": 9.5,
       "y": 1.99
+    },
+    {
+      "id": "v34",
+      "x": 1.09,
+      "y": 2.19
+    },
+    {
+      "id": "v35",
+      "x": 3.29,
+      "y": 0
+    },
+    {
+      "id": "v36",
+      "x": 3.29,
+      "y": 2.19
+    },
+    {
+      "id": "v37",
+      "x": 8.29,
+      "y": 0
+    },
+    {
+      "id": "v38",
+      "x": 8.29,
+      "y": 2.19
     }
   ],
   "segments": [
@@ -200,21 +220,14 @@
       "id": "e1",
       "from": "v1",
       "to": "v2",
-      "length": 1,
-      "target": "required"
+      "length": 1.09,
+      "target": "connection"
     },
     {
       "id": "e2",
       "from": "v2",
       "to": "v3",
-      "length": 1,
-      "target": "required"
-    },
-    {
-      "id": "e3",
-      "from": "v1",
-      "to": "v4",
-      "length": 2.19,
+      "length": 0.91,
       "target": "required"
     },
     {
@@ -227,29 +240,29 @@
     {
       "id": "e6",
       "from": "v6",
-      "to": "v7",
-      "length": 1.0,
+      "to": "v35",
+      "length": 0.91,
       "target": "required"
     },
     {
       "id": "e7",
       "from": "v8",
-      "to": "v9",
-      "length": 1.0,
+      "to": "v36",
+      "length": 0.91,
       "target": "required"
     },
     {
       "id": "e8",
       "from": "v7",
       "to": "v10",
-      "length": 1.0,
+      "length": 0.91,
       "target": "required"
     },
     {
       "id": "e9",
       "from": "v9",
       "to": "v11",
-      "length": 1.0,
+      "length": 0.91,
       "target": "required"
     },
     {
@@ -360,29 +373,29 @@
     {
       "id": "e26",
       "from": "v20",
-      "to": "v21",
-      "length": 1.0,
+      "to": "v37",
+      "length": 0.91,
       "target": "required"
     },
     {
       "id": "e27",
       "from": "v22",
-      "to": "v23",
-      "length": 1.0,
+      "to": "v38",
+      "length": 0.91,
       "target": "required"
     },
     {
       "id": "e28",
       "from": "v21",
       "to": "v24",
-      "length": 1.0,
+      "length": 0.91,
       "target": "required"
     },
     {
       "id": "e29",
       "from": "v23",
       "to": "v25",
-      "length": 1.0,
+      "length": 0.91,
       "target": "required"
     },
     {
@@ -538,6 +551,62 @@
       "to": "s2-floor",
       "length": 0.2,
       "target": "connection"
+    },
+    {
+      "id": "e52",
+      "from": "v2",
+      "to": "v34",
+      "length": 2.19,
+      "target": "required"
+    },
+    {
+      "id": "e53",
+      "from": "v34",
+      "to": "v5",
+      "length": 0.91,
+      "target": "required"
+    },
+    {
+      "id": "e54",
+      "from": "v35",
+      "to": "v36",
+      "length": 2.19,
+      "target": "optional"
+    },
+    {
+      "id": "e55",
+      "from": "v7",
+      "to": "v35",
+      "length": 0.18,
+      "target": "connection"
+    },
+    {
+      "id": "e56",
+      "from": "v9",
+      "to": "v36",
+      "length": 0.18,
+      "target": "connection"
+    },
+    {
+      "id": "e57",
+      "from": "v37",
+      "to": "v38",
+      "length": 2.19,
+      "target": "optional"
+    },
+    {
+      "id": "e58",
+      "from": "v21",
+      "to": "v37",
+      "length": 0.18,
+      "target": "connection"
+    },
+    {
+      "id": "e59",
+      "from": "v23",
+      "to": "v38",
+      "length": 0.18,
+      "target": "connection"
     }
   ],
   "outlets": [
@@ -560,8 +629,9 @@
     "H4 and two G7 assemblies, each nominal 2.00 m wide and 2.19 m high. H4 sliding door, G7 opening sash to left of fixed pane on each. No cable below sliding-door assembly; route across overhead fixed frame only.",
     "H4 to adjacent G7 nominal 0.20 m gap; other G7 on perpendicular wall, nominal unfolded gap 1.20 + 1.80 m before corner/inset corrections.",
     "All inter-window traversal follows baseboard; no airborne links. Corner 1.20 m after first G7 and 1.80 m before second G7. No existing lighting; products not selected.",
-    "Measured sash specification: 0.91 m opening width, clear vertical spans 0.65 / 0.78 / 0.65 m, separated by two projected 0.055 m rail gaps; full drop 2.19 m. Each rail wrap costs 0.18 m, not the nominal drawing sash dimensions. Graph uses nominal overall assembly widths; sash rails use measured 0.91 m cable length.",
-    "S1 and S2 provisionally shown 0.30 m beyond right edge of each G7 assembly (fixed-pane side); confirm whether offset is from assembly edge or fixed-pane edge. Both socket heights 0.20 m; two receptacles each."
+    "Measured sash specification: 0.91 m opening width, clear vertical spans 0.65 / 0.78 / 0.65 m, separated by two projected 0.055 m rail gaps; full drop 2.19 m. Each rail wrap costs 0.18 m, not the nominal drawing sash dimensions. Both G7 panes and sash rails use measured 0.91 m cable lengths.",
+    "S1 and S2 provisionally shown 0.30 m beyond right edge of each G7 assembly (fixed-pane side); confirm whether offset is from assembly edge or fixed-pane edge. Both socket heights 0.20 m; two receptacles each.",
+    "Explicit inside faces: G7 uses 91 cm clear pane widths and 18 cm mullion crossings, as in the living room. H4 has only the fixed-pane perimeter; the door has no lighting targets and only an overhead connector. The fixed-pane side of each G7 mullion is separately indexed."
   ],
   "corners": [
     5.4
@@ -587,5 +657,27 @@
       "y": 0,
       "text": "G7"
     }
+  ],
+  "paneFaces": [
+    [
+      1.09,
+      2
+    ],
+    [
+      2.2,
+      3.11
+    ],
+    [
+      3.29,
+      4.2
+    ],
+    [
+      7.2,
+      8.11
+    ],
+    [
+      8.29,
+      9.2
+    ]
   ]
 }

@@ -1,41 +1,97 @@
 ---
-title: "The short story"
-subtitle: "A little operations research for a recurring Christmas tradition"
+title: "Can mathematics help us hang Christmas lights?"
+subtitle: "An illustrated introduction to operations research, without the equations"
+lang: en
+format:
+  haskoli-islands-html:
+    toc: true
+    css: [style.css]
 ---
 
-# Can mathematics help hang Christmas lights?
+Putting up Christmas lights is full of small decisions. Which strand goes on which window? Where can its controller reach? Should every part of the frame glow, or is a neat, balanced outline more pleasing? What if the product you prefer is unavailable?
 
-Every year, putting up lights means making small decisions: which strand goes where, where the controller can sit, which parts of a window to light, and what to do when a product is unavailable.
+In 2024, I bought two light sets assuming each was one continuous 20-metre strand. At home I found that each controller split into two shorter branches. The lights still went up, but the layout had dark patches and some sections were lit more than once. The next season, I started asking whether a little planning could help.
 
-In 2024, I planned around a wrong assumption: I thought a 400-light set was one long strand. When I opened the box, I found a controller splitting into two shorter strands. The installation still worked, but there were dark patches and places where the lights doubled back.
+## Operations research starts with a decision
 
-For the next setup, I asked a different question: **could I plan the routes more carefully, and could that help compare possible purchases?**
+Operations research (OR) is the study of how to make decisions when there are choices, limits and competing goals. It turns a practical question into a description that can be examined systematically.
 
-## What is operations research?\n\n## The idea at a glance
+For Christmas lights, the choices might include which frame sections to cover, where a strand begins and which equipment to use. Practical limits include strand length, the reach of its controller, socket locations and how a cable can pass between windows. Goals might include lighting important parts of a frame, keeping the result balanced, avoiding dark patches or duplicate passes, and spending less.
+
+The model does not decide what looks beautiful. It helps show what can be achieved, what each choice costs and which preferences pull in different directions.
+
+## One strand, or two branches?
+
+Two lighting sets can have the same total illuminated length and still offer different possibilities. One continuous strand can travel along a single path. Two shorter branches share a controller, so each branch can start near a different window, but both still need a reachable place for that controller. The unlit cable between a socket, controller and first light also takes up space and has to reach.
+
+```{=html}
+<figure class="article-figure">
+<svg viewBox="0 0 760 205" role="img" aria-labelledby="hardware-title hardware-desc">
+  <title id="hardware-title">Two generic lighting arrangements</title>
+  <desc id="hardware-desc">A continuous twenty metre illuminated strand and two ten metre illuminated branches sharing one controller. Grey cable is unlit lead.</desc>
+  <g fill="none" stroke="#55545f" stroke-width="3"><path d="M92 94h36" stroke-dasharray="5 5"/><path d="M430 94h36" stroke-dasharray="5 5"/><path d="M466 94 555 50M466 94 555 140" stroke-dasharray="5 5"/></g>
+  <g fill="#fff" stroke="#10099f" stroke-width="2"><rect x="36" y="76" width="56" height="36"/><rect x="374" y="76" width="56" height="36"/></g>
+  <g fill="#262626" font-family="system-ui,sans-serif" font-size="15"><text x="48" y="99">Plug</text><text x="384" y="99">Plug</text><text x="42" y="34" font-weight="700">One continuous strand</text><text x="380" y="34" font-weight="700">Two branches, one controller</text><text x="194" y="152">20 m illuminated</text><text x="570" y="55">10 m</text><text x="570" y="146">10 m</text><text x="451" y="184" font-size="12">shared controller</text></g>
+  <path d="M128 94h208" fill="none" stroke="#2a9d8f" stroke-width="7" stroke-linecap="round"/>
+  <path d="M555 50h140M555 140h140" fill="none" stroke="#2a9d8f" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="466" cy="94" r="9" fill="#fff" stroke="#10099f" stroke-width="3"/>
+  <text x="112" y="184" fill="#55545f" font-family="system-ui,sans-serif" font-size="12">Grey: unlit lead · Teal: illuminated cable</text>
+</svg>
+<figcaption>Illustrative hardware layouts. Equal total light length does not mean equal routing flexibility.</figcaption>
+</figure>
+```
+
+This difference changes what is feasible. A route can satisfy the light length but fail because the controller cannot reach a socket or because the branches must share that controller. Keeping these details in the description helps prevent an attractive but impossible plan.
+
+## From bridges to windows
+
+The famous bridges of Königsberg gave mathematicians a way to ask whether a walk could cross every bridge exactly once. The key insight was to ignore the map’s exact shape for a moment and keep only the important connections: places become dots, and bridges become lines.
+
+That kind of simplified map is called a graph. For a room, dots could represent window corners, places where a cable can turn, and sockets. Lines could represent frame sections or possible cable connections. Each line can carry useful information such as its length, whether it lights the frame, and whether it crosses a window that needs to open.
+
+The lights problem is not simply the Königsberg puzzle. A light strand may need to cover some valuable frame sections, may cover others twice, and may have to stop before it runs out. The graph is a useful map of the room, while the goals and practical limits describe what counts as a worthwhile arrangement.
 
 ```{mermaid}
 flowchart LR
-  A[Room and products] --> B[Model routes and preferences]
-  B --> C[Compare feasible options]
-  C --> D[Human purchase decision]
+  A[Room and available lights] --> B[Represent choices and limits]
+  B --> C[Find feasible arrangements]
+  C --> D[Compare coverage, balance, overlap and cost]
+  D --> E[Household chooses what matters]
 ```
 
+## What makes an arrangement good?
 
+An objective is a clear way to describe what we want more of or less of. In everyday language, we might want more of the important window frame illuminated, fewer conspicuous dark gaps, little unnecessary overlap and a layout that feels balanced. If buying another set is an option, cost matters too.
 
-Operations research (OR) is a way to make decisions more systematically. We describe the choices we can make, the limits we must respect and the outcomes we care about. A computer can then help search for good options.
+Those goals can disagree. Adding lights may fill dark sections but create overlap or cost more. A tidy, symmetric outline may use cable that could otherwise reach another window. A larger area-lighting panel may make one window feel bright without tracing its frame. There is no single “best” arrangement until we say how these outcomes should be balanced.
 
-Here, the choices include which window edges each strand follows and where a strand starts. Limits include strand lengths, controller reach, sockets and the physical connections between windows. Outcomes include useful frame coverage, dark sections, overlap, symmetry and cost.
+Symmetry itself has several meanings. We might want the left and right sides of one window to match, the three similar windows to look alike, or the two walls to feel consistent. Exact sameness can be too strict when windows or socket locations differ. A softer preference can reward a close match while allowing a practical exception.
 
-## Why model it?
+## Rules and preferences
 
-A route that lights the most metres may not be the route that looks best. Some edges matter more than others; repeated passes use cable without lighting new frame; and a product that lights an area changes the goal altogether. The model makes those trade-offs visible so a person can decide what matters.
+Some requirements define whether an arrangement can physically work. A branch cannot exceed its length; a controller must connect to power; and a route should not block a window that needs to open. These are natural **hard constraints**: break one and the arrangement is not feasible.
 
-The project compares hardware scenarios using a measured room graph. It also distinguishes a feasible route from a proven best route: the software searches a bounded set of candidate walks, so solver optimality applies to that candidate set, not every route that could exist.
+Other requirements express taste. Perhaps symmetry is desirable but not essential; a short cable across a wall may be acceptable if it avoids a much larger dark patch. Such a preference can be a **soft constraint**. A model can record how much it is violated and treat that as a penalty, or it can keep the preference as a separate goal to compare.
 
-## From a route to a decision
+Choosing a penalty means choosing how much one compromise matters relative to another. That choice is a value judgement, not a fact supplied by the solver. Showing several trade-offs can be more honest than hiding every preference inside one score.
 
-The analysis first considers the equipment already on hand, then compares extra-product scenarios. That comparison helped shape the eventual choice: I preferred the Curtain for one window, but it was sold out, so I chose another Dots set. The model supports a decision; it does not make aesthetic preferences disappear.
+## Feasible, good and optimal
 
-[Continue to the detailed article](methods.html) for the diagrams, graph model, constraints, scenario comparisons and discussion of limitations.
+A **feasible** arrangement follows all the rules we have made hard. A **good** arrangement also fits the homeowner’s priorities. An **optimal** arrangement is the best one according to a particular model, among the choices the model actually considered.
 
-[Return to the reader guide](index.html) · [Try the unsolved student challenge](student-challenge.html)
+That last qualification matters. The project software generates a bounded set of possible routes and compares them. A solver can certify a best answer within that set without proving that every imaginable physical route was considered. Data, modelling assumptions and candidate generation all limit the claim.
+
+## Comparing choices, not hiding trade-offs
+
+Imagine two purchase options. One costs less and lights a little less frame; another costs more and lights more. Neither is automatically better for everyone. If no other option is both cheaper and covers more, both may belong on a **Pareto frontier**: a short list of choices where improving one measure requires accepting a worse result on another.
+
+The project also considers the equipment already available before asking what an extra purchase could change. In the real installation, I preferred an area-lighting Curtain for one window, but it was sold out; I chose another light set instead. That is why the model is a decision aid rather than an automatic shopping answer.
+
+The shared plan and generated comparisons are currently marked as a draft, so their numerical values are provisional. They should not be read as verified experimental findings. The detailed article explains the current model, reports its limits and connects to the generated illustrations.
+
+## Keep exploring
+
+- [Read the friendly detailed version and worked example](methods.html)
+- [Try the fictional, unsolved student challenge](student-challenge.html)
+- [See the installation guide](installation-guide.html)
+- [Return to the project guide](index.html)

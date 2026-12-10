@@ -1,75 +1,68 @@
 ---
-title: "Deck the Halls, Pareto Boxes"
-subtitle: "Operations research, Christmas lights and the choices behind a real installation"
+title: "Optimising Christmas lights"
+subtitle: "A little operations research for a recurring Christmas tradition"
+author: "Helga Ingimundardóttir · University of Iceland"
+lang: en
+pagetitle: "Optimising Christmas lights | University of Iceland"
 ---
 
-Christmas lights seem simple until you have to route several strands around windows, reach the right sockets and decide which parts matter most. This project uses **operations research (OR)**—the practice of turning real decisions into models we can compare—to explore that problem.
+<div class="landing-intro">
+
+How can mathematics help us make better use of Christmas lights? Follow an everyday decorating problem into operations research: how we describe choices, respect practical limits and compare what matters.
+
+</div>
+
+<svg class="light-string" viewBox="0 0 800 52" role="img" aria-label="A simple string of four coloured Christmas lights">
+  <path d="M4 8 C170 48 310 2 450 30 S690 48 796 8" fill="none" stroke="#55545f" stroke-width="1.4"/>
+  <g stroke="#55545f" stroke-width="1.2">
+    <path d="M100 23v8m-5 0h10l-2 5h-6z" fill="#10099f"/><circle cx="100" cy="42" r="5" fill="#10099f"/>
+    <path d="M300 17v8m-5 0h10l-2 5h-6z" fill="#2a9d8f"/><circle cx="300" cy="36" r="5" fill="#2a9d8f"/>
+    <path d="M510 30v5m-5 0h10l-2 4h-6z" fill="#d6a63b"/><circle cx="510" cy="45" r="5" fill="#d6a63b"/>
+    <path d="M700 26v5m-5 0h10l-2 4h-6z" fill="#a23b55"/><circle cx="700" cy="41" r="5" fill="#a23b55"/>
+  </g>
+</svg>
 
 ## Choose how to explore
 
-::: {.callout-note}
-**In a hurry?** Start with the [friendly short version](tldr.html). Want the mathematics and modelling choices? Go to the [friendly detailed article](methods.html).
-:::
+<div class="reading-cards">
 
-::: {.grid}
-::: {.g-col-12 .g-col-md-6}
-### Friendly short version
+  <a class="reading-card" href="tldr.html">
+    <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v18H5zM10 12h12M10 17h9M10 22h6"/></svg>
+    <span class="card-title">Friendly short version</span>
+    <span class="card-copy">An illustrated story about Königsberg, route choices, preferences and what an optimisation model can tell us.</span>
+    <span class="card-link">Read the story <span aria-hidden="true">→</span></span>
+  </a>
 
-A visual, low-math introduction to the story: what OR is, how a household question becomes a model, and what comparing options can tell us.
+  <a class="reading-card" href="methods.html">
+    <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25 12 7l7 18 8-18M8 17h16"/></svg>
+    <span class="card-title">Friendly detailed version</span>
+    <span class="card-copy">A worked example for introductory operations research, with the modelling choices, computational approach and limitations.</span>
+    <span class="card-link">Explore the worked example <span aria-hidden="true">→</span></span>
+  </a>
 
-[Read the short version →](tldr.html)
-:::
+  <a class="reading-card" href="student-challenge.html">
+    <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6h20v20H6zM10 11h12M10 16h7M10 21h9"/></svg>
+    <span class="card-title">Student challenge</span>
+    <span class="card-copy">A fictional room, generic lights and an open-ended modelling problem. Formulate your own feasible and good solution.</span>
+    <span class="card-link">Try the unsolved case <span aria-hidden="true">→</span></span>
+  </a>
 
-::: {.g-col-12 .g-col-md-6}
-### Friendly detailed version
+  <a class="reading-card" href="https://github.com/tungufoss/deck-the-halls/blob/docs/paper/main.tex">
+    <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h11l6 6v18H8zM19 4v7h6M12 16h9M12 21h9"/></svg>
+    <span class="card-title">Research paper</span>
+    <span class="card-status">Work in progress</span>
+    <span class="card-copy">“Optimising decorative lighting routes on a physical graph” is a developing methods manuscript.</span>
+    <span class="card-link">View the manuscript source <span aria-hidden="true">→</span></span>
+  </a>
 
-Follow the problem from a mistaken assumption about the lights, through graph theory and constraints, to route quality, uncertainty and purchase trade-offs.
+</div>
 
-[Read the detailed article →](methods.html)
-:::
+## Contribute a room configuration
 
-::: {.g-col-12 .g-col-md-6}
-### Student challenge
+Have a different arrangement of windows, sockets or decorative lights? Help us explore how modelling choices behave across fictionalised or anonymised room configurations. Start with the [community contribution guide](https://github.com/tungufoss/deck-the-halls/issues/9).
 
-Try defining the decisions, objectives, constraints and data for yourself. This case study intentionally leaves the formulation and routes unsolved. When you are ready, use the detailed article as the [worked solution](methods.html).
+## Project links
 
-[Open the unsolved case study →](student-challenge.html)
-:::
+[Installation guide](installation-guide.html) · [Software and source code](https://github.com/tungufoss/deck-the-halls) · [Citation](https://github.com/tungufoss/deck-the-halls/blob/docs/CITATION.cff) · [Code licence: MIT](https://github.com/tungufoss/deck-the-halls/blob/docs/LICENSE) · [Documentation licence: CC BY 4.0](https://github.com/tungufoss/deck-the-halls/blob/docs/LICENSE-DOCS)
 
-::: {.g-col-12 .g-col-md-6}
-### Formal research paper
-
-**WORK IN PROGRESS.** The manuscript is an early methods draft. Its experiments and conclusions are not yet a completed or validated research paper.
-
-[View the current manuscript source](https://github.com/tungufoss/deck-the-halls/blob/docs/paper/main.tex)
-:::
-
-::: {.g-col-12}
-### Contribute a room configuration
-
-Help explore how the model behaves across different homes and decorative lighting setups. Contributions should follow the repository guidance and avoid identifiable household information.
-
-[Read the contribution guide](https://github.com/tungufoss/deck-the-halls/issues/9) · [Browse the software and data](https://github.com/tungufoss/deck-the-halls)
-:::
-:::
-
-## How the pieces fit together
-
-```{mermaid}
-flowchart TD
-  A[Everyday lighting question] --> B[Operations research model]
-  B --> C[Compare routes and equipment scenarios]
-  C --> D[Student challenge]
-  D --> E[Detailed article as worked solution]
-  C --> F[Research programme]
-  G[Community room configurations] --> F
-  style F stroke-dasharray: 5 5
-```
-
-The formal paper is marked as a work in progress. The committed route plan is currently marked draft; numerical outputs are not presented here as validated results. The reader guides describe the model and its limits. Validated, versioned result snapshots will be linked when available.
-
-## Explore further
-
-- [Installation guide](installation-guide.html)
-- [Python package and command line](package.html)
-- [Source code and contribution instructions](https://github.com/tungufoss/deck-the-halls)
+The articles describe a real project and its modelling limits. The figures in the detailed article are generated from the project’s shared plan; that plan is currently marked as a draft, so its numerical comparisons are provisional rather than validated findings.

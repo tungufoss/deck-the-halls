@@ -38,6 +38,10 @@ format:
 **Abstract.** I use an optimisation model to compare light routes around four living-room windows, accounting for strand lengths, sockets and symmetry. With three Twinkly Dots sets, spanning <span id="abstract-led">the available</span> metres of LEDs, the coverage is <span id="abstract-coverage">calculated below</span> metres of window frame.
 :::
 
+::: {.callout-note}
+**A worked example, not the only answer.** This article applies one modelling approach to a real, measured room. The student challenge uses a separate fictional room; its formulation need not match the choices made here. The shared route plan is currently marked as a draft, so the generated figures and numerical comparisons below are provisional rather than validated findings.
+:::
+
 # Motivation and setup
 
 Christmas is upon us, and every year when I take out my Christmas lights, I find myself trying to remember exactly how I arranged them the year before.

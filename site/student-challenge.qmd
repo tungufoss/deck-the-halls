@@ -1,38 +1,105 @@
 ---
-title: "Student challenge: plan a room of decorative lights"
-subtitle: "An unsolved operations research case study"
+title: "Student challenge: optimise a room of Christmas lights"
+subtitle: "An open-ended modelling case for introductory operations research"
+lang: en
+format:
+  haskoli-islands-html:
+    toc: true
+    css: [style.css]
 ---
 
 ::: {.callout-warning}
-This is the **challenge version**. It intentionally does not give the mathematical formulation, optimized routes or final route comparison. The [detailed article](methods.html) is a separate worked solution; open it after you have made your own model.
+**Unsolved case.** This fictional challenge gives no prescribed graph, route candidates, objective weights, solution or purchase recommendation. A separate [worked example is available with spoiler warning](methods.html) when you are ready to compare approaches.
 :::
 
-## The situation
+## The room
 
-A household wants to decorate four living-room windows with LED strands. Three windows of type G8 sit along one wall, and a wider G5 window is around a corner. The window frames, internal bars, nearby sockets and connecting paths form a physical routing network.
+The fictional homeowner has four windows: three identical type A windows along the main wall and one wider type B window on the wall around the corner. The measurements below are rounded examples for a teaching case, not measurements of a real home. The sketch is a visual mock-up and is not to scale.
 
-Each Dots 400 controller supplies two separate 10 m LED branches, rather than one continuous 20 m strand. A branch must remain within reach of its controller. Connections between windows and clear lead cable use distance but do not illuminate the frame. Some frame edges are more desirable than others; moving sash edges should preferably stay dark. The household values symmetry and wants to understand overlap, unlit sections and cost.
+```{=html}
+<figure class="problem-schematic">
+<svg viewBox="0 0 900 310" role="img" aria-labelledby="room-title room-desc">
+ <title id="room-title">Fictional room with three type A windows and a wider type B window around the corner</title>
+ <desc id="room-desc">Unfolded wall sketch. Three 1.2 by 1.4 metre type A windows are separated by about half a metre on a 5.1 metre wall. Around the corner is a 2 by 1.5 metre type B window on a 2.8 metre wall. Three socket positions are shown near the floor.</desc>
+ <path d="M55 55H650V275H55zM650 55H845V275H650" fill="#fafafa" stroke="#55545f" stroke-width="2"/>
+ <path d="M650 45v240" stroke="#a23b55" stroke-width="2" stroke-dasharray="5 4"/>
+ <g fill="#eaf0ff" stroke="#10099f" stroke-width="2">
+  <rect x="95" y="100" width="112" height="130"/><rect x="250" y="100" width="112" height="130"/><rect x="405" y="100" width="112" height="130"/><rect x="685" y="92" width="150" height="138"/>
+ </g>
+ <g stroke="#10099f" stroke-width="1.5"><path d="M151 100v130M95 165h112M306 100v130M250 165h112M461 100v130M405 165h112M760 92v138M685 161h150"/></g>
+ <g fill="#262626" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">
+  <text x="151" y="88">A · 1.2 × 1.4 m</text><text x="306" y="88">A · 1.2 × 1.4 m</text><text x="461" y="88">A · 1.2 × 1.4 m</text><text x="760" y="80">B · 2.0 × 1.5 m</text>
+  <text x="351" y="35">Main wall · about 5.1 m</text><text x="748" y="35">Wall around corner · about 2.8 m</text>
+ </g>
+ <g fill="#fff" stroke="#55545f" stroke-width="2"><rect x="96" y="257" width="18" height="24"/><rect x="600" y="257" width="18" height="24"/><rect x="790" y="257" width="18" height="24"/></g>
+ <g fill="#55545f" font-family="system-ui,sans-serif" font-size="12"><text x="75" y="302">Socket S1: 0.4 m from left end</text><text x="525" y="302">S2: 0.6 m before corner</text><text x="746" y="302">S3: 2.1 m from corner</text></g>
+ <text x="650" y="298" fill="#a23b55" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">corner</text>
+</svg>
+<figcaption>Fictional room mock-up. Windows share a common sill height; exact placement is approximate. Socket positions are measured along each wall from its left end.</figcaption>
+</figure>
+```
 
-A Curtain product is another possibility for G5. It illuminates an area rather than tracing each frame edge, so its benefit cannot simply be counted as ordinary frame coverage.
+The three type A windows are about 1.2 m wide and 1.4 m high, with roughly 0.5 m between neighbouring frames. The type B window is about 2.0 m wide and 1.5 m high. The floor beneath the windows is clear, and cable may follow the floor around the corner. The wall route between windows may be visible. Assume windows should still open after decoration.
 
-The repository contains the measured configuration and product assumptions in the [living-room.yaml file](https://github.com/tungufoss/deck-the-halls/blob/docs/living-room.yaml). Read the inputs critically and record any assumptions you would change.
+The socket locations are approximate distances along the walls: S1 is 0.4 m from the left end of the main wall, S2 is 0.6 m before the corner, and S3 is 2.1 m around the corner on the second wall. For this exercise, each socket can power one controller. All clear cable described below is unlit.
 
-## Questions to investigate
+## Generic lighting equipment
 
-1. **Decisions:** What must the model decide about branches, controllers, start locations and paths? Which decisions are fixed by a purchase scenario?
-2. **Network:** What should be a vertex and an edge? How will you represent frame edges, sockets, clear leads, window links and the corner?
-3. **Feasibility:** How do branch length, controller reach and the two branches sharing a controller constrain a route?
-4. **Objectives:** What does “a good installation” mean? Separate new frame coverage from overlap, dark frame, moving-sash exposure, asymmetry and cost.
-5. **Preferences:** Which constraints should be hard, and which should be soft penalties? How could priorities differ among frame parts or windows?
-6. **Scenarios:** How would you compare the current equipment with additional Dots products? What changes when evaluating a Curtain?
-7. **Evidence:** What would you validate independently? What does a solver’s optimality gap establish, and what does a bounded route search leave unresolved?
+The homeowner already has one continuous strand and one branched set. Both provide about 20 m of illuminated cable in total. The homeowner might consider buying another set if the improvement seems worthwhile.
 
-## Your submission
+```{=html}
+<figure class="article-figure">
+<svg viewBox="0 0 760 185" role="img" aria-labelledby="challenge-hardware-title challenge-hardware-desc">
+ <title id="challenge-hardware-title">Generic single-strand and two-branch lighting hardware</title>
+ <desc id="challenge-hardware-desc">A 20 metre continuous illuminated strand and two 10 metre illuminated branches sharing one controller. Unlit plug and controller leads are shown separately.</desc>
+ <g fill="#fff" stroke="#10099f" stroke-width="2"><rect x="30" y="65" width="62" height="38"/><rect x="350" y="65" width="88" height="38"/></g>
+ <g fill="#262626" font-family="system-ui,sans-serif" font-size="14"><text x="43" y="89">Socket</text><text x="365" y="89">Controller</text><text x="30" y="34" font-weight="700">Continuous set · 20 m illuminated</text><text x="350" y="34" font-weight="700">Branched set · 2 × 10 m illuminated</text><text x="130" y="137">up to 1.5 m unlit lead</text><text x="517" y="67">branch 1 · 10 m</text><text x="517" y="126">branch 2 · 10 m</text></g>
+ <path d="M92 84h28" stroke="#55545f" stroke-width="3" stroke-dasharray="5 4"/><path d="M120 84h200" stroke="#2a9d8f" stroke-width="7" stroke-linecap="round"/>
+ <path d="M438 84h46" stroke="#55545f" stroke-width="3" stroke-dasharray="5 4"/><path d="M484 84 510 61M484 84 510 119" stroke="#55545f" stroke-width="3" stroke-dasharray="5 4"/><path d="M510 61h180M510 119h180" stroke="#2a9d8f" stroke-width="7" stroke-linecap="round"/>
+ <text x="350" y="166" fill="#55545f" font-family="system-ui,sans-serif" font-size="12">Branched-set controller to first light: up to 1.0 m per branch (unlit)</text>
+</svg>
+<figcaption>Generic diagrams for the case. Grey cable is unlit lead; teal cable illuminates. The branch leads are measured separately from the illuminated lengths.</figcaption>
+</figure>
+```
 
-Draw or describe your graph, list decision variables, define one or more objective functions, and state the hard and soft constraints. Then explain how you would validate a returned route and present the trade-offs to a household decision-maker.
+For the continuous set, allow up to 1.5 m of unlit lead between socket and first light. For the branched set, allow up to 1.5 m from socket to controller and up to 1.0 m from controller to the first light on each branch. These leads do not count toward illuminated length. Include the lead in any feasibility assessment.
 
-Do not treat a solver status alone as proof that every possible physical route was searched. State the candidate-generation and data limitations in your conclusions.
+The following prices are invented for classroom comparison only; they do not describe products for sale.
+
+| Optional purchase | Illustrative specification | Hypothetical price |
+| --- | --- | ---: |
+| Continuous set | One 20 m illuminated strand | 6,000 units |
+| Branched set | Two 10 m illuminated branches, one controller | 7,500 units |
+| Area-light panel | 2.0 m wide panel with 2.0 m drops | 8,000 units |
+| Panel extension | Adds 1.0 m panel width | 2,000 units |
+
+The panel lights an area rather than tracing each frame edge. Treat its illuminated area as a different kind of benefit from frame coverage. The extension is optional. You may also decide that one of these purchase alternatives is irrelevant, or identify additional information needed before comparing them.
+
+## What the homeowner says
+
+> I would like the windows to feel related, and I usually prefer a balanced look. The outside edges seem like a good place to start, though a few of the inner bars could look nice too. I do not want a lot of repeated lights where another part is left bare. Please leave the windows usable. I would rather not see cables running between windows, but a little cable along the floor is probably fine. I would prefer to use what I have, unless buying something extra makes a noticeable difference. I am not sure yet how much more I would pay for that.
+
+These preferences are intentionally incomplete. What does “balanced” mean for windows that are similar but not identical? Is matching all three A windows more important than matching the overall feel across the corner? How much overlap is “a lot”? What counts as a noticeable improvement, and how much extra cost is acceptable? You may need to ask the homeowner questions or state assumptions before you model anything.
+
+## Your modelling task
+
+Develop your own operations research approach. There is no single prescribed abstraction or objective. Your work could explain:
+
+- What information is given, what remains uncertain, and what additional measurements or preference questions would help?
+- How might you abstract the windows, sockets, floor and corner so that routes can be reasoned about?
+- What decisions would a model need to represent about equipment, controllers, strands, paths and illuminated sections?
+- What would make an arrangement feasible? Which preferences should be strict requirements, and which could be soft preferences or penalties?
+- How could you express coverage, symmetry, overlap, usability and cost in natural language or a mathematical objective?
+- Would one combined score be appropriate, or would comparing several trade-offs help the homeowner choose?
+- How would you distinguish a feasible arrangement, a good arrangement and an optimal arrangement?
+- How could you validate a proposed arrangement against the dimensions, cable lengths and socket locations?
+
+You can start with a hand sketch and a few candidate ideas of your own, then refine your abstraction. Explain why you made each modelling choice, what it leaves out, and how a different choice might change the result. Do not assume that a solver’s “optimal” label settles aesthetic priorities or proves that every real route was considered.
 
 ## When you are ready
 
-Compare your formulation and assumptions with the [friendly detailed article and worked solution](methods.html). You can also inspect the [Python package documentation](package.html) and contribute a new room configuration through the repository’s issue and contribution process.
+::: {.callout-warning}
+**Spoiler: worked example.** The [friendly detailed article](methods.html) uses the project’s real measured room and current model as one possible approach. It is not the unique correct formulation of this fictional case.
+:::
+
+The worked example is based on a different, real project instance. Its measurements, equipment assumptions, results and limitations should not be transferred to this fictional room. For more background first, read [the friendly short introduction](tldr.html).

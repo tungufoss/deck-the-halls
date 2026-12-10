@@ -1,12 +1,6 @@
 project:
   type: default
   output-dir: _site
-  render:
-    - index.qmd
-    - tldr.qmd
-    - methods.qmd
-    - student-challenge.qmd
-    - package.qmd
   resources:
     - plan.js
     - graph.js
@@ -18,3 +12,13 @@ project:
     - installation-guide.html
     - assets/
     - img/hi/favicon.svg
+  render:
+    - index.qmd
+    - tldr.qmd
+    - methods.qmd
+    - student-challenge.qmd
+    - package.qmd
+format: haskoli-islands-html
+css: style.css
+website:
+  title: Optimising Christmas lights

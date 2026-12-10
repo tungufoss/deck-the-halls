@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "Deck the Halls, Pareto Boxes"
+title: "Optimising Christmas lights"
 abstract: >-
   Research software for modelling and comparing decorative lighting routes
   using graph representations and mathematical optimisation.

@@ -2,6 +2,8 @@
 
 Research software for optimising decorative lighting routes.
 
+The reader-choice documentation includes a [friendly short introduction](https://tungufoss.github.io/deck-the-halls/tldr.html), [detailed article](https://tungufoss.github.io/deck-the-halls/methods.html), and [unsolved student challenge](https://tungufoss.github.io/deck-the-halls/student-challenge.html). The formal manuscript is a work in progress.
+
 [Methods article](https://tungufoss.github.io/deck-the-halls/) · [Installation guide](https://tungufoss.github.io/deck-the-halls/installation-guide.html)
 
 ## Installation (development version)
@@ -73,7 +75,11 @@ Helga Ingimundardóttir, University of Iceland. Use the repository's GitHub issu
 
 ## Licence
 
-Licence selection is pending; no open-source licence is asserted until one is selected.
+Software source code is licensed under [MIT](LICENSE). Original documentation prose and explanatory figures are licensed under [CC BY 4.0](LICENSE-DOCS). These grants have separate scopes: configuration and experimental data are not relicensed by either notice, and third-party images, fonts, libraries and other assets retain their own terms. See each asset's attribution and metadata before reuse.
+
+## Citation
+
+See [CITATION.cff](CITATION.cff) for citation metadata.
 
 ## Existing model and workflow
 

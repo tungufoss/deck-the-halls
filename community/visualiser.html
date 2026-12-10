@@ -43,8 +43,8 @@ function diagram(data,layout){
  for(const l of data.labels||[]){const x=(l.x-xmin)*scale+20,y=(l.y-ymin)*scale+35,isWindow=/^[GH][0-9]+$/.test(l.text);if(isWindow)node('circle',{cx:x,cy:y+1.095*scale,r:10,fill:'white',stroke:'#1c3e64','stroke-width':1.2},svg);const t=node('text',{x,y:isWindow?y+1.095*scale+3.5:y+17,'text-anchor':'middle','font-size':isWindow?9:11,fill:'#1c3e64'},svg);t.textContent=l.text}
  data.outlets.forEach((o,i)=>{const p=points[o.vertex];node('circle',{cx:p.x,cy:p.y,r:5,fill:'#1c3e64'},svg);const t=node('text',{x:p.x,y:p.y-8,'text-anchor':'middle','font-size':10,fill:'#1c3e64'},svg);t.textContent='S'+(i+1)+' ('+(o.receptacles??'?')+')'});
  const mode=$('indices').value;
- function indexText(x,y,value){const t=node('text',{x,y,'text-anchor':'middle','font-size':8,'font-weight':600,fill:'#1c3e64',stroke:'white','stroke-width':2.5,'paint-order':'stroke'},svg);t.textContent=value}
- if(mode==='edges')for(const e of data.segments){const p=points[e.from],q=points[e.to],dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy)||1;indexText((p.x+q.x)/2-dy/len*10,(p.y+q.y)/2+dx/len*10,e.id+' · '+Number((e.length*100).toFixed(2))+' cm')}
+ function indexText(x,y,value,rotation=0){const t=node('text',{x,y,'text-anchor':'middle','font-size':8,'font-weight':600,fill:'#1c3e64',stroke:'white','stroke-width':2.5,'paint-order':'stroke',transform:rotation?'rotate('+rotation+' '+x+' '+y+')':''},svg);t.textContent=value}
+ if(mode==='edges')for(const e of data.segments){const p=points[e.from],q=points[e.to],dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy)||1;indexText((p.x+q.x)/2-dy/len*10,(p.y+q.y)/2+dx/len*10,e.id+' · '+Number((e.length*100).toFixed(2))+' cm',Math.abs(dy)>Math.abs(dx)?-90:0)}
  if(mode==='vertices')for(const v of data.vertices){const p=points[v.id];node('circle',{cx:p.x,cy:p.y,r:2.5,fill:'#1c3e64'},svg);indexText(p.x+10,p.y-5,v.id)}
  return svg;
 }

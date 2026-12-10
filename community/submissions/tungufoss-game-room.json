@@ -664,12 +664,12 @@
     {
       "x": 3.7,
       "y": 0,
-      "text": "G7"
+      "text": "G7 left"
     },
     {
       "x": 8.7,
       "y": 0,
-      "text": "G7"
+      "text": "G7 right"
     }
   ],
   "paneFaces": [
@@ -1839,6 +1839,383 @@
       }
     },
     {
+      "id": "two-dots200-split-sockets",
+      "layout": {
+        "approximate": true,
+        "passes": [
+          {
+            "segment": "e14",
+            "start": 0.3607305936073059,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e7",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e56",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e9",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e45",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e4",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e1",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e3",
+            "start": 0.0,
+            "end": 0.9863013698630136,
+            "strand": "A"
+          },
+          {
+            "segment": "e27",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e34",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e26",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e58",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e28",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e40",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e41",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e42",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e43",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e44",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e29",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e39",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e33",
+            "start": 0.0,
+            "end": 0.9340659340659341,
+            "strand": "B"
+          }
+        ],
+        "productCounts": {
+          "dots200": 2
+        },
+        "strandSockets": {
+          "A": "S1",
+          "B": "S2"
+        },
+        "strandSplitters": {
+          "A": "v8",
+          "B": "v22"
+        }
+      }
+    },
+    {
+      "id": "dots400-plus-dots200-split-sockets",
+      "layout": {
+        "approximate": true,
+        "passes": [
+          {
+            "segment": "e14",
+            "start": 0.365296803652968,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e7",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e56",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e9",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e45",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e4",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e1",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e3",
+            "start": 0.0,
+            "end": 0.9908675799086758,
+            "strand": "A"
+          },
+          {
+            "segment": "e47",
+            "start": 0.8888888888888888,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e48",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e44",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e43",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e42",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e41",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e40",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e28",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e58",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e26",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e34",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e27",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e59",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e29",
+            "start": 0.0,
+            "end": 0.3626373626373626,
+            "strand": "B"
+          },
+          {
+            "segment": "e29",
+            "start": 0.34065934065934067,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e48",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e47",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e46",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e14",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e6",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e55",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e8",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e20",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e21",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e22",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e23",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e24",
+            "start": 0.0,
+            "end": 0.5692307692307692,
+            "strand": "C"
+          }
+        ],
+        "productCounts": {
+          "dots400": 1,
+          "dots200": 1
+        },
+        "strandSockets": {
+          "A": "S1",
+          "B": "S1",
+          "C": "S2"
+        },
+        "strandSplitters": {
+          "A": "v8",
+          "B": "v8",
+          "C": "v22"
+        }
+      }
+    },
+    {
       "id": "two-dots400-split-sockets",
       "layout": {
         "approximate": true,
@@ -2158,6 +2535,561 @@
           "B": "v8",
           "C": "v22",
           "D": "v22"
+        }
+      }
+    },
+    {
+      "id": "two-dots400-local-walls",
+      "layout": {
+        "approximate": true,
+        "passes": [
+          {
+            "segment": "e14",
+            "start": 0.365296803652968,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e7",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e56",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e9",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e45",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e4",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e1",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e3",
+            "start": 0.0,
+            "end": 0.9908675799086758,
+            "strand": "A"
+          },
+          {
+            "segment": "e14",
+            "start": 0.365296803652968,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e6",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e54",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e56",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e9",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e24",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e23",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e22",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e21",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e10",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e15",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e8",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e20",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e10",
+            "start": 1.0,
+            "end": 0.945054945054945,
+            "strand": "B"
+          },
+          {
+            "segment": "e39",
+            "start": 0.9230769230769231,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e33",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e44",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e29",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e59",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e27",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e34",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e26",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e58",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e28",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e40",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e41",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e42",
+            "start": 0.0,
+            "end": 0.9871794871794872,
+            "strand": "C"
+          },
+          {
+            "segment": "e39",
+            "start": 0.5230769230769231,
+            "end": 1.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e59",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e57",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e58",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e35",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e30",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e41",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e42",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e43",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e33",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e39",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e59",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e57",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e58",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e35",
+            "start": 0.0,
+            "end": 0.4307692307692308,
+            "strand": "D"
+          }
+        ],
+        "productCounts": {
+          "dots400": 2
+        },
+        "strandSockets": {
+          "A": "S1",
+          "B": "S1",
+          "C": "S2",
+          "D": "S2"
+        },
+        "strandSplitters": {
+          "A": "v8",
+          "B": "v8",
+          "C": "v22",
+          "D": "v22"
+        }
+      }
+    },
+    {
+      "id": "dots400-plus-dots200-local-walls",
+      "layout": {
+        "approximate": true,
+        "passes": [
+          {
+            "segment": "e14",
+            "start": 0.365296803652968,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e7",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e56",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e9",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e45",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e4",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e1",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e3",
+            "start": 0.0,
+            "end": 0.9908675799086758,
+            "strand": "A"
+          },
+          {
+            "segment": "e14",
+            "start": 0.365296803652968,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e6",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e54",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e56",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e9",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e24",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e23",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e22",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e21",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e10",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e15",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e8",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e20",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e10",
+            "start": 1.0,
+            "end": 0.945054945054945,
+            "strand": "B"
+          },
+          {
+            "segment": "e27",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e34",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e26",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e58",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e28",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e40",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e41",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e42",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e43",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e44",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e29",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e39",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e33",
+            "start": 0.0,
+            "end": 0.9340659340659341,
+            "strand": "C"
+          }
+        ],
+        "productCounts": {
+          "dots400": 1,
+          "dots200": 1
+        },
+        "strandSockets": {
+          "A": "S1",
+          "B": "S1",
+          "C": "S2"
+        },
+        "strandSplitters": {
+          "A": "v8",
+          "B": "v8",
+          "C": "v22"
         }
       }
     }

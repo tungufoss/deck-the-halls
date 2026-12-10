@@ -1,0 +1,58 @@
+# Try Deck the halls with your own room
+
+Use Codex, Claude Code or another coding assistant with GitHub access. No hosted solver, web app or MCP server is required. You run the software locally in your own fork; sharing is entirely optional.
+
+## 1. Gather measurements
+
+Start with existing architectural drawings (floor plans, elevations, sections and, where available, electrical drawings). For Iceland:
+
+- [Reykjavík](https://skjalasafn.reykjavik.is/fotoweb/)
+- [Garðabær](https://www.map.is/gardabaer/)
+- [Kópavogur](https://www.map.is/kopavogur/?teikningar=)
+- [Hafnarfjörður](https://www.map.is/hafnarfjordur/?teikningar=)
+- [Mosfellsbær](https://www.map.is/moso/)
+- [Seltjarnarnes](https://map.is/seltjarnarnes)
+
+Elsewhere, check your municipality's building archive. A hand-drawn sketch and measuring tape work equally well. Confirm frame details, opening sashes, cable wrapping lengths and socket locations rather than assuming architectural drawings are current.
+
+## 2. Fork and ask your assistant
+
+Fork [deck-the-halls](https://github.com/tungufoss/deck-the-halls), clone your fork and open it in Codex or Claude Code. Copy this prompt:
+
+> Read AGENTS.md and community/README.md. Help me model my own decorative lighting layout. Ask me for room geometry, socket locations, products and preferences, using my drawings or sketches as private reference. If I already have lights installed, ask me to sketch the current routing and record approximate coverage as a baseline. Generate a neutral JSON instance and validate it, then show me a schematic to verify. Try solving locally if my configuration is supported; do not invent a solution. Ask whether I want to share only the reviewed JSON via a pull request, or file an issue if functionality is missing. Do not publish personal information.
+
+## 3. Create and verify an instance
+
+Use [the schema](scenario.schema.json) and [synthetic example](examples/single-window.json). All distances are metres. Use local coordinates relative to an arbitrary origin, not geographical coordinates. Vertices represent junctions; segments represent physically traversable cable paths with measured lengths (which may exceed projected distances). Mark required/optional/avoid/connection segments. Outlets refer to vertices; products specify the power lead, each branch's lit length and unlit lead, quantity and optionally price/currency. Use neutral identifiers; lighting need not be Twinkly.
+
+For an existing layout, sketch where the lights actually run. Record each observed pass on a segment with normalized start/end fractions (0 at the segment's from vertex and 1 at its to vertex). Include repeated passes, gaps and approximate product counts where known. Mark estimated layouts approximate. Leave unknown layouts absent; do not fill them with invented data. A proposed layout may be recorded in the same way after solving. These observations measure coverage, not proof of a continuous feasible route.
+
+Run:
+
+```bash
+python -m pip install jsonschema
+python community/validate.py community/examples/single-window.json
+python community/validate.py community/submissions/room-001.json
+```
+
+Ask your assistant to render a local schematic for review. Compare required coverage, uncovered length (target minus covered), repeated length, avoid and connection coverage, equipment counts and purchase cost on the same geometry. Do not equate approximate observed savings with proven optimum. A lower product count can matter substantially for expensive lighting systems.
+
+## 4. Try solving locally (optional)
+
+Install the package and Node dependencies as described in the root README. The existing native configuration is `living-room.yaml`; JSON is also accepted by the YAML parser. The neutral community schema is a benchmark interchange format, **not yet a direct solver input**. The present generator assumes aspects of the original window geometry and uniform branch lengths and includes Twinkly-specific scenarios. Do not silently substitute product specifications or geometry. For compatible cases, keep a separate native JSON configuration locally and use:
+
+```bash
+npm run check -- --config path/to/native-config.json
+npm run solve -- --config path/to/native-config.json
+python check_plan.py --config path/to/native-config.json
+```
+
+These commands write local site outputs; do not commit them. If adaptation is needed, open the feature-gap issue template with a minimal non-identifying example, or propose a separate code PR. Generalizing conversion and solver support is a future task. A valid unsolved instance is welcome.
+
+## 5. Share only if comfortable
+
+Review the JSON yourself. Remove addresses, exact geographic coordinates, names, private identifiers, contact information and metadata. Do not commit raw plans, photos or sketches, even to a public fork; keep them outside the checkout. A GitHub PR is public and associated with your account. Schema validation cannot guarantee anonymity.
+
+If you want Helga to use the submitted instance for research, make a branch in your fork, add only the reviewed JSON under `community/submissions/` and open a PR to the upstream repository. Include explicit permission to use the instance for research and publish the abstracted data/results; do not include anything you would not want public. No obligation to share or to solve. If you solved with a native configuration, the exact sanitized input is valuable too: discuss its inclusion with the maintainer rather than changing the schema or committing unrelated files. The repository's software licence is currently pending; do not assume a specific licence for contributions.
+
+If something is missing, open an upstream issue or submit a separate code PR. Describe the limitation and the smallest safe example rather than posting private drawings.

@@ -1,0 +1,5 @@
+# Contributor workflow
+
+For community scenarios, read community/README.md and community/scenario.schema.json. Interview contributors in small steps; verify uncertain measurements, never infer exact geometry from an unscaled photo. Use generic products and neutral local IDs. Existing installations are optional approximate baselines; compare on identical geometry. Validate with community/validate.py, and render a schematic locally for user review. The neutral schema is not a native solver configuration: do not claim a solve unless the actual compatible local solver ran and results were checked. Report missing functionality through the issue template, or propose a separate code PR.
+
+Keep private source drawings and photos outside the repository. Do not publish, fork with private files, open issues or submit PRs without the contributor's explicit approval of the exact public contents. Submit only a reviewed JSON under community/submissions/ for research with explicit consent; no generated site data. Never overwrite the maintainer's living-room.yaml. Respect the existing project and do not deploy or execute hosted optimisation.

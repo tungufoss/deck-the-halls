@@ -4,6 +4,10 @@ Research software for optimising decorative lighting routes.
 
 [Methods article](https://tungufoss.github.io/deck-the-halls/) · [Installation guide](https://tungufoss.github.io/deck-the-halls/installation-guide.html)
 
+## Try it with your own home
+
+Have a different window layout or lighting product? [Create a community scenario](community/README.md) with Codex or Claude Code. Fork the repository, model and optionally solve locally, and contribute only a reviewed, non-identifying JSON if you choose. Existing installations make especially useful before/after benchmarks.
+
 ## Installation (development version)
 
 ```bash

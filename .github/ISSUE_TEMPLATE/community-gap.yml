@@ -1,0 +1,24 @@
+name: Community scenario support
+description: Report a missing geometry, product or solver capability
+title: "[Community] "
+body:
+  - type: textarea
+    id: gap
+    attributes:
+      label: What is missing?
+      description: Describe the capability and a minimal abstract example. No addresses, photographs, original drawings or personal data.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I reviewed this public issue for personal information.
+          required: true

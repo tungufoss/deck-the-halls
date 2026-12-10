@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "units": "m",
+  "vertices": [{"id":"a","x":0,"y":0},{"id":"b","x":1,"y":0},{"id":"c","x":1,"y":2},{"id":"d","x":0,"y":2}],
+  "segments": [{"id":"top","from":"a","to":"b","length":1,"target":"required"},{"id":"right","from":"b","to":"c","length":2,"target":"required"},{"id":"bottom","from":"c","to":"d","length":1,"target":"required"},{"id":"left","from":"d","to":"a","length":2,"target":"required"}],
+  "outlets": [{"vertex":"d","receptacles":2}],
+  "products": [{"id":"generic-string","quantity":2,"powerLead":0,"branches":[{"litLength":6,"lead":0.5}],"unitPrice":100,"currency":"USD"}],
+  "baseline": {"approximate":true,"passes":[{"segment":"left","start":0,"end":1},{"segment":"top","start":0,"end":1},{"segment":"right","start":0,"end":1},{"segment":"bottom","start":0,"end":0.5},{"segment":"left","start":0,"end":0.5}],"productCounts":{"generic-string":2}}
+}

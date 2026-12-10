@@ -168,7 +168,7 @@
   "outlets": [
     {
       "vertex": "socket-left",
-      "receptacles": null
+      "receptacles": 2
     }
   ],
   "products": [],
@@ -179,7 +179,7 @@
   },
   "notes": [
     "H1: measured 2.19 m height; return 1.06 m, front 2.67 m including 1.00 m door. Equal 0.835 m sidelights inferred pending measurement.",
-    "Socket on wall to left of entire window assembly, not on glazing; 0.30 m horizontal offset; receptacle count unknown.",
+    "Socket on wall to left of entire window assembly, not on glazing; 0.30 m horizontal offset; two receptacles.",
     "No routing across doorway at floor level or on moving door pane; overhead frame path only. Interior corner at x=2.67 m, between the two fixed panes to the right of the door.",
     "No existing lighting; product inventory not selected. Nominal drawing dimensions, not measured cable paths.",
     "Interior view: mirrored relative to exterior drawing. Door threshold remains prohibited; cross only above the fixed door frame."

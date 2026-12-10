@@ -219,5 +219,6 @@
     "Nominal intervening wall 0.70 m; overhead connection provisionally modelled. No cable below sliding-door assembly; route across overhead fixed frame only. Verify actual routing and sliding leaf orientation.",
     "Socket position/count unknown. No existing lighting; products not selected.",
     "Opening sashes use the living-room measured specification: 0.91 m opening width, top 0.65 m, height 0.78 m (bottom 1.43 m), not the nominal drawing sash dimensions. Graph uses nominal pane boundaries pending refinement of measured frame insets and wrap lengths."
-  ]
+  ],
+  "socketHeight": 0.2
 }

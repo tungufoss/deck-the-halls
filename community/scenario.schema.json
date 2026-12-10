@@ -188,6 +188,11 @@
         "type": "string",
         "maxLength": 400
       }
+    },
+    "socketHeight": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Physical socket height above floor, in metres."
     }
   },
   "$defs": {

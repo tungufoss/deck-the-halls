@@ -367,5 +367,6 @@
     "H4 to adjacent G7 nominal 0.20 m gap; other G7 on perpendicular wall, nominal unfolded gap 1.20 + 1.80 m before corner/inset corrections.",
     "Overhead connections provisional; verify orientation, gaps, and socket position/count. No existing lighting; products not selected.",
     "Opening sashes use the living-room measured specification: 0.91 m opening width, top 0.65 m, height 0.78 m (bottom 1.43 m), not the nominal drawing sash dimensions. Graph uses nominal pane boundaries pending refinement of measured frame insets and wrap lengths."
-  ]
+  ],
+  "socketHeight": 0.2
 }

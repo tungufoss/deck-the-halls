@@ -152,5 +152,6 @@
     "Socket near bottom left by door wall; exact offset and receptacle count unknown.",
     "No routing across doorway at floor level or on moving door pane; overhead frame path only. Corner unfolded at 1.06 m.",
     "No existing lighting; product inventory not selected. Nominal drawing dimensions, not measured cable paths."
-  ]
+  ],
+  "socketHeight": 0.2
 }

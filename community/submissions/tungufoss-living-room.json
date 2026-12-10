@@ -356,6 +356,21 @@
       "id": "v71",
       "x": 12.5,
       "y": 2.19
+    },
+    {
+      "id": "socket-v69",
+      "x": -0.225,
+      "y": 1.99
+    },
+    {
+      "id": "socket-v70",
+      "x": 5.14,
+      "y": 1.99
+    },
+    {
+      "id": "socket-v71",
+      "x": 12.5,
+      "y": 1.99
     }
   ],
   "segments": [
@@ -1065,19 +1080,40 @@
       "to": "v68",
       "length": 0.91,
       "target": "connection"
+    },
+    {
+      "id": "lead-v69",
+      "from": "socket-v69",
+      "to": "v69",
+      "length": 0.2,
+      "target": "connection"
+    },
+    {
+      "id": "lead-v70",
+      "from": "socket-v70",
+      "to": "v70",
+      "length": 0.2,
+      "target": "connection"
+    },
+    {
+      "id": "lead-v71",
+      "from": "socket-v71",
+      "to": "v71",
+      "length": 0.2,
+      "target": "connection"
     }
   ],
   "outlets": [
     {
-      "vertex": "v69",
+      "vertex": "socket-v69",
       "receptacles": 2
     },
     {
-      "vertex": "v70",
+      "vertex": "socket-v70",
       "receptacles": 2
     },
     {
-      "vertex": "v71",
+      "vertex": "socket-v71",
       "receptacles": 2
     }
   ],
@@ -1371,5 +1407,9 @@
       "wallWeight": 10,
       "typeWeight": 1
     }
-  }
+  },
+  "socketHeight": 0.2,
+  "notes": [
+    "Native solver input retains its original floor-projected outlets for reproducibility; the community graph represents the measured 0.20 m socket height explicitly."
+  ]
 }

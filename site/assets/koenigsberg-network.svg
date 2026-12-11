@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 340" role="img" aria-labelledby="title description">
+  <title id="title">The Königsberg bridges as a network</title>
+  <desc id="description">Four vertices for the north bank, south bank, Kneiphof and Lomse, connected by seven red edges. Each vertex shows its degree: 3, 3, 5 and 3.</desc>
+  <g fill="none" stroke="#d61f69" stroke-width="3.5" stroke-linecap="round">
+    <path d="M125 108Q158 124 190 151"/><path d="M128 98Q166 109 194 159"/>
+    <path d="M125 242Q158 226 190 199"/><path d="M128 252Q166 241 194 191"/>
+    <path d="M259 175H336"/>
+    <path d="M106 57C180 0 330 24 365 137"/>
+    <path d="M106 293C180 350 330 326 365 213"/>
+  </g>
+  <g fill="#fff" stroke="#10099f" stroke-width="3">
+    <circle cx="95" cy="95" r="38"/><circle cx="95" cy="255" r="38"/>
+    <circle cx="220" cy="175" r="38"/><circle cx="375" cy="175" r="38"/>
+  </g>
+  <g fill="#10099f" font-family="system-ui,sans-serif" text-anchor="middle">
+    <text x="95" y="91" font-size="16" font-weight="700">N</text><text x="95" y="107" font-size="8">deg(N)=3</text>
+    <text x="95" y="251" font-size="16" font-weight="700">S</text><text x="95" y="267" font-size="8">deg(S)=3</text>
+    <text x="220" y="171" font-size="16" font-weight="700">K</text><text x="220" y="187" font-size="8">deg(K)=5</text>
+    <text x="375" y="171" font-size="16" font-weight="700">L</text><text x="375" y="187" font-size="8">deg(L)=3</text>
+  </g>
+</svg>

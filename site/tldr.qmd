@@ -1,6 +1,6 @@
 ---
-title: "Can mathematics help us hang Christmas lights?"
-subtitle: "An illustrated introduction to operations research, without the equations"
+title: "Deck the Halls"
+subtitle: "A mathematical story about hanging Christmas lights"
 lang: en
 format:
   haskoli-islands-html:
@@ -29,16 +29,26 @@ That difference changes what is **feasible**. A route can have enough illuminate
 
 ## From bridges to windows
 
-In 1736, people in Königsberg asked whether they could take one walk that crossed each of the city’s seven bridges exactly once. The clever move was to simplify the map without losing what mattered: treat each separate piece of land as a dot, and each bridge as a line connecting two dots.
+In 1736, Euler took up a famous question: could one walk cross each of Königsberg’s seven bridges exactly once? The clever move was to simplify the map without losing what mattered: treat each separate piece of land as a dot, and each bridge as a line connecting two dots.
 
-<figure class="article-figure">
-  <img src="assets/konigsberg-bridges.svg" alt="A schematic map of four land areas joined by seven bridges, beside a network diagram with the same four areas and seven connections. The four dots have 3, 3, 3 and 5 bridges meeting them.">
-  <figcaption>Original schematic of the classic Königsberg puzzle, redrawn to show what stays the same when a map becomes a network. For historical background, see the <a href="https://en.wikipedia.org/wiki/Seven_Bridges_of_K%C3%B6nigsberg">Seven Bridges of Königsberg</a>.</figcaption>
+<figure class="article-figure koenigsberg-map">
+<div class="koenigsberg-visuals">
+<div class="koenigsberg-map-art">
+<img src="assets/koenigsberg-map-merian-1652.jpg" alt="Historical map of Königsberg with the river lightly tinted teal and the seven bridge crossings marked as small red bridges.">
+<img class="bridge-overlay" src="assets/koenigsberg-bridge-overlay.svg" alt="" aria-hidden="true">
+</div>
+<img class="koenigsberg-network" src="assets/koenigsberg-network.svg" alt="Network of seven bridges. N is the north bank with degree 3; S is the south bank with degree 3; K is Kneiphof with degree 5; and L is Lomse with degree 3.">
+</div>
+<figcaption>Historical map by Merian-Erben, depicting Königsberg in 1651. The map is from <a href="https://commons.wikimedia.org/wiki/File:Image-Koenigsberg,_Map_by_Merian-Erben_1652.jpg">Wikimedia Commons</a> and is marked with the <a href="https://creativecommons.org/publicdomain/mark/1.0/">Public Domain Mark 1.0</a>. The teal river tint and red bridge decks, rails and planks were added for this article in the project palette. At right is the same network: N is the north bank, S the south bank, K is Kneiphof and L is Lomse. The smaller label shows how many bridges meet each vertex. <a href="https://en.wikipedia.org/wiki/Seven_Bridges_of_K%C3%B6nigsberg">Read more about the puzzle.</a></figcaption>
 </figure>
 
 The answer is no. Each of the four land areas has an odd number of bridges meeting it. In a walk that uses every bridge once, most places must have a way in and a way out; only the starting place and ending place can be exceptions. Four odd places cannot all be start or finish points. Euler’s simple argument showed that the layout itself makes the walk impossible.
 
-This is the beginning of graph theory: keep the connections that matter and set aside decorative details. For Christmas lights, dots might mark window corners, cable junctions and sockets. Lines might stand for frame sections or possible connections between them. A line can also tell us its length, whether it lights the frame, or whether using it would cross an opening sash.
+This is the beginning of graph theory: keep the connections that matter and set aside decorative details. The bridges are like the frame sections we might want to light. The land areas are closer to the spaces between those boundaries, such as the window panes—not to the posts themselves.
+
+For the actual lighting route, we draw a different but related graph. Dots mark places a cable can arrive or turn: window corners, intersections between rails and posts, and connections to leads or sockets. Lines mark possible cable sections, including the frame pieces, posts or mullions that could be lit. A post can therefore be part of a line; the points where it meets other frame pieces are the junctions.
+
+The two puzzles also ask different things. Königsberg asks for one walk that crosses every bridge exactly once. A lighting plan can leave low-priority frame dark, cover only part of an edge, or pass over one again. It must stay within the available cable and reach its controller, while balancing coverage, overlap, symmetry, cost and taste.
 
 The measured room in the detailed example has three similar windows along one wall and a wider window around the corner. Its exterior drawings give a first impression of that shape; the cable route still needs to be measured along the inside edges, around the window frames and back to a reachable socket.
 

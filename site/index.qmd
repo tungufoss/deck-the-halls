@@ -86,12 +86,12 @@ Have a different arrangement of windows, sockets or decorative lights? Help us e
 Each contribution has one preferred solution. When a submission has no preferred solution marked, the gallery selects the solution with the greatest frame coverage.
 
 <figure class="community-gallery-item">
+<button type="button" class="gallery-nav gallery-prev" id="gallery-prev" aria-label="Previous room configuration">‹</button>
 <div class="gallery-image">
   <iframe id="gallery-preview" title="Overview of the preferred lighting scheme" loading="lazy"></iframe>
   <button type="button" class="gallery-zoom-button" id="gallery-zoom" aria-label="Open a larger view of this lighting scheme"></button>
 </div>
 <figcaption id="gallery-caption" aria-live="polite"></figcaption>
-<button type="button" class="gallery-nav gallery-prev" id="gallery-prev" aria-label="Previous room configuration">‹</button>
 <button type="button" class="gallery-nav gallery-next" id="gallery-next" aria-label="Next room configuration">›</button>
 </figure>
 

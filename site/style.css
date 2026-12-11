@@ -316,7 +316,7 @@ canvas{background:#f5f5f5;border-left:4px solid var(--lime);border-radius:0;heig
 @media(max-width:820px){.koenigsberg-visuals{grid-template-columns:1fr}}
 .example-graph-scroll{overflow-x:auto;scrollbar-width:thin}
 .example-graph-scroll img{min-width:760px;max-width:none;width:100%;height:auto}
-.window-elevation-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:.75rem;align-items:center}
+.window-elevation-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:.75rem;align-items:center}
 .window-elevation-grid img{width:100%;height:auto}
 .article-figure figcaption,.problem-schematic figcaption{margin-top:.8rem;color:var(--muted);font-size:.9rem}
 .problem-schematic{margin:1.5rem 0;padding:1rem;border:1px solid var(--line);border-left:3px solid var(--lime);background:#fff;overflow-x:auto}

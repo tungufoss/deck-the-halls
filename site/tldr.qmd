@@ -62,8 +62,8 @@ The measured room in the detailed example has three similar windows along one wa
 
 <figure class="article-figure">
 <div class="window-elevation-grid">
-<img src="assets/exterior-front.jpg" alt="Technical drawing of three similar windows along one wall.">
 <img src="assets/exterior-corner.jpg" alt="Technical drawing of a wider window on the adjoining wall.">
+<img src="assets/exterior-front.jpg" alt="Technical drawing of three similar windows along one wall.">
 </div>
   <figcaption>Three matching windows along one wall and a wider window around the corner.</figcaption>
 </figure>

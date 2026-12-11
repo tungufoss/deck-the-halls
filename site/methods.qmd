@@ -1,6 +1,6 @@
 ---
-title: "Optimising Christmas lights"
-subtitle: "A little operations research for a recurring Christmas tradition"
+title: "Deck the Halls"
+subtitle: "A worked operations research model for Christmas lights"
 author:
   - name: Helga Ingimundardóttir
     orcid: 0000-0002-2780-3546
@@ -15,7 +15,6 @@ language:
 format:
   haskoli-islands-html:
     toc-title: Contents
-    css: [styles/article.css, styles/report.css]
     include-after-body: styles/article-meta.html
     other-links:
       - text: Installation guide
@@ -26,7 +25,6 @@ format:
         href: https://github.com/tungufoss/deck-the-halls
     include-in-header:
       - text: |
-          <link rel="icon" type="image/svg+xml" href="img/hi/favicon.svg">
           <script defer src="plan.js?v=7"></script>
           <script defer src="graph.js?v=4"></script>
           <script defer src="coverage.js?v=14"></script>
@@ -42,7 +40,7 @@ format:
 **A worked example, not the only answer.** This article applies one modelling approach to a real, measured room. The student challenge uses a separate fictional room; its formulation need not match the choices made here. The shared route plan is currently marked as a draft, so the generated figures and numerical comparisons below are provisional rather than validated findings.
 :::
 
-# Motivation and setup
+## Motivation and setup
 
 Christmas is upon us, and every year when I take out my Christmas lights, I find myself trying to remember exactly how I arranged them the year before.
 
@@ -53,11 +51,11 @@ A 400-LED Dots set was more cost-effective than two 200-LED sets and meant I wou
 As illustrated in <a href="#hardware-comparison" data-figure-ref>Figure 1</a>, upon opening the boxes I discovered that I had not had all the information up front. Rather than one continuous strand of 400 LEDs, each controller feeds two separate strands of 200 LEDs. This changes a seemingly straightforward routing problem rather substantially: the two shorter strands must both reach their common controller.
 
 <figure class="report-figure hardware-comparison" id="hardware-comparison" data-article-figure>
-<img src="assets/hardware-comparison.svg" alt="One continuous 20 metre strand compared with two 10 metre branches sharing a controller; grey dashed cable is unlit lead and teal cable is illuminated">
-<figcaption><span class="figure-number">Figure 1.</span> My original assumption versus the actual hardware, per Dots set. Each box contains two 10 m LED strands, not one 20 m strand; my two boxes contained 40 m of LEDs in total. Dashed segments are clear (unlit) leads; dots mark LED cable.</figcaption>
+<img src="assets/hardware-comparison.svg" alt="What I expected: one continuous 20 metre strand. What came in the box: two 10 metre branches sharing a controller. Dashed lines show unlit leads.">
+<figcaption><span class="figure-number">Figure 1.</span> One continuous strand and two branches sharing a controller. Dashed segments are unlit leads; dots mark illuminated cable.</figcaption>
 </figure>
 
-# The room and its constraints
+## The room and its constraints
 
 The exterior elevation in <a href="#fig-exterior" data-figure-ref>Figure 2</a> shows my four living-room windows: three G8 windows along one wall and a wider G5 window around the corner. For simplicity, throughout this article I refer to the left, middle and right G8 windows (as viewed from inside) as $G_8^L$, $G_8^M$ and $G_8^R$, respectively, and to the wider window as $G_5$. The technical drawings are slightly outdated; in particular, some of the opening sashes have been mirrored since the drawings were made.
 
@@ -78,11 +76,13 @@ The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 3<
 <figcaption><span class="figure-number">Figure 3.</span> Measured interior window layout. S₁ is drawn slightly further to the left for clarity; the labelled distance is the measured distance.</figcaption>
 </figure>
 
-To construct the routing graph, I measure the actual cable path rather than the overall window dimensions. Figure 4 illustrates the fitting inset and how to measure the cable distance around a mullion, including its depth. These measurements determine the physical edge lengths used in the optimisation model.
+To construct the routing graph, I measure the actual cable path rather than the overall window dimensions. Figure 4 shows the fitting inset and the cable distance around a mullion, including its depth. These measurements determine the physical edge lengths used in the optimisation model.
 
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
-<div class="indexed-graph" role="region" aria-label="Window measurement schematic; scroll horizontally to inspect" tabindex="0">
-<svg style="min-width:420px" viewBox="0 0 420 388" role="img" aria-label="Window measurement schematic: estimated overall window dimensions, recessed projected width, unfolded routing width w, height h along the green lighting frame, additional fitting inset a, and mullion crossing b following its depth, with each side run split into the fitting inset a and the remaining depth. One mullion shown, n equals one.">
+```{=html}
+<div class="measurement-diagrams">
+<div class="measurement-panel">
+<svg viewBox="0 0 420 245" role="img" aria-label="Window measurement schematic showing overall and projected dimensions, unfolded routing width w, lighting height h, fitting inset a and mullion crossing b. One mullion shown.">
 <defs><marker id="measurement-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#10099f"/></marker></defs>
 <g fill="none" stroke="#8c8d9a" stroke-width="1">
 <rect x="80" y="43" width="260" height="153" fill="#fff"/>
@@ -110,8 +110,13 @@ To construct the routing graph, I measure the actual cable path rather than the 
 </g>
 <g font-family="system-ui,sans-serif" font-size="11" fill="#55545f" text-anchor="middle">
 <text x="145" y="117" id="g8-measurement-count">n = 1</text><text x="145" y="131">one mullion</text>
-<text x="210" y="240">Cross-section at the mullion (view from above)</text>
 </g>
+</svg>
+</div>
+<div class="measurement-panel">
+<svg viewBox="55 245 310 145" role="img" aria-label="Mullion cross-section showing the fitting inset, mullion depth, projected width and full cable wrap">
+<defs><marker id="measurement-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#10099f"/></marker></defs>
+<text x="210" y="260" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#55545f">Cross-section at the mullion (view from above)</text>
 <g aria-label="Mullion cross-section">
 <rect x="185" y="270" width="50" height="65" fill="#ccd1dc"/>
 <rect x="185" y="310" width="50" height="25" fill="#e1e4eb"/>
@@ -134,9 +139,16 @@ To construct the routing graph, I measure the actual cable path rather than the 
 </g>
 </svg>
 </div>
-<figcaption><span class="figure-number">Figure 4.</span> How to measure the routing geometry, using a G₈ window as the example. The overall window measures approximately 200 × 230 cm. It is recessed into the wall, so the projected lighting-frame width is smaller: <span id="g8-projected-example"></span>. The unfolded routing width $w$ is <span id="g8-unfolded-example"></span>; its numerical equality to the estimated overall width is coincidental. The green height is the measured lighting-frame height. Only the measured routing geometry is used for optimisation. The blue dotted corner marks illustrate the additional fitting inset (exaggerated for clarity). The unfolded width includes the cable distance around each mullion. The cross-section separates each side run into the fitting inset $a$ on the recessed inner face and the remaining depth to the outer edge. Together with the projected mullion width, these give the measured crossing length $b$.</figcaption>
+</div>
+```
+<figcaption><span class="figure-number">Figure 4.</span> Measuring the cable path around a recessed window and mullion.</figcaption>
 </figure>
 
+::: {.callout-note}
+## Measuring a route
+
+Measure the cable path itself, not just the window front-view width. In the cross-section, $a$ is the fitting inset on each side and $b$ is the full crossing around the mullion, including its depth and projected width. The top drawing gives the unfolded route width $w$ and lighting height $h$; the approximate overall dimensions are context only.
+:::
 Let $J$ be the set of physical frame edges and the connections between them and the sockets. I partition it into four sets according to their role in the lighting layout, as shown in <a href="#fig-placement" data-figure-ref>Figure 5</a>.
 
 The first lighting set, $J_1$, contains the outer frame (the perimeter rails and jambs), which I want to illuminate first and foremost. There are eight perimeter edges on each $G_8$ and ten on $G_5$.
@@ -200,7 +212,7 @@ The intermediate benchmark adds the <span id="preferred-mullion-count"></span> m
 
 I also want to use the existing double sockets S₁, S₂ and S₃, without a multi-socket extension. This limits where I can place the controllers and how far their branches can reach.
 
-# Which additional lights should I compare?
+## Which additional lights should I compare?
 
 I compare the existing installation with adding one or two Dots 200 sets, or another Dots 400. I also consider a different product family, the Curtain 400, later. I assume that the Dots 200 has the same lead reach as a branch of the Dots 400.
 
@@ -220,7 +232,7 @@ For the numerical comparison, I use the following prices listed by BYKO on <span
 - Dots 200: <a id="byko-dots200">Price</a>
 - Dots 400: <a id="byko-dots400">Price</a>
 
-# Solving the Christmas light problem
+## Solving the Christmas light problem
 
 My usual approach is a heuristic: a practical rule of thumb for finding a good route. To compare alternatives systematically, I translate the problem into a mixed-integer optimisation model. I first turn the measured window layout into a routing graph. Each candidate path must fit the available LED length, and each controller must be assigned to an existing socket.
 
@@ -515,7 +527,10 @@ A segment lit by three strands contributes its length **once** to $M$, not twice
 
 I distinguish local symmetry within a window, global reflection across a wall, and typological consistency between windows of the same architectural type. The latter does not require a common wall or reflection axis. Ideally all three G8 windows receive the same treatment; if this is not possible, the middle window may differ while the end windows remain balanced. For G5 I look past the asymmetric moving sash and prioritise the two vertical mullion faces. Additional fixed members are desirable when spare cable can illuminate them instead of retracing already lit faces.
 
-![Three scales of symmetry: local, wall-wide and same-type correspondence. Schematic, not to scale.](assets/symmetry-scales.svg)
+<figure class="report-figure" id="fig-symmetry-scales" data-article-figure>
+<img src="assets/symmetry-scales.svg" alt="Three scales of symmetry: local within one window, global across a wall, and consistency across three windows of the same type.">
+<figcaption>Local symmetry within one window, global symmetry across a wall and topological consistency across three windows of the same type. Schematic, not to scale.</figcaption>
+</figure>
 
 The intended extension uses separate correspondence sets for local reflection, wall reflection and same-type matching. Wall symmetry takes precedence over same-type consistency. The existing implementation matches G8 end windows by local coordinates, rather than true wall reflection; a separate same-type penalty and the revised correspondence rules are not yet implemented. Their weights and interaction with coverage must be verified before reporting new results.
 
@@ -716,13 +731,13 @@ These numbers are illustrative, not experimental results. The secondary objectiv
 
 The configured priorities for the four windows are 0, 0, 1 and 2, respectively. Equal priorities (including all zero) skip the secondary solve. The implementation runs the second stage only after the primary restricted master is certified optimal, retaining its score within a numerical tolerance. Neutral priorities preserve the original optimisation problem, not necessarily a particular optimal route. Whether the focal preference improves the original-assumption arrangement remains to be tested.
 
-# Different scenarios
+## Different scenarios
 
 The alternatives are shown together, using the same measured geometry, selected routes and coverage calculation as the results table. Each coloured line represents a strand; dashed coloured lines are clear or tucked cable. Dashed grey segments show frame left dark, and dark magenta dashed segments mark multiply lit frame sections.
 
 <div id="scenario-figures"></div>
 
-# Results at a glance
+## Results at a glance
 
 The frame lengths below are calculated from the union of the actual LED-bearing routes. Clear leads, floor crossings and tucked cable cannot inflate frame coverage. Coverage is unique illuminated frame length, including portions with multiple passes. The percentage uses the routing-graph maximum for the corresponding window group. Overlit means two or more LED passes, counted once; underlit means no LED passes.
 
@@ -792,7 +807,7 @@ The original assumption and individual split-strand models differ in the number 
 
 <div class="report-table"><table><caption><span class="table-number">Table 10.</span> Model sizes, solution times and final optimality gaps.</caption><thead><tr><th>Scenario</th><th>Decision variables</th><th>Constraints</th><th>Solver time (s)</th><th>Optimality gap / status</th></tr></thead><tbody id="solve-results"></tbody></table></div>
 
-# What I ended up hanging
+## What I ended up hanging
 
 I preferred the Curtain for $G_5$, so I went to my local hardware shop during the Christmas sale. The Curtain was sold out, and I came home with the runner-up: another Dots 400 set. Regardless, I’m happy with how the layout turned out, and this little research project can be reused year after year, with a handy little [installation guide](installation-guide.html) to help me remember.
 
@@ -801,3 +816,19 @@ By the way, if you’re interested in doing this for yourself, the code is open 
 Merry Christmas!
 
 Helga
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

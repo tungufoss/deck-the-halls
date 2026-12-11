@@ -183,25 +183,6 @@ for(const [letter,name,item] of scenariosForReport){
   const b=item.benchmark;row('solve-results',[name,b.columns?.toLocaleString('en')??'Path search',b.rows??'—',b.seconds.toFixed(2)+' s',(b.finalGap>0&&b.finalGap<.01?'<0.01%':b.finalGap.toFixed(2)+'%')+' · '+b.status]);
 }
 // Number every article figure in document order, including dynamically
-// generated scenarios. Keep linked in-text references in sync.
-const figureNumbers=new Map();
-document.querySelectorAll('figure[data-article-figure]').forEach((figure,index)=>{
-  const number=index+1,caption=figure.querySelector('figcaption');
-  figureNumbers.set(figure.id,number);
-  if(!caption)return;
-  let label=caption.querySelector('.figure-number');
-  if(!label){label=document.createElement('span');label.className='figure-number';caption.prepend(label,document.createTextNode(' '));}
-  label.textContent='Figure '+number+'.';
-});
-document.querySelectorAll('a[data-figure-ref]').forEach(link=>{
-  const number=figureNumbers.get(link.getAttribute('href').slice(1));
-  if(number)link.textContent='Figure '+number;
-});
-// The two Markdown tables and the five generated tables share one
-// independent table-number sequence, in article order.
-document.querySelectorAll('.table-number').forEach((label,index)=>{
-  label.textContent='Table '+(index+1)+'.';
-});
 const purchase=plan.purchaseOptimization;
 if(purchase){
   const name=p=>[[p.dots200,'Dots 200'],[p.dots400,'Dots 400'],[p.curtain400,'Curtain 400']].filter(([n])=>n).map(([n,product])=>n+' × '+product).join(' + ')||'None';

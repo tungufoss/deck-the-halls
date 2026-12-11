@@ -5,8 +5,12 @@ lang: en
 format:
   haskoli-islands-html:
     toc: true
-    css: [style.css]
 ---
+
+<script defer src="plan.js?v=7"></script>
+<script defer src="coverage.js?v=14"></script>
+<script defer src="tldr-results.js?v=1"></script>
+<script defer src="koenigsberg-lightbox.js?v=1"></script>
 
 Putting up Christmas lights is full of small decisions. Which strand goes on which window? Where can its controller reach? Should every part of the frame glow, or is a neat, balanced outline more pleasing? What if the product you prefer is unavailable?
 
@@ -22,25 +26,29 @@ The diagram is the same hardware illustration used in the [friendly detailed wor
 
 <figure class="article-figure hardware-comparison">
   <img src="assets/hardware-comparison.svg" alt="Two generic hardware layouts: one continuous 20 metre strand, and two 10 metre illuminated branches sharing a controller. Grey dashed cable is unlit lead; teal cable is illuminated.">
-  <figcaption>One continuous strand and two branches share the same total illuminated length, but they do not have the same routing flexibility. The detailed example uses this same diagram.</figcaption>
+  <figcaption>One continuous strand and two branches share the same total illuminated length, but they offer different routing flexibility.</figcaption>
 </figure>
 
 That difference changes what is **feasible**. A route can have enough illuminated length and still fail because the controller cannot reach a socket, one branch is too short, or the branches cannot share a sensible controller position. Writing down these details helps prevent an attractive but impossible plan.
 
-## From bridges to windows
+## From the bridges of Königsberg to windows in Garðabær
 
 In 1736, Euler took up a famous question: could one walk cross each of Königsberg’s seven bridges exactly once? The clever move was to simplify the map without losing what mattered: treat each separate piece of land as a dot, and each bridge as a line connecting two dots.
 
 <figure class="article-figure koenigsberg-map">
 <div class="koenigsberg-visuals">
-<div class="koenigsberg-map-art">
-<img src="assets/koenigsberg-map-merian-1652.jpg" alt="Historical map of Königsberg with the river lightly tinted teal and the seven bridge crossings marked as small red bridges.">
-<img class="bridge-overlay" src="assets/koenigsberg-bridge-overlay.svg" alt="" aria-hidden="true">
+<p><button class="zoomable-figure" type="button" data-zoom-alt="Map of Königsberg showing the River Pregel, seven bridges, the north and south banks, Kneiphof and Lomse." data-zoom-caption="Map by Merian-Erben (1651), based on the Wikimedia Commons image. The River Pregel (teal) and seven bridges (magenta) connect the four parts of Königsberg: its north and south banks and the islands of Kneiphof and Lomse." aria-label="Enlarge the historical map"><img class="koenigsberg-map-image" src="assets/koenigsberg-map-traced.svg" alt="Map of Königsberg showing the River Pregel and seven bridges between the north and south banks and the islands of Kneiphof and Lomse."></button></p>
+<p><button class="zoomable-figure" type="button" data-zoom-src="assets/koenigsberg-network.svg" data-zoom-alt="Network of seven bridges. N is the north bank with degree 3; S is the south bank with degree 3; K is Kneiphof with degree 5; and L is Lomse with degree 3." data-zoom-caption="The same seven bridges drawn as a network. K is Kneiphof, N is the north bank, S is the south bank and L is Lomse." aria-label="Enlarge the network diagram"><img class="koenigsberg-network" src="assets/koenigsberg-network.svg" alt="Network of seven bridges. N is the north bank with degree 3; S is the south bank with degree 3; K is Kneiphof with degree 5; and L is Lomse with degree 3."></button></p>
 </div>
-<img class="koenigsberg-network" src="assets/koenigsberg-network.svg" alt="Network of seven bridges. N is the north bank with degree 3; S is the south bank with degree 3; K is Kneiphof with degree 5; and L is Lomse with degree 3.">
-</div>
-<figcaption>Historical map by Merian-Erben, depicting Königsberg in 1651. The map is from <a href="https://commons.wikimedia.org/wiki/File:Image-Koenigsberg,_Map_by_Merian-Erben_1652.jpg">Wikimedia Commons</a> and is marked with the <a href="https://creativecommons.org/publicdomain/mark/1.0/">Public Domain Mark 1.0</a>. The teal river tint and red bridge decks, rails and planks were added for this article in the project palette. At right is the same network: N is the north bank, S the south bank, K is Kneiphof and L is Lomse. The smaller label shows how many bridges meet each vertex. <a href="https://en.wikipedia.org/wiki/Seven_Bridges_of_K%C3%B6nigsberg">Read more about the puzzle.</a></figcaption>
+<figcaption>Map by Merian-Erben (1651), based on the <a href="https://commons.wikimedia.org/wiki/File:Image-Koenigsberg,_Map_by_Merian-Erben_1652.jpg">Wikimedia Commons image</a>. The River Pregel (teal) and seven bridges (magenta) connect the four parts of Königsberg: its north and south banks and the islands of Kneiphof and Lomse.</figcaption>
 </figure>
+
+<div class="figure-lightbox" id="figure-lightbox" role="dialog" aria-modal="true" aria-label="Enlarged illustration" tabindex="-1" hidden>
+<div class="figure-lightbox-panel">
+<button class="figure-lightbox-close" type="button" aria-label="Close enlarged illustration">Close</button>
+<figure><div id="figure-lightbox-visual"></div><figcaption id="figure-lightbox-caption"></figcaption></figure>
+</div>
+</div>
 
 The answer is no. Each of the four land areas has an odd number of bridges meeting it. In a walk that uses every bridge once, most places must have a way in and a way out; only the starting place and ending place can be exceptions. Four odd places cannot all be start or finish points. Euler’s simple argument showed that the layout itself makes the walk impossible.
 
@@ -53,19 +61,19 @@ The two puzzles also ask different things. Königsberg asks for one walk that cr
 The measured room in the detailed example has three similar windows along one wall and a wider window around the corner. Its exterior drawings give a first impression of that shape; the cable route still needs to be measured along the inside edges, around the window frames and back to a reachable socket.
 
 <figure class="article-figure">
-  <div class="window-elevation-grid">
-    <img src="assets/exterior-front.jpg" alt="Technical drawing of three similar windows along one wall.">
-    <img src="assets/exterior-corner.jpg" alt="Technical drawing of a wider window on the adjoining wall.">
-  </div>
-  <figcaption>The same window drawings used in the <a href="methods.html#fig-exterior">detailed example</a>: three matching windows on one wall, and a wider one around the corner. The labels in the drawings are names used only in that example.</figcaption>
+<div class="window-elevation-grid">
+<img src="assets/exterior-front.jpg" alt="Technical drawing of three similar windows along one wall.">
+<img src="assets/exterior-corner.jpg" alt="Technical drawing of a wider window on the adjoining wall.">
+</div>
+  <figcaption>Three matching windows along one wall and a wider window around the corner.</figcaption>
 </figure>
 
 The worked example uses that same idea on a real room. Its detailed route map below has many labels; for this short version, just notice that the windows have become a set of connected paths. The labels help the longer article describe the geometry precisely.
 
 <figure class="article-figure">
-  <div class="example-graph-scroll" role="region" aria-label="Detailed window route map; scroll horizontally to inspect" tabindex="0">
-    <img src="graph.svg?v=3" alt="A numbered network of possible cable paths around four windows, with small dots at turns and connections.">
-  </div>
+<div class="example-graph-scroll" role="region" aria-label="Detailed window route map; scroll horizontally to inspect" tabindex="0">
+<img src="graph.svg?v=3" alt="A numbered network of possible cable paths around four windows, with small dots at turns and connections.">
+</div>
   <figcaption>The route map from the [detailed worked example](methods.html#fig-routing). Each dot marks a possible junction. The lines record connections that a strand could follow; the numbers are there for the technical explanation, not needed to follow this article.</figcaption>
 </figure>
 
@@ -79,7 +87,10 @@ These aims can pull against each other. Filling a dark patch may mean buying mor
 
 Symmetry can mean several things: the two sides of one window might match; windows on opposite ends of a wall might look alike; or windows of the same type might get similar treatment even around a corner. The detailed example uses this same three-scale illustration. It also shows why exact sameness can be too strict: different sockets and wall positions can make a near-match more practical than a perfect mirror.
 
-![Three scales of symmetry: within a window, across a wall, and between windows of the same type. Schematic, not to scale.](assets/symmetry-scales.svg)
+<figure class="article-figure" id="fig-symmetry-scales">
+<img src="assets/symmetry-scales.svg" alt="Three scales of symmetry: local within one window, global across a wall, and consistency across three windows of the same type.">
+<figcaption>Local symmetry within one window, global symmetry across a wall and typological consistency across three windows of the same type. Schematic, not to scale.</figcaption>
+</figure>
 
 We can treat perfect symmetry as a **hard constraint**: any arrangement that breaks it is ruled out. Or we can call symmetry a **soft preference**: a small mismatch is allowed, but the model gives it a penalty or reports it as a separate trade-off. Choosing a penalty means deciding how much balance is worth compared with coverage, cost or avoiding overlap. That is a value judgement for the household, not a fact that a solver can discover.
 
@@ -95,28 +106,22 @@ It is often clearer to compare a few scenarios than to combine every preference 
 
 Suppose one option costs less and lights a little less frame, while another costs more and lights more. Neither automatically suits everyone. If no available option is both cheaper and covers more, both are **non-dominated** choices. Together, such choices form a **Pareto frontier**: improving one measure means accepting a worse result on another.
 
-<figure class="article-figure pareto-illustration">
-<svg viewBox="0 0 620 300" role="img" aria-labelledby="pareto-title pareto-desc">
-  <title id="pareto-title">A simple cost and coverage trade-off</title>
-  <desc id="pareto-desc">Two illustrative options: Option A costs less and covers less frame; Option B costs more and covers more frame. Neither is best on both measures.</desc>
-  <path d="M86 34v206h476" fill="none" stroke="#55545f" stroke-width="2"/>
-  <path d="M86 34l-5 12m5-12 5 12M562 240l-12-5m12 5-12 5" fill="none" stroke="#55545f" stroke-width="2"/>
-  <text x="320" y="282" text-anchor="middle" fill="#262626" font-family="system-ui,sans-serif" font-size="16">More of the frame lit</text>
-  <text x="24" y="142" text-anchor="middle" transform="rotate(-90 24 142)" fill="#262626" font-family="system-ui,sans-serif" font-size="16">Higher cost</text>
-  <circle cx="205" cy="185" r="10" fill="#10099f"/>
-  <text x="221" y="181" fill="#262626" font-family="system-ui,sans-serif" font-size="15" font-weight="700">Option A</text>
-  <text x="221" y="202" fill="#55545f" font-family="system-ui,sans-serif" font-size="13">lower cost, less coverage</text>
-  <circle cx="420" cy="98" r="10" fill="#2a9d8f"/>
-  <text x="436" y="94" fill="#262626" font-family="system-ui,sans-serif" font-size="15" font-weight="700">Option B</text>
-  <text x="436" y="115" fill="#55545f" font-family="system-ui,sans-serif" font-size="13">higher cost, more coverage</text>
-  <path d="M215 178 411 105" fill="none" stroke="#aaa8b5" stroke-width="2" stroke-dasharray="5 5"/>
+<figure class="article-figure living-room-results">
+<svg id="living-room-pareto" viewBox="0 0 760 420" role="img" aria-labelledby="living-room-pareto-title living-room-pareto-desc">
+<title id="living-room-pareto-title">Living-room scenario prices and frame coverage</title>
+<desc id="living-room-pareto-desc">A scatter plot created from the saved living-room scenario results. The horizontal axis is the additional local cost in Icelandic króna; the vertical axis is metres of window frame lit.</desc>
 </svg>
-<figcaption>A concept sketch, not a result from the experiments. Comparing a few clear trade-offs lets a household choose what matters without pretending there is one universal winner.</figcaption>
+<table class="living-room-results-table">
+<caption>Living-room scenario results and local purchase prices</caption>
+<thead><tr><th>Lighting option</th><th>Additional cost</th><th>Frame lit</th><th>Result</th></tr></thead>
+<tbody id="living-room-pareto-table"></tbody>
+</table>
+<figcaption>The points come from the saved living-room scenarios and local prices in <code>living-room.yaml</code>; the two Dots 400 sets already owned are not counted as a purchase. These shared results are currently marked as a draft, so treat the measurements as provisional. The product catalogue keeps the EUR defaults separately: Dots 60 (€49.99), Dots 200 (€89.99) and Dots 400 (€149.99). Dots 60 is available in the catalogue but is not selected for this Iceland room because it is not locally available. The [detailed worked example](methods.html) shows the same room and one possible modelling approach.</figcaption>
 </figure>
 
 In my own installation, I compared the equipment I already had before thinking about a purchase. I also considered an area-lighting Curtain for one window; it was sold out, so I chose another set instead. That is one real example of how availability and preference can matter alongside an optimisation result. It is not a recommendation for another home.
 
-The shared plan and generated comparisons are currently marked as a draft, so their numerical values remain provisional rather than verified experimental findings. The [friendly detailed version](methods.html) walks through one real room and one possible modelling approach, with equations and a worked example. Other choices could also make sense for a different household.
+The shared living-room results are currently marked as a draft, so their numerical values remain provisional rather than verified experimental findings. The [friendly detailed version](methods.html) walks through the same real room and one possible modelling approach, with equations and a worked example. Other choices could also make sense for a different household.
 
 ## Keep exploring
 
@@ -124,3 +129,5 @@ The shared plan and generated comparisons are currently marked as a draft, so th
 - [Try the fictional, unsolved student challenge](student-challenge.html)
 - [See the installation guide](installation-guide.html)
 - [Return to the project guide](index.html)
+
+

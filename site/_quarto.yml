@@ -6,19 +6,30 @@ project:
     - graph.js
     - graph.svg
     - coverage.js
+    - tldr-results.js
+    - koenigsberg-lightbox.js
     - guide.js
     - report.js
     - style.css
     - installation-guide.html
     - assets/
     - img/hi/favicon.svg
+    - img/hi/hi_logo.svg
+    - community-gallery.js
+    - article-labels.js
   render:
     - index.qmd
     - tldr.qmd
     - methods.qmd
     - student-challenge.qmd
     - package.qmd
-format: haskoli-islands-html
-css: style.css
+    - community-guide.qmd
+format:
+  haskoli-islands-html:
+    css: style.css
+    include-in-header:
+      - text: |
+          <link rel="icon" type="image/svg+xml" href="img/hi/favicon.svg">
+          <script defer src="article-labels.js?v=1"></script>
 website:
-  title: Optimising Christmas lights
+  title: Deck the Halls

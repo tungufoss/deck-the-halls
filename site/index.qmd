@@ -1,9 +1,37 @@
 ---
-title: "Optimising Christmas lights"
+title: "Deck the Halls"
 subtitle: "A little operations research for a recurring Christmas tradition"
-author: "Helga Ingimundardóttir · University of Iceland"
+author:
+  - name: Helga Ingimundardóttir
+    affiliation: University of Iceland
+date: last-modified
+date-format: "D MMMM YYYY"
+categories: [Operations research, Christmas]
 lang: en
-pagetitle: "Optimising Christmas lights | University of Iceland"
+pagetitle: "Deck the Halls | University of Iceland"
+body-classes: landing-page
+language:
+  title-block-published: "Last Updated"
+  other-links-title: Links
+format:
+  haskoli-islands-html:
+    include-after-body: styles/article-meta.html
+    other-links:
+      - text: Installation guide
+        icon: list-check
+        href: installation-guide.html
+      - text: Source code
+        icon: github
+        href: https://github.com/tungufoss/deck-the-halls
+      - text: Citation
+        icon: quote
+        href: https://github.com/tungufoss/deck-the-halls/blob/docs/CITATION.cff
+      - text: Code licence · MIT
+        icon: file-earmark-code
+        href: https://github.com/tungufoss/deck-the-halls/blob/docs/LICENSE
+      - text: Documentation licence · CC BY 4.0
+        icon: file-earmark-text
+        href: https://github.com/tungufoss/deck-the-halls/blob/docs/LICENSE-DOCS
 ---
 
 <div class="landing-intro">
@@ -12,30 +40,20 @@ How can mathematics help us make better use of Christmas lights? Follow an every
 
 </div>
 
-<svg class="light-string" viewBox="0 0 800 52" role="img" aria-label="A simple string of four coloured Christmas lights">
-  <path d="M4 8 C170 48 310 2 450 30 S690 48 796 8" fill="none" stroke="#55545f" stroke-width="1.4"/>
-  <g stroke="#55545f" stroke-width="1.2">
-    <path d="M100 23v8m-5 0h10l-2 5h-6z" fill="#10099f"/><circle cx="100" cy="42" r="5" fill="#10099f"/>
-    <path d="M300 17v8m-5 0h10l-2 5h-6z" fill="#2a9d8f"/><circle cx="300" cy="36" r="5" fill="#2a9d8f"/>
-    <path d="M510 30v5m-5 0h10l-2 4h-6z" fill="#d6a63b"/><circle cx="510" cy="45" r="5" fill="#d6a63b"/>
-    <path d="M700 26v5m-5 0h10l-2 4h-6z" fill="#a23b55"/><circle cx="700" cy="41" r="5" fill="#a23b55"/>
-  </g>
-</svg>
-
 ## Choose how to explore
 
 <div class="reading-cards">
 
   <a class="reading-card" href="tldr.html">
     <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v18H5zM10 12h12M10 17h9M10 22h6"/></svg>
-    <span class="card-title">Friendly short version</span>
+    <span class="card-title">Short illustrated introduction</span>
     <span class="card-copy">An illustrated story about Königsberg, route choices, preferences and what an optimisation model can tell us.</span>
     <span class="card-link">Read the story <span aria-hidden="true">→</span></span>
   </a>
 
   <a class="reading-card" href="methods.html">
     <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25 12 7l7 18 8-18M8 17h16"/></svg>
-    <span class="card-title">Friendly detailed version</span>
+    <span class="card-title">Detailed worked example</span>
     <span class="card-copy">A worked example for introductory operations research, with the modelling choices, computational approach and limitations.</span>
     <span class="card-link">Explore the worked example <span aria-hidden="true">→</span></span>
   </a>
@@ -51,7 +69,7 @@ How can mathematics help us make better use of Christmas lights? Follow an every
     <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h11l6 6v18H8zM19 4v7h6M12 16h9M12 21h9"/></svg>
     <span class="card-title">Research paper</span>
     <span class="card-status">Work in progress</span>
-    <span class="card-copy">“Optimising decorative lighting routes on a physical graph” is a developing methods manuscript.</span>
+    <span class="card-copy">“Deck the Halls: Optimising decorative lighting routes on a physical graph” is a developing methods manuscript.</span>
     <span class="card-link">View the manuscript source <span aria-hidden="true">→</span></span>
   </a>
 
@@ -59,10 +77,30 @@ How can mathematics help us make better use of Christmas lights? Follow an every
 
 ## Contribute a room configuration
 
-Have a different arrangement of windows, sockets or decorative lights? Help us explore how modelling choices behave across fictionalised or anonymised room configurations. Start with the [community contribution guide](https://github.com/tungufoss/deck-the-halls/issues/9).
+Have a different arrangement of windows, sockets or decorative lights? Help us explore how modelling choices behave across fictionalised or anonymised room configurations. Read the [community contribution guide](community-guide.html).
 
-## Project links
+## Community lighting gallery
 
-[Installation guide](installation-guide.html) · [Software and source code](https://github.com/tungufoss/deck-the-halls) · [Citation](https://github.com/tungufoss/deck-the-halls/blob/docs/CITATION.cff) · [Code licence: MIT](https://github.com/tungufoss/deck-the-halls/blob/docs/LICENSE) · [Documentation licence: CC BY 4.0](https://github.com/tungufoss/deck-the-halls/blob/docs/LICENSE-DOCS)
+### Our preferred lighting scheme
 
-The articles describe a real project and its modelling limits. The figures in the detailed article are generated from the project’s shared plan; that plan is currently marked as a draft, so its numerical comparisons are provisional rather than validated findings.
+Each contribution has one preferred solution. When a submission has no preferred solution marked, the gallery selects the solution with the greatest frame coverage.
+
+<figure class="community-gallery-item">
+<div class="gallery-image">
+  <iframe id="gallery-preview" title="Overview of the preferred lighting scheme" loading="lazy"></iframe>
+  <button type="button" class="gallery-zoom-button" id="gallery-zoom" aria-label="Open a larger view of this lighting scheme"></button>
+</div>
+<figcaption id="gallery-caption" aria-live="polite"></figcaption>
+<button type="button" class="gallery-nav gallery-prev" id="gallery-prev" aria-label="Previous room configuration">‹</button>
+<button type="button" class="gallery-nav gallery-next" id="gallery-next" aria-label="Next room configuration">›</button>
+</figure>
+
+<dialog class="gallery-lightbox" id="gallery-lightbox" aria-label="Enlarged lighting scheme">
+  <button type="button" class="gallery-lightbox-close" id="gallery-lightbox-close">Close</button>
+  <iframe title="Enlarged overview of the preferred lighting scheme"></iframe>
+</dialog>
+
+<script defer src="plan.js"></script>
+<script defer src="coverage.js"></script>
+<script defer src="community-gallery.js"></script>
+

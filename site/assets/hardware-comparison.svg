@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 205" role="img" aria-labelledby="title description">
+  <title id="title">One continuous strand compared with two branches sharing a controller</title>
+  <desc id="description">A plug and unlit lead feed one continuous 20 metre illuminated strand. Beside it, another plug and lead feed a controller that splits into two 10 metre illuminated branches.</desc>
+  <g fill="none" stroke="#55545f" stroke-width="3">
+    <path d="M92 94h36" stroke-dasharray="5 5"/>
+    <path d="M430 94h36" stroke-dasharray="5 5"/>
+    <path d="M466 94 555 50M466 94 555 140" stroke-dasharray="5 5"/>
+  </g>
+  <g fill="#fff" stroke="#10099f" stroke-width="2">
+    <rect x="36" y="76" width="56" height="36"/>
+    <rect x="374" y="76" width="56" height="36"/>
+  </g>
+  <g fill="#262626" font-family="system-ui,sans-serif" font-size="15">
+    <text x="48" y="99">Plug</text>
+    <text x="384" y="99">Plug</text>
+    <text x="42" y="34" font-weight="700">One continuous strand</text>
+    <text x="380" y="34" font-weight="700">Two branches, one controller</text>
+    <text x="194" y="152">20 m illuminated</text>
+    <text x="570" y="55">10 m</text>
+    <text x="570" y="146">10 m</text>
+    <text x="451" y="184" font-size="12">shared controller</text>
+  </g>
+  <path d="M128 94h208" fill="none" stroke="#2a9d8f" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 8"/>
+  <path d="M555 50h140M555 140h140" fill="none" stroke="#2a9d8f" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 8"/>
+  <circle cx="466" cy="94" r="9" fill="#fff" stroke="#10099f" stroke-width="3"/>
+  <text x="112" y="184" fill="#55545f" font-family="system-ui,sans-serif" font-size="12">Grey: unlit lead · Teal: illuminated cable</text>
+</svg>

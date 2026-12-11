@@ -12,82 +12,101 @@ Putting up Christmas lights is full of small decisions. Which strand goes on whi
 
 In 2024, I bought two light sets assuming each was one continuous 20-metre strand. At home I found that each controller split into two shorter branches. The lights still went up, but the layout had dark patches and some sections were lit more than once. The next season, I started asking whether a little planning could help.
 
-## Operations research starts with a decision
+Operations research (OR) is a way to study decisions with choices, limits and competing goals. Its useful part is not that a computer declares one arrangement beautiful. It is that we can make the choices and compromises visible, then decide which ones suit the household.
 
-Operations research (OR) is the study of how to make decisions when there are choices, limits and competing goals. It turns a practical question into a description that can be examined systematically.
+## A controller changes the route
 
-For Christmas lights, the choices might include which frame sections to cover, where a strand begins and which equipment to use. Practical limits include strand length, the reach of its controller, socket locations and how a cable can pass between windows. Goals might include lighting important parts of a frame, keeping the result balanced, avoiding dark patches or duplicate passes, and spending less.
+Two lighting arrangements can offer the same total length of lights but different routing options. A single continuous strand follows one path. Two shorter branches can start near different windows, but they share a controller and both must reach it. The unlit lead from the socket to the controller, and from the controller to the first light, needs room too.
 
-The model does not decide what looks beautiful. It helps show what can be achieved, what each choice costs and which preferences pull in different directions.
+The diagram is the same hardware illustration used in the [friendly detailed worked example](methods.html#motivation-and-setup). It shows why the controller belongs on the room sketch: a layout that looks possible when we count only illuminated cable may not reach its power socket.
 
-## One strand, or two branches?
-
-Two lighting sets can have the same total illuminated length and still offer different possibilities. One continuous strand can travel along a single path. Two shorter branches share a controller, so each branch can start near a different window, but both still need a reachable place for that controller. The unlit cable between a socket, controller and first light also takes up space and has to reach.
-
-```{=html}
-<figure class="article-figure">
-<svg viewBox="0 0 760 205" role="img" aria-labelledby="hardware-title hardware-desc">
-  <title id="hardware-title">Two generic lighting arrangements</title>
-  <desc id="hardware-desc">A continuous twenty metre illuminated strand and two ten metre illuminated branches sharing one controller. Grey cable is unlit lead.</desc>
-  <g fill="none" stroke="#55545f" stroke-width="3"><path d="M92 94h36" stroke-dasharray="5 5"/><path d="M430 94h36" stroke-dasharray="5 5"/><path d="M466 94 555 50M466 94 555 140" stroke-dasharray="5 5"/></g>
-  <g fill="#fff" stroke="#10099f" stroke-width="2"><rect x="36" y="76" width="56" height="36"/><rect x="374" y="76" width="56" height="36"/></g>
-  <g fill="#262626" font-family="system-ui,sans-serif" font-size="15"><text x="48" y="99">Plug</text><text x="384" y="99">Plug</text><text x="42" y="34" font-weight="700">One continuous strand</text><text x="380" y="34" font-weight="700">Two branches, one controller</text><text x="194" y="152">20 m illuminated</text><text x="570" y="55">10 m</text><text x="570" y="146">10 m</text><text x="451" y="184" font-size="12">shared controller</text></g>
-  <path d="M128 94h208" fill="none" stroke="#2a9d8f" stroke-width="7" stroke-linecap="round"/>
-  <path d="M555 50h140M555 140h140" fill="none" stroke="#2a9d8f" stroke-width="7" stroke-linecap="round"/>
-  <circle cx="466" cy="94" r="9" fill="#fff" stroke="#10099f" stroke-width="3"/>
-  <text x="112" y="184" fill="#55545f" font-family="system-ui,sans-serif" font-size="12">Grey: unlit lead · Teal: illuminated cable</text>
-</svg>
-<figcaption>Illustrative hardware layouts. Equal total light length does not mean equal routing flexibility.</figcaption>
+<figure class="article-figure hardware-comparison">
+  <img src="assets/hardware-comparison.svg" alt="Two generic hardware layouts: one continuous 20 metre strand, and two 10 metre illuminated branches sharing a controller. Grey dashed cable is unlit lead; teal cable is illuminated.">
+  <figcaption>One continuous strand and two branches share the same total illuminated length, but they do not have the same routing flexibility. The detailed example uses this same diagram.</figcaption>
 </figure>
-```
 
-This difference changes what is feasible. A route can satisfy the light length but fail because the controller cannot reach a socket or because the branches must share that controller. Keeping these details in the description helps prevent an attractive but impossible plan.
+That difference changes what is **feasible**. A route can have enough illuminated length and still fail because the controller cannot reach a socket, one branch is too short, or the branches cannot share a sensible controller position. Writing down these details helps prevent an attractive but impossible plan.
 
 ## From bridges to windows
 
-The famous bridges of Königsberg gave mathematicians a way to ask whether a walk could cross every bridge exactly once. The key insight was to ignore the map’s exact shape for a moment and keep only the important connections: places become dots, and bridges become lines.
+In 1736, people in Königsberg asked whether they could take one walk that crossed each of the city’s seven bridges exactly once. The clever move was to simplify the map without losing what mattered: treat each separate piece of land as a dot, and each bridge as a line connecting two dots.
 
-That kind of simplified map is called a graph. For a room, dots could represent window corners, places where a cable can turn, and sockets. Lines could represent frame sections or possible cable connections. Each line can carry useful information such as its length, whether it lights the frame, and whether it crosses a window that needs to open.
+<figure class="article-figure">
+  <img src="assets/konigsberg-bridges.svg" alt="A schematic map of four land areas joined by seven bridges, beside a network diagram with the same four areas and seven connections. The four dots have 3, 3, 3 and 5 bridges meeting them.">
+  <figcaption>Original schematic of the classic Königsberg puzzle, redrawn to show what stays the same when a map becomes a network. For historical background, see the <a href="https://en.wikipedia.org/wiki/Seven_Bridges_of_K%C3%B6nigsberg">Seven Bridges of Königsberg</a>.</figcaption>
+</figure>
 
-The lights problem is not simply the Königsberg puzzle. A light strand may need to cover some valuable frame sections, may cover others twice, and may have to stop before it runs out. The graph is a useful map of the room, while the goals and practical limits describe what counts as a worthwhile arrangement.
+The answer is no. Each of the four land areas has an odd number of bridges meeting it. In a walk that uses every bridge once, most places must have a way in and a way out; only the starting place and ending place can be exceptions. Four odd places cannot all be start or finish points. Euler’s simple argument showed that the layout itself makes the walk impossible.
 
-```{mermaid}
-flowchart LR
-  A[Room and available lights] --> B[Represent choices and limits]
-  B --> C[Find feasible arrangements]
-  C --> D[Compare coverage, balance, overlap and cost]
-  D --> E[Household chooses what matters]
-```
+This is the beginning of graph theory: keep the connections that matter and set aside decorative details. For Christmas lights, dots might mark window corners, cable junctions and sockets. Lines might stand for frame sections or possible connections between them. A line can also tell us its length, whether it lights the frame, or whether using it would cross an opening sash.
+
+The measured room in the detailed example has three similar windows along one wall and a wider window around the corner. Its exterior drawings give a first impression of that shape; the cable route still needs to be measured along the inside edges, around the window frames and back to a reachable socket.
+
+<figure class="article-figure">
+  <div class="window-elevation-grid">
+    <img src="assets/exterior-front.jpg" alt="Technical drawing of three similar windows along one wall.">
+    <img src="assets/exterior-corner.jpg" alt="Technical drawing of a wider window on the adjoining wall.">
+  </div>
+  <figcaption>The same window drawings used in the <a href="methods.html#fig-exterior">detailed example</a>: three matching windows on one wall, and a wider one around the corner. The labels in the drawings are names used only in that example.</figcaption>
+</figure>
+
+The worked example uses that same idea on a real room. Its detailed route map below has many labels; for this short version, just notice that the windows have become a set of connected paths. The labels help the longer article describe the geometry precisely.
+
+<figure class="article-figure">
+  <div class="example-graph-scroll" role="region" aria-label="Detailed window route map; scroll horizontally to inspect" tabindex="0">
+    <img src="graph.svg?v=3" alt="A numbered network of possible cable paths around four windows, with small dots at turns and connections.">
+  </div>
+  <figcaption>The route map from the [detailed worked example](methods.html#fig-routing). Each dot marks a possible junction. The lines record connections that a strand could follow; the numbers are there for the technical explanation, not needed to follow this article.</figcaption>
+</figure>
+
+The lights problem is not the same puzzle as Königsberg. A strand may cover an important part of a frame, leave another part dark, or pass over a section more than once. It may also run out before reaching the next window. A network is a useful map of the choices; household priorities and physical limits tell us what counts as a worthwhile arrangement.
 
 ## What makes an arrangement good?
 
-An objective is a clear way to describe what we want more of or less of. In everyday language, we might want more of the important window frame illuminated, fewer conspicuous dark gaps, little unnecessary overlap and a layout that feels balanced. If buying another set is an option, cost matters too.
+In everyday language, an **objective** describes what we want more of or less of. For example: light the important parts of each window, avoid conspicuous gaps, do not waste cable by lighting the same section repeatedly, and keep the result balanced. If buying another set is possible, cost matters as well.
 
-Those goals can disagree. Adding lights may fill dark sections but create overlap or cost more. A tidy, symmetric outline may use cable that could otherwise reach another window. A larger area-lighting panel may make one window feel bright without tracing its frame. There is no single “best” arrangement until we say how these outcomes should be balanced.
+These aims can pull against each other. Filling a dark patch may mean buying more lights. Tracing a tidy outline may use cable that could reach another window. Lighting the area behind a window can make it glow while doing less to trace its frame. There is no single “best” arrangement until we say which compromises matter most.
 
-Symmetry itself has several meanings. We might want the left and right sides of one window to match, the three similar windows to look alike, or the two walls to feel consistent. Exact sameness can be too strict when windows or socket locations differ. A softer preference can reward a close match while allowing a practical exception.
+Symmetry can mean several things: the two sides of one window might match; windows on opposite ends of a wall might look alike; or windows of the same type might get similar treatment even around a corner. The detailed example uses this same three-scale illustration. It also shows why exact sameness can be too strict: different sockets and wall positions can make a near-match more practical than a perfect mirror.
 
-## Rules and preferences
+![Three scales of symmetry: within a window, across a wall, and between windows of the same type. Schematic, not to scale.](assets/symmetry-scales.svg)
 
-Some requirements define whether an arrangement can physically work. A branch cannot exceed its length; a controller must connect to power; and a route should not block a window that needs to open. These are natural **hard constraints**: break one and the arrangement is not feasible.
-
-Other requirements express taste. Perhaps symmetry is desirable but not essential; a short cable across a wall may be acceptable if it avoids a much larger dark patch. Such a preference can be a **soft constraint**. A model can record how much it is violated and treat that as a penalty, or it can keep the preference as a separate goal to compare.
-
-Choosing a penalty means choosing how much one compromise matters relative to another. That choice is a value judgement, not a fact supplied by the solver. Showing several trade-offs can be more honest than hiding every preference inside one score.
+We can treat perfect symmetry as a **hard constraint**: any arrangement that breaks it is ruled out. Or we can call symmetry a **soft preference**: a small mismatch is allowed, but the model gives it a penalty or reports it as a separate trade-off. Choosing a penalty means deciding how much balance is worth compared with coverage, cost or avoiding overlap. That is a value judgement for the household, not a fact that a solver can discover.
 
 ## Feasible, good and optimal
 
-A **feasible** arrangement follows all the rules we have made hard. A **good** arrangement also fits the homeowner’s priorities. An **optimal** arrangement is the best one according to a particular model, among the choices the model actually considered.
+A **feasible** arrangement follows every rule we made mandatory. The strands fit, the leads reach their sockets, and the route avoids anything that must stay clear. A **good** arrangement also suits the homeowner’s taste: perhaps it is balanced and avoids large dark gaps. An **optimal** arrangement is the best one according to a particular model, among the alternatives the model actually considered.
 
-That last qualification matters. The project software generates a bounded set of possible routes and compares them. A solver can certify a best answer within that set without proving that every imaginable physical route was considered. Data, modelling assumptions and candidate generation all limit the claim.
+That last phrase matters. The project software compares a bounded set of generated routes. A solver may prove that it found the best route in that set without proving that every physically imaginable route was considered. The quality of an answer depends on the measurements, the simplifications and the routes made available to compare.
 
-## Comparing choices, not hiding trade-offs
+## Compare scenarios, then choose
 
-Imagine two purchase options. One costs less and lights a little less frame; another costs more and lights more. Neither is automatically better for everyone. If no other option is both cheaper and covers more, both may belong on a **Pareto frontier**: a short list of choices where improving one measure requires accepting a worse result on another.
+It is often clearer to compare a few scenarios than to combine every preference into one score. First ask what can be done with the lights already on hand. Then ask what might change if an extra set were purchased, or if a different kind of fixture were considered. Each scenario has its own feasible layouts and costs.
 
-The project also considers the equipment already available before asking what an extra purchase could change. In the real installation, I preferred an area-lighting Curtain for one window, but it was sold out; I chose another light set instead. That is why the model is a decision aid rather than an automatic shopping answer.
+Suppose one option costs less and lights a little less frame, while another costs more and lights more. Neither automatically suits everyone. If no available option is both cheaper and covers more, both are **non-dominated** choices. Together, such choices form a **Pareto frontier**: improving one measure means accepting a worse result on another.
 
-The shared plan and generated comparisons are currently marked as a draft, so their numerical values are provisional. They should not be read as verified experimental findings. The detailed article explains the current model, reports its limits and connects to the generated illustrations.
+<figure class="article-figure pareto-illustration">
+<svg viewBox="0 0 620 300" role="img" aria-labelledby="pareto-title pareto-desc">
+  <title id="pareto-title">A simple cost and coverage trade-off</title>
+  <desc id="pareto-desc">Two illustrative options: Option A costs less and covers less frame; Option B costs more and covers more frame. Neither is best on both measures.</desc>
+  <path d="M86 34v206h476" fill="none" stroke="#55545f" stroke-width="2"/>
+  <path d="M86 34l-5 12m5-12 5 12M562 240l-12-5m12 5-12 5" fill="none" stroke="#55545f" stroke-width="2"/>
+  <text x="320" y="282" text-anchor="middle" fill="#262626" font-family="system-ui,sans-serif" font-size="16">More of the frame lit</text>
+  <text x="24" y="142" text-anchor="middle" transform="rotate(-90 24 142)" fill="#262626" font-family="system-ui,sans-serif" font-size="16">Higher cost</text>
+  <circle cx="205" cy="185" r="10" fill="#10099f"/>
+  <text x="221" y="181" fill="#262626" font-family="system-ui,sans-serif" font-size="15" font-weight="700">Option A</text>
+  <text x="221" y="202" fill="#55545f" font-family="system-ui,sans-serif" font-size="13">lower cost, less coverage</text>
+  <circle cx="420" cy="98" r="10" fill="#2a9d8f"/>
+  <text x="436" y="94" fill="#262626" font-family="system-ui,sans-serif" font-size="15" font-weight="700">Option B</text>
+  <text x="436" y="115" fill="#55545f" font-family="system-ui,sans-serif" font-size="13">higher cost, more coverage</text>
+  <path d="M215 178 411 105" fill="none" stroke="#aaa8b5" stroke-width="2" stroke-dasharray="5 5"/>
+</svg>
+<figcaption>A concept sketch, not a result from the experiments. Comparing a few clear trade-offs lets a household choose what matters without pretending there is one universal winner.</figcaption>
+</figure>
+
+In my own installation, I compared the equipment I already had before thinking about a purchase. I also considered an area-lighting Curtain for one window; it was sold out, so I chose another set instead. That is one real example of how availability and preference can matter alongside an optimisation result. It is not a recommendation for another home.
+
+The shared plan and generated comparisons are currently marked as a draft, so their numerical values remain provisional rather than verified experimental findings. The [friendly detailed version](methods.html) walks through one real room and one possible modelling approach, with equations and a worked example. Other choices could also make sense for a different household.
 
 ## Keep exploring
 

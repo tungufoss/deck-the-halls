@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" role="img" aria-labelledby="title description">
+  <title id="title">The Seven Bridges of Königsberg shown as a map and a network</title>
+  <desc id="description">On the left, two river banks and two islands are connected by seven bridges. On the right, the same four land areas are dots connected by seven lines. Three dots have three bridges and one has five.</desc>
+  <defs>
+    <style>
+      text{font-family:system-ui,sans-serif;fill:#262626}
+      .heading{font-size:18px;font-weight:700}
+      .land-label{font-size:13px;font-weight:650}
+      .bridge{fill:none;stroke:#10099f;stroke-width:4;stroke-linecap:round}
+      .river{fill:#e7f4f5}
+      .bank{fill:#f5f5f5;stroke:#a8a8b5;stroke-width:1.5}
+      .island{fill:#d9eee9;stroke:#5d8c85;stroke-width:1.5}
+      .edge{fill:none;stroke:#10099f;stroke-width:3.5;stroke-linecap:round}
+      .node{fill:#fff;stroke:#10099f;stroke-width:3}
+      .degree{fill:#e7e6ff;stroke:#10099f;stroke-width:1.2}
+      .degree-label{font-size:11px;font-weight:700;text-anchor:middle}
+    </style>
+  </defs>
+  <text class="heading" x="245" y="25" text-anchor="middle">A simplified city map</text>
+  <text class="heading" x="715" y="25" text-anchor="middle">The same connections as a network</text>
+  <rect class="river" x="24" y="66" width="430" height="230" rx="26"/>
+  <path class="bank" d="M38 40h402v48H38z"/>
+  <path class="bank" d="M38 274h402v48H38z"/>
+  <text class="land-label" x="239" y="69" text-anchor="middle">North bank</text>
+  <text class="land-label" x="239" y="304" text-anchor="middle">South bank</text>
+  <path class="island" d="M86 122q0-12 12-12h176q12 0 12 12v82q0 12-12 12H98q-12 0-12-12z"/>
+  <path class="island" d="M323 132q0-12 12-12h93q12 0 12 12v61q0 12-12 12h-93q-12 0-12-12z"/>
+  <text class="land-label" x="186" y="166" text-anchor="middle">Kneiphof</text>
+  <text class="land-label" x="376" y="168" text-anchor="middle">Lomse</text>
+  <!-- Seven bridges: two north–Kneiphof, two south–Kneiphof, and one each between the islands and to Lomse from each bank. -->
+  <path class="bridge" d="M137 88v22"/><path class="bridge" d="M222 88v22"/>
+  <path class="bridge" d="M137 216v58"/><path class="bridge" d="M222 216v58"/>
+  <path class="bridge" d="M286 166h37"/><path class="bridge" d="M370 88v32"/><path class="bridge" d="M399 205v69"/>
+  <text x="24" y="335" fill="#55545f" font-size="12">Blue lines represent the seven individual bridges.</text>
+
+  <!-- Network vertices: north, south, Kneiphof, Lomse. Parallel curves preserve the two distinct bridges. -->
+  <path class="edge" d="M675 86Q637 105 656 144"/><path class="edge" d="M689 86Q674 112 670 143"/>
+  <path class="edge" d="M656 184Q637 225 675 258"/><path class="edge" d="M670 184Q674 216 689 258"/>
+  <path class="edge" d="M684 164h79"/><path class="edge" d="M698 76Q752 70 779 146"/><path class="edge" d="M779 182Q752 258 698 268"/>
+  <circle class="node" cx="684" cy="66" r="23"/>
+  <circle class="node" cx="684" cy="278" r="23"/>
+  <circle class="node" cx="661" cy="164" r="23"/>
+  <circle class="node" cx="786" cy="164" r="23"/>
+  <text class="land-label" x="684" y="70" text-anchor="middle">North</text>
+  <text class="land-label" x="684" y="282" text-anchor="middle">South</text>
+  <text class="land-label" x="661" y="168" text-anchor="middle">K</text>
+  <text class="land-label" x="786" y="168" text-anchor="middle">L</text>
+  <circle class="degree" cx="620" cy="66" r="13"/><text class="degree-label" x="620" y="70">3</text>
+  <circle class="degree" cx="620" cy="278" r="13"/><text class="degree-label" x="620" y="282">3</text>
+  <circle class="degree" cx="661" cy="218" r="13"/><text class="degree-label" x="661" y="222">5</text>
+  <circle class="degree" cx="840" cy="164" r="13"/><text class="degree-label" x="840" y="168">3</text>
+  <text x="715" y="335" text-anchor="middle" fill="#55545f" font-size="12">K = Kneiphof · L = Lomse · Small badges count bridges at each land area.</text>
+</svg>

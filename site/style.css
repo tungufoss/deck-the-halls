@@ -254,7 +254,13 @@ canvas{background:#f5f5f5;border-left:4px solid var(--lime);border-radius:0;heig
 .card-status{font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;color:#55545f}
 .article-figure{margin:1.5rem 0;padding:1rem 0;border-block:1px solid var(--line)}
 .article-figure svg{display:block;width:100%;height:auto}
+.article-figure img{display:block;max-width:100%;height:auto;margin:0 auto}
+.article-figure.hardware-comparison img{width:100%}
+.example-graph-scroll{overflow-x:auto;scrollbar-width:thin}
+.example-graph-scroll img{min-width:760px;max-width:none;width:100%;height:auto}
+.window-elevation-grid{display:grid;grid-template-columns:2fr 1fr;gap:.75rem;align-items:center}
+.window-elevation-grid img{width:100%;height:auto}
 .article-figure figcaption,.problem-schematic figcaption{margin-top:.65rem;color:var(--muted);font-size:.9rem}
 .problem-schematic{margin:1.5rem 0;padding:1rem;border:1px solid var(--line);border-left:3px solid var(--lime);background:#fff;overflow-x:auto}
 .problem-schematic svg{display:block;width:100%;min-width:640px;height:auto}
-@media(max-width:560px){.reading-cards{grid-template-columns:1fr;gap:10px}.reading-card{padding:1rem}}
+@media(max-width:560px){.reading-cards{grid-template-columns:1fr;gap:10px}.reading-card{padding:1rem}.window-elevation-grid{grid-template-columns:1fr;gap:.45rem}}

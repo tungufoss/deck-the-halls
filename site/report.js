@@ -87,13 +87,6 @@ if(mixed){
   const outerDark=metres(mixed.uncovered);
   setText('mixed-result','Would a Dots 200 suffice? The five-strand plan covers '+metres(m.covered)+' m of frame, with '+outerDark+' m of the outer frame left dark and '+metres(m.dark)+' m dark across all lightable frame members. The three-Dots-400 installation covers '+metres(a.covered)+' m. The cost–coverage comparison below uses the best route found for each hardware configuration.');
 }
-const leds=Math.round(plan.dotsSpecs.lightedLength/plan.dotsSpecs.ledSpacing);
-setText('original-hardware-label',leds+' LEDs');
-setText('original-hardware-length',plan.originalStrand.length+' m');
-setText('actual-hardware-label',leds/2+' LEDs');
-setText('actual-hardware-label-2',leds/2+' LEDs');
-setText('actual-hardware-length',plan.branchLength+' m');
-setText('actual-hardware-length-2',plan.branchLength+' m');
 // Fill graph-based examples from the same exported graph as the SVG.
 const graph=physicalGraph(plan);
 if(graph){

@@ -1,103 +1,96 @@
-# Deck the halls
+# Deck the Halls — documentation branch
 
-Research software for optimising decorative lighting routes.
+This branch (`docs`) owns the public [Deck the Halls website](https://tungufoss.github.io/deck-the-halls/), a reproducible walkthrough of decorative-lighting optimisation by Helga Ingimundardóttir, University of Iceland.
 
-The reader-choice documentation includes a [friendly short introduction](https://tungufoss.github.io/deck-the-halls/tldr.html), [detailed article](https://tungufoss.github.io/deck-the-halls/methods.html), and [unsolved student challenge](https://tungufoss.github.io/deck-the-halls/student-challenge.html). The formal manuscript is a work in progress.
+## Branch responsibilities
 
-[Methods article](https://tungufoss.github.io/deck-the-halls/) · [Installation guide](https://tungufoss.github.io/deck-the-halls/installation-guide.html)
+| Branch | Responsibility |
+|---|---|
+| `main` | Python/Node solver, YAML room configuration, tests, cloud experiments and the default-branch GitHub Actions definitions |
+| `docs` | Quarto source, HÍ styling, illustrations, interactive viewers, reader-facing explanations and publication workflow |
+| `experiment-history` | Machine-generated SQLite experiment archive and matching graph exports; never hand-edit or merge into the docs branch |
 
-## Installation (development version)
+Make reader-facing changes on `docs`. Change model assumptions, data or solver code on `main`. Cloud experiments are independent of prose changes.
+
+## Site organisation
+
+| Source | Published page / purpose |
+|---|---|
+| `site/index.qmd` | Landing page, reading choices and community gallery |
+| `site/tldr.qmd` | Short illustrated introduction |
+| `site/methods.qmd` | Detailed walkthrough: formulation, equations, figures and results |
+| `site/student-challenge.qmd` | Unsolved fictional modelling challenge; no spoilers |
+| `site/package.qmd` | Software and CLI documentation |
+| `site/community-guide.qmd` | Community room contribution guide |
+| `site/installation-guide.html` | Standalone mobile installation guide |
+| `site/_quarto.yml` | Render list, static resources, output directory and Háskóli Íslands Quarto format |
+| `site/style.css` | Shared page styling, responsive layouts, gallery frame |
+| `site/assets/`, `site/img/` | Illustrations, holly SVG, logos and other assets |
+| `site/coverage.js` | Shared coverage accounting, graph helpers and purchase trade-offs |
+| `site/report.js` | Detailed walkthrough numerical tables and figures |
+| `site/tldr-results.js` | Short introduction cost–coverage chart and table |
+| `site/guide.js` | Interactive route and installation viewer |
+| `site/community-gallery.js` | Gallery navigation, minimal SVG and enlargement |
+| `site/article-labels.js` | Figure/table numbering and reference labels |
+
+Generated browser inputs are `site/plan.js`, `site/graph.js`, `site/graph.svg` and the inline gallery SVGs in `index.qmd`. The rendered output is `site/_site/`, not an authoring directory.
+
+## Render locally
+
+Use Git, Python 3 (standard-library SQLite), Node.js 22/npm and Quarto 1.8.27 (the version pinned in CI). Run from the repository root:
 
 ```bash
-pip install -e .
+git switch docs
+git pull --ff-only
 npm ci
-deck-the-halls solve --all
-deck-the-halls validate
+git fetch origin experiment-history
+mkdir -p results
+git show origin/experiment-history:results/experiments.sqlite > results/experiments.sqlite
+python site/export_experiment.py
 ```
 
-The current development version still uses Node.js for candidate generation. The Python package provides the HiGHS restricted master and command-line interface.
+The export prints the selected experiment ID and regenerates the browser plan and landing-page SVGs. Retrieve its matching graph from the history branch when `results/standard-experiment-id` matches that ID:
 
-## Reproducible experiments
+```bash
+git show origin/experiment-history:results/graph.js > site/graph.js
+git show origin/experiment-history:results/graph.svg > site/graph.svg
+npm run test
+quarto render site
+quarto preview site
+```
+
+For older snapshots without persistent graph files, use the matching `experiment-standard` Actions artifact (see the publication workflow); do not combine graphs and results from different experiments. For a prose-only preview using existing checked-in browser data, run `quarto preview site` directly, but do not treat those data as the authoritative experiment.
+
+The generated site can also be served with `python -m http.server 8000 --directory site/_site`. Use HTTP rather than opening local HTML via `file://`.
+
+## Reproducible publication
 
 ```mermaid
 flowchart TD
-  A[Python package and YAML] --> B[Action 1: experiments]
-  B --> C[Quick, standard and extended profiles]
-  C --> D[Scenarios A–F and validation]
-  D --> E[(SQLite snapshots)]
-  E --> F[Action 2: website]
-  F --> G[Quarto HI documentation, methods and working paper]
+  A[main: solver and YAML configuration] --> B[Run lighting experiments]
+  B --> C[Quick / standard / extended profiles]
+  C --> D[Validate and archive]
+  D --> E[(experiment-history: SQLite)]
+  E --> F[Select latest standard experiment]
+  G[docs: Quarto sources and assets] --> H[Publish workflow]
+  F --> H
+  H --> I[Export browser data and gallery]
+  I --> J[Quarto render]
+  J --> K[GitHub Pages]
 ```
 
-The experiment workflow is implemented on the development branch. The downstream workflow and persistent historical consolidation are still being developed.
+- [Experiment workflow](https://github.com/tungufoss/deck-the-halls/blob/main/.github/workflows/experiments.yml) runs in GitHub's cloud when solver/configuration inputs change on main or when manually dispatched. It validates each profile, archives results and consolidates history.
+- [Pages workflow](.github/workflows/pages.yml) runs when site sources change on docs, after successful main experiments, or on manual dispatch. It always checks out docs and obtains the latest standard experiment from SQLite, with its matching graph.
+- `site/export_experiment.py` reads the database in read-only mode. The `experiments` table stores input configuration, commit/profile metadata and full plan JSON. `scenario_runs` stores per-scenario result JSON and solver statistics. Browser scripts consume the exported plan and derive coverage using the shared accounting code.
+- The experiment ID is printed in the workflow log. Check both the Actions result and the live page before claiming successful publication.
+- Do not hard-code numerical experiment results in prose or manually recalculate them in separate figures. Illustrative teaching numbers and historical facts may remain explicit.
 
-```mermaid
-erDiagram
-  EXPERIMENTS ||--|{ SCENARIO_RUNS : contains
-  EXPERIMENTS {
-    text id PK
-    text commit_sha
-    text profile
-    text config_hash
-    real elapsed_seconds
-    text plan_json
-  }
-  SCENARIO_RUNS {
-    text experiment_id FK
-    text scenario
-    real solver_seconds
-    int decision_variables
-    int constraints
-    real gap
-    text result_json
-  }
-```
+## Editorial conventions
 
-Each snapshot preserves the full configuration and route results. Separate normalised coverage, route and solver-progress tables are planned.
+Use **short illustrated introduction**, **detailed walkthrough**, and **student challenge** consistently. Describe the results as completed experiment outcomes, but retain the distinction between a feasible incumbent, a certified restricted-master optimum and a globally optimal solution. The formal research manuscript remains a separate work in progress.
 
-| Profile | Beam width | Generated pool per controller | Master limit per controller | Time limit per solve (s) |
-|---|---:|---:|---:|---:|
-| Quick | 4 | 1000 | 100 | 60 |
-| Standard | 7 | 2600 | 220 | 600 |
-| Extended | 10 | 6000 | 500 | 3600 |
+See [AGENTS.md](AGENTS.md) for maintenance and verification instructions.
 
-## Documentation and research
+## Licence and citation
 
-The planned Quarto HI site separates package documentation, the accessible methods article and a formal working paper. All will use validated experiment snapshots.
-
-## Versions
-
-- 0.1.0 (development): Python restricted master, CLI and experiment archive.
-
-## Contact and citation
-
-Helga Ingimundardóttir, University of Iceland. Use the repository's GitHub issues for technical questions.
-
-## Licence
-
-Software source code is licensed under [MIT](LICENSE). Original documentation prose and explanatory figures are licensed under [CC BY 4.0](LICENSE-DOCS). These grants have separate scopes: configuration and experimental data are not relicensed by either notice, and third-party images, fonts, libraries and other assets retain their own terms. See each asset's attribution and metadata before reuse.
-
-## Citation
-
-See [CITATION.cff](CITATION.cff) for citation metadata.
-
-## Existing model and workflow
-
-
-[Read the article](https://tungufoss.github.io/deck-the-halls/) or open the [mobile installation guide](https://tungufoss.github.io/deck-the-halls/installation-guide.html). The Quarto site uses the shared `tungufoss/quarto-hi` article layout. The diagrams and results use the same geometry and JavaScript coverage function; no scenario PNGs are stored.
-
-## Update and solve a plan
-
-1. Run `npm ci` and `python -m pip install scipy`. Edit `living-room.yaml` to configure the window geometry, sockets, products and fixed hardware scenarios. Distances are metres along the unfolded inside walls; post wrapping distances are not projected widths.
-2. Run `npm run check` and `npm run solve` (optionally `-- --config another-room.yaml`). The solver writes route data, the frame geometry and the numbered graph to `site/plan.js`, `site/graph.js` and `site/graph.svg`.
-3. Run `npm run test` and `python check_plan.py` to independently check the saved routes and coverage. The Python validator accepts `--config`. Install Quarto 1.8+ and run `quarto render site` to render the article locally.
-
-## Model
-
-Each hardware scenario fixes the numbers of controllers and branches and their sockets. The solver works backwards from physical graph junctions, taking full edges until the residual LED length determines the starting fraction of the first edge exactly. There is no predetermined grid of stopping positions; all LED cable is allocated, including repeated passes and connections. The unlit leads are separate.
-
-The open-source HiGHS MILP solver (through SciPy) selects connected walks from a bounded, diverse candidate pool. `TWINKLY_BEAM_WIDTH`, `TWINKLY_POOL_LIMIT`, `TWINKLY_MASTER_LIMIT` and `TWINKLY_TIME_LIMIT` govern the search; defaults are 7, 2600, 220 and 50 seconds per master solve. A zero gap certifies the restricted master only, not global optimality across all possible walks. The solver seeks complete outer-frame coverage first, falling back to a strongly outer-frame-weighted solution if no such incumbent is found. Optional internal edges and outer-frame symmetry remain subject to the priority rules. Moving sash members are permitted but heavily penalised. Third and subsequent LED passes are penalised more than the second. Clear leads and J0 connections do not contribute to frame coverage.
-
-The Dots-only scenarios compare the two owned sets, one additional Dots 200, two additional Dots 200, and one additional Dots 400. A separate Curtain scenario substitutes for G5's outer-frame requirement when its width and lead are sufficient; the bottom rail remains optional. Purchase price is calculated after solving each hardware configuration, rather than coupled to route selection.
-
-The existing Pages workflow checks committed results. The new experiment workflow runs the solver independently.
+Software is [MIT](LICENSE); original documentation prose and explanatory figures are [CC BY 4.0](LICENSE-DOCS). Configuration and experimental data are not relicensed by either notice; third-party assets retain their licences. See [CITATION.cff](CITATION.cff).

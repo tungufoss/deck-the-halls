@@ -1,8 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="370 26 490 194" role="img" aria-labelledby="title desc">
   <title id="title">Typological consistency between window types</title>
   <desc id="desc">Three Type A windows share a lighting pattern; a different single-pane Type B window is treated differently.</desc>
   <style>text{font-family:system-ui,sans-serif;fill:#262626}.h{font-size:22px;font-weight:700}.s{font-size:16px;fill:#55545f}.frame{fill:#f5f5f5;stroke:#8c8d9a;stroke-width:8}.mullion{stroke:#8c8d9a;stroke-width:8}.light{fill:none;stroke:#2dd2c0;stroke-width:3.5;stroke-linecap:round}.lbl{font-size:15px;font-weight:700}</style>
-  <text class="h" x="38" y="70">Across window types</text><text class="s" x="38" y="102">Treat matching Type A windows alike</text>
   <g transform="translate(400 54)"><rect class="frame" width="92" height="116"/><path class="mullion" d="M46 0v116M0 58h92"/><path class="light" d="M-9 0h110M-9 116h110M-9 0v116M101 0v116M39 0v116M53 0v116M0 52h46M0 64h46M46 52h46M46 64h46"/><text class="lbl" x="46" y="143" text-anchor="middle">Type A</text></g>
   <g transform="translate(510 54)"><rect class="frame" width="92" height="116"/><path class="mullion" d="M46 0v116M0 58h92"/><path class="light" d="M-9 0h110M-9 116h110M-9 0v116M101 0v116M39 0v116M53 0v116M0 52h46M0 64h46M46 52h46M46 64h46"/><text class="lbl" x="46" y="143" text-anchor="middle">Type A</text></g>
   <g transform="translate(620 54)"><rect class="frame" width="92" height="116"/><text class="lbl" x="46" y="143" text-anchor="middle">Type B</text></g>

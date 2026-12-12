@@ -33,7 +33,7 @@ That difference changes what is **feasible**. A route can have enough illuminate
 
 ## From the bridges of Königsberg to windows in Garðabær
 
-In 1736, Euler took up a famous question: could one walk cross each of Königsberg’s seven bridges exactly once? The clever move was to simplify the map without losing what mattered: treat each separate piece of land as a dot, and each bridge as a line connecting two dots.
+In 1736, Euler took up a famous question: could one walk cross each of Königsberg’s seven bridges exactly once? The clever move was to simplify the map without losing what mattered: treat each separate piece of land as a dot, and each bridge as a line connecting two dots. In graph theory, these are called vertices and edges, respectively.
 
 <figure class="article-figure koenigsberg-map">
 <div class="koenigsberg-visuals">

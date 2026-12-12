@@ -15,6 +15,7 @@ project:
     - assets/
     - img/hi/favicon.svg
     - img/hi/hi_logo.svg
+    - window-map-svg.js
     - community-gallery.js
     - article-labels.js
   render:

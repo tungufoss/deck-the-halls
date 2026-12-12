@@ -29,7 +29,9 @@ Make reader-facing changes on `docs`. Change model assumptions, data or solver c
 | `site/coverage.js` | Shared coverage accounting, graph helpers and purchase trade-offs |
 | `site/report.js` | Detailed walkthrough numerical tables and figures |
 | `site/tldr-results.js` | Short introduction cost–coverage chart and table |
-| `site/guide.js` | Interactive route and installation viewer |
+| `site/guide.js` | Shared `drawMap` renderer; annotated views and `minimal:true` for the gallery | 
+| `site/window-map-svg.js` | SVG backend for the shared minimal renderer |
+| `site/render-window-map.mjs` | Node entry point for the same static gallery SVG at build time |
 | `site/community-gallery.js` | Gallery navigation, minimal SVG and enlargement |
 | `site/article-labels.js` | Figure/table numbering and reference labels |
 

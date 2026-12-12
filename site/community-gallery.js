@@ -7,24 +7,46 @@
   const dialog = document.getElementById('gallery-lightbox');
   if (!preview || !dialog || !window.twinklyPlan) return;
   const plan = window.twinklyPlan;
-  const entries = [{title: 'Our living room', scenario: String(plan.defaultSets)}];
+  const entries = [{title:'Our living room', scenario:plan.scenarios.find(s=>s.sets===plan.defaultSets)}];
   let index = 0;
-  const large = dialog.querySelector('iframe');
-  function show(frame, mode) {
-    frame.onload = () => {
-      const doc = frame.contentDocument;
-      if (doc?.body) doc.body.classList.add(mode);
-    };
-    frame.src = 'installation-guide.html#' + encodeURIComponent(entries[index].scenario);
+  const ns = 'http://www.w3.org/2000/svg';
+  const colors = ['#007f91','#527f00','#bd176e','#a65a00','#6353ae','#b73f2e'];
+  function draw(svg) {
+    svg.replaceChildren();
+    const scenario = entries[index].scenario;
+    const floor = plan.floorY*1000;
+    const xs = plan.windows.flatMap(w=>[w.x*1000,(w.x+w.width)*1000]).concat(plan.outlets.map(o=>o.x*1000));
+    const left=Math.min(...xs)-180, right=Math.max(...xs)+180;
+    svg.setAttribute('viewBox', [left,-160,right-left,floor+320].join(' '));
+    function element(tag, attrs) {
+      const e=document.createElementNS(ns,tag);
+      for (const [k,v] of Object.entries(attrs)) e.setAttribute(k,v);
+      svg.append(e);
+    }
+    for (const w of plan.windows) element('rect',{
+      x:w.x*1000,y:0,width:w.width*1000,height:w.height*1000,
+      fill:'none',stroke:'#c8c8d0','stroke-width':2,'vector-effect':'non-scaling-stroke'
+    });
+    scenario.routes.forEach((route,i)=>{
+      for (const step of route.steps) {
+        if(step.tucked||step.connection) continue;
+        element('polyline',{
+          points:[step.from,...(step.via||[]),step.to].map(p=>p.x+','+p.y).join(' '),
+          fill:'none',stroke:colors[i%colors.length],'stroke-width':3,
+          'stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke'
+        });
+      }
+    });
+    for(const o of plan.outlets) element('circle',{cx:o.x*1000,cy:floor,r:95,fill:'#10099f'});
   }
-  function render() {
-    show(preview, 'gallery-embed');
-    caption.textContent = entries[index].title + ' · Preferred lighting scheme';
-    prev.disabled = next.disabled = entries.length < 2;
+  function render(){
+    draw(preview);
+    caption.textContent=entries[index].title+' · Preferred lighting scheme';
+    prev.disabled=next.disabled=entries.length<2;
   }
-  prev.addEventListener('click', () => { index = (index + entries.length - 1) % entries.length; render(); });
-  next.addEventListener('click', () => { index = (index + 1) % entries.length; render(); });
-  zoom.addEventListener('click', () => { show(large, 'gallery-lightbox'); dialog.showModal(); });
-  document.getElementById('gallery-lightbox-close').addEventListener('click', () => dialog.close());
+  prev.addEventListener('click',()=>{index=(index+entries.length-1)%entries.length;render()});
+  next.addEventListener('click',()=>{index=(index+1)%entries.length;render()});
+  zoom.addEventListener('click',()=>{draw(document.getElementById('gallery-large-preview'));dialog.showModal()});
+  document.getElementById('gallery-lightbox-close').addEventListener('click',()=>dialog.close());
   render();
 })();

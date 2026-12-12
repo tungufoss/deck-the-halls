@@ -54,7 +54,7 @@ The answer is no. Each of the four land areas has an odd number of bridges meeti
 
 This is the beginning of graph theory: keep the connections that matter and set aside decorative details. The dots are called **vertices** and the lines connecting them are called **edges**. The bridges are like the frame sections we might want to light. The land areas are closer to the spaces between those boundaries, such as the window panes—not to the posts themselves.
 
-For the actual lighting route, we draw a different but related graph. Dots mark places a cable can arrive or turn: window corners, intersections between rails and posts, and connections to leads or sockets. Lines mark possible cable sections, including the frame pieces, posts or mullions that could be lit. A post can therefore be part of a line; the points where it meets other frame pieces are the junctions.
+For the actual lighting route, we draw a different but related graph. Vertices mark places a cable can arrive or turn: window corners, intersections between rails and posts, and connections to leads or sockets. Edges represent possible cable sections, including the frame pieces, posts or mullions that could be lit. A post can therefore be part of an edge; the points where it meets other frame pieces are vertices.
 
 The two puzzles also ask different things. Königsberg asks for one walk that crosses every bridge exactly once. A lighting plan can leave low-priority frame dark, cover only part of an edge, or pass over one again. It must stay within the available cable and reach its controller, while balancing coverage, overlap, symmetry, cost and taste.
 

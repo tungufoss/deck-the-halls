@@ -14,7 +14,7 @@ format:
 
 Putting up Christmas lights is full of small decisions. Which strand goes on which window? Where can its controller reach? Should every part of the frame glow, or is a neat, balanced outline more pleasing? What if the product you prefer is unavailable?
 
-In 2024, I bought two light sets assuming each was one continuous 20-metre strand. At home I found that each controller split into two shorter branches. The lights still went up, but the layout had dark patches and some sections were lit more than once. The next season, I started asking whether a little planning could help.
+In 2024, I bought two light sets assuming each was one continuous 20-metre strand. At home I found that each controller split into two shorter branches. The lights still went up, but the layout had dark patches and some sections were lit more than once. This season, I started asking whether a little planning could help. Every year, I forget exactly how I put the lights up the previous year, and I never seem to remember to draw a schematic before taking them down.
 
 Operations research (OR) is a way to study decisions with choices, limits and competing goals. Its useful part is not that a computer declares one arrangement beautiful. It is that we can make the choices and compromises visible, then decide which ones suit the household.
 

@@ -20,7 +20,7 @@
     }
 
     if (config.opening) {
-      const eligible = windows.filter(item => item.opening || /^G8/i.test(item.name || ''));
+      const eligible = windows.filter(item => item.opening || item.openingSide || /^G8/i.test(item.name || ''));
       for (const item of eligible) {
         const opening = config.opening;
         const side = item.openingSide || opening.side || 'left';

@@ -25,7 +25,7 @@ Make reader-facing changes on `docs`. Change model assumptions, data or solver c
 | `site/installation-guide.html` | Standalone mobile installation guide |
 | `site/_quarto.yml` | Render list, static resources, output directory and Háskóli Íslands Quarto format |
 | `site/style.css` | Shared page styling, responsive layouts, gallery frame |
-| `site/assets/`, `site/img/` | Illustrations, holly SVG, logos and other assets |
+| `site/assets/`, `site/img/` | Illustrations, holly SVG, Sjónabók edging, logos and other assets |
 | `site/coverage.js` | Shared coverage accounting, graph helpers and purchase trade-offs |
 | `site/report.js` | Detailed walkthrough numerical tables and figures |
 | `site/tldr-results.js` | Short introduction cost–coverage chart and table |

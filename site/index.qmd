@@ -89,7 +89,7 @@ Each contribution has one preferred solution. When a submission has no preferred
 <figure class="community-gallery-item">
 <button type="button" class="gallery-nav gallery-prev" id="gallery-prev" aria-label="Previous room configuration">‹</button>
 <div class="gallery-image">
-  <iframe id="gallery-preview" title="Overview of the preferred lighting scheme" loading="lazy"></iframe>
+  <svg id="gallery-preview" role="img" aria-label="Preferred lighting scheme"></svg>
   <button type="button" class="gallery-zoom-button" id="gallery-zoom" aria-label="Open a larger view of this lighting scheme"></button>
 </div>
 <figcaption id="gallery-caption" aria-live="polite"></figcaption>
@@ -98,7 +98,7 @@ Each contribution has one preferred solution. When a submission has no preferred
 
 <dialog class="gallery-lightbox" id="gallery-lightbox" aria-label="Enlarged lighting scheme">
   <button type="button" class="gallery-lightbox-close" id="gallery-lightbox-close">Close</button>
-  <iframe title="Enlarged overview of the preferred lighting scheme"></iframe>
+  <svg id="gallery-large-preview" role="img" aria-label="Enlarged preferred lighting scheme"></svg>
 </dialog>
 ```
 

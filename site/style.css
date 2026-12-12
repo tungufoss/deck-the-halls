@@ -533,3 +533,22 @@ div.callout.callout-note:not(.callout-titled) .callout-icon::before {
 
 body.landing-page #quarto-document-content>h2{margin:2.6rem 0 .8rem;padding-top:1rem}
 body.landing-page #quarto-document-content>h3{margin:1.6rem 0 .55rem}
+
+/* Whole holly motifs in the gallery frame, with a clear central arrow and clear corners. */
+body.landing-page figure.community-gallery-item::before,
+body.landing-page figure.community-gallery-item::after{
+  content:"";position:absolute;left:var(--gallery-frame);right:var(--gallery-frame);
+  height:var(--gallery-frame);pointer-events:none;
+  background:url("assets/holly-border-horizontal.svg") center / auto 54% space no-repeat;
+}
+body.landing-page figure.community-gallery-item::before{top:calc(-1 * var(--gallery-frame))}
+body.landing-page figure.community-gallery-item::after{bottom:calc(-1 * var(--gallery-frame))}
+.community-gallery-item .gallery-nav{position:relative;isolation:isolate}
+.community-gallery-item .gallery-nav::before,
+.community-gallery-item .gallery-nav::after{
+  content:"";position:absolute;left:0;right:0;height:calc(50% - 24px);
+  pointer-events:none;
+  background:url("assets/holly-border.svg") center / 54% auto no-repeat space;
+}
+.community-gallery-item .gallery-nav::before{top:0}
+.community-gallery-item .gallery-nav::after{bottom:0}

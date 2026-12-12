@@ -33,7 +33,7 @@ That difference changes what is **feasible**. A route can have enough illuminate
 
 ## From the bridges of Königsberg to windows in Garðabær
 
-In 1736, Euler took up a famous question: could one walk cross each of Königsberg’s seven bridges exactly once? The clever move was to simplify the map without losing what mattered: treat each separate piece of land as a dot, and each bridge as a line connecting two dots. In graph theory, these are called vertices and edges, respectively.
+In 1736, Euler took up a famous question: could one walk cross each of Königsberg’s seven bridges exactly once? The clever move was to simplify the map without losing what mattered: treat each separate piece of land as a dot, and each bridge as a line connecting two dots.
 
 <figure class="article-figure koenigsberg-map">
 <div class="koenigsberg-visuals">
@@ -52,7 +52,7 @@ In 1736, Euler took up a famous question: could one walk cross each of Königsbe
 
 The answer is no. Each of the four land areas has an odd number of bridges meeting it. In a walk that uses every bridge once, most places must have a way in and a way out; only the starting place and ending place can be exceptions. Four odd places cannot all be start or finish points. Euler’s simple argument showed that the layout itself makes the walk impossible.
 
-This is the beginning of graph theory: keep the connections that matter and set aside decorative details. The bridges are like the frame sections we might want to light. The land areas are closer to the spaces between those boundaries, such as the window panes—not to the posts themselves.
+This is the beginning of graph theory: keep the connections that matter and set aside decorative details. The dots are called **vertices** and the lines connecting them are called **edges**. The bridges are like the frame sections we might want to light. The land areas are closer to the spaces between those boundaries, such as the window panes—not to the posts themselves.
 
 For the actual lighting route, we draw a different but related graph. Dots mark places a cable can arrive or turn: window corners, intersections between rails and posts, and connections to leads or sockets. Lines mark possible cable sections, including the frame pieces, posts or mullions that could be lit. A post can therefore be part of a line; the points where it meets other frame pieces are the junctions.
 

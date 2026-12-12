@@ -7,7 +7,7 @@
   const dialog = document.getElementById('gallery-lightbox');
   if (!preview || !dialog || !window.twinklyPlan) return;
   const plan = window.twinklyPlan;
-  const entries = [{title:'Our living room', scenario:plan.scenarios.find(s=>s.sets===plan.defaultSets)}];
+  const entries = [{title:'Our living room', scenario:plan.scenarios.find(s=>String(s.id||s.sets)===String(plan.defaultSets))}];
   let index = 0;
   const ns = 'http://www.w3.org/2000/svg';
   const colors = ['#007f91','#527f00','#bd176e','#a65a00','#6353ae','#b73f2e'];

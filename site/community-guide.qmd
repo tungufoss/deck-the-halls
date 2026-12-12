@@ -15,28 +15,30 @@ Install Git, Node.js 22 with npm, Python 3.12, GNU Make and Quarto 1.8.27. These
 
 The room setup is a loop: you and your coding agent describe the space and your preferences; the code searches a defined set of layouts; you review whether the result matches the real room and the look you want.
 
-```{mermaid}
-#| fig-cap: "Blue marks your decisions; teal marks coding-agent steps; grey marks automated validation, optimisation and guide generation."
+<figure id="fig-community-workflow" class="community-workflow">
+<pre class="mermaid mermaid-js">
 flowchart TD
-    A[You describe windows, sockets, products and lighting preferences] --> B[Agent updates your room and product configuration]
-    B --> C[Run make setup once]
-    C --> D[Run make room=community/rooms/yourgithubusername-living-room.yaml]
-    D --> E[JavaScript checks the model and generates candidate routes]
-    E --> F[Python and SciPy HiGHS optimise the route choices]
-    F --> G[Quarto builds a local installation guide]
-    G --> H[You check the measurements, feasibility and appearance]
-    H -->|Looks right| I[Use the guide while installing]
-    I -->|If you wish, share back| L[Open a pull request with your configuration and findings]
-    H -->|Needs changes| J[Update assumptions or preferences and run again]
+    A["You describe the windows, sockets, products and lighting preferences"] --> B["The coding agent updates your room and product configuration"]
+    B --> C["Run make setup once"]
+    C --> D["Run make room=community/rooms/yourgithubusername-living-room.yaml"]
+    D --> E["JavaScript checks the model and generates candidate routes"]
+    E --> F["Python and SciPy HiGHS optimise the route choices"]
+    F --> G["Quarto builds a local installation guide"]
+    G --> H["You check the measurements, feasibility and appearance"]
+    H -->|Looks right| I["Use the guide while installing"]
+    I -->|If you wish, share back| L["Open a pull request with your configuration and findings"]
+    H -->|Needs changes| J["Update assumptions or preferences and run again"]
     J --> D
-    H -->|No suitable result| K[Open an issue with the result and what you wanted]
+    H -->|No suitable result| K["Open an issue with the result and what you wanted"]
     classDef human fill:#eeedff,stroke:#10099f,stroke-width:2px,color:#262626
     classDef agent fill:#e8f8f6,stroke:#2dd2c0,stroke-width:2px,color:#262626
     classDef code fill:#f5f5f5,stroke:#8c8d9a,stroke-width:1.5px,color:#262626
     class A,H,I,K,L human
     class B,C,D,J agent
     class E,F,G code
-```
+</pre>
+<figcaption>Blue marks your decisions; teal marks coding-agent steps; grey marks automated validation, optimisation and guide generation.</figcaption>
+</figure>
 
 The solver optimises the model you give it, from its available candidate routes; it cannot decide what looks right for your home. You are needed to check the measurements, say which windows or frame parts matter, choose which products to explore, and decide whether the resulting plan is useful.
 

@@ -10,10 +10,16 @@ format:
 <script defer src="plan.js?v=7"></script>
 <script defer src="coverage.js?v=14"></script>
 <script defer src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-<script defer src="tldr-results.js?v=3"></script>
+<script defer src="tldr-results.js?v=4"></script>
 <script defer src="koenigsberg-lightbox.js?v=1"></script>
 
 <style>
+#living-room-pareto{min-height:320px;min-width:0}
+#living-room-pareto svg{max-width:none}
+.pareto-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1rem;margin:.35rem 0 .75rem;font-size:.8rem;color:#262626}
+.pareto-legend span{display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap}
+.pareto-legend i{width:.75rem;height:.75rem;border-radius:50%;border:1px solid #fff;flex:none}
+.pareto-legend i.mixed{border-radius:0}
 .living-room-results-table{width:100%;margin:1rem 0 2rem;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
 .living-room-results-table caption{caption-side:top;padding:.35rem 0 .55rem;color:#55545f;text-align:left}
 .living-room-results-table th,.living-room-results-table td{padding:.5rem .45rem;text-align:left;border-bottom:1px solid #d8d8e3}
@@ -127,9 +133,9 @@ It is often clearer to compare a few scenarios than to combine every preference 
 
 Suppose one option costs less and lights a little less frame, while another costs more and lights more. Neither automatically suits everyone. If no available option is both cheaper and covers more, both are **non-dominated** choices. Together, such choices form a **Pareto frontier**: improving one measure means accepting a worse result on another.
 
-<figure class="article-figure living-room-results">
+<figure class="living-room-results">
 <div id="living-room-pareto" role="img" aria-label="Interactive plot of price and frame coverage by lighting product option"></div>
-<figcaption>Price and frame coverage for the available product options. Circles show one product type; squares show a mixed bundle. Hover over a point for the product mix, price and coverage.</figcaption>
+<figcaption>Price and frame coverage for the available product options. Circles show one product type; squares show a mixed bundle. Hover over or tap a point for the product mix, price and coverage.</figcaption>
 </figure>
 <table class="living-room-results-table">
 <caption>Living-room product options and frame coverage</caption>

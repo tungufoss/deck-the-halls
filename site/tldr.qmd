@@ -116,7 +116,7 @@ Suppose one option costs less and lights a little less frame, while another cost
 <thead><tr><th>Lighting option</th><th>Additional cost</th><th>Frame lit</th><th>Result</th></tr></thead>
 <tbody id="living-room-pareto-table"></tbody>
 </table>
-<figcaption>The points come from the saved living-room scenarios and local prices in <code>living-room.yaml</code>; the two Dots 400 sets already owned are not counted as a purchase. These shared results are currently marked as a draft, so treat the measurements as provisional. The product catalogue keeps the EUR defaults separately: Dots 60 (€49.99), Dots 200 (€89.99) and Dots 400 (€149.99). Dots 60 is available in the catalogue but is not selected for this Iceland room because it is not locally available. The [detailed walkthrough](methods.html) shows the same room and one possible modelling approach.</figcaption>
+<figcaption>Frame coverage versus additional purchase cost (ISK), excluding the two Dots 400 sets already owned. Draft results.</figcaption>
 </figure>
 
 In my own installation, I compared the equipment I already had before thinking about a purchase. I also considered an area-lighting Curtain for one window; it was sold out, so I chose another set instead. That is one real example of how availability and preference can matter alongside an optimisation result. It is not a recommendation for another home.

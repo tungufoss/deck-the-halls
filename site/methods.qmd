@@ -37,7 +37,7 @@ format:
 :::
 
 ::: {.callout-note}
-**A worked example, not the only answer.** This article applies one modelling approach to a real, measured room. The student challenge uses a separate fictional room; its formulation need not match the choices made here. The shared route plan is currently marked as a draft, so the generated figures and numerical comparisons below are provisional rather than validated findings.
+**A worked example, not the only answer.** This walkthrough applies one modelling approach to a real, measured room. The student challenge uses a separate fictional room; its formulation need not match the choices made here. The figures and numerical comparisons below are generated from the archived SQLite experiment data. A zero solver gap certifies the restricted candidate pool, not every possible walk.
 :::
 
 ## Motivation and setup
@@ -57,7 +57,7 @@ As illustrated in <a href="#hardware-comparison" data-figure-ref>Figure 1</a>, u
 
 ## The room and its constraints
 
-The exterior elevation in <a href="#fig-exterior" data-figure-ref>Figure 2</a> shows my four living-room windows: three G8 windows along one wall and a wider G5 window around the corner. For simplicity, throughout this article I refer to the left, middle and right G8 windows (as viewed from inside) as $G_8^L$, $G_8^M$ and $G_8^R$, respectively, and to the wider window as $G_5$. The technical drawings are slightly outdated; in particular, some of the opening sashes have been mirrored since the drawings were made.
+The exterior elevation in <a href="#fig-exterior" data-figure-ref>Figure 2</a> shows my four living-room windows: three G8 windows along one wall and a wider G5 window around the corner. For simplicity, throughout this walkthrough I refer to the left, middle and right G8 windows (as viewed from inside) as $G_8^L$, $G_8^M$ and $G_8^R$, respectively, and to the wider window as $G_5$. The technical drawings are slightly outdated; in particular, some of the opening sashes have been mirrored since the drawings were made.
 
 <figure class="exterior-grid" id="fig-exterior" data-article-figure>
 <svg viewBox="0 0 548 133" role="img" aria-label="Exterior view with G₅ on the left and the three G₈ windows on the right, aligned at a common window height">

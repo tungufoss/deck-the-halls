@@ -584,3 +584,24 @@ body.landing-page figure.community-gallery-item::after{bottom:calc(-1 * var(--ga
   .site-footer { flex-wrap:wrap; overflow-wrap:anywhere; }
   main select, main input { max-width:100%; }
 }
+
+/* Reset legacy absolute-position offsets; the grid owns the jamb positions. */
+body.landing-page figure.community-gallery-item .gallery-nav {
+  inset:auto; min-width:0; max-width:100%; align-self:stretch;
+}
+body.landing-page figure.community-gallery-item > figcaption {
+  margin-block:0 !important; margin-inline:0 !important;
+}
+body.landing-page figure.community-gallery-item .gallery-image { min-width:0; background:#fff; }
+body.landing-page figure.community-gallery-item .gallery-nav::before,
+body.landing-page figure.community-gallery-item .gallery-nav::after {
+  background:#10099f;
+  mask:url("assets/holly-border.svg") center / 54% auto no-repeat space;
+  opacity:.55;
+}
+body.landing-page figure.community-gallery-item::before,
+body.landing-page figure.community-gallery-item::after {
+  background:#10099f;
+  mask:url("assets/holly-border-horizontal.svg") center / auto 54% space no-repeat;
+  opacity:.55;
+}

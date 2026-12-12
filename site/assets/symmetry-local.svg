@@ -1,8 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="438 12 214 198" role="img" aria-labelledby="title desc">
   <title id="title">Local symmetry within one window</title>
   <desc id="desc">A Type A window is lit symmetrically around its centre; an opening sash is left clear.</desc>
   <style>text{font-family:system-ui,sans-serif;fill:#262626}.h{font-size:22px;font-weight:700}.s{font-size:16px;fill:#55545f}.frame{fill:#f5f5f5;stroke:#8c8d9a;stroke-width:10}.mullion{stroke:#8c8d9a;stroke-width:10}.light{fill:none;stroke:#2dd2c0;stroke-width:4;stroke-linecap:round}.sash{fill:#fff;stroke:#d61f69;stroke-width:3;stroke-dasharray:7 5}</style>
-  <text class="h" x="38" y="70">Within one window</text><text class="s" x="38" y="102">Match the left and right sides</text>
   <rect class="frame" x="470" y="42" width="150" height="140"/>
   <path class="mullion" d="M545 42v140M470 112h150"/>
   <path class="light" d="M458 42h174M458 182h174M458 42v140M632 42v140M532 42v140M558 42v140M470 100h75M470 124h75M545 100h75M545 124h75"/>

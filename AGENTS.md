@@ -17,7 +17,7 @@
 - Use the latest SQLite snapshot through `python site/export_experiment.py`. The generated `site/plan.js` and inline gallery SVGs are derived data; use the graph exports belonging to that exact experiment. Do not manually hard-code or adjust results in captions, tables, scripts or SVGs. Shared numerical accounting belongs in `coverage.js`.
 - Do not rerun the cloud experiment workflow for a docs-only edit. For a local prose preview, the committed snapshot is acceptable; a release must use the current archived standard experiment.
 - Keep figures and tables readable at mobile widths: the page must not scroll horizontally; only genuinely wide diagrams/tables may scroll within their own region. Preserve the HÍ palette and existing theme.
-- Preserve the approved landing-page gallery: continuous blue rectangular frame, turquoise whole holly motifs, previous/next arrows centred between motifs on the vertical jambs, and minimal flush SVG with coloured strands, outline and socket dots only. No labels, dimensions or nested installation-guide iframe. Keep static SVG fallback and enlargement working.
+- Preserve the approved landing-page gallery: narrow continuous blue frame with turquoise Sjónabók edging (natmus453_772_p6) and 45-degree mitres, previous/next arrows centred on the vertical jambs, and minimal flush SVG with coloured strands, outline and socket dots only. No labels, dimensions or nested installation-guide iframe. Keep static SVG fallback and enlargement working.
 
 ## Validation before delivery
 

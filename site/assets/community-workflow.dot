@@ -1,0 +1,23 @@
+digraph workflow {
+ graph [rankdir=TB, bgcolor="transparent", pad=0.12, nodesep=0.3, ranksep=0.38, fontname="Arial", fontsize=11]
+ node [shape=box, style="rounded,filled", fontname="Arial", fontsize=12, margin="0.15,0.1", color="#10099f", fillcolor="#eeedff", fontcolor="#262626", penwidth=1.5]
+ edge [fontname="Arial", fontsize=10, color="#55545f", fontcolor="#55545f"]
+ A [label="Describe windows, sockets,\nproducts and lighting preferences"]
+ B [label="Coding agent updates room\nand product configuration", color="#2dd2c0",fillcolor="#e8f8f6"]
+ C [label="Run make setup once", color="#2dd2c0",fillcolor="#e8f8f6"]
+ D [label="Run make room=community/rooms/\nyourgithubusername-living-room.yaml", color="#2dd2c0",fillcolor="#e8f8f6"]
+ E [label="JavaScript checks model\nand generates candidate routes", color="#8c8d9a",fillcolor="#f5f5f5"]
+ F [label="Python and SciPy HiGHS\noptimise route choices", color="#8c8d9a",fillcolor="#f5f5f5"]
+ G [label="Quarto builds a local\ninstallation guide", color="#8c8d9a",fillcolor="#f5f5f5"]
+ H [label="Check measurements,\nfeasibility and appearance"]
+ I [label="Use the guide\nwhile installing"]
+ L [label="Open a pull request with\nconfiguration and findings"]
+ J [label="Update assumptions or\npreferences and run again", color="#2dd2c0",fillcolor="#e8f8f6"]
+ K [label="Open an issue with the result\nand what you wanted"]
+ A -> B -> C -> D -> E -> F -> G -> H
+ H -> I [label="Looks right"]
+ I -> L [label="Optional: share back"]
+ H -> J [label="Needs changes"]
+ J -> D [constraint=false]
+ H -> K [label="No suitable result"]
+}

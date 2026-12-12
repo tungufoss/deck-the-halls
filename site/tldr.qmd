@@ -41,7 +41,8 @@ Two lighting arrangements can offer the same total length of lights but differen
 The diagram is the same hardware illustration used in the [detailed walkthrough](methods.html#motivation-and-setup). It shows why the controller belongs on the room sketch: a layout that looks possible when we count only illuminated cable may not reach its power socket.
 
 <figure class="article-figure hardware-comparison">
-  <img src="assets/hardware-comparison.svg" alt="A continuous set has one 20 metre illuminated strand. A branched set has two 10 metre illuminated branches. Both diagrams show a socket, an unlit lead, and a controller.">
+  <img src="assets/hardware-continuous.svg" alt="Expected: one continuous 400 LED, 20 metre illuminated strand.">
+  <img src="assets/hardware-branched.svg" alt="Supplied: two separate 200 LED, 10 metre branches sharing a controller.">
   <figcaption>One continuous strand and two branches share the same total illuminated length, but they offer different routing flexibility.</figcaption>
 </figure>
 

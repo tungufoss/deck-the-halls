@@ -437,7 +437,7 @@ figure.hardware-comparison{margin:1rem 0}
 .product-comparison strong{display:block;margin-top:.5rem}
 .product-comparison p{margin:.25rem 0 0;font-size:.88rem}
 .hardware-comparison figcaption{margin-top:.8rem}
-#hardware-comparison.report-figure.hardware-comparison{display:block!important;width:100%;max-width:none}
+#hardware-comparison.report-figure.hardware-comparison{width:100%;max-width:none}
 #hardware-comparison.report-figure.hardware-comparison>img{display:block;width:100%;max-width:none}
 .scenario-figure strong{display:block;font-size:1rem;color:#10099f}
 .strand-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;margin:.4rem 0 0}
@@ -736,4 +736,9 @@ body.landing-page figure.community-gallery-item .gallery-nav .gallery-arrow {
   body:not(.embed) #quarto-margin-sidebar #TOC a{
     display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;
   }
+}
+
+/* Hardware panels retain their readable scale on narrow screens. */
+@media(max-width:767.98px){
+  main figure.hardware-comparison{grid-template-columns:minmax(0,1fr)}
 }

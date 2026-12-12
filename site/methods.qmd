@@ -51,7 +51,8 @@ A 400-LED Dots set was more cost-effective than two 200-LED sets and meant I wou
 As illustrated in <a href="#hardware-comparison" data-figure-ref>Figure 1</a>, upon opening the boxes I discovered that I had not had all the information up front. Rather than one continuous strand of 400 LEDs, each controller feeds two separate strands of 200 LEDs. This changes a seemingly straightforward routing problem rather substantially: the two shorter strands must both reach their common controller.
 
 <figure class="report-figure hardware-comparison" id="hardware-comparison" data-article-figure>
-<img src="assets/hardware-comparison.svg?v=2" alt="What I expected: one 400 LED, 20 metre continuous strand. What came in the box: two separate 200 LED, 10 metre branches sharing one controller. Dashed lines are unlit leads.">
+<img src="assets/hardware-continuous.svg" alt="Expected: one continuous 400 LED, 20 metre illuminated strand.">
+  <img src="assets/hardware-branched.svg" alt="Supplied: two separate 200 LED, 10 metre branches sharing a controller.">
 <figcaption><span class="figure-number">Figure 1.</span> My original assumption versus the actual hardware: one 20 m illuminated strand versus two 10 m illuminated branches. Dashed segments are clear (unlit) leads; teal marks illuminated cable.</figcaption>
 </figure>
 

@@ -252,7 +252,7 @@ function decisionExampleEdges(plan) {
     .sort((a,b)=>Math.min(a.from.y,a.to.y)-Math.min(b.from.y,b.to.y))[0]);
 }
 
-function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=false, showAnchors=false, dimensions=false, report=false, preferences=false, symmetryExample=null, decisionExample=false}={}) {
+function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=false, showAnchors=false, dimensions=false, report=false, preferences=false, symmetryExample=null, decisionExample=false, minimal=false}={}) {
   const w = canvas.clientWidth;
   if (!w) return;
   const dpr = window.devicePixelRatio || 1;
@@ -269,11 +269,11 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
   const floor = plan.floorY*1000;
   // Article figures fit the actual drawing; the guide keeps a comfortable,
   // evenly balanced margin around its interactive map.
-  const horizontalPadding = report ? (dimensions ? 52 : 26) : Math.min(88, w*.12);
+  const horizontalPadding = minimal ? 12 : report ? (dimensions ? 52 : 26) : Math.min(88, w*.12);
   const widthScale = (w-horizontalPadding)/(upper-lower);
-  const topSpace = report ? (dimensions ? 43 : 29) : 53;
-  const bottomSpace = report ? (decisionExample ? 28 : dimensions ? 25 : 20) : 53;
-  if (report) {
+  const topSpace = minimal ? 7 : report ? (dimensions ? 43 : 29) : 53;
+  const bottomSpace = minimal ? 7 : report ? (decisionExample ? 28 : dimensions ? 25 : 20) : 53;
+  if (report || minimal) {
     const height = Math.ceil(topSpace + widthScale*floor + bottomSpace);
     if (canvas.style.height !== height+'px') canvas.style.height=height+'px';
   }
@@ -301,6 +301,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     if (ring) {g.strokeStyle=ring;g.lineWidth=2;g.stroke();}
   };
   const label = (s, px, py, color, size = 12, align = 'center') => {
+    if(minimal) return;
     g.fillStyle=color;g.font='650 '+size+'px system-ui';g.textAlign=align;g.fillText(s,px,py);
   };
 
@@ -470,7 +471,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     }
   }
   const metrics = scenario ? frameCoverage(plan,scenario) : null;
-  if(metrics) for(const gap of metrics.segments.filter(s=>!s.count&&!(scenario?.curtain?.fullTop&&s.window===plan.curtain.window))) path([gap.from,gap.to],'#a6a1ba',1.6,[4,4],'butt');
+  if(metrics && !minimal) for(const gap of metrics.segments.filter(s=>!s.count&&!(scenario?.curtain?.fullTop&&s.window===plan.curtain.window))) path([gap.from,gap.to],'#a6a1ba',1.6,[4,4],'butt');
   if(dimensions) for(let i=1;i<plan.windows.length;i++){
     const a=plan.windows[i-1], b=plan.windows[i], l=(a.x+a.width)*1000, r=b.x*1000;
     label(Math.round((r-l)/10)+' cm',x((l+r)/2),y(floor)+19,'#10099f',10);
@@ -503,8 +504,8 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
   const previous=plan.windows[cornerWindow-1];
   const gapStart=previous ? (previous.x+previous.width)*1000 : plan.cornerX*1000;
   const corner=gapStart+2/3*(plan.cornerX*1000-gapStart);
-  path([{x:corner,y:-8/scale},{x:corner,y:floor+6/scale}],'#6d6475',1.3,[3,4]);
-  if(x(corner)>33 && x(corner)<w-33) {
+  if(!minimal) path([{x:corner,y:-8/scale},{x:corner,y:floor+6/scale}],'#6d6475',1.3,[3,4]);
+  if(!minimal && x(corner)>33 && x(corner)<w-33) {
     g.save();g.translate(x(corner)-8,y(floor/2));g.rotate(-Math.PI/2);
     label('corner',0,0,'#55545f',10);g.restore();
   }
@@ -515,8 +516,8 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     g.globalAlpha=alphaStep(-1);
     const controller = scenario.controllers[route.owner];
     const supply = plan.outlets[controller.source].x * 1000;
-    path([{x:supply,y:floor},{x:controller.plug,y:floor},{x:controller.x,y:floor}],color,1,[2,5]);
-    path(route.leadPoints,color,1.7,[4,4]);
+    path([{x:supply,y:floor},{x:controller.plug,y:floor},{x:controller.x,y:floor}],minimal?'#777780':color,1,[2,5]);
+    path(route.leadPoints,minimal?'#777780':color,1.7,[4,4]);
     route.steps.forEach((s,i)=>{
       const points=[s.from,...s.via,s.to];
       g.globalAlpha=alphaStep(i);
@@ -555,7 +556,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     path([curtain.extensionEnd, ...curtain.leadPath.slice(split)], color, 2, [4,3]);
     if (curtain.shortage) path([...curtain.leadPath.slice(0, split), curtain.extensionEnd], '#ffc76a', 2.8, [3,2]);
   }
-  if(report && metrics) for(const seg of metrics.segments.filter(s=>s.count>=2)) {
+  if(report && metrics && !minimal) for(const seg of metrics.segments.filter(s=>s.count>=2)) {
     path([seg.from,seg.to],'#762346',2,[2,3],'butt');
   }
   plan.outlets.forEach((outlet, i) => {
@@ -570,7 +571,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     }
     label(socketId(i),px,py-10,'#10099f',11);
   });
-  if (showAnchors) {
+  if (showAnchors && !minimal) {
     const routeAnchors = (active ? [active] : scenario.routes).flatMap((route) => route.anchors);
     for (const anchor of plan.cornerAnchors) {
       g.strokeStyle = '#55545f';

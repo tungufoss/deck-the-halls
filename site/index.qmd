@@ -105,5 +105,7 @@ Each contribution has one preferred solution. When a submission has no preferred
 
 <script defer src="plan.js?v=20261212-svg"></script>
 <script defer src="coverage.js"></script>
-<script defer src="community-gallery.js?v=20261212-svg"></script>
+<script defer src="guide.js?v=20261212-shared"></script>
+<script defer src="window-map-svg.js?v=1"></script>
+<script defer src="community-gallery.js?v=20261212-shared"></script>
 

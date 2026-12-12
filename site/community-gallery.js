@@ -27,6 +27,18 @@
       x:w.x*1000,y:0,width:w.width*1000,height:w.height*1000,
       fill:'none',stroke:'#c8c8d0','stroke-width':2,'vector-effect':'non-scaling-stroke'
     });
+    for(const edge of plan.frameSegments) element('line',{
+      x1:edge.from.x,y1:edge.from.y,x2:edge.to.x,y2:edge.to.y,
+      stroke:'#b5b5bf','stroke-width':1.3,'vector-effect':'non-scaling-stroke'
+    });
+    for(const controller of scenario.controllers) element('line',{
+      x1:controller.plug,y1:floor,x2:controller.x,y2:floor,
+      stroke:'#777780','stroke-width':1.5,'stroke-dasharray':'4 3','vector-effect':'non-scaling-stroke'
+    });
+    for(const route of scenario.routes) if(route.leadPoints?.length>1) element('polyline',{
+      points:route.leadPoints.map(p=>p.x+','+p.y).join(' '),
+      fill:'none',stroke:'#777780','stroke-width':1.5,'stroke-dasharray':'4 3','vector-effect':'non-scaling-stroke'
+    });
     scenario.routes.forEach((route,i)=>{
       for (const step of route.steps) {
         if(step.tucked||step.connection) continue;

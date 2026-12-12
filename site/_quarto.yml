@@ -1,6 +1,7 @@
 project:
   type: default
   output-dir: _site
+  pre-render: node build-community-gallery-data.mjs
   resources:
     - plan.js
     - graph.js
@@ -17,6 +18,8 @@ project:
     - img/hi/hi_logo.svg
     - window-map-svg.js
     - community-gallery.js
+    - community-gallery-data.js
+    - build-community-gallery-data.mjs
     - article-labels.js
   render:
     - index.qmd

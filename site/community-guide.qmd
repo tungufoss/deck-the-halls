@@ -1,0 +1,77 @@
+---
+title: "Contribute a room configuration"
+subtitle: "Model a room, explore a lighting plan, and review it on your phone"
+---
+
+The solver and site are open source under the [MIT licence](https://github.com/tungufoss/deck-the-halls/blob/docs/LICENSE). Most room configurations should be manageable with the open-source solver. If a very large lighting setup needs an academic solver licence, ask the maintainer; I have access to one and can run that optimisation for you.
+
+You can explore a room privately in your own fork. Sharing a room or results is optional. A coding agent such as **OpenAI Codex** or **Claude Code** can help with the measurements, configuration, validation and visualisation.
+
+## Dependencies
+
+Install Git, Node.js 22 with npm, Python 3.12, GNU Make and Quarto 1.8.27. These are the versions used by the project workflows. Then run `make setup` from the repository root; it installs the project dependencies for you. Quarto is used to build and preview the generated room guide. If Make is unavailable, ask your coding agent to run the equivalent commands directly.
+
+## What runs, and where you are needed
+
+The room setup is a loop: you and your coding agent describe the space and your preferences; the code searches a defined set of layouts; you review whether the result matches the real room and the look you want.
+
+```{mermaid}
+#| fig-cap: "Blue marks your decisions; teal marks coding-agent steps; grey marks automated validation, optimisation and guide generation."
+flowchart TD
+    A[You describe windows, sockets, products and lighting preferences] --> B[Agent updates your room and product configuration]
+    B --> C[Run make setup once]
+    C --> D[Run make room=community/rooms/yourgithubusername-living-room.yaml]
+    D --> E[JavaScript checks the model and generates candidate routes]
+    E --> F[Python and SciPy HiGHS optimise the route choices]
+    F --> G[Quarto builds a local installation guide]
+    G --> H[You check the measurements, feasibility and appearance]
+    H -->|Looks right| I[Use the guide while installing]
+    I -->|If you wish, share back| L[Open a pull request with your configuration and findings]
+    H -->|Needs changes| J[Update assumptions or preferences and run again]
+    J --> D
+    H -->|No suitable result| K[Open an issue with the result and what you wanted]
+    classDef human fill:#eeedff,stroke:#10099f,stroke-width:2px,color:#262626
+    classDef agent fill:#e8f8f6,stroke:#2dd2c0,stroke-width:2px,color:#262626
+    classDef code fill:#f5f5f5,stroke:#8c8d9a,stroke-width:1.5px,color:#262626
+    class A,H,I,K,L human
+    class B,C,D,J agent
+    class E,F,G code
+```
+
+The solver optimises the model you give it, from its available candidate routes; it cannot decide what looks right for your home. You are needed to check the measurements, say which windows or frame parts matter, choose which products to explore, and decide whether the resulting plan is useful.
+
+## Set up your room and products
+
+1. Fork the [Deck the Halls repository](https://github.com/tungufoss/deck-the-halls) and clone your fork.
+2. Install the environment with `make setup`. The repository's `requirements.txt` installs the Python packages, and the setup also installs the Node dependencies.
+3. Copy [`living-room.yaml`](https://github.com/tungufoss/deck-the-halls/blob/main/living-room.yaml) to a new file named for your GitHub username and room, such as `community/rooms/yourgithubusername-living-room.yaml`. You can anonymise the name if you prefer. Replace the example geometry with your window/frame dimensions, posts, sockets, cable routes and assumptions. Keep identifying details out of the configuration.
+4. Choose the products to explore in the product/inventory configuration, separately from the room geometry. The current pool is Twinkly Dots and Curtain because those are the products I own and have been investigating. I am happy to add other products and brands. Choose products you already have, or ones you are considering adding to your setup.
+5. When the geometry looks right, run `make room=community/rooms/yourgithubusername-living-room.yaml`. This validates the configuration, runs the optimisation and creates a small Quarto installation guide at `http://localhost:4040`.
+
+::: {.callout-tip title="Start with municipal technical drawings"}
+Ask your coding agent to look for technical drawings from your municipality. I used a screenshot of the relevant windows from my own drawings; the exterior dimensions gave me a useful starting estimate and made it quicker to set up the room. Treat those dimensions as approximate, then check them against your own measurements of the inside frame route. Exterior projections can overestimate or differ from the cable path, but they are useful for getting the configuration started.
+:::
+
+Keep the preview running and open that address on your computer. To view it on your phone, connect the phone to the same network and open the computer's local network address on port 4040. The guide shows the possible configurations and installation routes for your room. If you want a public page, you can publish the generated Quarto site with GitHub Pages; only publish room information you are comfortable making public.
+
+If `make` is unavailable, ask your coding agent to run the equivalent validation, optimisation and Quarto preview commands. Codex or Claude can also help you inspect the configuration and generated guide without sharing your private sketches or photos.
+
+## Record what you already have
+
+If you already have a feasible lighting arrangement, please record it as a baseline before rearranging the lights. A rough sketch over the room outline is enough to start; your coding agent can help map the passes onto the model and calculate coverage, unlit frame and overlap. Comparing that baseline with the optimised layout helps my research measure the practical gain from running the experiment.
+
+You can also add a short note about what you want illuminated and what “optimal” means to you: which windows should look balanced, how much overlap is acceptable, whether you prefer using equipment you own, and which new products you would consider buying. These preferences are household-specific. If the solver cannot find a configuration you like, please [open an issue](https://github.com/tungufoss/deck-the-halls/issues) with a screenshot of what the guide produced, a screenshot or sketch of what you hoped to see, and your note about the lighting preferences. That feedback can help me adjust the objective functions or model configuration for your household; those choices are not necessarily universal.
+
+## Ask a coding agent to help
+
+Open your cloned repository in Codex or Claude Code and ask it to read `AGENTS.md`, `README.md` and `living-room.yaml` before editing. For example:
+
+> Help me model my anonymised room in this repository. First ask me about the room geometry, sockets, current lights, products I own or may buy, and the look I prefer. Copy `living-room.yaml` to `community/rooms/yourgithubusername-living-room.yaml`; do not overwrite the example. Help me check the dimensions and product choices, then run `make room=community/rooms/yourgithubusername-living-room.yaml` and show me the generated installation guide. If I already have a feasible layout, help me record it as a baseline and compare its metrics with the optimised layout. If the solver cannot find a configuration I like, help me prepare an issue with the result, the desired result and my preference note. Do not publish or push anything without my review.
+
+Review the assumptions and the generated routes before installing. You remain in control of what you share.
+
+## Share a configuration or result
+
+If you want to contribute to the public project, open a pull request with a sanitised room configuration and a short description of the assumptions. Do not include addresses, identifying floor plans, private photos or personal contact details. The maintainer will review the geometry and decide whether to add the preferred lighting scheme to the community gallery.
+
+If you would like your baseline and results to support the research project, say so in the pull request. Sharing is optional. A submitted configuration is an example under its stated assumptions, not an installation recommendation or a guarantee of global optimality.

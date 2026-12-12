@@ -1,7 +1,7 @@
 'use strict';
 const plan = window.twinklyPlan;
 let scenario;
-const colors = ['#007f91', '#527f00', '#bd176e', '#a65a00', '#6353ae', '#b73f2e'];
+const colors = ['#007f91', '#527f00', '#bd176e', '#f28e2b', '#6353ae', '#b73f2e'];
 const canvas = document.getElementById('map');
 const filters = document.getElementById('filters');
 const routeList = document.getElementById('routes');
@@ -119,17 +119,30 @@ function renderScenario() {
     filters.append(control);
   }
 
-  const anchors = document.createElement('button');
-  anchors.type = 'button';
-  anchors.textContent = showAnchors ? 'Hide anchors' : 'Show anchors';
-  anchors.setAttribute('aria-pressed', String(showAnchors));
-  anchors.addEventListener('click', () => {
-    showAnchors = !showAnchors;
-    anchors.textContent = showAnchors ? 'Hide anchors' : 'Show anchors';
-    anchors.setAttribute('aria-pressed', String(showAnchors));
-    draw();
-  });
-  filters.append(anchors);
+  const anchorControl = document.createElement('div');
+  anchorControl.className = 'branch-control anchor-control';
+  const anchorLabel = document.createElement('span');
+  anchorLabel.className = 'branch-plug-label';
+  anchorLabel.textContent = 'Anchors';
+  const anchors = document.createElement('fieldset');
+  anchors.className = 'anchor-toggle';
+  anchors.setAttribute('aria-label', 'Show or hide route anchors');
+  for (const [value, labelText] of [['show', 'Show'], ['hide', 'Hide']]) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'anchor-visibility';
+    input.value = value;
+    input.checked = showAnchors === (value === 'show');
+    input.addEventListener('change', () => {
+      showAnchors = value === 'show';
+      draw();
+    });
+    label.append(input, document.createTextNode(labelText));
+    anchors.append(label);
+  }
+  anchorControl.append(anchorLabel, anchors);
+  filters.append(anchorControl);
 
   for (const route of scenario.routes) {
   const card = document.createElement('details');
@@ -252,7 +265,7 @@ function decisionExampleEdges(plan) {
     .sort((a,b)=>Math.min(a.from.y,a.to.y)-Math.min(b.from.y,b.to.y))[0]);
 }
 
-function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=false, showAnchors=false, dimensions=false, report=false, preferences=false, symmetryExample=null, decisionExample=false, minimal=false}={}) {
+function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=false, showAnchors=false, dimensions=false, report=false, preferences=false, symmetryExample=null, decisionExample=false, minimal=false, showCornerLabel=false}={}) {
   const w = canvas.clientWidth;
   if (!w) return;
   const dpr = window.devicePixelRatio || 1;
@@ -383,7 +396,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
       }
       const inset = Math.min(preferences ? 6 : 3, (y(bottom)-y(top))/4);
       const sashRailHalf=railHalf;
-      g.strokeStyle=preferences?'#b42318':'#858a99'; g.lineWidth=preferences?1.6:1;
+      g.strokeStyle=preferences?'#d61f69':'#858a99'; g.lineWidth=preferences?1.6:1;
       if(preferences)g.setLineDash([3,2]);
       const sx=x(openingLeft)+inset, ex=x(openingRight)-inset;
       const sy=y(top+sashRailHalf)+inset, ey=Math.max(sy+1,y(bottom-sashRailHalf)-inset);
@@ -416,9 +429,9 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
   const gapStart=previous ? (previous.x+previous.width)*1000 : plan.cornerX*1000;
   const corner=gapStart+2/3*(plan.cornerX*1000-gapStart);
   if(Number.isFinite(corner)) path([{x:corner,y:(minimal?-3:-8)/scale},{x:corner,y:floor+(minimal?3:6)/scale}],'#6d6475',1.3,[3,4]);
-  if(!minimal && x(corner)>33 && x(corner)<w-33) {
+  if((!minimal || showCornerLabel) && x(corner)>33 && x(corner)<w-33) {
     g.save();g.translate(x(corner)-8,y(floor/2));g.rotate(-Math.PI/2);
-    label('corner',0,0,'#55545f',10);g.restore();
+    label(showCornerLabel?'Corner':'corner',0,0,'#55545f',10);g.restore();
   }
   plan.outlets.forEach((outlet, i) => {
     if (active && i !== selectedSource) return;
@@ -437,11 +450,11 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     // Two individual edges, not two candidate routes.
     for(const [used,edge] of decisionExampleEdges(plan).entries()){
       if(!edge)continue;
-      const color=used?'#167746':'#8c8d9a';
+      const color=used?'#10099f':'#8c8d9a';
       path([edge.from,edge.to],color,3,used?[]:[5,4],'butt');
       for(const p of [edge.from,edge.to])dot(p,2.5,'#10099f');
       const cy=(edge.from.y+edge.to.y)/2;
-      label('x₁₁,('+edge.i+','+edge.j+') = '+used,x(edge.from.x)+(used?-7:7),y(cy)+(used?3:-3),used?'#167746':'#666675',11,used?'right':'left');
+      label('x₁₁,('+edge.i+','+edge.j+') = '+used,x(edge.from.x)+(used?-7:7),y(cy)+(used?3:-3),used?'#10099f':'#666675',11,used?'right':'left');
     }
     return;
   }
@@ -459,12 +472,12 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
         const valid=symmetryExample==='valid';
         if(seg.kind==='frame') {
           const missing=!valid && seg.window===group[0] && seg.label==='Right jamb';
-          path([seg.from,seg.to],missing?'#b42318':'#167746',2.4,missing?[3,3]:[],'butt');
+          path([seg.from,seg.to],missing?'#d61f69':'#10099f',2.4,missing?[3,3]:[],'butt');
         } else if(fixedFace) {
           const lit=valid?(group.includes(seg.window)||seg.window===g5):
             (seg.window===group[0]||(seg.window===g5 && seg.label==='Left post'));
           if(lit || !valid && (seg.window===group[1] || seg.window===g5))
-            path([seg.from,seg.to],lit?'#167746':'#b42318',2.4,lit?[]:[3,3],'butt');
+            path([seg.from,seg.to],lit?'#10099f':'#d61f69',2.4,lit?[]:[3,3],'butt');
         }
       }
     }
@@ -472,10 +485,10 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
   if(preferences){
     const preferred=new Set(coverageTargets(plan).preferredMullions.map(e=>e.i+':'+e.j));
     for(const seg of physicalGraph(plan).edges){
-      if(seg.set===1)path([seg.from,seg.to],'#167746',2.5,[],'butt');
+      if(seg.set===1)path([seg.from,seg.to],'#10099f',2.5,[],'butt');
       if(seg.set===3){
         const isPreferred=preferred.has(seg.i+':'+seg.j);
-        path([seg.from,seg.to],isPreferred?'#006e91':'#39965e',isPreferred?2.8:1.8,[4,2],'butt');
+        path([seg.from,seg.to],isPreferred?'#2dd2c0':'#8c8d9a',isPreferred?2.8:1.8,[4,2],'butt');
       }
     }
   }

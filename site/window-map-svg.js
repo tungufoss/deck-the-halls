@@ -1,6 +1,6 @@
 /* SVG backend for drawMap: the same drawing commands as the canvas views.
  * Minimal mode intentionally emits only geometry, paths and socket dots. */
-function renderWindowMapSVG(scenario, width=760) {
+function renderWindowMapSVG(scenario, width=760, options={}) {
   const parts=[];
   let path=[], dash=[], arc=null;
   const style=(g,fill,stroke)=>' fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+(g.lineWidth||1)+'" stroke-linecap="'+(g.lineCap||'butt')+'" stroke-linejoin="'+(g.lineJoin||'round')+'"'+(dash.length?' stroke-dasharray="'+dash.join(' ')+'"':'')+' opacity="'+(g.globalAlpha??1)+'"';
@@ -18,6 +18,6 @@ function renderWindowMapSVG(scenario, width=760) {
     stroke(){if(arc)parts.push('<circle cx="'+arc[0]+'" cy="'+arc[1]+'" r="'+arc[2]+'"'+style(this,'none',this.strokeStyle)+'/>');else if(path.length)parts.push('<path d="'+path.join(' ')+'"'+style(this,'none',this.strokeStyle)+'/>');}
   };
   const target={clientWidth:width,style:{},get clientHeight(){return parseFloat(this.style.height)||1;},getContext(){return g;}};
-  drawMap(target,scenario,{minimal:true});
+  drawMap(target,scenario,{minimal:true,...options});
   return {viewBox:'0 0 '+width+' '+target.clientHeight,body:parts.join('')};
 }

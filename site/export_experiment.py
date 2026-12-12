@@ -33,6 +33,15 @@ def export(database, site):
     parts=[]
     for w in plan["windows"]:
         parts.append(f'<rect x="{w["x"]*1000}" y="0" width="{w["width"]*1000}" height="{w["height"]*1000}" fill="none" stroke="#c8c8d0" stroke-width="2" vector-effect="non-scaling-stroke"/>')
+    for edge in plan["frameSegments"]:
+        a,b=edge["from"],edge["to"]
+        parts.append(f'<line x1="{a["x"]}" y1="{a["y"]}" x2="{b["x"]}" y2="{b["y"]}" stroke="#b5b5bf" stroke-width="1.3" vector-effect="non-scaling-stroke"/>')
+    for controller in scenario["controllers"]:
+        parts.append(f'<line x1="{controller["plug"]}" y1="{floor}" x2="{controller["x"]}" y2="{floor}" stroke="#777780" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>')
+    for route in scenario["routes"]:
+        if len(route.get("leadPoints",[]))>1:
+            points=" ".join(f'{p["x"]},{p["y"]}' for p in route["leadPoints"])
+            parts.append(f'<polyline points="{points}" fill="none" stroke="#777780" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>')
     for i,route in enumerate(scenario["routes"]):
         for step in route["steps"]:
             if step.get("tucked") or step.get("connection"): continue

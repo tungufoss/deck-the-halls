@@ -9,7 +9,7 @@ format:
 ---
 
 ::: {.callout-warning}
-**Unsolved case.** This fictional challenge gives no prescribed graph, route candidates, objective weights, solution or purchase recommendation. A separate [worked example is available with spoiler warning](methods.html) when you are ready to compare approaches.
+**Unsolved case.** This fictional challenge gives no prescribed graph, route candidates, objective weights, solution or purchase recommendation. A separate [detailed walkthrough is available with spoiler warning](methods.html) when you are ready to compare approaches.
 :::
 
 ## The room
@@ -99,7 +99,7 @@ You can start with a hand sketch and a few candidate ideas of your own, then ref
 ## When you are ready
 
 ::: {.callout-warning}
-**Spoiler: worked example.** The [friendly detailed article](methods.html) uses the project’s real measured room and current model as one possible approach. It is not the unique correct formulation of this fictional case.
+**Spoiler: detailed walkthrough.** The [detailed walkthrough](methods.html) uses the project’s real measured room and current model as one possible approach. It is not the unique correct formulation of this fictional case.
 :::
 
-The worked example is based on a different, real project instance. Its measurements, equipment assumptions, results and limitations should not be transferred to this fictional room. For more background first, read [the friendly short introduction](tldr.html).
+The detailed walkthrough is based on a different, real project instance. Its measurements, equipment assumptions, results and limitations should not be transferred to this fictional room. For more background first, read [the friendly short introduction](tldr.html).

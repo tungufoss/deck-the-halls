@@ -605,3 +605,25 @@ body.landing-page figure.community-gallery-item::after {
   mask:url("assets/holly-border-horizontal.svg") center / auto 54% space no-repeat;
   opacity:.55;
 }
+
+/* HÍ blue frame with turquoise holly above/below the navigation arrows. */
+body.landing-page figure.community-gallery-item {
+  border-block-color:var(--cyan); background:var(--cyan);
+}
+body.landing-page figure.community-gallery-item .gallery-nav,
+body.landing-page figure.community-gallery-item .gallery-nav:disabled {
+  background:var(--cyan); color:#fff; opacity:1;
+}
+body.landing-page figure.community-gallery-item .gallery-nav:focus-visible {
+  outline-color:var(--lime);
+}
+body.landing-page figure.community-gallery-item .gallery-nav::before,
+body.landing-page figure.community-gallery-item .gallery-nav::after,
+body.landing-page figure.community-gallery-item::before,
+body.landing-page figure.community-gallery-item::after {
+  background:var(--lime); opacity:1;
+}
+body.landing-page figure.community-gallery-item .gallery-nav::before,
+body.landing-page figure.community-gallery-item .gallery-nav::after {
+  height:calc(50% - 26px);
+}

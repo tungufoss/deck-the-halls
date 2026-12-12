@@ -666,9 +666,9 @@ body.landing-page figure.community-gallery-item::after {
 }
 
 /* Sjónabók N.453.a, natmus453_772_p6: 17 × 5 repeat, mitred at 45°. */
-body.landing-page figure.community-gallery-item { --gallery-frame:30px; }
+body.landing-page figure.community-gallery-item { --gallery-frame:20px; }
 @media(max-width:560px){
-  body.landing-page figure.community-gallery-item { --gallery-frame:24px; }
+  body.landing-page figure.community-gallery-item { --gallery-frame:16px; }
 }
 body.landing-page figure.community-gallery-item::before,
 body.landing-page figure.community-gallery-item::after {

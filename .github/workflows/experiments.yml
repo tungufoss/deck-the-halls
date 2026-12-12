@@ -86,7 +86,10 @@ jobs:
           PY
           git config user.name github-actions
           git config user.email github-actions@github.com
-          git add -f results/experiments.sqlite
+          cp snapshots/experiment-standard/site/graph.js results/graph.js
+          cp snapshots/experiment-standard/site/graph.svg results/graph.svg
+          printf '%s-standard\n' "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" > results/standard-experiment-id
+          git add -f results/experiments.sqlite results/graph.js results/graph.svg results/standard-experiment-id
           git commit -m "Archive experiment run $GITHUB_RUN_ID"
           git push origin HEAD:refs/heads/experiment-history --force-with-lease
       - uses: actions/upload-artifact@v4

@@ -9,15 +9,20 @@ function labelSlug(text, prefix) {
 const figures = [...document.querySelectorAll('main figure:not(.community-gallery-item):not(.figure-lightbox)')]
   .filter(figure => figure.querySelector('figcaption'));
 const figureNumbers = new Map();
-figures.forEach((figure, index) => {
-  const number = index + 1;
+let figureCounter = 0;
+const figureGroups = new Map();
+figures.forEach(figure => {
+  const group = figure.dataset.figureGroup;
+  if (group && !figureGroups.has(group)) figureGroups.set(group, ++figureCounter);
+  const number = group ? figureGroups.get(group) : ++figureCounter;
+  const panel = figure.dataset.figurePanel || '';
   const caption = figure.querySelector('figcaption');
   const label = caption.querySelector('.figure-number') ?? document.createElement('span');
   label.className = 'figure-number';
-  label.textContent = `Figure ${number}.`;
+  label.textContent = `Figure ${number}${panel}.`;
   if (!label.parentElement) caption.prepend(label, document.createTextNode(' '));
   if (!figure.id) figure.id = labelSlug(caption.textContent.replace(/^Figure\s+\d+\.\s*/, ''), 'fig');
-  figureNumbers.set(figure.id, number);
+  figureNumbers.set(figure.id, `${number}${panel}`);
 });
 
 document.querySelectorAll('a[data-figure-ref]').forEach(link => {

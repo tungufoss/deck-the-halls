@@ -664,3 +664,33 @@ body.landing-page figure.community-gallery-item::before,
 body.landing-page figure.community-gallery-item::after {
   z-index:1;
 }
+
+/* Sjónabók N.453.a, natmus453_772_p6: 17 × 5 repeat, mitred at 45°. */
+body.landing-page figure.community-gallery-item { --gallery-frame:30px; }
+@media(max-width:560px){
+  body.landing-page figure.community-gallery-item { --gallery-frame:24px; }
+}
+body.landing-page figure.community-gallery-item::before,
+body.landing-page figure.community-gallery-item::after {
+  left:0; right:0; height:var(--gallery-frame);
+  mask:none; opacity:1;
+  background:#10099f url("assets/sjonabok-edging.svg") center / auto 100% repeat-x;
+  clip-path:polygon(0 0,100% 0,calc(100% - var(--gallery-frame)) 100%,var(--gallery-frame) 100%);
+}
+body.landing-page figure.community-gallery-item::after { transform:rotate(180deg); }
+body.landing-page figure.community-gallery-item .gallery-nav {
+  overflow:visible; isolation:auto; z-index:2;
+}
+body.landing-page figure.community-gallery-item .gallery-nav::before {
+  content:""; position:absolute; inset:calc(-1 * var(--gallery-frame)) 0;
+  height:auto; mask:none; opacity:1; pointer-events:none;
+  background:#10099f url("assets/sjonabok-edging-vertical.svg") center / 100% auto repeat-y;
+  clip-path:polygon(0 0,100% var(--gallery-frame),100% calc(100% - var(--gallery-frame)),0 100%);
+}
+body.landing-page figure.community-gallery-item .gallery-next::before { transform:rotate(180deg); }
+body.landing-page figure.community-gallery-item .gallery-nav::after { content:none; }
+body.landing-page figure.community-gallery-item .gallery-nav .gallery-arrow {
+  position:relative; z-index:1; display:grid; place-items:center;
+  width:100%; min-height:28px; background:#10099f; color:#fff;
+  line-height:1;
+}

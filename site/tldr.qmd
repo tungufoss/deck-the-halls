@@ -14,6 +14,12 @@ format:
 <script defer src="koenigsberg-lightbox.js?v=1"></script>
 
 <style>
+figure.symmetry-row{display:block}
+figure.symmetry-row .zoomable-content{display:block}
+figure.symmetry-row img{display:block;width:100%;height:auto;margin-inline:auto}
+#fig-symmetry-local img{max-width:270px}
+#fig-symmetry-global img{max-width:515px}
+#fig-symmetry-type img{max-width:620px}
 #living-room-pareto{min-height:320px;min-width:0}
 #living-room-pareto svg{max-width:none}
 .pareto-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1rem;margin:.35rem 0 .75rem;font-size:.8rem;color:#262626}
@@ -105,18 +111,18 @@ These aims can pull against each other. Filling a dark patch may mean buying mor
 Symmetry can mean several things: the two sides of one window might match; windows on opposite ends of a wall might look alike; or windows of the same type might get similar treatment even around a corner. The detailed walkthrough uses this same three-scale illustration. It also shows why exact sameness can be too strict: different sockets and wall positions can make a near-match more practical than a perfect mirror.
 
 <figure class="article-figure symmetry-row" id="fig-symmetry-local" data-figure-group="symmetry" data-figure-panel="a">
-<button class="zoomable-figure" type="button" data-zoom-caption="a) Local symmetry: a balanced pattern within one window." aria-label="Enlarge symmetry example a"><span class="zoomable-content"><img src="assets/symmetry-local.svg" alt="One Type A window with matching light placement on both sides of its centre line; the opening sash remains clear."></span></button>
-<figcaption>Local symmetry within one window.</figcaption>
+<button class="zoomable-figure" type="button" data-zoom-caption="a) Local symmetry: a balanced pattern within one window." aria-label="Enlarge symmetry example a"><span class="zoomable-content"><img src="assets/symmetry-local.svg?v=2" alt="One Type A window with matching light placement on both sides of its centre line; the opening sash remains clear."></span></button>
+<figcaption>Local symmetry within one window: match the lighting on its left and right sides.</figcaption>
 </figure>
 
 <figure class="article-figure symmetry-row" id="fig-symmetry-global" data-figure-group="symmetry" data-figure-panel="b">
-<button class="zoomable-figure" type="button" data-zoom-caption="b) Global symmetry: mirrored treatment across a wall." aria-label="Enlarge symmetry example b"><span class="zoomable-content"><img src="assets/symmetry-global.svg" alt="Two matching Type A windows receive the same lighting treatment on opposite sides of a wall centre line."></span></button>
-<figcaption>Global symmetry across a wall.</figcaption>
+<button class="zoomable-figure" type="button" data-zoom-caption="b) Global symmetry: mirrored treatment across a wall." aria-label="Enlarge symmetry example b"><span class="zoomable-content"><img src="assets/symmetry-global.svg?v=2" alt="Two matching Type A windows receive the same lighting treatment on opposite sides of a wall centre line."></span></button>
+<figcaption>Global symmetry across a wall: mirror the lighting treatment at matching window positions.</figcaption>
 </figure>
 
 <figure class="article-figure symmetry-row" id="fig-symmetry-type" data-figure-group="symmetry" data-figure-panel="c">
-<button class="zoomable-figure" type="button" data-zoom-caption="c) Typological consistency: matching window types share a treatment." aria-label="Enlarge symmetry example c"><span class="zoomable-content"><img src="assets/symmetry-type.svg" alt="A sequence of Type A, Type A, single-pane Type B, and Type A windows; all Type A windows share the same light treatment while Type B differs."></span></button>
-<figcaption>Typological consistency: windows of the same type share a treatment, even when Type B differs.</figcaption>
+<button class="zoomable-figure" type="button" data-zoom-caption="c) Typological consistency: matching window types share a treatment." aria-label="Enlarge symmetry example c"><span class="zoomable-content"><img src="assets/symmetry-type.svg?v=2" alt="A sequence of Type A, Type A, single-pane Type B, and Type A windows; all Type A windows share the same light treatment while Type B differs."></span></button>
+<figcaption>Typological consistency: treat matching Type A windows alike, even when Type B differs.</figcaption>
 </figure>
 
 We can treat perfect symmetry as a **hard constraint**: any arrangement that breaks it is ruled out. Or we can call symmetry a **soft preference**: a small mismatch is allowed, but the model gives it a penalty or reports it as a separate trade-off. Choosing a penalty means deciding how much balance is worth compared with coverage, cost or avoiding overlap. That is a value judgement for the household, not a fact that a solver can discover.

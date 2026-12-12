@@ -53,9 +53,9 @@ How can mathematics help us make better use of Christmas lights? Follow an every
 
   <a class="reading-card" href="methods.html">
     <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25 12 7l7 18 8-18M8 17h16"/></svg>
-    <span class="card-title">Detailed worked example</span>
+    <span class="card-title">Detailed walkthrough</span>
     <span class="card-copy">A worked example for introductory operations research, with the modelling choices, computational approach and limitations.</span>
-    <span class="card-link">Explore the worked example <span aria-hidden="true">→</span></span>
+    <span class="card-link">Explore the detailed walkthrough <span aria-hidden="true">→</span></span>
   </a>
 
   <a class="reading-card" href="student-challenge.html">

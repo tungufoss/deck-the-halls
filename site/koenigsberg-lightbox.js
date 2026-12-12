@@ -14,7 +14,19 @@
       const content = button.querySelector('.zoomable-content');
       if (!content) return;
       previousFocus = button;
-      visual.replaceChildren(content.cloneNode(true));
+      const clone = content.cloneNode(true);
+      const sourceCanvases = content.querySelectorAll('canvas');
+      clone.querySelectorAll('canvas').forEach((canvas, index) => {
+        const source = sourceCanvases[index];
+        if (!source) return;
+        const image = document.createElement('img');
+        image.src = source.toDataURL();
+        image.alt = source.getAttribute('aria-label') || '';
+        image.style.width = '100%';
+        image.style.height = 'auto';
+        canvas.replaceWith(image);
+      });
+      visual.replaceChildren(clone);
       caption.textContent = button.dataset.zoomCaption || '';
       lightbox.hidden = false;
       lightbox.querySelector('.figure-lightbox-close')?.focus();

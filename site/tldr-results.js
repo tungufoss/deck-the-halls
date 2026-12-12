@@ -44,7 +44,7 @@
     font:{family:'system-ui, sans-serif',color:'#262626'},
     xaxis:{title:'Price',rangemode:'tozero',tickformat:',.0f',gridcolor:'#dedee3',zerolinecolor:'#8c8d9a'},
     yaxis:{title:'Unique frame coverage (m)',rangemode:'tozero',gridcolor:'#dedee3',zerolinecolor:'#8c8d9a'},
-    legend:{orientation:'v',x:0.02,y:-.18,xanchor:'left',yanchor:'top',font:{size:11}},
+    legend:{orientation:'h',x:0.5,y:-.2,xanchor:'center',yanchor:'top',font:{size:11}},
     annotations:[]
   }, {responsive:true,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d']});
 })();

@@ -7,7 +7,7 @@
       .heading{font-size:14px;font-weight:700}
       .sub{font-size:12px;fill:#55545f}
       .label{font-size:11px;fill:#55545f}
-      .socket{fill:#fff;stroke:#10099f;stroke-width:2}
+      .socket{fill:#10099f;stroke:#fff;stroke-width:2}
       .hole{fill:#10099f}
       .controller{fill:#fff;stroke:#10099f;stroke-width:2}
       .lead{fill:none;stroke:#6d6475;stroke-width:2;stroke-dasharray:5 4}
@@ -21,8 +21,7 @@
   <text class="heading" x="400" y="20">Branched set</text>
   <text class="sub" x="400" y="39">2 × 10 m illuminated</text>
 
-  <rect class="socket" x="18" y="67" width="32" height="36" rx="4"/>
-  <circle class="hole" cx="29" cy="81" r="2.5"/><circle class="hole" cx="39" cy="81" r="2.5"/>
+  <circle class="socket" cx="34" cy="85" r="8"/>
   <path class="lead" d="M50 85h42"/>
   <rect class="controller" x="92" y="70" width="64" height="30" rx="4"/>
   <text class="label" x="124" y="89" text-anchor="middle">Controller</text>
@@ -31,8 +30,7 @@
   <text class="label" x="18" y="123">Socket</text>
   <text class="label" x="222" y="112">illuminated strand</text>
 
-  <rect class="socket" x="400" y="67" width="32" height="36" rx="4"/>
-  <circle class="hole" cx="411" cy="81" r="2.5"/><circle class="hole" cx="421" cy="81" r="2.5"/>
+  <circle class="socket" cx="416" cy="85" r="8"/>
   <path class="lead" d="M432 85h34"/>
   <rect class="controller" x="466" y="70" width="64" height="30" rx="4"/>
   <text class="label" x="498" y="89" text-anchor="middle">Controller</text>

@@ -30,6 +30,7 @@ format:
           <script defer src="coverage.js?v=14"></script>
           <script defer src="guide.js?v=14"></script>
           <script defer src="report.js?v=25"></script>
+          <script defer src="koenigsberg-lightbox.js?v=2"></script>
 ---
 
 ::: {.pub-note}
@@ -171,10 +172,14 @@ J=J_0\cup J_1\cup J_2\cup J_3,
 $$
 
 <figure class="report-figure" id="fig-placement" data-article-figure>
-<canvas id="placement-map" role="img" aria-label="Window layout showing preferred outer frames in solid dark blue, preferred mullion faces in dashed teal, remaining fixed internal edges in dashed grey, three interior sides of each sash in dashed red, and cable connections in dashed grey"></canvas>
+<button class="zoomable-figure report-figure-zoom" type="button" data-zoom-caption="Figure 5. Placement preferences on the interior layout." aria-label="Enlarge Figure 5"><span class="zoomable-content"><canvas id="placement-map" role="img" aria-label="Window layout showing preferred outer frames in solid dark blue, preferred mullion faces in dashed teal, remaining fixed internal edges in dashed grey, three interior sides of each sash in dashed red, and cable connections in dashed grey"></canvas></span></button>
 <div class="placement-key"><span><i class="connection"></i> J₀: Cable connections (not lighting targets)</span><span><i class="preferred"></i> J₁: Outer frame (first priority)</span><span><i class="discouraged"></i> J₂: Moving sash members (keep dark)</span><span><i class="preferred-mullion"></i> J₃′: Preferred mullion faces</span><span><i class="optional"></i> J₃ ∖ J₃′: Other fixed internal edges</span></div>
 <figcaption><span class="figure-number">Figure 5.</span> Placement preferences on the interior layout. Dashed red marks the three interior members of each opening sash; dashed teal marks the preferred mullion faces (J₃′); dashed grey marks other fixed internal edges and cable connections.</figcaption>
 </figure>
+
+<div class="figure-lightbox" id="figure-lightbox" role="dialog" aria-modal="true" aria-label="Enlarged illustration" tabindex="-1" hidden>
+<div class="figure-lightbox-panel"><button class="figure-lightbox-close" type="button" aria-label="Close enlarged illustration">Close</button><figure><div id="figure-lightbox-visual"></div><figcaption id="figure-lightbox-caption"></figcaption></figure></div>
+</div>
 
 ::: {.semantic-table .table-1}
 | Set | Description | Priority | Edges |
@@ -675,10 +680,10 @@ $$
 
 For a valid upper bound $N_e$ on passes, the exact indicator constraints are
 
-$
+$$
 y_e\le n_e\le N_e y_e,\qquad
 2z_e\le n_e\le 1+N_e z_e.
-$
+$$
 
 The code stores $n_e$ as a linear expression, rather than a separate variable. Lengths are represented in integer millimetres. Cuts also include matching subdivisions on paired internal edges of equal length.
 
@@ -686,13 +691,13 @@ The code stores $n_e$ as a linear expression, rather than a separate variable. L
 
 Let $c_e$ denote the coverage reward for interval $e$ (zero on moving sashes). Expanding the redundancy and congestion terms gives the equivalent minimisation objective used by SciPy:
 
-$
+$$
 \min\quad
 \rho Q_2+\kappa Q_0+
 (\epsilon+\gamma)\sum_{e\in F}\ell_e n_e
 -\sum_{e\in F}\ell_e(c_e+\epsilon+\gamma)y_e
 -\gamma\sum_{e\in F}\ell_e z_e+\lambda H.
-$
+$$
 
 The traversal costs are assigned to candidate variables; the coverage credits are assigned to the interval indicators. This is an algebraic rearrangement, not a different aesthetic objective.
 
@@ -713,9 +718,9 @@ Think of a tournament: competitors are ranked by their scores first, and a tie-b
 
 Let $A(X)$ be the original aesthetic score and $p_w$ the visual priority of window $w$. To make equal priorities neutral, define $\tilde p_w=p_w-\min_{v\in W}p_v$. The secondary score is
 
-$
+$$
 C_{\mathrm{focal}}=\sum_{w\in W}\tilde p_w\sum_{e\in F_w}\ell_e y_e.
-$
+$$
 
 First maximise $A(X)$ to obtain $A^*$. Then maximise $C_{\mathrm{focal}}$ subject to $A(X)\ge A^*$ and the same constraints.
 

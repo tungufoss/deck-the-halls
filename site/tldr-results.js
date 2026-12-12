@@ -39,12 +39,25 @@
       hovertemplate:'<b>%{customdata[0]}</b><br>Price: %{x:,.0f}<br>Frame lit: %{y:.2f} m<br>%{customdata[1]}<extra></extra>'
     };
   });
+  // Keep the legend outside Plotly so it wraps by item, rather than covering the plot.
+  const legend = document.createElement('div');
+  legend.className = 'pareto-legend';
+  legend.setAttribute('aria-label', 'Lighting product legend');
+  for (const family of families) {
+    const entry = document.createElement('span');
+    const marker = document.createElement('i');
+    marker.style.backgroundColor = colors[family] || '#8c8d9a';
+    if (family === 'Mixed products') marker.classList.add('mixed');
+    entry.append(marker, document.createTextNode(family));
+    legend.append(entry);
+  }
+  chart.after(legend);
+
   Plotly.newPlot(chart, traces, {
-    margin:{l:65,r:24,t:16,b:118}, paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)',
+    margin:{l:54,r:18,t:14,b:55}, height:320, dragmode:false, showlegend:false, hovermode:'closest', paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)',
     font:{family:'system-ui, sans-serif',color:'#262626'},
-    xaxis:{title:'Price',rangemode:'tozero',tickformat:',.0f',gridcolor:'#dedee3',zerolinecolor:'#8c8d9a'},
-    yaxis:{title:'Unique frame coverage (m)',rangemode:'tozero',gridcolor:'#dedee3',zerolinecolor:'#8c8d9a'},
-    legend:{orientation:'h',x:0.5,y:-.2,xanchor:'center',yanchor:'top',font:{size:11}},
+    xaxis:{title:'Price (ISK)',fixedrange:true,automargin:true,rangemode:'tozero',tickformat:',.0f',gridcolor:'#dedee3',zerolinecolor:'#8c8d9a'},
+    yaxis:{title:'Unique frame coverage (m)',fixedrange:true,automargin:true,rangemode:'tozero',gridcolor:'#dedee3',zerolinecolor:'#8c8d9a'},
     annotations:[]
-  }, {responsive:true,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d']});
+  }, {responsive:true,displaylogo:false,displayModeBar:false,scrollZoom:false,doubleClick:false});
 })();

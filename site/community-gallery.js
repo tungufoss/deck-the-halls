@@ -12,7 +12,7 @@
   const ns = 'http://www.w3.org/2000/svg';
   const colors = ['#007f91','#527f00','#bd176e','#a65a00','#6353ae','#b73f2e'];
   function draw(svg) {
-    svg.replaceChildren();
+    const fragment = document.createDocumentFragment();
     const scenario = entries[index].scenario;
     const floor = plan.floorY*1000;
     const xs = plan.windows.flatMap(w=>[w.x*1000,(w.x+w.width)*1000]).concat(plan.outlets.map(o=>o.x*1000));
@@ -21,7 +21,7 @@
     function element(tag, attrs) {
       const e=document.createElementNS(ns,tag);
       for (const [k,v] of Object.entries(attrs)) e.setAttribute(k,v);
-      svg.append(e);
+      fragment.append(e);
     }
     for (const w of plan.windows) element('rect',{
       x:w.x*1000,y:0,width:w.width*1000,height:w.height*1000,
@@ -38,6 +38,7 @@
       }
     });
     for(const o of plan.outlets) element('circle',{cx:o.x*1000,cy:floor,r:95,fill:'#10099f'});
+    svg.replaceChildren(fragment);
   }
   function render(){
     draw(preview);

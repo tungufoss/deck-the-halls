@@ -1,6 +1,6 @@
 ---
-title: "Student challenge: optimise a room of Christmas lights"
-subtitle: "An open-ended modelling case for introductory operations research"
+title: "Deck the Halls"
+subtitle: "A student challenge in operations research"
 lang: en
 format:
   haskoli-islands-html:
@@ -49,15 +49,7 @@ The homeowner already has one continuous strand and one branched set. Both provi
 
 ```{=html}
 <figure class="article-figure">
-<svg viewBox="0 0 760 185" role="img" aria-labelledby="challenge-hardware-title challenge-hardware-desc">
- <title id="challenge-hardware-title">Generic single-strand and two-branch lighting hardware</title>
- <desc id="challenge-hardware-desc">A 20 metre continuous illuminated strand and two 10 metre illuminated branches sharing one controller. Unlit plug and controller leads are shown separately.</desc>
- <g fill="#fff" stroke="#10099f" stroke-width="2"><rect x="30" y="65" width="62" height="38"/><rect x="350" y="65" width="88" height="38"/></g>
- <g fill="#262626" font-family="system-ui,sans-serif" font-size="14"><text x="43" y="89">Socket</text><text x="365" y="89">Controller</text><text x="30" y="34" font-weight="700">Continuous set · 20 m illuminated</text><text x="350" y="34" font-weight="700">Branched set · 2 × 10 m illuminated</text><text x="130" y="137">up to 1.5 m unlit lead</text><text x="517" y="67">branch 1 · 10 m</text><text x="517" y="126">branch 2 · 10 m</text></g>
- <path d="M92 84h28" stroke="#55545f" stroke-width="3" stroke-dasharray="5 4"/><path d="M120 84h200" stroke="#2a9d8f" stroke-width="7" stroke-linecap="round"/>
- <path d="M438 84h46" stroke="#55545f" stroke-width="3" stroke-dasharray="5 4"/><path d="M484 84 510 61M484 84 510 119" stroke="#55545f" stroke-width="3" stroke-dasharray="5 4"/><path d="M510 61h180M510 119h180" stroke="#2a9d8f" stroke-width="7" stroke-linecap="round"/>
- <text x="350" y="166" fill="#55545f" font-family="system-ui,sans-serif" font-size="12">Branched-set controller to first light: up to 1.0 m per branch (unlit)</text>
-</svg>
+<img src="assets/hardware-comparison-generic.svg" alt="A continuous set provides 20 metres of illuminated cable; a branched set provides two 10 metre illuminated strands from one controller. Dashed grey lines show unlit leads.">
 <figcaption>Generic diagrams for the case. Grey cable is unlit lead; teal cable illuminates. The branch leads are measured separately from the illuminated lengths.</figcaption>
 </figure>
 ```
@@ -103,3 +95,37 @@ You can start with a hand sketch and a few candidate ideas of your own, then ref
 :::
 
 The detailed walkthrough is based on a different, real project instance. Its measurements, equipment assumptions, results and limitations should not be transferred to this fictional room. For more background first, read [the friendly short introduction](tldr.html).
+
+## Keep exploring
+
+<div class="reading-cards explore-cards">
+
+  <a class="reading-card" href="tldr.html">
+    <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v18H5zM10 12h12M10 17h9M10 22h6"/></svg>
+    <span class="card-title">Short illustrated introduction</span>
+    <span class="card-copy">See the room, the routing problem and the main ideas without the full equations.</span>
+    <span class="card-link">Read the short version <span aria-hidden="true">→</span></span>
+  </a>
+
+  <a class="reading-card" href="student-challenge.html">
+    <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6h20v20H6zM10 11h12M10 16h7M10 21h9"/></svg>
+    <span class="card-title">Student challenge</span>
+    <span class="card-copy">Try your own formulation for a fictional room and generic lights.</span>
+    <span class="card-link">Try the unsolved case <span aria-hidden="true">→</span></span>
+  </a>
+
+  <a class="reading-card" href="installation-guide.html">
+    <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 25 12 7l7 18 7-18M9 18h17M12 7v18"/></svg>
+    <span class="card-title">Installation guide for my home</span>
+    <span class="card-copy">Use the route plan and anchor points while hanging the lights.</span>
+    <span class="card-link">See the installation guide <span aria-hidden="true">→</span></span>
+  </a>
+
+  <a class="reading-card" href="index.html">
+    <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v18H5zM10 12h12M10 17h9M10 22h6"/></svg>
+    <span class="card-title">Deck the Halls project</span>
+    <span class="card-copy">Return to the project overview, community gallery and source links.</span>
+    <span class="card-link">Explore the project <span aria-hidden="true">→</span></span>
+  </a>
+
+</div>

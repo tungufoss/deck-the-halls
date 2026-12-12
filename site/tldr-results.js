@@ -1,29 +1,50 @@
 (() => {
-  const plan=window.twinklyPlan, svg=document.getElementById('living-room-pareto'), table=document.getElementById('living-room-pareto-table');
-  if(!plan||!svg||!table||!window.purchaseTradeoffs)return;
-  const options=purchaseTradeoffs(plan);
-  const rows=options.map(o=>({
-    name:Object.entries(o.packageCounts).filter(([,n])=>n>0).map(([k,n])=>n+' × '+({dots200:'Dots 200',dots400:'Dots 400',curtain400:'Curtain 400'}[k]||k)).join(' + ')||'Existing lights',
-    cost:o.cost, covered:o.covered, status:o.conditional?'Conditional':!o.eligible?'Outer frame incomplete':o.dominated?'Dominated':'Non-dominated'
-  }));
-  const ns='http://www.w3.org/2000/svg', xMax=Math.max(1,...rows.map(r=>r.cost)), yMax=Math.max(1,...rows.map(r=>r.covered));
-  const left=78,right=730,top=26,bottom=350;
-  const x=v=>left+(right-left)*v/xMax, y=v=>bottom-(bottom-top)*v/yMax;
-  function node(tag,attrs,text){const el=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));if(text!=null)el.textContent=text;svg.append(el);return el}
-  svg.querySelectorAll(':scope > :not(title):not(desc)').forEach(el=>el.remove());table.replaceChildren();
-  for(let i=0;i<=4;i++){
-    const yy=y(yMax*i/4),xx=x(xMax*i/4);
-    node('line',{x1:left,y1:yy,x2:right,y2:yy,stroke:'#ddd'});
-    node('text',{x:left-8,y:yy+5,'text-anchor':'end','font-size':15},(yMax*i/4).toFixed(1));
-    node('text',{x:xx,y:bottom+22,'text-anchor':'middle','font-size':15},Math.round(xMax*i/4).toLocaleString('en'));
-  }
-  node('path',{d:'M'+left+' '+top+'V'+bottom+'H'+right,fill:'none',stroke:'#555'});
-  node('text',{x:(left+right)/2,y:405,'text-anchor':'middle','font-size':18},'Additional purchase cost (ISK)');
-  node('text',{transform:'translate(20 190) rotate(-90)','text-anchor':'middle','font-size':18},'Frame lit (m)');
-  rows.forEach(r=>{
-    const dot=node('circle',{cx:x(r.cost),cy:y(r.covered),r:7,fill:r.status==='Non-dominated'?'#10099f':'#888'});
-    const title=document.createElementNS(ns,'title');title.textContent=r.name+' · '+r.cost+' ISK · '+r.covered.toFixed(2)+' m';dot.append(title);
-    const tr=document.createElement('tr');
-    [r.name,r.cost.toLocaleString('is-IS')+' ISK',r.covered.toFixed(2)+' m',r.status].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});table.append(tr);
+  const plan = window.twinklyPlan;
+  const chart = document.getElementById('living-room-pareto');
+  const table = document.getElementById('living-room-pareto-table');
+  if (!plan || !chart || !table || !window.purchaseTradeoffs) return;
+
+  const products = {dots200:'Dots 200', dots400:'Dots 400', curtain400:'Curtain 400'};
+  const colors = {'Dots 200':'#10099f', 'Dots 400':'#d61f69', 'Curtain 400':'#f28e2b', 'Mixed products':'#2dd2c0', 'Existing lights':'#8c8d9a'};
+  const rows = purchaseTradeoffs(plan).map(option => {
+    const kinds = Object.entries(option.packageCounts).filter(([,count]) => count > 0);
+    const label = kinds.map(([id,count]) => `${count} × ${products[id] || id}`).join(' + ') || 'Existing lights';
+    const family = kinds.length > 1 ? 'Mixed products' : kinds.length ? products[kinds[0][0]] : 'Existing lights';
+    const status = option.conditional ? 'Conditional' : !option.eligible ? 'Outer frame incomplete' : option.dominated ? 'Dominated' : 'Non-dominated';
+    return {...option, label, family, status, symbol:kinds.length > 1 ? 'square' : 'circle'};
   });
+
+  table.replaceChildren();
+  for (const row of rows) {
+    const tr = document.createElement('tr');
+    for (const value of [row.label, Math.round(row.cost).toLocaleString('en-US'), `${row.covered.toFixed(2)} m`, row.status]) {
+      const td = document.createElement('td'); td.textContent = value; tr.append(td);
+    }
+    table.append(tr);
+  }
+
+  if (!window.Plotly) {
+    chart.textContent = 'The interactive plot could not be loaded. The complete values are listed in the table below.';
+    return;
+  }
+
+  const families = [...new Set(rows.map(row => row.family))];
+  const traces = families.map(family => {
+    const group = rows.filter(row => row.family === family);
+    return {
+      type:'scatter', mode:'markers', name:family,
+      x:group.map(row => row.cost), y:group.map(row => row.covered),
+      customdata:group.map(row => [row.label, row.status]),
+      marker:{color:colors[family] || '#8c8d9a', symbol:group.map(row => row.symbol), size:group.map(row => row.packageCounts ? 11 + 3*Object.values(row.packageCounts).reduce((a,b)=>a+b,0) : 11), line:{color:'#fff',width:1.5}},
+      hovertemplate:'<b>%{customdata[0]}</b><br>Price: %{x:,.0f}<br>Frame lit: %{y:.2f} m<br>%{customdata[1]}<extra></extra>'
+    };
+  });
+  Plotly.newPlot(chart, traces, {
+    margin:{l:65,r:24,t:16,b:118}, paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)',
+    font:{family:'system-ui, sans-serif',color:'#262626'},
+    xaxis:{title:'Price',rangemode:'tozero',tickformat:',.0f',gridcolor:'#dedee3',zerolinecolor:'#8c8d9a'},
+    yaxis:{title:'Unique frame coverage (m)',rangemode:'tozero',gridcolor:'#dedee3',zerolinecolor:'#8c8d9a'},
+    legend:{orientation:'v',x:0.02,y:-.18,xanchor:'left',yanchor:'top',font:{size:11}},
+    annotations:[]
+  }, {responsive:true,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d']});
 })();

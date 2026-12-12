@@ -20,6 +20,15 @@ format:
       - text: Installation guide
         icon: list-check
         href: installation-guide.html
+      - text: Short illustrated introduction
+        icon: book
+        href: tldr.html
+      - text: Detailed walkthrough
+        icon: journal-text
+        href: methods.html
+      - text: Student challenge
+        icon: pencil-square
+        href: student-challenge.html
       - text: Source code
         icon: github
         href: https://github.com/tungufoss/deck-the-halls

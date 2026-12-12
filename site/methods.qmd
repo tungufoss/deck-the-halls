@@ -51,8 +51,8 @@ A 400-LED Dots set was more cost-effective than two 200-LED sets and meant I wou
 As illustrated in <a href="#hardware-comparison" data-figure-ref>Figure 1</a>, upon opening the boxes I discovered that I had not had all the information up front. Rather than one continuous strand of 400 LEDs, each controller feeds two separate strands of 200 LEDs. This changes a seemingly straightforward routing problem rather substantially: the two shorter strands must both reach their common controller.
 
 <figure class="report-figure hardware-comparison" id="hardware-comparison" data-article-figure>
-<img src="assets/hardware-comparison.svg" alt="What I expected: one continuous 20 metre strand. What came in the box: two 10 metre branches sharing a controller. Dashed lines show unlit leads.">
-<figcaption><span class="figure-number">Figure 1.</span> One continuous strand and two branches sharing a controller. Dashed segments are unlit leads; dots mark illuminated cable.</figcaption>
+<img src="assets/hardware-comparison.svg?v=2" alt="What I expected: one 400 LED, 20 metre continuous strand. What came in the box: two separate 200 LED, 10 metre branches sharing one controller. Dashed lines are unlit leads.">
+<figcaption><span class="figure-number">Figure 1.</span> My original assumption versus the actual hardware: one 20 m illuminated strand versus two 10 m illuminated branches. Dashed segments are clear (unlit) leads; teal marks illuminated cable.</figcaption>
 </figure>
 
 ## The room and its constraints
@@ -60,10 +60,7 @@ As illustrated in <a href="#hardware-comparison" data-figure-ref>Figure 1</a>, u
 The exterior elevation in <a href="#fig-exterior" data-figure-ref>Figure 2</a> shows my four living-room windows: three G8 windows along one wall and a wider G5 window around the corner. For simplicity, throughout this walkthrough I refer to the left, middle and right G8 windows (as viewed from inside) as $G_8^L$, $G_8^M$ and $G_8^R$, respectively, and to the wider window as $G_5$. The technical drawings are slightly outdated; in particular, some of the opening sashes have been mirrored since the drawings were made.
 
 <figure class="exterior-grid" id="fig-exterior" data-article-figure>
-<svg viewBox="0 0 548 133" role="img" aria-label="Exterior view with G₅ on the left and the three G₈ windows on the right, aligned at a common window height">
-<svg x="0" y="0" width="167" height="133" viewBox="12 14 164 131"><image href="assets/exterior-corner.jpg" width="192" height="157"/></svg>
-<svg x="179" y="0" width="369" height="133" viewBox="17 15 369 133"><image href="assets/exterior-front.jpg" width="393" height="162"/></svg>
-</svg>
+<img src="assets/exterior-elevations.svg" alt="Exterior view with G₅ on the left and the three G₈ windows on the right, aligned at a common window height.">
 <figcaption><span class="figure-number">Figure 2.</span> Exterior view from the technical drawings: adjacent elevation (G₅) on the left and front elevation (G₈) on the right.</figcaption>
 </figure>
 
@@ -91,8 +88,8 @@ To construct the routing graph, I measure the actual cable path rather than the 
 <rect x="225" y="47" width="111" height="145" stroke="#d4d6df"/>
 </g>
 <g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-<path d="M199 55 H92 V184 H199 M221 55 H328 V184 H221" stroke="#167746"/>
-<path d="M221 55 V184" stroke="#006e91" stroke-dasharray="5 3"/>
+<path d="M199 55 H92 V184 H199 M221 55 H328 V184 H221" stroke="#10099f"/>
+<path d="M221 55 V184" stroke="#2dd2c0" stroke-dasharray="5 3"/>
 <path d="M199 55 H221 M199 184 H221" stroke="#6d6475" stroke-dasharray="3 3"/>
 <path d="M102 158 V174 H120 M302 65 H318 V81" stroke="#10099f" stroke-width="1.5" stroke-dasharray="3 2"/>
 </g>
@@ -103,9 +100,9 @@ To construct the routing graph, I measure the actual cable path rather than the 
 </g></g>
 <g font-family="system-ui,sans-serif" font-size="12" fill="#10099f" font-weight="600" text-anchor="middle">
 <text x="210" y="18" fill="#55545f">Overall width ≈ 200 cm</text>
-<text x="210" y="39" id="g8-measurement-projected-width" fill="#167746">Projected lighting width</text>
+<text x="210" y="39" id="g8-measurement-projected-width" fill="#10099f">Projected lighting width</text>
 <text x="16" y="120" transform="rotate(-90 16 120)" fill="#55545f">Overall ≈ 230 cm</text>
-<text x="46" y="120" transform="rotate(-90 46 120)" id="g8-measurement-height" fill="#167746">h — lighting height</text>
+<text x="46" y="120" transform="rotate(-90 46 120)" id="g8-measurement-height" fill="#10099f">h — lighting height</text>
 <text x="210" y="91" id="g8-measurement-wrap">b</text><text x="97" y="226" id="g8-measurement-inset">a</text><text x="365" y="65">a</text>
 </g>
 <g font-family="system-ui,sans-serif" font-size="11" fill="#55545f" text-anchor="middle">
@@ -122,7 +119,7 @@ To construct the routing graph, I measure the actual cable path rather than the 
 <rect x="185" y="310" width="50" height="25" fill="#e1e4eb"/>
 <path d="M80 335 H185 V270 H235 V335 H340" fill="none" stroke="#8c8d9a" stroke-width="1.5"/>
 <path d="M175 310 H245" stroke="#8c8d9a" stroke-width="1.2" stroke-dasharray="3 2"/>
-<path d="M175 335 H185 V270 H235 V335 H245" fill="none" stroke="#006e91" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M175 335 H185 V270 H235 V335 H245" fill="none" stroke="#2dd2c0" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
 <g fill="none" stroke="#10099f" stroke-width="1">
 <path d="M154 270 H181 M154 310 H181 M154 335 H181 M239 270 H269 M239 335 H269 M185 339 V350 M235 339 V350"/>
 <g marker-start="url(#measurement-arrow)" marker-end="url(#measurement-arrow)">
@@ -134,7 +131,7 @@ To construct the routing graph, I measure the actual cable path rather than the 
 <text x="149" y="326" text-anchor="end" id="g8-measurement-cross-inset">a = 2.5 cm</text>
 <text x="280" y="305" id="g8-measurement-side">6.5 cm</text>
 <text x="210" y="362" text-anchor="middle" id="g8-measurement-projection">Projected: 5 cm</text>
-<text x="210" y="381" text-anchor="middle" fill="#006e91" id="g8-measurement-wrap-detail">b = 2 × (2.5 + 4) + 5 = 18 cm</text>
+<text x="210" y="381" text-anchor="middle" fill="#2dd2c0" id="g8-measurement-wrap-detail">b = 2 × (2.5 + 4) + 5 = 18 cm</text>
 </g>
 </g>
 </svg>
@@ -173,9 +170,9 @@ J=J_0\cup J_1\cup J_2\cup J_3,
 $$
 
 <figure class="report-figure" id="fig-placement" data-article-figure>
-<canvas id="placement-map" role="img" aria-label="Window layout showing preferred outer frames in solid green, preferred mullion faces in dashed blue and remaining fixed internal edges in dashed green, three interior sides of each sash in dashed red, and connections in dashed grey"></canvas>
+<canvas id="placement-map" role="img" aria-label="Window layout showing preferred outer frames in solid dark blue, preferred mullion faces in dashed teal, remaining fixed internal edges in dashed grey, three interior sides of each sash in dashed red, and cable connections in dashed grey"></canvas>
 <div class="placement-key"><span><i class="connection"></i> J₀: Cable connections (not lighting targets)</span><span><i class="preferred"></i> J₁: Outer frame (first priority)</span><span><i class="discouraged"></i> J₂: Moving sash members (keep dark)</span><span><i class="preferred-mullion"></i> J₃′: Preferred mullion faces</span><span><i class="optional"></i> J₃ ∖ J₃′: Other fixed internal edges</span></div>
-<figcaption><span class="figure-number">Figure 5.</span> Placement preferences on the interior layout. The three interior members of each opening sash are marked in dashed red, separate from the adjacent fixed frame. Dashed blue marks the preferred mullion faces (J₃′); dashed green marks the remaining optional fixed internal edges. Dashed grey marks the cable connections, including post wraps and links between windows and sockets.</figcaption>
+<figcaption><span class="figure-number">Figure 5.</span> Placement preferences on the interior layout. Dashed red marks the three interior members of each opening sash; dashed teal marks the preferred mullion faces (J₃′); dashed grey marks other fixed internal edges and cable connections.</figcaption>
 </figure>
 
 ::: {.semantic-table .table-1}
@@ -339,8 +336,8 @@ $$
 For a particular branch, say $k=b=1$, the value $x_{11,ij}=1$ means that the LED-bearing part of that branch follows the edge, while $x_{11,ij}=0$ means it does not. On a lightable frame edge this corresponds to lighting at least part of that edge; crossings in $J_0$ consume cable without contributing to frame coverage. <a href="#fig-decision" data-figure-ref>Figure 8</a> illustrates two such edge decisions.
 
 <figure class="report-figure decision-example" id="fig-decision" data-article-figure>
-<canvas id="decision-example-map" role="img" aria-label="G₈ᴸ: one grey dashed edge is unused and one solid green edge is used by branch 1 of set 1. Edge labels give the actual vertex indices."></canvas>
-<figcaption><span class="figure-number">Figure 8.</span> Reading the binary edge variable for the first branch of the first set. Grey dashed edge <span id="decision-edge-0"></span> is unused; green edge <span id="decision-edge-1"></span> is used. The two decisions are illustrative, not a complete feasible route.</figcaption>
+<canvas id="decision-example-map" role="img" aria-label="G₈ᴸ: one grey dashed edge is unused and one solid dark-blue edge is used by branch 1 of set 1. Edge labels give the actual vertex indices."></canvas>
+<figcaption><span class="figure-number">Figure 8.</span> Reading the binary edge variable for the first branch of the first set. Grey dashed edge <span id="decision-edge-0"></span> is unused; dark-blue edge <span id="decision-edge-1"></span> is used. The two decisions are illustrative, not a complete feasible route.</figcaption>
 </figure>
 
 ## From edges to routes
@@ -447,8 +444,8 @@ Recall that $E$ is the set of physical edges in the routing graph. The starting 
 
 For example, if a strand starts 0.5 m from one end of a 2 m frame edge and runs towards the other end, that edge can be divided into a 0.5 m interval and a 1.5 m interval. The strand illuminates the second interval but not the first, as shown in <a href="#fig-frame-intervals" data-figure-ref>Figure 9</a>.
 
-<figure class="report-figure" id="fig-frame-intervals" data-article-figure style="max-width:440px">
-<svg viewBox="0 0 420 148" style="display:block;width:100%;height:auto" role="img" aria-label="A 2 metre physical edge with a junction at each end is divided at a strand starting position 0.5 metres from the left end. The first 0.5 metre interval is dark and the remaining 1.5 metres are lit. The starting position is not a routing vertex.">
+<figure class="report-figure frame-interval-figure" id="fig-frame-intervals" data-article-figure>
+<svg viewBox="0 0 420 148" style="display:block;width:412px;max-width:100%;height:auto" role="img" aria-label="A 2 metre physical edge with a junction at each end is divided at a strand starting position 0.5 metres from the left end. The first 0.5 metre interval is dark and the remaining 1.5 metres are lit. The starting position is not a routing vertex.">
 <g font-family="system-ui,sans-serif" font-size="14" fill="#303036">
 <text x="25" y="18" font-weight="600">Original edge in E</text>
 <path d="M25 38 H385" stroke="#6d6475" stroke-width="2.5" fill="none"/>
@@ -456,14 +453,14 @@ For example, if a strand starts 0.5 m from one end of a 2 m frame edge and runs 
 <text x="205" y="59" text-anchor="middle">2 m</text>
 <text x="25" y="84" font-weight="600">Two frame intervals in F</text>
 <path d="M25 108 H115" stroke="#8c8d9a" stroke-width="3" stroke-dasharray="5 4" fill="none"/>
-<path d="M115 108 H385" stroke="#167746" stroke-width="4" fill="none"/>
+<path d="M115 108 H385" stroke="#2dd2c0" stroke-width="4" fill="none"/>
 <circle cx="25" cy="108" r="4.5" fill="#10099f"/><circle cx="385" cy="108" r="4.5" fill="#10099f"/>
-<circle cx="115" cy="108" r="4.5" stroke="#167746" stroke-width="2" fill="#f5f5f5"/>
+<circle cx="115" cy="108" r="4.5" stroke="#2dd2c0" stroke-width="2" fill="#f5f5f5"/>
 <text x="70" y="130" text-anchor="middle">0.5 m dark</text>
-<text x="250" y="130" text-anchor="middle" fill="#167746">1.5 m lit</text>
+<text x="250" y="130" text-anchor="middle" fill="#2dd2c0">1.5 m lit</text>
 </g>
 </svg>
-<figcaption><span class="figure-number">Figure 9.</span> Subdividing a physical edge into coverage intervals. Solid blue dots are physical junctions; the open green marker is a strand starting position, not a new routing vertex.</figcaption>
+<figcaption><span class="figure-number">Figure 9.</span> Subdividing a physical edge into coverage intervals. Solid dark-blue dots are physical junctions; the open teal marker is the strand starting position, not a new routing vertex.</figcaption>
 </figure>
 
 Both intervals belong to $F$, while the original 2 m edge belongs to $E$. These subdivisions are used solely for coverage accounting; they do not introduce new vertices or change the routing graph. Thus $F$ is a subdivision of $E\setminus J_0$, rather than a subset of $E$. It contains all frame intervals, including those that may remain dark, and is defined before the optimisation.
@@ -528,14 +525,14 @@ A segment lit by three strands contributes its length **once** to $M$, not twice
 I distinguish local symmetry within a window, global reflection across a wall, and typological consistency between windows of the same architectural type. The latter does not require a common wall or reflection axis. Ideally all three G8 windows receive the same treatment; if this is not possible, the middle window may differ while the end windows remain balanced. For G5 I look past the asymmetric moving sash and prioritise the two vertical mullion faces. Additional fixed members are desirable when spare cable can illuminate them instead of retracing already lit faces.
 
 <figure class="report-figure" id="fig-symmetry-scales" data-article-figure>
-<img src="assets/symmetry-scales.svg" alt="Three scales of symmetry: local within one window, global across a wall, and consistency across three windows of the same type.">
-<figcaption>Local symmetry within one window, global symmetry across a wall and topological consistency across three windows of the same type. Schematic, not to scale.</figcaption>
+<img src="assets/symmetry-scales.svg?v=5" alt="Three diagrams show a Type A window, reflected Type A windows across a wall, and Type A windows that keep the same lighting around a single-pane Type B window. Grey marks frames and mullions; teal solid tracks light the outer frame and run on either side of the upper rail of the lower panes. Red marks the opening sash.">
+<figcaption>Figure 10. A generalised symmetry schematic: Type A windows share an outer-frame treatment and solid teal lights on either side of the upper rail of their lower panes. Opening sashes are marked in red and labelled “Sash”; this example leaves them unlit. The single-pane Type B window has space around it and a different structure. Schematic, not to scale.</figcaption>
 </figure>
 
 The intended extension uses separate correspondence sets for local reflection, wall reflection and same-type matching. Wall symmetry takes precedence over same-type consistency. The existing implementation matches G8 end windows by local coordinates, rather than true wall reflection; a separate same-type penalty and the revised correspondence rules are not yet implemented. Their weights and interaction with coverage must be verified before reporting new results.
 
 
-I also want the lighting to look balanced when viewed from across the room. The symmetry examples in <a href="#fig-symmetry" data-figure-ref>Figure 10</a> show how I would like to illuminate the preferred mullion faces in $J_3'$. On $G_5$, lighting just one of its two mullions would look lopsided. On the other wall, I can leave the centre post of a $G_8$ window unlit or light its fixed-pane face, but $G_8^L$ and $G_8^R$ must follow the same pattern. $G_8^M$ can differ. For every corresponding pair of mullion faces $e,e'$ in these groups, I require
+I want the lighting to look balanced when viewed from across the room. Figure 10 is a schematic overview of the three symmetry scales. The room-specific example in <a href="#fig-symmetry" data-figure-ref>Figure 11</a> applies that preference to these windows, comparing a balanced pattern with an asymmetric alternative that would be less pleasing by my standards. I would like to illuminate the preferred mullion faces in $J_3'$. On $G_5$, lighting just one of its two mullions would look lopsided. On the other wall, I can leave the centre post of a $G_8$ window unlit or light its fixed-pane face, but $G_8^L$ and $G_8^R$ must follow the same pattern. $G_8^M$ can differ. For every corresponding pair of mullion faces $e,e'$ in these groups, I require
 
 $$
 y_e=y_{e'}.
@@ -607,7 +604,7 @@ The soft penalty $H$ measures the length of the mismatched reflected portions, c
 <canvas id="symmetry-valid-map" role="img" aria-label="Valid symmetry example: G₈ᴸ and G₈ᴿ have matching lit mullions, G₈ᴹ has none, and G₅ has its paired mullions lit"></canvas>
 <strong>(b) Asymmetric</strong>
 <canvas id="symmetry-invalid-map" role="img" aria-label="Invalid symmetry example: one G₈ end has a lit mullion and the other does not, one G₅ mullion is lit without its partner, and the right jamb of G₈ᴸ is missing"></canvas>
-<figcaption><span class="figure-number">Figure 10.</span> Green shows lit frame and mullion faces; dashed red in (b) shows the missing counterparts that violate symmetry. These examples illustrate the constraints, not complete strand routes. G₈ᴹ can have its own pattern.</figcaption>
+<figcaption><span class="figure-number">Figure 11.</span> Room-specific illustration of the symmetry preference: dark blue marks the frames, teal the lit mullion faces, and dashed red the deliberately missing counterparts in (b). Panel (a) shows the balanced pattern I prefer; panel (b) is an asymmetric comparison, not a solver result or complete strand route. G₈ᴹ can have its own pattern.</figcaption>
 </figure>
 
 ## The aesthetic objective
@@ -754,7 +751,7 @@ The frame lengths below are calculated from the union of the actual LED-bearing 
 
 <div class="heatmap-key"><span><i class="coverage-key"></i> Higher coverage</span><span><i class="overlit-key"></i> More overlap</span><span><i class="underlit-key"></i> More dark frame</span></div>
 
-The colour intensity shows the proportion of the corresponding group's frame length, so green is desirable and orange or red indicates overlap or unlit frame. All combines the three $G_8$ windows and $G_5$.
+The colour intensity shows the proportion of the corresponding group's frame length: teal indicates covered frame, red indicates overlap and grey indicates unlit frame. All combines the three $G_8$ windows and $G_5$.
 
 <div class="report-table">
 <table>
@@ -816,6 +813,40 @@ By the way, if you’re interested in doing this for yourself, the code is open 
 Merry Christmas!
 
 Helga
+
+## Keep exploring
+
+<div class="reading-cards explore-cards">
+
+  <a class="reading-card" href="tldr.html">
+    <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v18H5zM10 12h12M10 17h9M10 22h6"/></svg>
+    <span class="card-title">Short illustrated introduction</span>
+    <span class="card-copy">See the room, the routing problem and the main ideas without the full equations.</span>
+    <span class="card-link">Read the short version <span aria-hidden="true">→</span></span>
+  </a>
+
+  <a class="reading-card" href="student-challenge.html">
+    <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6h20v20H6zM10 11h12M10 16h7M10 21h9"/></svg>
+    <span class="card-title">Student challenge</span>
+    <span class="card-copy">Try your own formulation for a fictional room and generic lights.</span>
+    <span class="card-link">Try the unsolved case <span aria-hidden="true">→</span></span>
+  </a>
+
+  <a class="reading-card" href="installation-guide.html">
+    <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 25 12 7l7 18 7-18M9 18h17M12 7v18"/></svg>
+    <span class="card-title">Installation guide for my home</span>
+    <span class="card-copy">Use the route plan and anchor points while hanging the lights.</span>
+    <span class="card-link">See the installation guide <span aria-hidden="true">→</span></span>
+  </a>
+
+  <a class="reading-card" href="index.html">
+    <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v18H5zM10 12h12M10 17h9M10 22h6"/></svg>
+    <span class="card-title">Deck the Halls project</span>
+    <span class="card-copy">Return to the project overview, community gallery and source links.</span>
+    <span class="card-link">Explore the project <span aria-hidden="true">→</span></span>
+  </a>
+
+</div>
 
 
 

@@ -645,9 +645,9 @@ The mixed-integer model is solved with [HiGHS](https://highs.dev/), an open-sour
 
 The branch-indexed variables above explain the physical problem. In the implemented restricted master, branches of the same controller are interchangeable. I use one binary variable $X_{kr}$ per retained candidate record, with
 
-$
+$$
 \sum_{r\in R_k}X_{kr}=b_k.
-$
+$$
 
 Each candidate record can be selected at most once. This is an additional restriction relative to the branch-indexed formulation, which would permit two branches to select the same candidate. Branch labels are assigned after solving. The edge-use variables $x_{kb,ij}$ and fractions $f_{kb,ij}$ are descriptive quantities recovered from selected walks, not independent MILP variables.
 
@@ -655,11 +655,11 @@ Each candidate record can be selected at most once. This is an additional restri
 
 For each candidate $r$, let $[\underline s_{kr},\overline s_{kr}]$ be its precomputed feasible controller interval. The socket bounds are $l_k=o_k-L_P$ and $u_k=o_k+L_P$. The implemented conditional bounds are
 
-$
+$$
 s_k\ge l_k+(\underline s_{kr}-l_k)X_{kr},
 \qquad
 s_k\le u_k-(u_k-\overline s_{kr})X_{kr},
-$
+$$
 
 where only bounds tighter than the socket bounds are added. The original single-strand assumption fixes the controller at the socket instead. No separate lead-selection binary is necessary.
 
@@ -667,10 +667,10 @@ where only bounds tighter than the socket bounds are added. The original single-
 
 Let $j(e)$ denote the physical edge containing interval $e$. The code introduces an integer full-pass count $v_j$ for each lightable physical edge. If $A_{krj}$ counts full traversals and $B_{kre}$ counts partial traversals covering interval $e$, then
 
-$
+$$
 v_j=\sum_{k,r}A_{krj}X_{kr},\qquad
 n_e=v_{j(e)}+\sum_{k,r}B_{kre}X_{kr}.
-$
+$$
 
 For a valid upper bound $N_e$ on passes, the exact indicator constraints are
 

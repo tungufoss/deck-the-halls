@@ -28,7 +28,7 @@ def export(database, site):
     if index.exists():
         text=index.read_text()
         for ident in ("gallery-preview","gallery-large-preview"):
-            svg=f'<svg xmlns="http://www.w3.org/2000/svg" id="{ident}" viewBox="{rendered["viewBox"]}" role="img" aria-label="Preferred lighting scheme">'+ "".join(parts)+"</svg>"
+            svg=f'<svg xmlns="http://www.w3.org/2000/svg" id="{ident}" viewBox="{rendered["viewBox"]}" role="img" aria-label="Preferred lighting scheme">'+ rendered["body"]+"</svg>"
             text=re.sub(r'<svg\b[^>]*\bid="'+ident+r'"[^>]*>.*?</svg>', lambda _:svg,text,flags=re.S)
         index.write_text(text)
     print(run_id)

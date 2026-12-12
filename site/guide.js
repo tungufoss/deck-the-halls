@@ -320,7 +320,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
   const featureLabel = (s,px,py,color='#55545f',size=9) => {
     g.fillStyle=color;g.font='650 '+size+'px system-ui';g.textAlign='center';g.fillText(s,px,py);
   };
-  const roomAnnotations=window.getRoomAnnotations?.(plan,{doorWindow:'G5',showWindowNames})||[];
+  const roomAnnotations=window.getRoomAnnotations?.(plan,{showWindowNames})||[];
 
   // Dimension annotations use the measured clear pane/sash spans. The
   // difference between their sum and the straight height is the combined
@@ -417,7 +417,10 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
         g.beginPath();g.moveTo(cx-3,cy-3);g.lineTo(cx+3,cy+3);
         g.moveTo(cx+3,cy-3);g.lineTo(cx-3,cy+3);
         g.strokeStyle=showRoomFeatures?'#d61f69':'#55545f';g.lineWidth=1.2;g.stroke();
-        if(showRoomFeatures)featureLabel('Opening sash',cx,cy+12,'#d61f69',8);
+        if(showRoomFeatures) {
+          g.fillStyle='#d61f69';g.font='650 8px system-ui';g.textAlign='center';
+          g.fillText('Opening',cx,cy+7);g.fillText('sash',cx,cy+16);
+        }
       }
       g.setLineDash([]);
     }
@@ -440,12 +443,14 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
   const previous=plan.windows[cornerWindow-1];
   const gapStart=previous ? (previous.x+previous.width)*1000 : plan.cornerX*1000;
   const corner=gapStart+2/3*(plan.cornerX*1000-gapStart);
-  if(Number.isFinite(corner)) path([{x:corner,y:(minimal?-3:-8)/scale},{x:corner,y:floor+(minimal?3:6)/scale}],'#6d6475',1.3,[3,4]);
-  if((!minimal || showCornerLabel) && x(corner)>33 && x(corner)<w-33) {
-    g.save();g.translate(x(corner)-8,y(floor/2));g.rotate(-Math.PI/2);
-    if(minimal&&showRoomFeatures)featureLabel('Corner',0,0,'#55545f',9);
-    else label(showCornerLabel?'Corner':'corner',0,0,'#55545f',10);
-    g.restore();
+  const hasCorner=cornerWindow>=0&&Number.isFinite(corner);
+  if(hasCorner) path([{x:corner,y:(minimal?-12:-8)/scale},{x:corner,y:floor+(minimal?12:6)/scale}],'#6d6475',1.3,[3,4]);
+  if(hasCorner&&(!minimal || showCornerLabel) && x(corner)>33 && x(corner)<w-33) {
+    if(minimal&&showRoomFeatures) {
+      g.fillStyle='#55545f';g.font='650 9px system-ui';g.textAlign='left';g.fillText('Corner',x(corner)+6,y(floor)+24);
+    } else {
+      g.save();g.translate(x(corner)-8,y(floor/2));g.rotate(-Math.PI/2);label(showCornerLabel?'Corner':'corner',0,0,'#55545f',10);g.restore();
+    }
   }
   plan.outlets.forEach((outlet, i) => {
     if (active && i !== selectedSource) return;
@@ -575,12 +580,15 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
         return;
       }
       const window=plan.windows.find(f=>f.name===s.window);
-      const internalVertical=window&&Math.abs(s.from.x-s.to.x)<.01&&s.from.x>window.x*1000+1&&s.from.x<(window.x+window.width)*1000-1;
-      const internalHorizontal=window&&Math.abs(s.from.y-s.to.y)<.01&&s.from.y>1&&s.from.y<floor-1;
-      if(minimal&&!s.via.length&&(internalVertical||internalHorizontal)) {
-        const offset=4/scale;
+      const vertical=window&&Math.abs(s.from.x-s.to.x)<.01;
+      const horizontal=window&&Math.abs(s.from.y-s.to.y)<.01;
+      const internalVertical=vertical&&s.from.x>window.x*1000+1&&s.from.x<(window.x+window.width)*1000-1;
+      const internalHorizontal=horizontal&&s.from.y>1&&s.from.y<floor-1;
+      if(minimal&&!s.via.length&&(vertical||horizontal)) {
+        const frameHalf=(window.postWidth??plan.postWidth)*500;
+        const offset=internalVertical||internalHorizontal?frameHalf+1.5/scale:4/scale;
         for(const sign of [-1,1]) {
-          const track=points.map(point=>internalVertical?{x:point.x+sign*offset,y:point.y}:{x:point.x,y:point.y+sign*offset});
+          const track=points.map(point=>vertical?{x:point.x+sign*offset,y:point.y}:{x:point.x,y:point.y+sign*offset});
           path(track,color,2.4,[],'round');
         }
       } else if (s.via.length && !s.window) {

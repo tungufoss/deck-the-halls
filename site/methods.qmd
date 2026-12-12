@@ -78,11 +78,10 @@ The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 3<
 To construct the routing graph, I measure the actual cable path rather than the overall window dimensions. Figure 4 shows the fitting inset and the cable distance around a mullion, including its depth. These measurements determine the physical edge lengths used in the optimisation model.
 
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
-```{=html}
 <div class="measurement-diagrams">
 <div class="measurement-panel">
 <svg viewBox="0 0 420 245" role="img" aria-label="Window measurement schematic showing overall and projected dimensions, unfolded routing width w, lighting height h, fitting inset a and mullion crossing b. One mullion shown.">
-<defs><marker id="measurement-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#10099f"/></marker></defs>
+<defs><marker id="measurement-arrow-cross" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#10099f"/></marker></defs>
 <g fill="none" stroke="#8c8d9a" stroke-width="1">
 <rect x="80" y="43" width="260" height="153" fill="#fff"/>
 <rect x="199" y="43" width="22" height="153" fill="#ccd1dc" stroke="none"/>
@@ -97,7 +96,7 @@ To construct the routing graph, I measure the actual cable path rather than the 
 </g>
 <g fill="none" stroke="#10099f" stroke-width="1">
 <path d="M80 39 V20 M340 39 V20 M92 52 V43 M328 52 V43 M76 43 H26 M76 196 H26 M90 55 H56 M90 184 H56 M199 57 V79 M221 57 V79 M92 186 V213 M102 174 V213 M330 55 H356 M320 65 H356"/>
-<g marker-start="url(#measurement-arrow)" marker-end="url(#measurement-arrow)">
+<g marker-start="url(#measurement-arrow-cross)" marker-end="url(#measurement-arrow-cross)">
 <path d="M80 24 H340"/><path d="M92 48 H328"/><path d="M31 43 V196"/><path d="M61 55 V184"/><path d="M199 76 H221"/><path d="M92 209 H102"/><path d="M352 55 V65"/>
 </g></g>
 <g font-family="system-ui,sans-serif" font-size="12" fill="#10099f" font-weight="600" text-anchor="middle">
@@ -139,7 +138,6 @@ To construct the routing graph, I measure the actual cable path rather than the 
 </svg>
 </div>
 </div>
-```
 <figcaption><span class="figure-number">Figure 4.</span> Measuring the cable path around a recessed window and mullion.</figcaption>
 </figure>
 

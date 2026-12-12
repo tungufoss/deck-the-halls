@@ -15,6 +15,69 @@
   const data = window.communityGallerySubmissions || [];
   const titleCase = (text) => text.replace(/(^|-)([a-z])/g, (_, sep, letter) => (sep ? ' ' : '') + letter.toUpperCase());
 
+  function shortestPath(submission, startId, endId) {
+    const vertices = new Map((submission.vertices || []).map(vertex => [vertex.id, vertex]));
+    const distance = new Map([[startId, 0]]), previous = new Map(), remaining = new Set(vertices.keys());
+    while (remaining.size) {
+      let current = null, best = Infinity;
+      for (const id of remaining) if ((distance.get(id) ?? Infinity) < best) { current = id; best = distance.get(id); }
+      if (current === null || current === endId) break;
+      remaining.delete(current);
+      for (const edge of submission.segments || []) {
+        const next = edge.from === current ? edge.to : edge.to === current ? edge.from : null;
+        if (next === null || !remaining.has(next)) continue;
+        const a = vertices.get(current), b = vertices.get(next);
+        const length = Number.isFinite(edge.length) ? edge.length : Math.hypot(a.x-b.x,a.y-b.y);
+        const candidate = best + length;
+        if (candidate < (distance.get(next) ?? Infinity)) { distance.set(next,candidate); previous.set(next,current); }
+      }
+    }
+    if (!distance.has(endId)) return null;
+    const ids = [endId];
+    while (ids[0] !== startId) { const parent = previous.get(ids[0]); if (!parent) return null; ids.unshift(parent); }
+    return {ids,distance:distance.get(endId)};
+  }
+
+  function branchLeadPath(submission, splitterId, segment, fraction) {
+    const vertices = new Map((submission.vertices || []).map(vertex => [vertex.id, vertex]));
+    const a = vertices.get(segment.from), b = vertices.get(segment.to);
+    if (!a || !b) return null;
+    const point = {x:a.x+(b.x-a.x)*fraction,y:a.y+(b.y-a.y)*fraction};
+    const length = segment.length ?? Math.hypot(b.x-a.x,b.y-a.y);
+    const choices = [
+      {vertex:segment.from, partial:length*fraction},
+      {vertex:segment.to, partial:length*(1-fraction)},
+    ].map(option => {
+      const path = shortestPath(submission,splitterId,option.vertex);
+      return path && {...path, distance:path.distance+option.partial, point};
+    }).filter(Boolean).sort((left,right)=>left.distance-right.distance);
+    return choices[0] || null;
+  }
+
+  function hasLegalLeads(submission, choice) {
+    const layout = choice.layout, passes = layout.passes || [];
+    const counts = layout.productCounts || {};
+    const products = (submission.products || []).filter(product => counts[product.id] > 0);
+    if (!products.length) return true;
+    const powerLimit = Math.max(...products.map(product => product.powerLead || 0));
+    const branchLimit = Math.max(...products.flatMap(product => product.branches || []).map(branch => branch.lead || 0));
+    const splitters = layout.strandSplitters || {}, sockets = layout.strandSockets || {};
+    const segments = new Map((submission.segments || []).map(segment => [segment.id,segment]));
+    for (const strand of new Set(passes.map(pass => pass.strand))) {
+      const splitter = splitters[strand], socketName = sockets[strand];
+      const outletIndex = Number.parseInt(String(socketName || '').replace(/^S/i,''),10)-1;
+      const outlet = submission.outlets?.[outletIndex];
+      if (!splitter || !outlet) return false;
+      const powerPath = shortestPath(submission,outlet.vertex,splitter);
+      if (!powerPath || powerPath.distance > powerLimit+1e-6) return false;
+      const first = passes.find(pass => pass.strand === strand);
+      const segment = segments.get(first.segment);
+      const branch = segment && branchLeadPath(submission,splitter,segment,first.start);
+      if (!branch || branch.distance > branchLimit+1e-6) return false;
+    }
+    return true;
+  }
+
   function layoutMetrics(submission, layout) {
     const byId = new Map(submission.segments.map((segment) => [segment.id, segment]));
     const intervals = new Map();
@@ -64,12 +127,13 @@
       ...(submission.proposed ? [{id: 'proposed', layout: submission.proposed}] : []),
       ...(submission.alternatives || []),
     ];
+    const feasible = options.filter(option => hasLegalLeads(submission,option));
     const preferredId = submission.preference?.choice || submission.preference?.layoutId || submission.preferredLayout;
     if (preferredId) {
-      const preferred = options.find((option) => option.id === preferredId);
+      const preferred = feasible.find((option) => option.id === preferredId);
       if (preferred) return preferred;
     }
-    return options.reduce((best, option) => {
+    return feasible.reduce((best, option) => {
       if (!best) return option;
       return layoutMetrics(submission, option.layout).requiredCovered > layoutMetrics(submission, best.layout).requiredCovered ? option : best;
     }, null);
@@ -127,7 +191,8 @@
     if (!svg || !entry) return;
     if (entry.native) {
       const nativeSvg = window.renderWindowMapSVG(entry.native.scenario,760,{showCornerLabel:true,showRoomFeatures:true,showWindowNames:false});
-      svg.setAttribute('viewBox',nativeSvg.viewBox);
+      const nativeViewBox=nativeSvg.viewBox.split(' '); nativeViewBox[3]='200';
+      svg.setAttribute('viewBox',nativeViewBox.join(' '));
       svg.replaceChildren();
       svg.innerHTML = nativeSvg.body;
       svg.setAttribute('aria-label',`${entry.title} preferred layout, drawn from the installation guide plan`);
@@ -141,7 +206,7 @@
     const passes = choice.layout.passes || [];
     const roomAnnotations = window.getRoomAnnotations?.(submission,{showWindowNames:false}) || [];
     const slidingDoors = (submission.labels || []).filter(item => /^(sliding door|sliding glass door)$/i.test(item.text));
-    svg.setAttribute('viewBox', '0 0 760 180');
+    svg.setAttribute('viewBox', '0 0 760 200');
     svg.replaceChildren();
     for (const [left,right] of submission.paneFaces || []) {
       const p1 = map({x:left,y:minY}), p2 = map({x:right,y:maxY});
@@ -157,8 +222,8 @@
     for (const annotation of roomAnnotations.filter(item => item.type==='corner')) {
       const top = map({x:annotation.x,y:minY});
       const bottom = map({x:annotation.x,y:maxY});
-      svg.append(svgElement('line', {x1:top.x,y1:top.y,x2:bottom.x,y2:bottom.y,stroke:'#6d6475','stroke-width':1.5,'stroke-dasharray':'4 4'}));
-      const label = svgElement('text', {x:top.x-5,y:(top.y+bottom.y)/2,'fill':'#55545f','font-size':10,'font-family':'system-ui,sans-serif','text-anchor':'middle',transform:`rotate(-90 ${top.x-5} ${(top.y+bottom.y)/2})`});
+      svg.append(svgElement('line', {x1:top.x,y1:top.y-12,x2:bottom.x,y2:bottom.y+12,stroke:'#6d6475','stroke-width':1.5,'stroke-dasharray':'4 4'}));
+      const label = svgElement('text', {x:bottom.x+6,y:bottom.y+24,'fill':'#55545f','font-size':10,'font-family':'system-ui,sans-serif','text-anchor':'start'});
       label.textContent = annotation.text;
       svg.append(label);
     }
@@ -177,14 +242,21 @@
       const socket = outlet && vertices.get(outlet.vertex);
       const leadKey = `${socketName}:${choice.layout.strandSplitters?.[pass.strand]}`;
       if (splitter && socket && !strandLeadsDrawn.has(leadKey)) {
-        svg.append(svgElement('line', {x1:map(socket).x,y1:map(socket).y,x2:map(splitter).x,y2:map(splitter).y,stroke:'#6d6475','stroke-width':2.4,'stroke-dasharray':'5 4','stroke-linecap':'round'}));
+        const lead = shortestPath(submission,outlet.vertex,choice.layout.strandSplitters?.[pass.strand]);
+        if (lead) {
+          const points = lead.ids.map(id=>map(vertices.get(id))).map(point=>`${point.x},${point.y}`).join(' ');
+          svg.append(svgElement('polyline', {points,fill:'none',stroke:'#6d6475','stroke-width':2.4,'stroke-dasharray':'5 4','stroke-linecap':'round','stroke-linejoin':'round'}));
+        }
         strandLeadsDrawn.add(leadKey);
       }
       if (splitter && pass === passes.find(candidate => candidate.strand === pass.strand)) {
         const start = {x:a.x+(b.x-a.x)*pass.start,y:a.y+(b.y-a.y)*pass.start};
         if (Math.hypot(start.x-splitter.x,start.y-splitter.y) > .01) {
-          const from = map(splitter), to = map(start);
-          svg.append(svgElement('line', {x1:from.x,y1:from.y,x2:to.x,y2:to.y,stroke:'#6d6475','stroke-width':2.4,'stroke-dasharray':'5 4','stroke-linecap':'round'}));
+          const branch = branchLeadPath(submission,choice.layout.strandSplitters?.[pass.strand],segment,pass.start);
+          if (branch) {
+            const points = [...branch.ids.map(id=>map(vertices.get(id))),map(branch.point)].map(point=>`${point.x},${point.y}`).join(' ');
+            svg.append(svgElement('polyline', {points,fill:'none',stroke:'#6d6475','stroke-width':2.4,'stroke-dasharray':'5 4','stroke-linecap':'round','stroke-linejoin':'round'}));
+          }
         }
       }
       const doorBottom = Math.abs(a.y-maxY)<0.01 && Math.abs(b.y-maxY)<0.01 && slidingDoors.some(door => {
@@ -196,7 +268,7 @@
       const p2 = map({x:a.x+(b.x-a.x)*pass.end,y:a.y+(b.y-a.y)*pass.end});
       const internalVertical = Math.abs(a.x-b.x)<.001 && (submission.paneFaces || []).some(([left,right]) => a.x>left+.001 && a.x<right-.001);
       const internalHorizontal = Math.abs(a.y-b.y)<.001 && a.y>minY+.001 && a.y<maxY-.001;
-      const offsets = internalVertical ? [-3,3].map(dx=>[dx,0]) : internalHorizontal ? [[0,-3],[0,3]] : [[0,0]];
+      const offsets = Math.abs(a.x-b.x)<.001 ? [[-4,0],[4,0]] : Math.abs(a.y-b.y)<.001 ? [[0,-4],[0,4]] : [[0,0]];
       for (const [dx,dy] of offsets) svg.append(svgElement('line', {x1:p1.x+dx,y1:p1.y+dy,x2:p2.x+dx,y2:p2.y+dy,stroke:strandColors.get(pass.strand),'stroke-width':2.5,'stroke-linecap':'round'}));
     }
     for (const annotation of roomAnnotations.filter(item=>item.type==='door')) {
@@ -212,7 +284,9 @@
       const center=map(annotation);
       svg.append(svgElement('path',{d:`M${center.x-3} ${center.y-3}l6 6m0-6l-6 6`,fill:'none',stroke:'#d61f69','stroke-width':1.5}));
       const label=svgElement('text',{x:center.x,y:center.y+13,fill:'#d61f69','font-size':8,'font-family':'system-ui,sans-serif','text-anchor':'middle'});
-      label.textContent='Opening sash';
+      const firstLine=svgElement('tspan',{x:center.x,dy:-3}); firstLine.textContent='Opening';
+      const secondLine=svgElement('tspan',{x:center.x,dy:10}); secondLine.textContent='sash';
+      label.append(firstLine,secondLine);
       svg.append(label);
     }
     for (const outlet of submission.outlets || []) {

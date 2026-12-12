@@ -1,6 +1,6 @@
 /* Shared structural annotations for the installation map and community gallery. */
 (() => {
-  window.getRoomAnnotations = (room, {doorWindow = 'G5', showWindowNames = false} = {}) => {
+  window.getRoomAnnotations = (room, {showWindowNames = false} = {}) => {
     const annotations = [];
     const config = room.nativeConfig || room;
     const cornerValues = room.corners || config.corners || (Number.isFinite(config.cornerX) ? [config.cornerX] : []);
@@ -35,7 +35,8 @@
       annotations.push({type:'opening-sash',...item,text:item.text || 'Opening sash'});
     }
 
-    const door = windows.find(item => item.name === (config.slidingGlassDoorWindow || room.slidingGlassDoorWindow || doorWindow));
+    const doorName = config.slidingGlassDoorWindow || room.slidingGlassDoorWindow;
+    const door = doorName && windows.find(item => item.name === doorName);
     if (door && !annotations.some(item => item.type==='door')) {
       annotations.push({type:'door',x:door.x+door.width/2,y:door.height*.62,text:'Sliding glass door'});
     }

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" role="img" aria-labelledby="title desc">
+  <title id="title">Global symmetry across a wall</title>
+  <desc id="desc">Two matching Type A windows receive mirrored lighting patterns on the same wall.</desc>
+  <style>text{font-family:system-ui,sans-serif;fill:#262626}.h{font-size:22px;font-weight:700}.s{font-size:16px;fill:#55545f}.frame{fill:#f5f5f5;stroke:#8c8d9a;stroke-width:9}.mullion{stroke:#8c8d9a;stroke-width:9}.light{fill:none;stroke:#2dd2c0;stroke-width:4;stroke-linecap:round}.axis{stroke:#d61f69;stroke-width:2;stroke-dasharray:7 6}</style>
+  <text class="h" x="38" y="70">Across a wall</text><text class="s" x="38" y="102">Mirror the treatment at matching positions</text>
+  <g transform="translate(430 44)"><rect class="frame" width="122" height="136"/><path class="mullion" d="M61 0v136M0 68h122"/><path class="light" d="M-11 0h144M-11 136h144M-11 0v136M133 0v136M50 0v136M72 0v136M0 57h61M0 79h61M61 57h61M61 79h61"/></g>
+  <g transform="translate(650 44)"><rect class="frame" width="122" height="136"/><path class="mullion" d="M61 0v136M0 68h122"/><path class="light" d="M-11 0h144M-11 136h144M-11 0v136M133 0v136M50 0v136M72 0v136M0 57h61M0 79h61M61 57h61M61 79h61"/></g>
+  <path class="axis" d="M612 30v164"/>
+</svg>

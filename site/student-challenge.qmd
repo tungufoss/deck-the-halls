@@ -107,7 +107,7 @@ The detailed walkthrough is based on a different, real project instance. Its mea
     <span class="card-link">Read the short version <span aria-hidden="true">→</span></span>
   </a>
 
-  <a class="reading-card" href="student-challenge.html">
+  <a class="reading-card" href="methods.html">
     <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6h20v20H6zM10 11h12M10 16h7M10 21h9"/></svg>
     <span class="card-title">Detailed walkthrough</span>
     <span class="card-copy">Follow the model, equations and results for the measured living room.</span>

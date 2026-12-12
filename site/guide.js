@@ -407,6 +407,32 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
       label(windowNotation(f.name),x((l+r)/2),y(0)-(dimensions?27:12),'#262626',14);
     }
   }
+  // Base geometry: wall corner and sockets belong beneath all lighting overlays.
+  if(!decisionExample) {
+  // The divider is illustrative: place it two-thirds of the way across the
+  // gap towards G5, without moving any window or changing route distances.
+  const cornerWindow=plan.windows.findIndex(f=>f.x===plan.cornerX);
+  const previous=plan.windows[cornerWindow-1];
+  const gapStart=previous ? (previous.x+previous.width)*1000 : plan.cornerX*1000;
+  const corner=gapStart+2/3*(plan.cornerX*1000-gapStart);
+  if(Number.isFinite(corner)) path([{x:corner,y:(minimal?-3:-8)/scale},{x:corner,y:floor+(minimal?3:6)/scale}],'#6d6475',1.3,[3,4]);
+  if(!minimal && x(corner)>33 && x(corner)<w-33) {
+    g.save();g.translate(x(corner)-8,y(floor/2));g.rotate(-Math.PI/2);
+    label('corner',0,0,'#55545f',10);g.restore();
+  }
+  plan.outlets.forEach((outlet, i) => {
+    if (active && i !== selectedSource) return;
+    const plug = { x: outlet.x * 1000 - (i===0?firstSocketShift/scale:0), y: floor };
+    const px = x(plug.x), py = y(plug.y);
+    const count=outlet.receptacles??1;
+    for(let n=0;n<count;n++) {
+      const shift=(n-(count-1)/2)*8;
+      const mark={x:plug.x+shift/scale,y:plug.y};
+      dot(mark,4,active?colors[scenario.routes.indexOf(active)]:'#10099f','#ffffff');
+    }
+    label(socketId(i),px,py-10,'#10099f',11);
+  });
+  }
   if(decisionExample) {
     // Two individual edges, not two candidate routes.
     for(const [used,edge] of decisionExampleEdges(plan).entries()){
@@ -498,17 +524,6 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
       });
     }
   }
-  // The divider is illustrative: place it two-thirds of the way across the
-  // gap towards G5, without moving any window or changing route distances.
-  const cornerWindow=plan.windows.findIndex(f=>f.x===plan.cornerX);
-  const previous=plan.windows[cornerWindow-1];
-  const gapStart=previous ? (previous.x+previous.width)*1000 : plan.cornerX*1000;
-  const corner=gapStart+2/3*(plan.cornerX*1000-gapStart);
-  if(!minimal) path([{x:corner,y:-8/scale},{x:corner,y:floor+6/scale}],'#6d6475',1.3,[3,4]);
-  if(!minimal && x(corner)>33 && x(corner)<w-33) {
-    g.save();g.translate(x(corner)-8,y(floor/2));g.rotate(-Math.PI/2);
-    label('corner',0,0,'#55545f',10);g.restore();
-  }
 
   for (const route of active ? [active] : scenario?.routes ?? []) {
     const color=colors[scenario.routes.indexOf(route)];
@@ -559,18 +574,6 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
   if(report && metrics && !minimal) for(const seg of metrics.segments.filter(s=>s.count>=2)) {
     path([seg.from,seg.to],'#762346',2,[2,3],'butt');
   }
-  plan.outlets.forEach((outlet, i) => {
-    if (active && i !== selectedSource) return;
-    const plug = { x: outlet.x * 1000 - (i===0?firstSocketShift/scale:0), y: floor };
-    const px = x(plug.x), py = y(plug.y);
-    const count=outlet.receptacles??1;
-    for(let n=0;n<count;n++) {
-      const shift=(n-(count-1)/2)*8;
-      const mark={x:plug.x+shift/scale,y:plug.y};
-      dot(mark,4,active?colors[scenario.routes.indexOf(active)]:'#10099f','#ffffff');
-    }
-    label(socketId(i),px,py-10,'#10099f',11);
-  });
   if (showAnchors && !minimal) {
     const routeAnchors = (active ? [active] : scenario.routes).flatMap((route) => route.anchors);
     for (const anchor of plan.cornerAnchors) {

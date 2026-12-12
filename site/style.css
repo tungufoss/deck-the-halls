@@ -552,3 +552,35 @@ body.landing-page figure.community-gallery-item::after{bottom:calc(-1 * var(--ga
 }
 .community-gallery-item .gallery-nav::before{top:0}
 .community-gallery-item .gallery-nav::after{bottom:0}
+
+/* Mobile reading layout: constrain the page, not the data in wide figures/tables. */
+@media (max-width: 767.98px) {
+  html, body { width:100%; min-width:0; max-width:100%; }
+  body:not(.embed) #quarto-content { display:block !important; width:100%; max-width:100%; min-width:0; padding-inline:0; margin-inline:0; }
+  body:not(.embed) #quarto-content > main { width:100%; max-width:100%; min-width:0; margin-inline:0; padding-inline:clamp(16px,5vw,24px); }
+  body:not(.embed) #quarto-margin-sidebar { display:none; }
+  main, main section, main figure, main .cell, main .cell-output,
+  main .column-body, main .column-page, main .column-screen,
+  main .quarto-layout-panel, main .quarto-layout-row, main .quarto-layout-cell {
+    min-width:0; max-width:100%; box-sizing:border-box;
+  }
+  main .column-page, main .column-screen { width:100%; margin-inline:0; }
+  main .quarto-layout-row { flex-wrap:wrap; }
+  main .quarto-layout-cell { flex:1 1 100%; }
+  main p, main li, main figcaption, main h1, main h2, main h3, main a { overflow-wrap:anywhere; }
+  main img, main canvas, main iframe, main video { max-width:100%; }
+  main svg { max-width:100%; }
+  main .problem-schematic, main .example-graph-scroll, main .indexed-graph,
+  main .report-table, main .benchmark-table, main .layout-results,
+  main .coverage-heatmap, main .table-responsive, main .cell-output-display,
+  main pre, main .math.display, main mjx-container[display="true"] {
+    max-width:100%; min-width:0; overflow-x:auto; overscroll-behavior-inline:contain;
+  }
+  main .problem-schematic svg, main .example-graph-scroll img, main .indexed-graph img { max-width:none; }
+  main table { display:block; max-width:100%; overflow-x:auto; }
+  main .report-table table, main .benchmark-table table, main .coverage-heatmap table { display:table; }
+  main .window-elevation-grid, main .facade-grid, main .measurement-diagrams,
+  main .koenigsberg-visuals, main .strand-comparison { grid-template-columns:minmax(0,1fr); }
+  .site-footer { flex-wrap:wrap; overflow-wrap:anywhere; }
+  main select, main input { max-width:100%; }
+}

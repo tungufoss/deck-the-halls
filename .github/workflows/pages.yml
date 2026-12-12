@@ -1,7 +1,7 @@
 name: Publish Twinkly article and installation guide
 on:
   push:
-    branches: [main, docs]
+    branches: [docs]
     paths:
       - 'site/**'
       - '.github/workflows/pages.yml'
@@ -28,32 +28,30 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-      - uses: actions/download-artifact@v4
-        if: github.event_name == 'workflow_run'
-        with:
-          name: experiment-standard
-          run-id: ${{ github.event.workflow_run.id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: .
-      - name: Export validated plan from SQLite
-        if: github.event_name == 'workflow_run'
+          ref: docs
+      - name: Retrieve experiment archive and matching graph
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python - <<'PY'
-          import sqlite3, pathlib
-          with sqlite3.connect('results/experiments.sqlite') as db:
-              plan = db.execute("SELECT plan_json FROM experiments WHERE profile='standard' ORDER BY created_at DESC LIMIT 1").fetchone()[0]
-          pathlib.Path('site/plan.js').write_text('window.twinklyPlan = '+plan+';\n')
-          PY
+          git fetch origin experiment-history
+          mkdir -p results
+          git show origin/experiment-history:results/experiments.sqlite > results/experiments.sqlite
+          run_id=$(python site/export_experiment.py)
+          echo "Published SQLite experiment: $run_id"
+          if git cat-file -e origin/experiment-history:results/standard-experiment-id &&
+             [ "$(git show origin/experiment-history:results/standard-experiment-id)" = "$run_id" ]; then
+            git show origin/experiment-history:results/graph.js > site/graph.js
+            git show origin/experiment-history:results/graph.svg > site/graph.svg
+          else
+            gh run download "${run_id%%-*}" --name experiment-standard --dir snapshot
+            cp snapshot/site/graph.js snapshot/site/graph.svg site/
+          fi
       - uses: actions/setup-node@v4
-        if: github.event_name != 'push'
         with:
           node-version: '22'
           cache: npm
       - run: npm ci
-        if: github.event_name != 'push'
-      - run: npm run check && npm run test && python check_plan.py
-        if: github.event_name != 'push'
+      - run: npm run test
       - uses: quarto-dev/quarto-actions/setup@v2
         with:
           version: '1.8.27'

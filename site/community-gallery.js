@@ -126,7 +126,7 @@
   function draw(svg, entry) {
     if (!svg || !entry) return;
     if (entry.native) {
-      const nativeSvg = window.renderWindowMapSVG(entry.native.scenario,760,{showCornerLabel:true});
+      const nativeSvg = window.renderWindowMapSVG(entry.native.scenario,760,{showCornerLabel:true,showRoomFeatures:true,showWindowNames:false});
       svg.setAttribute('viewBox',nativeSvg.viewBox);
       svg.replaceChildren();
       svg.innerHTML = nativeSvg.body;
@@ -138,41 +138,55 @@
     const segments = new Map(submission.segments.map((segment) => [segment.id, segment]));
     const ys = [...vertices.values()].map(v => v.y);
     const minY = Math.min(...ys), maxY = Math.max(...ys);
-    const slidingDoors = (submission.labels || []).filter(item => /^sliding door$/i.test(item.text));
+    const passes = choice.layout.passes || [];
+    const roomAnnotations = window.getRoomAnnotations?.(submission,{showWindowNames:false}) || [];
+    const slidingDoors = (submission.labels || []).filter(item => /^(sliding door|sliding glass door)$/i.test(item.text));
     svg.setAttribute('viewBox', '0 0 760 180');
     svg.replaceChildren();
     for (const [left,right] of submission.paneFaces || []) {
       const p1 = map({x:left,y:minY}), p2 = map({x:right,y:maxY});
-      svg.append(svgElement('rect', {x:p1.x,y:p1.y,width:p2.x-p1.x,height:p2.y-p1.y,fill:'#eaf6f5',stroke:'#8c8d9a','stroke-width':3.5}));
+      svg.append(svgElement('rect', {x:p1.x,y:p1.y,width:p2.x-p1.x,height:p2.y-p1.y,fill:'#eaf6f5',stroke:'#8c8d9a','stroke-width':4.5}));
     }
     for (const segment of submission.segments) {
       if (segment.target === 'connection') continue;
       const a = vertices.get(segment.from), b = vertices.get(segment.to);
       if (!a || !b) continue;
       const p1 = map(a), p2 = map(b);
-      svg.append(svgElement('line', {x1:p1.x,y1:p1.y,x2:p2.x,y2:p2.y,stroke:'#8c8d9a','stroke-width':2,'stroke-linecap':'round'}));
+      svg.append(svgElement('line', {x1:p1.x,y1:p1.y,x2:p2.x,y2:p2.y,stroke:'#8c8d9a','stroke-width':4,'stroke-linecap':'square'}));
     }
-    for (const cornerX of submission.corners || []) {
-      const top = map({x:cornerX,y:minY});
-      const bottom = map({x:cornerX,y:maxY});
+    for (const annotation of roomAnnotations.filter(item => item.type==='corner')) {
+      const top = map({x:annotation.x,y:minY});
+      const bottom = map({x:annotation.x,y:maxY});
       svg.append(svgElement('line', {x1:top.x,y1:top.y,x2:bottom.x,y2:bottom.y,stroke:'#6d6475','stroke-width':1.5,'stroke-dasharray':'4 4'}));
       const label = svgElement('text', {x:top.x-5,y:(top.y+bottom.y)/2,'fill':'#55545f','font-size':10,'font-family':'system-ui,sans-serif','text-anchor':'middle',transform:`rotate(-90 ${top.x-5} ${(top.y+bottom.y)/2})`});
-      label.textContent = 'Corner';
-      svg.append(label);
-    }
-    for (const item of submission.labels || []) {
-      if (!/^(door|sliding door|sliding glass door)$/i.test(item.text)) continue;
-      const point = map(item);
-      const label = svgElement('text', {x:point.x,y:point.y,fill:'#55545f','font-size':10,'font-family':'system-ui,sans-serif','text-anchor':'middle'});
-      label.textContent = /^sliding door$/i.test(item.text) ? 'Sliding glass door' : item.text;
+      label.textContent = annotation.text;
       svg.append(label);
     }
     const strandColors = new Map();
-    for (const pass of choice.layout.passes || []) {
+    const strandLeadsDrawn = new Set();
+    for (const pass of passes) {
       const segment = segments.get(pass.segment);
       if (!segment || segment.target === 'connection') continue;
       const a = vertices.get(segment.from), b = vertices.get(segment.to);
       if (!a || !b) continue;
+      if (!strandColors.has(pass.strand)) strandColors.set(pass.strand, colors[strandColors.size % colors.length]);
+      const splitter = vertices.get(choice.layout.strandSplitters?.[pass.strand]);
+      const socketName = choice.layout.strandSockets?.[pass.strand];
+      const socketIndex = Number.parseInt(String(socketName || '').replace(/^S/i, ''), 10) - 1;
+      const outlet = submission.outlets?.[socketIndex];
+      const socket = outlet && vertices.get(outlet.vertex);
+      const leadKey = `${socketName}:${choice.layout.strandSplitters?.[pass.strand]}`;
+      if (splitter && socket && !strandLeadsDrawn.has(leadKey)) {
+        svg.append(svgElement('line', {x1:map(socket).x,y1:map(socket).y,x2:map(splitter).x,y2:map(splitter).y,stroke:'#6d6475','stroke-width':2.4,'stroke-dasharray':'5 4','stroke-linecap':'round'}));
+        strandLeadsDrawn.add(leadKey);
+      }
+      if (splitter && pass === passes.find(candidate => candidate.strand === pass.strand)) {
+        const start = {x:a.x+(b.x-a.x)*pass.start,y:a.y+(b.y-a.y)*pass.start};
+        if (Math.hypot(start.x-splitter.x,start.y-splitter.y) > .01) {
+          const from = map(splitter), to = map(start);
+          svg.append(svgElement('line', {x1:from.x,y1:from.y,x2:to.x,y2:to.y,stroke:'#6d6475','stroke-width':2.4,'stroke-dasharray':'5 4','stroke-linecap':'round'}));
+        }
+      }
       const doorBottom = Math.abs(a.y-maxY)<0.01 && Math.abs(b.y-maxY)<0.01 && slidingDoors.some(door => {
         const face = (submission.paneFaces || []).find(([left,right]) => door.x >= left && door.x <= right);
         return face && Math.max(Math.min(a.x,b.x),face[0]) < Math.min(Math.max(a.x,b.x),face[1]);
@@ -180,8 +194,26 @@
       if (doorBottom) continue;
       const p1 = map({x:a.x+(b.x-a.x)*pass.start,y:a.y+(b.y-a.y)*pass.start});
       const p2 = map({x:a.x+(b.x-a.x)*pass.end,y:a.y+(b.y-a.y)*pass.end});
-      if (!strandColors.has(pass.strand)) strandColors.set(pass.strand, colors[strandColors.size % colors.length]);
-      svg.append(svgElement('line', {x1:p1.x,y1:p1.y,x2:p2.x,y2:p2.y,stroke:strandColors.get(pass.strand),'stroke-width':3,'stroke-linecap':'round'}));
+      const internalVertical = Math.abs(a.x-b.x)<.001 && (submission.paneFaces || []).some(([left,right]) => a.x>left+.001 && a.x<right-.001);
+      const internalHorizontal = Math.abs(a.y-b.y)<.001 && a.y>minY+.001 && a.y<maxY-.001;
+      const offsets = internalVertical ? [-3,3].map(dx=>[dx,0]) : internalHorizontal ? [[0,-3],[0,3]] : [[0,0]];
+      for (const [dx,dy] of offsets) svg.append(svgElement('line', {x1:p1.x+dx,y1:p1.y+dy,x2:p2.x+dx,y2:p2.y+dy,stroke:strandColors.get(pass.strand),'stroke-width':2.5,'stroke-linecap':'round'}));
+    }
+    for (const annotation of roomAnnotations.filter(item=>item.type==='door')) {
+      const point=map(annotation);
+      const label=svgElement('text',{x:point.x,y:point.y,fill:'#55545f','font-size':10,'font-family':'system-ui,sans-serif','text-anchor':'middle'});
+      label.textContent=annotation.text;
+      svg.append(label);
+    }
+    for (const annotation of roomAnnotations.filter(item=>item.type==='opening-sash')) {
+      const topLeft=map({x:annotation.left,y:annotation.top}),bottomRight=map({x:annotation.right,y:annotation.bottom});
+      const marker=svgElement('rect',{x:topLeft.x,y:topLeft.y,width:bottomRight.x-topLeft.x,height:bottomRight.y-topLeft.y,fill:'none',stroke:'#d61f69','stroke-width':1.6});
+      svg.append(marker);
+      const center=map(annotation);
+      svg.append(svgElement('path',{d:`M${center.x-3} ${center.y-3}l6 6m0-6l-6 6`,fill:'none',stroke:'#d61f69','stroke-width':1.5}));
+      const label=svgElement('text',{x:center.x,y:center.y+13,fill:'#d61f69','font-size':8,'font-family':'system-ui,sans-serif','text-anchor':'middle'});
+      label.textContent='Opening sash';
+      svg.append(label);
     }
     for (const outlet of submission.outlets || []) {
       const vertex = vertices.get(outlet.vertex);
@@ -198,17 +230,32 @@
     const coverage = metrics.covered;
     const unlit = metrics.unlit ?? metrics.dark;
     const overlit = metrics.overlit ?? metrics.multiple;
-    return `${entry.username} · ${entry.title} · ${equipment} · ${coverage.toFixed(2)} m coverage · ${unlit.toFixed(2)} m unlit · ${overlit.toFixed(2)} m overlit`;
+    return {
+      identity: `${entry.username} · ${entry.title} · ${equipment}`,
+      metrics: `${coverage.toFixed(2)} m coverage · ${unlit.toFixed(2)} m unlit · ${overlit.toFixed(2)} m overlit`
+    };
+  }
+
+  function setCaption(node, content) {
+    if (!node) return;
+    node.replaceChildren();
+    const identity = document.createElement('span');
+    identity.className = 'gallery-caption-identity';
+    identity.textContent = content.identity;
+    const metrics = document.createElement('span');
+    metrics.className = 'gallery-caption-metrics';
+    metrics.textContent = content.metrics;
+    node.append(identity, metrics);
   }
 
   function render() {
     const entry = entries[index];
     if (!entry) return;
-    const text = captionText(entry);
+    const content = captionText(entry);
     draw(preview, entry);
     draw(largePreview, entry);
-    caption.textContent = text;
-    if (largeCaption) largeCaption.textContent = text;
+    setCaption(caption, content);
+    setCaption(largeCaption, content);
     prev.disabled = next.disabled = entries.length < 2;
     if (largePrev && largeNext) largePrev.disabled = largeNext.disabled = entries.length < 2;
   }

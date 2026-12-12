@@ -6,9 +6,10 @@
 <meta name="theme-color" content="#10099F">
 <meta name="description" content="A mobile-friendly installation guide for the Twinkly lights in my living room.">
 <title>Installation guide · Twinkly living-room lights</title>
-<link rel="stylesheet" href="style.css?v=public-paper-20261207">
+<link rel="stylesheet" href="style.css?v=public-paper-20261212">
 <script defer src="plan.js?v=7"></script>
 <script defer src="coverage.js?v=14"></script>
+<script defer src="room-annotations.js?v=1"></script>
 <script defer src="guide.js?v=14"></script>
 </head>
 <body>
@@ -17,12 +18,12 @@
   <p class="context">TWINKLY DOTS · LIVING ROOM</p>
   <h1>Installation guide</h1>
   <p>Choose the lighting plan you are installing, then follow its branch routes below. This guide is designed to use on a phone while working around the room.</p>
-  <p><a href="index.html">← Back to the project article</a></p>
+  <p class="guide-provenance">This page shows the different lighting configurations for <strong>@tungufoss</strong> from the community gallery. Clone the repository, update the room configuration and GitHub username for your own room, and the guide can generate the same kind of visualisation for your possible installations.</p>
 </header>
 <section class="panel guide-controls" aria-labelledby="map-title">
   <label class="scenario-select-label" for="scenario-select">Lighting plan</label>
   <select id="scenario-select" aria-label="Lighting plan"></select>
-  <div class="heading"><h2 id="map-title">Inside view</h2><span class="tag" id="status">Dry-fit first</span></div>
+  <div class="heading"><h2 id="map-title">Inside view</h2></div>
   <p id="scenario-fit" class="scenario-fit" aria-live="polite"></p>
   <p id="power-fit" class="power-fit"></p>
   <p id="curtain-fit" class="power-fit" hidden></p>
@@ -39,7 +40,16 @@
   <div id="routes"></div>
   <div class="gaps"><h3>Frame sections left dark</h3><ul id="gaps"></ul></div>
 </section>
-<footer class="site-footer"><span>Twinkly living-room installation</span><a href="index.html">Project article</a></footer>
+<section class="keep-exploring" aria-labelledby="keep-exploring-title">
+  <h2 id="keep-exploring-title">Keep exploring</h2>
+  <div class="reading-cards explore-cards">
+    <a class="reading-card" href="index.html"><svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v18H5zM10 12h12M10 17h9M10 22h6"/></svg><span class="card-title">Project overview</span><span class="card-copy">Return to the project, community gallery and source links.</span><span class="card-link">Explore the project <span aria-hidden="true">→</span></span></a>
+    <a class="reading-card" href="tldr.html"><svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v18H5zM10 12h12M10 17h9M10 22h6"/></svg><span class="card-title">Short illustrated introduction</span><span class="card-copy">See the room, route problem and main ideas.</span><span class="card-link">Read the short version <span aria-hidden="true">→</span></span></a>
+    <a class="reading-card" href="methods.html"><svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6h20v20H6zM10 11h12M10 16h12M10 21h8"/></svg><span class="card-title">Detailed walkthrough</span><span class="card-copy">Explore the mathematical formulation and results.</span><span class="card-link">Read the walkthrough <span aria-hidden="true">→</span></span></a>
+    <a class="reading-card" href="student-challenge.html"><svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6h20v20H6zM10 11h12M10 16h7M10 21h9"/></svg><span class="card-title">Student challenge</span><span class="card-copy">Try your own formulation for a fictional room.</span><span class="card-link">Try the unsolved case <span aria-hidden="true">→</span></span></a>
+  </div>
+</section>
+<footer class="site-footer"><span>Deck the Halls · University of Iceland</span></footer>
 </main>
 </body>
 </html>

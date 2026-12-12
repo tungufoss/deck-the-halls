@@ -17,6 +17,7 @@ project:
     - img/hi/favicon.svg
     - img/hi/hi_logo.svg
     - window-map-svg.js
+    - room-annotations.js
     - community-gallery.js
     - community-gallery-data.js
     - build-community-gallery-data.mjs
@@ -34,6 +35,7 @@ format:
     include-in-header:
       - text: |
           <link rel="icon" type="image/svg+xml" href="img/hi/favicon.svg">
+          <script defer src="room-annotations.js?v=1"></script>
           <script defer src="article-labels.js?v=1"></script>
 website:
   title: Deck the Halls

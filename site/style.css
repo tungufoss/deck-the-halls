@@ -145,7 +145,7 @@ a{color:var(--cyan)}
 .keep-exploring .reading-cards{grid-auto-rows:1fr}
 #living-room-pareto{width:100%;min-height:410px}
 .living-room-results-table{width:100%;margin:1rem 0 2rem;border-collapse:collapse}
-main .guide-controls>figure{box-sizing:border-box;margin:1rem 0;padding:0;border:0;background:transparent}
+main .guide-controls>figure:not(.community-gallery-item):not(.figure-lightbox){box-sizing:border-box;margin:1rem 0;padding:0;border:0;background:transparent}
 
 .landing p{margin:.85em 0;max-width:75ch}
 .landing h3{margin:1.6em 0 .5em;font-size:1.16rem}
@@ -157,6 +157,9 @@ main .guide-controls>figure{box-sizing:border-box;margin:1rem 0;padding:0;border
 .gallery-zoom-button{position:absolute;z-index:3;top:8px;right:8px;display:grid;place-items:center;width:34px;height:34px;min-height:34px;padding:6px;border:1px solid var(--line);border-radius:50%;background:rgb(255 255 255 / 94%);color:var(--cyan);cursor:zoom-in}
 .gallery-zoom-button svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .community-gallery-item figcaption{display:grid;gap:.2rem;padding:.55rem .8rem .35rem;font-size:.92rem;text-align:center}
+.gallery-caption-identity,.gallery-caption-metrics{display:block}
+.gallery-caption-identity{font-weight:650}
+.gallery-caption-metrics{font-variant-numeric:tabular-nums;color:var(--muted)}
 .gallery-nav{position:absolute;z-index:2;top:130px;width:44px;height:44px;min-height:44px;border:2px solid var(--lime);border-radius:50%;background:#fff;color:var(--cyan);font-size:1.8rem;line-height:1;cursor:pointer}
 .gallery-prev{left:-24px}
 .gallery-next{right:-24px}
@@ -683,7 +686,7 @@ body.landing-page figure.community-gallery-item::after {
   z-index:1;
 }
 
-/* Sjónabók N.453.a, natmus453_772_p6: 17 × 5 repeat, mitred at 45°. */
+/* Sjónabók N.453.a, natmus453_772_p6: square cross joints in the normal gallery. */
 body.landing-page figure.community-gallery-item { --gallery-frame:20px; }
 @media(max-width:560px){
   body.landing-page figure.community-gallery-item { --gallery-frame:16px; }
@@ -692,8 +695,8 @@ body.landing-page figure.community-gallery-item::before,
 body.landing-page figure.community-gallery-item::after {
   left:0; right:0; height:var(--gallery-frame);
   mask:none; opacity:1;
-  background:#10099f url("assets/sjonabok-edging.svg") center / auto 100% repeat-x;
-  clip-path:polygon(0 0,100% 0,calc(100% - var(--gallery-frame)) 100%,var(--gallery-frame) 100%);
+  background:#10099f url("assets/sjonabok-edging.svg") left top / auto 100% repeat-x;
+  clip-path:none;
 }
 body.landing-page figure.community-gallery-item::after { transform:rotate(180deg); }
 body.landing-page figure.community-gallery-item .gallery-nav {
@@ -702,13 +705,36 @@ body.landing-page figure.community-gallery-item .gallery-nav {
 body.landing-page figure.community-gallery-item .gallery-nav::before {
   content:""; position:absolute; inset:calc(-1 * var(--gallery-frame)) 0;
   height:auto; mask:none; opacity:1; pointer-events:none;
-  background:#10099f url("assets/sjonabok-edging-vertical.svg") center / 100% auto repeat-y;
-  clip-path:polygon(0 0,100% var(--gallery-frame),100% calc(100% - var(--gallery-frame)),0 100%);
+  background:#10099f url("assets/sjonabok-edging-vertical.svg") center top / 100% auto repeat-y;
+  clip-path:none;
 }
 body.landing-page figure.community-gallery-item .gallery-next::before { transform:rotate(180deg); }
 body.landing-page figure.community-gallery-item .gallery-nav::after { content:none; }
+/* The zoom view keeps the mitred treatment that reads well at large size. */
+body.landing-page figure.community-gallery-item.community-gallery-lightbox-item::before,
+body.landing-page figure.community-gallery-item.community-gallery-lightbox-item::after {
+  background-position:center;
+  clip-path:polygon(0 0,100% 0,calc(100% - var(--gallery-frame)) 100%,var(--gallery-frame) 100%);
+}
+body.landing-page figure.community-gallery-item.community-gallery-lightbox-item .gallery-nav::before {
+  background-position:center;
+  clip-path:polygon(0 0,100% var(--gallery-frame),100% calc(100% - var(--gallery-frame)),0 100%);
+}
 body.landing-page figure.community-gallery-item .gallery-nav .gallery-arrow {
   position:relative; z-index:1; display:grid; place-items:center;
   width:100%; min-height:28px; background:#10099f; color:#fff;
   line-height:1;
+}
+
+/* Keep a long article TOC within the viewport and wrap its entries. */
+@media(min-width:768px){
+  body:not(.embed) #quarto-margin-sidebar{
+    box-sizing:border-box;min-width:0;max-width:100%;max-height:calc(100vh - 2rem);
+    overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;
+  }
+  body:not(.embed) #quarto-margin-sidebar nav,
+  body:not(.embed) #quarto-margin-sidebar #TOC{min-width:0;max-width:100%}
+  body:not(.embed) #quarto-margin-sidebar #TOC a{
+    display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;
+  }
 }

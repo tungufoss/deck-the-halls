@@ -265,7 +265,7 @@ function decisionExampleEdges(plan) {
     .sort((a,b)=>Math.min(a.from.y,a.to.y)-Math.min(b.from.y,b.to.y))[0]);
 }
 
-function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=false, showAnchors=false, dimensions=false, report=false, preferences=false, symmetryExample=null, decisionExample=false, minimal=false, showCornerLabel=false}={}) {
+function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=false, showAnchors=false, dimensions=false, report=false, preferences=false, symmetryExample=null, decisionExample=false, minimal=false, showCornerLabel=false, showRoomFeatures=false, showWindowNames=true}={}) {
   const w = canvas.clientWidth;
   if (!w) return;
   const dpr = window.devicePixelRatio || 1;
@@ -317,6 +317,10 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     if(minimal) return;
     g.fillStyle=color;g.font='650 '+size+'px system-ui';g.textAlign=align;g.fillText(s,px,py);
   };
+  const featureLabel = (s,px,py,color='#55545f',size=9) => {
+    g.fillStyle=color;g.font='650 '+size+'px system-ui';g.textAlign='center';g.fillText(s,px,py);
+  };
+  const roomAnnotations=window.getRoomAnnotations?.(plan,{doorWindow:'G5',showWindowNames})||[];
 
   // Dimension annotations use the measured clear pane/sash spans. The
   // difference between their sum and the straight height is the combined
@@ -347,7 +351,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
   for (const f of shownWindows) {
     const l=f.x*1000,r=l+f.width*1000,b=f.height*1000;
     g.fillStyle='#ffffff';g.fillRect(x(l),y(0),x(r)-x(l),y(b)-y(0));
-    g.strokeStyle='#8c8d9a';g.lineWidth=2;g.strokeRect(x(l),y(0),x(r)-x(l),y(b)-y(0));
+    g.strokeStyle='#8c8d9a';g.lineWidth=minimal?3.2:2;g.strokeRect(x(l),y(0),x(r)-x(l),y(b)-y(0));
     const postLines = f.post != null ? [f.post] : f.optionalPosts || [];
     for (const post of postLines) {
       const halfPost = (f.postWidth ?? plan.postWidth)*500;
@@ -406,7 +410,15 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
         const outside=opensRight?ex:sx, inside=opensRight?sx:ex;
         g.beginPath();g.moveTo(outside,sy);g.lineTo(inside,sy);
         g.lineTo(inside,ey);g.lineTo(outside,ey);g.stroke();
-      } else g.strokeRect(sx,sy,ex-sx,ey-sy);
+      } else {
+        g.strokeStyle=showRoomFeatures?'#d61f69':'#858a99';g.lineWidth=showRoomFeatures?1.6:1;
+        g.strokeRect(sx,sy,ex-sx,ey-sy);
+        const cx=(sx+ex)/2, cy=(sy+ey)/2;
+        g.beginPath();g.moveTo(cx-3,cy-3);g.lineTo(cx+3,cy+3);
+        g.moveTo(cx+3,cy-3);g.lineTo(cx-3,cy+3);
+        g.strokeStyle=showRoomFeatures?'#d61f69':'#55545f';g.lineWidth=1.2;g.stroke();
+        if(showRoomFeatures)featureLabel('Opening sash',cx,cy+12,'#d61f69',8);
+      }
       g.setLineDash([]);
     }
     if (dimensions) {
@@ -416,7 +428,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
         if(b-a>300)label(Math.round((b-a)/10)+' cm',x((a+b)/2),y(0)-6,'#10099f',10);
       }
     }
-    if (x((l+r)/2) > 30 && x((l+r)/2) < w-30) {
+    if (showWindowNames && !minimal && x((l+r)/2) > 30 && x((l+r)/2) < w-30) {
       label(windowNotation(f.name),x((l+r)/2),y(0)-(dimensions?27:12),'#262626',14);
     }
   }
@@ -431,7 +443,9 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
   if(Number.isFinite(corner)) path([{x:corner,y:(minimal?-3:-8)/scale},{x:corner,y:floor+(minimal?3:6)/scale}],'#6d6475',1.3,[3,4]);
   if((!minimal || showCornerLabel) && x(corner)>33 && x(corner)<w-33) {
     g.save();g.translate(x(corner)-8,y(floor/2));g.rotate(-Math.PI/2);
-    label(showCornerLabel?'Corner':'corner',0,0,'#55545f',10);g.restore();
+    if(minimal&&showRoomFeatures)featureLabel('Corner',0,0,'#55545f',9);
+    else label(showCornerLabel?'Corner':'corner',0,0,'#55545f',10);
+    g.restore();
   }
   plan.outlets.forEach((outlet, i) => {
     if (active && i !== selectedSource) return;
@@ -445,6 +459,11 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     }
     label(socketId(i),px,py-10,'#10099f',11);
   });
+  }
+  if(showRoomFeatures) {
+    for(const annotation of roomAnnotations.filter(item=>item.type==='door')) {
+      featureLabel(annotation.text,x(annotation.x*1000),y(annotation.y*1000),'#55545f',10);
+    }
   }
   if(decisionExample) {
     // Two individual edges, not two candidate routes.
@@ -544,8 +563,8 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     g.globalAlpha=alphaStep(-1);
     const controller = scenario.controllers[route.owner];
     const supply = plan.outlets[controller.source].x * 1000;
-    path([{x:supply,y:floor},{x:controller.plug,y:floor},{x:controller.x,y:floor}],minimal?'#777780':color,1,[2,5]);
-    path(route.leadPoints,minimal?'#777780':color,1.7,[4,4]);
+    path([{x:supply,y:floor},{x:controller.plug,y:floor},{x:controller.x,y:floor}],minimal?'#6d6475':color,minimal?2.1:1,[3,4]);
+    path(route.leadPoints,minimal?'#6d6475':color,minimal?2.4:1.7,[4,4]);
     route.steps.forEach((s,i)=>{
       const points=[s.from,...s.via,s.to];
       g.globalAlpha=alphaStep(i);
@@ -555,7 +574,16 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
         path([s.from,{x:s.from.x,y:s.from.y+d},{x:s.to.x,y:s.to.y+d},s.to],color,1.5,[3,2],'butt');
         return;
       }
-      if (s.via.length && !s.window) {
+      const window=plan.windows.find(f=>f.name===s.window);
+      const internalVertical=window&&Math.abs(s.from.x-s.to.x)<.01&&s.from.x>window.x*1000+1&&s.from.x<(window.x+window.width)*1000-1;
+      const internalHorizontal=window&&Math.abs(s.from.y-s.to.y)<.01&&s.from.y>1&&s.from.y<floor-1;
+      if(minimal&&!s.via.length&&(internalVertical||internalHorizontal)) {
+        const offset=4/scale;
+        for(const sign of [-1,1]) {
+          const track=points.map(point=>internalVertical?{x:point.x+sign*offset,y:point.y}:{x:point.x,y:point.y+sign*offset});
+          path(track,color,2.4,[],'round');
+        }
+      } else if (s.via.length && !s.window) {
         const d=8/scale;
         path([s.from,{x:s.from.x,y:floor+d},{x:s.to.x,y:floor+d},s.to],color,activeStep===i?5:3,[],'butt');
       } else path(points,color,activeStep===i ? 5 : 3,[],'butt');
@@ -639,7 +667,7 @@ function g5Lighting(scenario) {
   return 'has both posts dark';
 }
 
-function draw() { drawMap(canvas,scenario,{active,activeStep,curtainZoom,showAnchors}); }
+function draw() { drawMap(canvas,scenario,{active,activeStep,curtainZoom,showAnchors,showRoomFeatures:true,showWindowNames:true}); }
 if(canvas) {
 const scenarioSelect = document.getElementById('scenario-select');
 const option = (value, label) => {

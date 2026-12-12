@@ -22,7 +22,7 @@ Operations research (OR) is a way to study decisions with choices, limits and co
 
 Two lighting arrangements can offer the same total length of lights but different routing options. A single continuous strand follows one path. Two shorter branches can start near different windows, but they share a controller and both must reach it. The unlit lead from the socket to the controller, and from the controller to the first light, needs room too.
 
-The diagram is the same hardware illustration used in the [friendly detailed worked example](methods.html#motivation-and-setup). It shows why the controller belongs on the room sketch: a layout that looks possible when we count only illuminated cable may not reach its power socket.
+The diagram is the same hardware illustration used in the [detailed walkthrough](methods.html#motivation-and-setup). It shows why the controller belongs on the room sketch: a layout that looks possible when we count only illuminated cable may not reach its power socket.
 
 <figure class="article-figure hardware-comparison">
   <img src="assets/hardware-comparison.svg" alt="Two generic hardware layouts: one continuous 20 metre strand, and two 10 metre illuminated branches sharing a controller. Grey dashed cable is unlit lead; teal cable is illuminated.">
@@ -58,7 +58,7 @@ For the actual lighting route, we draw a different but related graph. Dots mark 
 
 The two puzzles also ask different things. Königsberg asks for one walk that crosses every bridge exactly once. A lighting plan can leave low-priority frame dark, cover only part of an edge, or pass over one again. It must stay within the available cable and reach its controller, while balancing coverage, overlap, symmetry, cost and taste.
 
-The measured room in the detailed example has three similar windows along one wall and a wider window around the corner. Its exterior drawings give a first impression of that shape; the cable route still needs to be measured along the inside edges, around the window frames and back to a reachable socket.
+The measured room in the detailed walkthrough has three similar windows along one wall and a wider window around the corner. Its exterior drawings give a first impression of that shape; the cable route still needs to be measured along the inside edges, around the window frames and back to a reachable socket.
 
 <figure class="article-figure">
 <div class="window-elevation-grid">
@@ -68,13 +68,13 @@ The measured room in the detailed example has three similar windows along one wa
   <figcaption>Three matching windows along one wall and a wider window around the corner.</figcaption>
 </figure>
 
-The worked example uses that same idea on a real room. Its detailed route map below has many labels; for this short version, just notice that the windows have become a set of connected paths. The labels help the longer article describe the geometry precisely.
+The detailed walkthrough uses that same idea on a real room. Its detailed route map below has many labels; for this short version, just notice that the windows have become a set of connected paths. The labels help the longer article describe the geometry precisely.
 
 <figure class="article-figure">
 <div class="example-graph-scroll" role="region" aria-label="Detailed window route map; scroll horizontally to inspect" tabindex="0">
 <img src="graph.svg?v=3" alt="A numbered network of possible cable paths around four windows, with small dots at turns and connections.">
 </div>
-  <figcaption>The route map from the [detailed worked example](methods.html#fig-routing). Each dot marks a possible junction. The lines record connections that a strand could follow; the numbers are there for the technical explanation, not needed to follow this article.</figcaption>
+  <figcaption>The route map from the [detailed walkthrough](methods.html#fig-routing). Each dot marks a possible junction. The lines record connections that a strand could follow; the numbers are there for the technical explanation, not needed to follow this article.</figcaption>
 </figure>
 
 The lights problem is not the same puzzle as Königsberg. A strand may cover an important part of a frame, leave another part dark, or pass over a section more than once. It may also run out before reaching the next window. A network is a useful map of the choices; household priorities and physical limits tell us what counts as a worthwhile arrangement.
@@ -85,7 +85,7 @@ In everyday language, an **objective** describes what we want more of or less of
 
 These aims can pull against each other. Filling a dark patch may mean buying more lights. Tracing a tidy outline may use cable that could reach another window. Lighting the area behind a window can make it glow while doing less to trace its frame. There is no single “best” arrangement until we say which compromises matter most.
 
-Symmetry can mean several things: the two sides of one window might match; windows on opposite ends of a wall might look alike; or windows of the same type might get similar treatment even around a corner. The detailed example uses this same three-scale illustration. It also shows why exact sameness can be too strict: different sockets and wall positions can make a near-match more practical than a perfect mirror.
+Symmetry can mean several things: the two sides of one window might match; windows on opposite ends of a wall might look alike; or windows of the same type might get similar treatment even around a corner. The detailed walkthrough uses this same three-scale illustration. It also shows why exact sameness can be too strict: different sockets and wall positions can make a near-match more practical than a perfect mirror.
 
 <figure class="article-figure" id="fig-symmetry-scales">
 <img src="assets/symmetry-scales.svg" alt="Three scales of symmetry: local within one window, global across a wall, and consistency across three windows of the same type.">
@@ -116,16 +116,16 @@ Suppose one option costs less and lights a little less frame, while another cost
 <thead><tr><th>Lighting option</th><th>Additional cost</th><th>Frame lit</th><th>Result</th></tr></thead>
 <tbody id="living-room-pareto-table"></tbody>
 </table>
-<figcaption>The points come from the saved living-room scenarios and local prices in <code>living-room.yaml</code>; the two Dots 400 sets already owned are not counted as a purchase. These shared results are currently marked as a draft, so treat the measurements as provisional. The product catalogue keeps the EUR defaults separately: Dots 60 (€49.99), Dots 200 (€89.99) and Dots 400 (€149.99). Dots 60 is available in the catalogue but is not selected for this Iceland room because it is not locally available. The [detailed worked example](methods.html) shows the same room and one possible modelling approach.</figcaption>
+<figcaption>The points come from the saved living-room scenarios and local prices in <code>living-room.yaml</code>; the two Dots 400 sets already owned are not counted as a purchase. These shared results are currently marked as a draft, so treat the measurements as provisional. The product catalogue keeps the EUR defaults separately: Dots 60 (€49.99), Dots 200 (€89.99) and Dots 400 (€149.99). Dots 60 is available in the catalogue but is not selected for this Iceland room because it is not locally available. The [detailed walkthrough](methods.html) shows the same room and one possible modelling approach.</figcaption>
 </figure>
 
 In my own installation, I compared the equipment I already had before thinking about a purchase. I also considered an area-lighting Curtain for one window; it was sold out, so I chose another set instead. That is one real example of how availability and preference can matter alongside an optimisation result. It is not a recommendation for another home.
 
-The shared living-room results are currently marked as a draft, so their numerical values remain provisional rather than verified experimental findings. The [friendly detailed version](methods.html) walks through the same real room and one possible modelling approach, with equations and a worked example. Other choices could also make sense for a different household.
+The shared living-room results are currently marked as a draft, so their numerical values remain provisional rather than verified experimental findings. The [detailed walkthrough](methods.html) walks through the same real room and one possible modelling approach, with equations and a worked example. Other choices could also make sense for a different household.
 
 ## Keep exploring
 
-- [Read the friendly detailed version and worked example](methods.html)
+- [Read the detailed walkthrough](methods.html)
 - [Try the fictional, unsolved student challenge](student-challenge.html)
 - [See the installation guide](installation-guide.html)
 - [Return to the project guide](index.html)

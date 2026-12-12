@@ -9,7 +9,7 @@ format:
 
 <script defer src="plan.js?v=7"></script>
 <script defer src="coverage.js?v=14"></script>
-<script defer src="tldr-results.js?v=1"></script>
+<script defer src="tldr-results.js?v=2"></script>
 <script defer src="koenigsberg-lightbox.js?v=1"></script>
 
 Putting up Christmas lights is full of small decisions. Which strand goes on which window? Where can its controller reach? Should every part of the frame glow, or is a neat, balanced outline more pleasing? What if the product you prefer is unavailable?
@@ -68,13 +68,13 @@ The measured room in the detailed walkthrough has three similar windows along on
   <figcaption>Three matching windows along one wall and a wider window around the corner.</figcaption>
 </figure>
 
-The detailed walkthrough uses that same idea on a real room. Its detailed route map below has many labels; for this short version, just notice that the windows have become a set of connected paths. The labels help the longer article describe the geometry precisely.
+The detailed walkthrough uses that same idea on a real room. Its detailed route map below has many labels; for this short version, just notice that the windows have become a set of connected paths. The labels help the detailed walkthrough describe the geometry precisely.
 
 <figure class="article-figure">
 <div class="example-graph-scroll" role="region" aria-label="Detailed window route map; scroll horizontally to inspect" tabindex="0">
 <img src="graph.svg?v=3" alt="A numbered network of possible cable paths around four windows, with small dots at turns and connections.">
 </div>
-  <figcaption>The route map from the [detailed walkthrough](methods.html#fig-routing). Each dot marks a possible junction. The lines record connections that a strand could follow; the numbers are there for the technical explanation, not needed to follow this article.</figcaption>
+  <figcaption>The route map from the [detailed walkthrough](methods.html#fig-routing). Each dot marks a possible junction. The lines record connections that a strand could follow; the numbers are there for the technical explanation, not needed to follow this walkthrough.</figcaption>
 </figure>
 
 The lights problem is not the same puzzle as Königsberg. A strand may cover an important part of a frame, leave another part dark, or pass over a section more than once. It may also run out before reaching the next window. A network is a useful map of the choices; household priorities and physical limits tell us what counts as a worthwhile arrangement.
@@ -116,12 +116,12 @@ Suppose one option costs less and lights a little less frame, while another cost
 <thead><tr><th>Lighting option</th><th>Additional cost</th><th>Frame lit</th><th>Result</th></tr></thead>
 <tbody id="living-room-pareto-table"></tbody>
 </table>
-<figcaption>Frame coverage versus additional purchase cost (ISK), excluding the two Dots 400 sets already owned. Draft results.</figcaption>
+<figcaption>Frame coverage versus additional purchase cost (ISK), excluding the two Dots 400 sets already owned.</figcaption>
 </figure>
 
 In my own installation, I compared the equipment I already had before thinking about a purchase. I also considered an area-lighting Curtain for one window; it was sold out, so I chose another set instead. That is one real example of how availability and preference can matter alongside an optimisation result. It is not a recommendation for another home.
 
-The shared living-room results are currently marked as a draft, so their numerical values remain provisional rather than verified experimental findings. The [detailed walkthrough](methods.html) walks through the same real room and one possible modelling approach, with equations and a worked example. Other choices could also make sense for a different household.
+The [detailed walkthrough](methods.html) explains the model, equations and results for the same room. The numerical results are generated from the archived SQLite experiment data and update when new validated runs are published. Other choices may make sense for a different household.
 
 ## Keep exploring
 

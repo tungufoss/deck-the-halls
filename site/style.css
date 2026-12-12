@@ -627,3 +627,40 @@ body.landing-page figure.community-gallery-item .gallery-nav::before,
 body.landing-page figure.community-gallery-item .gallery-nav::after {
   height:calc(50% - 26px);
 }
+
+/* Dedicated gallery drawing: a compact, flush, three-column frame. */
+body.landing-page figure.community-gallery-item {
+  position:relative!important; box-sizing:border-box!important;
+  width:100%!important; max-width:100%!important; min-width:0!important;
+  grid-template-columns:var(--gallery-frame) minmax(0,1fr) var(--gallery-frame)!important;
+  grid-template-rows:auto auto!important;
+  gap:0!important; padding:0!important; border-inline:0!important;
+  border-block:var(--gallery-frame) solid #10099f!important;
+  background:#10099f!important;
+}
+body.landing-page figure.community-gallery-item .gallery-nav,
+body.landing-page figure.community-gallery-item .gallery-nav:disabled {
+  position:relative!important; inset:auto!important; transform:none!important;
+  width:100%!important; height:100%!important; min-height:0!important;
+  margin:0!important; padding:0!important; border:0!important;
+  background:#10099f!important; color:#fff!important;
+}
+body.landing-page figure.community-gallery-item .gallery-image {
+  grid-column:2; grid-row:1; padding:0!important; margin:0!important;
+  background:#fff; min-width:0;
+}
+#gallery-preview, #gallery-large-preview {
+  display:block; width:100%; height:auto; padding:0; margin:0; background:#fff;
+}
+body.landing-page figure.community-gallery-item > figcaption {
+  background:#fff; margin:0!important; padding:.25rem .3rem!important;
+  font-size:.78rem; border:0; line-height:1.25;
+}
+body.landing-page figure.community-gallery-item .gallery-nav::before,
+body.landing-page figure.community-gallery-item .gallery-nav::after {
+  height:max(0px,calc(50% - 16px)); mask-size:contain; mask-repeat:no-repeat;
+}
+body.landing-page figure.community-gallery-item::before,
+body.landing-page figure.community-gallery-item::after {
+  z-index:1;
+}

@@ -11,6 +11,7 @@ import sys
 import threading
 import time
 import uuid
+from contextlib import contextmanager
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import yaml
@@ -51,8 +52,17 @@ class Dashboard:
         self.active=None
         self.stop_requested=threading.Event()
 
+    @contextmanager
     def db(self):
-        return sqlite3.connect(self.database,timeout=30)
+        connection=sqlite3.connect(self.database,timeout=30)
+        try:
+            yield connection
+            connection.commit()
+        except BaseException:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
 
     def node(self,config,*args):
         if yaml.safe_load(Path(config).read_text(encoding="utf-8")).get("communityGraph"):

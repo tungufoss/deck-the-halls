@@ -158,11 +158,18 @@
     const choice = preferredLayout(submission);
     const entry = {file,username: '@' + username, title, status: submission.status, submission, choice};
     if (file === 'tungufoss-living-room.json' && window.twinklyPlan && window.frameCoverage && window.renderWindowMapSVG) {
-      const nativeScenario = window.twinklyPlan.scenarios.find(s => Number(s.sets) === Number(window.twinklyPlan.defaultSets));
-      if (nativeScenario) entry.native = {scenario:nativeScenario,metrics:window.frameCoverage(window.twinklyPlan,nativeScenario),equipment:'3 × Dots 400'};
+      const nativeScenario = window.twinklyPlan.scenarios.find(s => String(s.id ?? s.sets) === String(window.twinklyPlan.defaultSets));
+      if (nativeScenario) {
+        const branches = nativeScenario.branches ?? Array(nativeScenario.sets).fill(2);
+        const equipment = [[2,'Dots 400'],[1,'Dots 200']].map(([n,name]) => {
+          const count = branches.filter(value => value === n).length;
+          return count ? count + ' × ' + name : '';
+        }).filter(Boolean).join(' + ');
+        entry.native = {scenario:nativeScenario,metrics:window.frameCoverage(window.twinklyPlan,nativeScenario),equipment};
+      }
     }
     return entry;
-  }).filter((entry) => entry.choice);
+  }).filter((entry) => entry.choice || entry.native);
 
   let index = 0;
 
@@ -301,11 +308,15 @@
   function captionText(entry) {
     const metrics = entry.native?.metrics || layoutMetrics(entry.submission, entry.choice.layout);
     const equipment = entry.native?.equipment || equipmentLabel(entry.choice.id);
+    const source = entry.native
+      ? 'Archived standard experiment' + (window.twinklyPlan.experimentId ? ' · ' + window.twinklyPlan.experimentId : ' (ID unavailable)')
+      : 'Community submission · recorded layout; gallery-calculated metrics';
     const coverage = metrics.covered;
     const unlit = metrics.unlit ?? metrics.dark;
     const overlit = metrics.overlit ?? metrics.multiple;
     return {
       identity: `${entry.username} · ${entry.title} · ${equipment}`,
+      source,
       metrics: `${coverage.toFixed(2)} m coverage · ${unlit.toFixed(2)} m unlit · ${overlit.toFixed(2)} m overlit`
     };
   }
@@ -319,7 +330,10 @@
     const metrics = document.createElement('span');
     metrics.className = 'gallery-caption-metrics';
     metrics.textContent = content.metrics;
-    node.append(identity, metrics);
+    const provenance = document.createElement('small');
+    provenance.textContent = content.source;
+    provenance.style.overflowWrap = 'anywhere';
+    node.append(identity, metrics, provenance);
   }
 
   function render() {
@@ -335,6 +349,7 @@
   }
 
   const moveBy = (amount) => {
+    if (!entries.length) return;
     index = (index + amount + entries.length) % entries.length;
     render();
   };

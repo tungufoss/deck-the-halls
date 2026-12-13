@@ -9,7 +9,7 @@ format:
 ---
 
 ::: {.callout-warning}
-**Unsolved case.** This fictional challenge gives no prescribed graph, route candidates, objective weights, solution or purchase recommendation. A separate [detailed walkthrough is available with spoiler warning](methods.html) when you are ready to compare approaches.
+**Unsolved case.** This fictional challenge gives no prescribed graph, route candidates, objective weights, solution or purchase recommendation. The linked [detailed walkthrough](methods.html) and [short illustrated introduction](tldr.html) discuss the solved real-room example. Save them until you are ready to compare approaches.
 :::
 
 ## The room
@@ -35,7 +35,7 @@ The fictional homeowner has four windows: three identical type A windows along t
  <g fill="#55545f" font-family="system-ui,sans-serif" font-size="12"><text x="75" y="302">Socket S1: 0.4 m from left end</text><text x="525" y="302">S2: 0.6 m before corner</text><text x="746" y="302">S3: 2.1 m from corner</text></g>
  <text x="650" y="298" fill="#a23b55" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">corner</text>
 </svg>
-<figcaption>Fictional room mock-up. Windows share a common sill height; exact placement is approximate. Socket positions are measured along each wall from its left end.</figcaption>
+<figcaption>Fictional room mock-up. Windows share a common sill height; exact placement is approximate. Socket positions are measured along the walls relative to the indicated end or corner.</figcaption>
 </figure>
 ```
 
@@ -45,12 +45,13 @@ The socket locations are approximate distances along the walls: S1 is 0.4 m from
 
 ## Generic lighting equipment
 
-The homeowner already has one continuous strand and one branched set. Both provide about 20 m of illuminated cable in total. The homeowner might consider buying another set if the improvement seems worthwhile.
+The homeowner already has one continuous set and one branched set. Each set provides about 20 m of illuminated cable in total. The homeowner might consider buying another set if the improvement seems worthwhile.
 
 ```{=html}
-<figure class="article-figure">
-<img src="assets/hardware-comparison-generic.svg" alt="A continuous set provides 20 metres of illuminated cable; a branched set provides two 10 metre illuminated strands from one controller. Dashed grey lines show unlit leads.">
-<figcaption>Generic diagrams for the case. Grey cable is unlit lead; teal cable illuminates. The branch leads are measured separately from the illuminated lengths.</figcaption>
+<figure class="article-figure hardware-comparison">
+<img src="assets/hardware-continuous.svg" alt="A single continuous illuminated strand connected to a socket through one controller.">
+<img src="assets/hardware-branched.svg" alt="Two illuminated branches share one controller connected to a socket.">
+<figcaption>Generic lighting equipment for the fictional case. The continuous set (first) provides about 20 m of illuminated cable; the branched set (second) provides two illuminated branches of about 10 m each. Dashed grey lines indicate unlit leads; teal lines indicate illuminated cable. The leads are measured separately.</figcaption>
 </figure>
 ```
 
@@ -94,7 +95,7 @@ You can start with a hand sketch and a few candidate ideas of your own, then ref
 **Spoiler: detailed walkthrough.** The [detailed walkthrough](methods.html) uses the project’s real measured room and current model as one possible approach. It is not the unique correct formulation of this fictional case.
 :::
 
-The detailed walkthrough is based on a different, real project instance. Its measurements, equipment assumptions, results and limitations should not be transferred to this fictional room. For more background first, read [the friendly short introduction](tldr.html).
+The detailed walkthrough is based on a different, real project instance. Its measurements, equipment assumptions, results and limitations should not be transferred to this fictional room. Once you have attempted your own model, you can also read the [short illustrated introduction](tldr.html) for a less technical worked example.
 
 ## Keep exploring
 
@@ -103,7 +104,7 @@ The detailed walkthrough is based on a different, real project instance. Its mea
   <a class="reading-card" href="tldr.html">
     <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v18H5zM10 12h12M10 17h9M10 22h6"/></svg>
     <span class="card-title">Short illustrated introduction</span>
-    <span class="card-copy">See the room, the routing problem and the main ideas without the full equations.</span>
+    <span class="card-copy">Compare your approach with the real-room routing problem and main ideas without full equations (worked example).</span>
     <span class="card-link">Read the short version <span aria-hidden="true">→</span></span>
   </a>
 
@@ -111,7 +112,7 @@ The detailed walkthrough is based on a different, real project instance. Its mea
     <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6h20v20H6zM10 11h12M10 16h7M10 21h9"/></svg>
     <span class="card-title">Detailed walkthrough</span>
     <span class="card-copy">Follow the model, equations and results for the measured living room.</span>
-    <span class="card-link">Read the full article <span aria-hidden="true">→</span></span>
+    <span class="card-link">Read the detailed walkthrough <span aria-hidden="true">→</span></span>
   </a>
 
   <a class="reading-card" href="installation-guide.html">

@@ -227,3 +227,16 @@ Set `SOLVER_RANDOM_SEED`, `WARMUP_TIME_LIMIT` and `TIME_LIMIT` (seconds for
 the two limits) for reproducible command-line comparisons. Wall time can
 vary even with a fixed seed. The dashboard is a local Python service alongside
 the static Quarto documentation, not a hosted GitHub Pages solver.
+
+Each run fixes the selected product inventory and socket assignments. The
+dashboard derives the product choices from YAML `scenarios` (plus the fixed
+hybrid scenario), rather than optimising which products to purchase. For
+example, add a one-Dots-200 scenario with a unique ID, `sets: 1`,
+`branches: [1]`, and `outlets: [0]`. All scenarios and retries share the
+same SQLite history; every run records its selected inventory and assignments.
+Use **Stop optimisation** to interrupt the current run without waiting for
+the scheduled snapshot interval. The local runner checks approximately twice
+per second, stops the process tree, retains the most recent recorded feasible
+incumbent if one exists, and logs `user_interrupt` separately from time
+limits and solver failures. With SciPy, a solution not yet returned by the
+solver cannot be recovered on interruption.

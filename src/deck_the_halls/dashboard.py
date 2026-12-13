@@ -4,6 +4,7 @@ import json
 import os
 import platform
 import secrets
+import signal
 import sqlite3
 import subprocess
 import sys
@@ -16,6 +17,19 @@ import yaml
 
 def dump(value):
     return json.dumps(value,allow_nan=False)
+
+def product_scenarios(config):
+    """User-selected inventory, never purchase decision variables."""
+    choices=[]
+    for item in [*config["scenarios"],dict(config["hybridScenario"],id="hybrid",hybrid=True)]:
+        branches=item.get("branches",[2]*item["sets"])
+        if len(branches)!=item["sets"] or len(item["outlets"])!=item["sets"] or any(n not in (1,2) for n in branches):
+            raise ValueError("Each Dots controller needs one or two branches and one socket")
+        products={"dots200":branches.count(1),"dots400":branches.count(2),"curtain400":int(item.get("hybrid",False))}
+        label=" + ".join(f"{n} × {name}" for name,n in [("Dots 200",products["dots200"]),("Dots 400",products["dots400"]),("Curtain 400",products["curtain400"])] if n)
+        choices.append(dict(id=str(item.get("id",item["sets"])),label=label,products=products,outlets=item["outlets"],branches=branches))
+    if len({c["id"] for c in choices})!=len(choices):raise ValueError("Scenario IDs must be unique")
+    return choices
 
 class Dashboard:
     def __init__(self,root,config,database):
@@ -35,6 +49,7 @@ class Dashboard:
             db.execute("INSERT OR IGNORE INTO settings VALUES ('seed',?)",(str(secrets.randbelow(2000000000)),))
             self.seed=int(db.execute("SELECT value FROM settings WHERE key='seed'").fetchone()[0])
         self.active=None
+        self.stop_requested=threading.Event()
 
     def db(self):
         return sqlite3.connect(self.database,timeout=30)
@@ -62,14 +77,14 @@ class Dashboard:
         if not (0<=warm<=86400 and 0<mip<=86400 and 0<=interval<=86400):
             raise ValueError("Invalid time budgets")
         scenario=str(request["scenario"])
-        if scenario not in [str(s.get("id",s["sets"])) for s in config["scenarios"]]+["original","hybrid"]:
-            raise ValueError("Unknown scenario")
+        selected=next((c for c in product_scenarios(config) if c["id"]==scenario),None)
+        if selected is None:raise ValueError("Unknown product scenario")
         with self.lock:
             if self.active:raise ValueError("A run is already active")
             run=uuid.uuid4().hex
             folder=self.database.parent/"runs"/run;folder.mkdir(parents=True)
             path=folder/"config.yaml";path.write_text(content,encoding="utf-8")
-            params=dict(warmupSeconds=warm,mipSeconds=mip,snapshotSeconds=interval,scenario=scenario,seed=self.seed,solver="highs",logicalCPUs=os.cpu_count(),platform=platform.system(),python=platform.python_version(),configurationHash=hashlib.sha256(content.encode()).hexdigest())
+            params=dict(warmupSeconds=warm,mipSeconds=mip,snapshotSeconds=interval,scenario=scenario,products=selected["products"],productLabel=selected["label"],socketAssignments=selected["outlets"],seed=self.seed,solver="highs",logicalCPUs=os.cpu_count(),platform=platform.system(),python=platform.python_version(),configurationHash=hashlib.sha256(content.encode()).hexdigest())
             with self.db() as db:
                 previous=db.execute("SELECT configuration,graph FROM runs ORDER BY created DESC LIMIT 1").fetchone()
                 changes={}
@@ -82,6 +97,7 @@ class Dashboard:
                 db.execute("INSERT INTO runs VALUES (?,?,?,?,?,?)",(run,time.time(),dump(params),content,dump(graph),dump(changes)))
             temporary=self.config.with_name(self.config.name+".dashboard.tmp")
             temporary.write_text(content,encoding="utf-8");temporary.replace(self.config)
+            self.stop_requested.clear()
             self.active=run
             threading.Thread(target=self.worker,args=(run,folder,params),daemon=True).start()
         return run
@@ -92,17 +108,38 @@ class Dashboard:
         with self.db() as db:
             db.execute("INSERT INTO snapshots(run_id,created,payload,plan) VALUES (?,?,?,?)",(run,time.time(),dump(record),dump(plan)))
 
+    def request_stop(self,run):
+        with self.lock:
+            if self.active!=run:raise ValueError("This run is not active")
+            if not self.stop_requested.is_set():
+                self.event(run,{"stage":"stop-requested","reason":"user_interrupt"})
+                self.stop_requested.set()
+        return {"requested":True}
+
     def worker(self,run,folder,params):
         events=folder/"solver.jsonl";events.touch()
         env={**os.environ,"DECK_RUN_DIR":str(folder),"DECK_RUN_EVENTS":str(events),"SOLVER_RANDOM_SEED":str(self.seed),"WARMUP_TIME_LIMIT":str(params["warmupSeconds"]),"TIME_LIMIT":str(params["mipSeconds"]),"DECK_THE_HALLS_PYTHON":sys.executable}
         self.event(run,{"stage":"warming"})
+        proc=None
         try:
             best=None;last=time.monotonic()
             with open(folder/"solver.log","w",encoding="utf-8") as log, events.open(encoding="utf-8") as stream:
-                proc=subprocess.Popen(self.node(folder/"config.yaml","--network","--solver","highs","--scenario-only",params["scenario"]),cwd=self.root,env=env,stdout=log,stderr=log)
+                proc=subprocess.Popen(self.node(folder/"config.yaml","--network","--solver","highs","--scenario-only",params["scenario"]),cwd=self.root,env=env,stdout=log,stderr=log,**({"start_new_session":True} if os.name!="nt" else {"creationflags":subprocess.CREATE_NEW_PROCESS_GROUP}))
+                interrupted=False
                 while True:
+                    if self.stop_requested.is_set() and proc.poll() is None and not interrupted:
+                        interrupted=True
+                        # Stop the whole Node/Python solver process tree. The worker
+                        # continues draining already-written incumbent events.
+                        if os.name=="nt":
+                            subprocess.run(["taskkill","/PID",str(proc.pid),"/T","/F"],stdout=log,stderr=log,check=False)
+                        else:
+                            try:os.killpg(proc.pid,signal.SIGKILL)
+                            except ProcessLookupError:pass
+                        proc.wait(timeout=15)
                     line=stream.readline()
                     if line and not line.endswith("\n"):
+                        if proc.poll() is not None:break
                         stream.seek(stream.tell()-len(line.encode()));line=""
                     if line:
                         record=json.loads(line);self.event(run,{k:v for k,v in record.items() if k not in ("routes","controllers")})
@@ -117,11 +154,20 @@ class Dashboard:
                         self.snapshot(run,folder,params,best);last=time.monotonic()
                     time.sleep(.5)
             result=folder/("twinkly-result-"+params["scenario"]+".json")
-            if proc.returncode or not result.exists():
+            if interrupted:
+                if best:self.snapshot(run,folder,params,best)
+                self.event(run,{"stage":"user-interrupt","reason":"user_interrupt","feasible":best is not None,"optimalityProven":False,"message":"Stopped by user. Last recorded feasible solution retained." if best else "Stopped by user before a feasible solution was recorded."})
+            elif proc.returncode or not result.exists():
                 self.event(run,{"stage":"failed","message":"No final solution; see local solver.log. Saved incumbents remain available."})
             else:
                 item=json.loads(result.read_text());self.event(run,{"stage":"complete","benchmark":item["benchmark"]})
         except Exception as exc:
+            if proc is not None and proc.poll() is None:
+                if os.name=="nt":subprocess.run(["taskkill","/PID",str(proc.pid),"/T","/F"],check=False)
+                else:
+                    try:os.killpg(proc.pid,signal.SIGKILL)
+                    except ProcessLookupError:pass
+                proc.wait()
             self.event(run,{"stage":"failed","message":str(exc)})
         finally:
             with self.lock:self.active=None
@@ -158,7 +204,7 @@ def serve(root,config,database,port=8765):
                 path=self.path
                 if path=="/":
                     self.send((app.root/"site/local-dashboard.html").read_text().replace("__TOKEN__",app.token).encode(),"text/html; charset=utf-8")
-                elif path=="/api/config":self.send({"yaml":app.config.read_text(),"seed":app.seed})
+                elif path=="/api/config":self.send({"yaml":app.config.read_text(),"seed":app.seed,"scenarios":product_scenarios(yaml.safe_load(app.config.read_text()))})
                 elif path=="/api/history":self.send(app.history())
                 elif path.startswith("/api/run/"):self.send(app.history(path.split("/")[-1]))
                 elif path.startswith("/api/export/"):self.send(app.export(path.split("/")[-1]))
@@ -177,8 +223,9 @@ def serve(root,config,database,port=8765):
                 if not 0<n<=2000000:raise ValueError("Invalid request size")
                 request=json.loads(self.rfile.read(n))
                 if self.path=="/api/review":
-                    _,graph=app.review(request["yaml"]);self.send(graph)
+                    config,graph=app.review(request["yaml"]);self.send({**graph,"scenarios":product_scenarios(config)})
                 elif self.path=="/api/start":self.send({"id":app.begin(request)})
+                elif self.path=="/api/stop":self.send(app.request_stop(request["id"]))
                 else:self.send({"error":"Not found"},status=404)
             except Exception as exc:self.send({"error":str(exc)},status=400)
     print(f"Local dashboard: http://127.0.0.1:{port}",flush=True)

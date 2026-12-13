@@ -82,6 +82,20 @@ This measured interior view unfolds the corner so we can see all the windows on 
 <figcaption>The measured interior layout. The wider window is unfolded to the right, and S₁, S₂ and S₃ are electrical sockets. The dimensions follow the cable path, rather than the exterior projection.</figcaption>
 </figure>
 
+First check where the cable can enter the frames. Then check which members you want lit.
+
+<figure class="report-figure" id="fig-geometry-connectivity" data-article-figure>
+<img src="assets/geometry-connectivity.svg" alt="Gray window structure with purple socket entry arrows and physical window connections">
+<figcaption><span class="figure-number"></span> Verify the physical window geometry and socket connections before solving.</figcaption>
+</figure>
+
+<figure class="report-figure" id="fig-geometry-priorities" data-article-figure>
+<img src="assets/geometry-priorities.svg" alt="Same windows with green outer frames, red moving sash, orange fixed internal members, blue preferred faces and purple connections">
+<figcaption><span class="figure-number"></span> Verify lighting priorities on the same geometry. Both faces of each mullion are classified independently; the fixed sections above and below the moving sash are orange.</figcaption>
+</figure>
+
+
+
 The next drawing identifies physical junctions on the interior layout. These labelled points form the vertices of the routing graph. The model specifies which pairs of vertices have connecting edges and which cable paths may use those edges.
 
 <figure class="article-figure">

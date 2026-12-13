@@ -1,7 +1,9 @@
 project:
   type: default
   output-dir: _site
-  pre-render: node build-community-gallery-data.mjs
+  pre-render:
+    - node build-community-gallery-data.mjs
+    - node ../geometry-review.mjs --config plan.js --snapshot --output assets --figures-only
   resources:
     - plan.js
     - graph.js

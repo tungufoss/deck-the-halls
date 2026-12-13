@@ -28,7 +28,26 @@ The solver optimises the model you give it, from its available candidate routes;
 2. Install the environment with `make setup`. The repository's `requirements.txt` installs the Python packages, and the setup also installs the Node dependencies.
 3. Copy [`living-room.yaml`](https://github.com/tungufoss/deck-the-halls/blob/main/living-room.yaml) to a new file named for your GitHub username and room, such as `community/rooms/yourgithubusername-living-room.yaml`. You can anonymise the name if you prefer. Replace the example geometry with your window/frame dimensions, posts, sockets, cable routes and assumptions. Keep identifying details out of the configuration.
 4. Choose the products to explore in the product/inventory configuration, separately from the room geometry. The current pool is Twinkly Dots and Curtain because those are the products I own and have been investigating. I am happy to add other products and brands. Choose products you already have, or ones you are considering adding to your setup.
-5. When the geometry looks right, run `make room=community/rooms/yourgithubusername-living-room.yaml`. This validates the configuration, runs the optimisation and creates a small Quarto installation guide at `http://localhost:4040`.
+5. Generate the local review before solving:
+
+   ```bash
+   node geometry-review.mjs --config community/rooms/yourgithubusername-living-room.yaml --output geometry-review
+   quarto preview geometry-review
+   ```
+
+   Check the physical connections and lighting priorities separately. If anything is wrong, edit the YAML and regenerate. The two figures below illustrate the checks using the example living room.
+
+<figure class="report-figure" id="fig-geometry-connectivity" data-article-figure>
+<img src="assets/geometry-connectivity.svg" alt="Gray window structure with purple socket entry arrows and physical window connections">
+<figcaption><span class="figure-number"></span> Verify the physical window geometry and socket connections before solving.</figcaption>
+</figure>
+
+<figure class="report-figure" id="fig-geometry-priorities" data-article-figure>
+<img src="assets/geometry-priorities.svg" alt="Same windows with green outer frames, red moving sash, orange fixed internal members, blue preferred faces and purple connections">
+<figcaption><span class="figure-number"></span> Verify lighting priorities on the same geometry. Both faces of each mullion are classified independently; the fixed sections above and below the moving sash are orange.</figcaption>
+</figure>
+
+6. When both reviews are correct, run `make room=community/rooms/yourgithubusername-living-room.yaml`. This validates the configuration, runs the optimisation and creates a small Quarto installation guide at `http://localhost:4040`.
 
 ::: {.callout-tip title="Start with municipal technical drawings"}
 Ask your coding agent to look for technical drawings from your municipality. I used a screenshot of the relevant windows from my own drawings; the exterior dimensions gave me a useful starting estimate and made it quicker to set up the room. Treat those dimensions as approximate, then check them against your own measurements of the inside frame route. Exterior projections can overestimate or differ from the cable path, but they are useful for getting the configuration started.

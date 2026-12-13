@@ -171,11 +171,17 @@ J=J_0\cup J_1\cup J_2\cup J_3,
 \qquad J_a\cap J_b=\varnothing\quad(a\ne b).
 $$
 
-<figure class="report-figure" id="fig-placement" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" data-zoom-caption="Figure 5. Placement preferences on the interior layout." aria-label="Enlarge Figure 5"><span class="zoomable-content"><canvas id="placement-map" role="img" aria-label="Window layout showing preferred outer frames in solid dark blue, preferred mullion faces in dashed teal, remaining fixed internal edges in dashed grey, three interior sides of each sash in dashed red, and cable connections in dashed grey"></canvas></span></button>
-<div class="placement-key"><span><i class="connection"></i> J₀: Cable connections (not lighting targets)</span><span><i class="preferred"></i> J₁: Outer frame (first priority)</span><span><i class="discouraged"></i> J₂: Moving sash members (keep dark)</span><span><i class="preferred-mullion"></i> J₃′: Preferred mullion faces</span><span><i class="optional"></i> J₃ ∖ J₃′: Other fixed internal edges</span></div>
-<figcaption><span class="figure-number">Figure 5.</span> Placement preferences on the interior layout. Dashed red marks the three interior members of each opening sash; dashed teal marks the preferred mullion faces (J₃′); dashed grey marks other fixed internal edges and cable connections.</figcaption>
+<figure class="report-figure" id="fig-geometry-connectivity" data-article-figure>
+<img src="assets/geometry-connectivity.svg" alt="Gray window structure with purple socket entry arrows and physical window connections">
+<figcaption><span class="figure-number"></span> Verify the physical window geometry and socket connections before solving.</figcaption>
 </figure>
+
+<figure class="report-figure" id="fig-placement" data-article-figure>
+<img src="assets/geometry-priorities.svg" alt="Same windows with green outer frames, red moving sash, orange fixed internal members, blue preferred faces and purple connections">
+<figcaption><span class="figure-number"></span> Verify lighting priorities on the same geometry. Both faces of each mullion are classified independently; the fixed sections above and below the moving sash are orange.</figcaption>
+</figure>
+
+
 
 <div class="figure-lightbox" id="figure-lightbox" role="dialog" aria-modal="true" aria-label="Enlarged illustration" tabindex="-1" hidden>
 <div class="figure-lightbox-panel"><button class="figure-lightbox-close" type="button" aria-label="Close enlarged illustration">Close</button><figure><div id="figure-lightbox-visual"></div><figcaption id="figure-lightbox-caption"></figcaption></figure></div>

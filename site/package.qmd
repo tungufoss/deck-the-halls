@@ -12,6 +12,15 @@ pip install -e .
 npm ci
 ```
 
+## Review the room before solving
+
+```bash
+node geometry-review.mjs --config living-room.yaml --output geometry-review
+quarto preview geometry-review
+```
+
+Check the socket connections, then the lighting priorities. Edit the YAML and regenerate if anything is incorrect. The preview does not run optimisation.
+
 ## Command-line interface
 
 ```bash

@@ -1,5 +1,5 @@
 \documentclass[11pt]{article}
-\usepackage{amsmath,amssymb,booktabs}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
 \usepackage[margin=1in]{geometry}
 \title{Optimising decorative lighting routes on a physical graph}
 \author{Helga Ingimundardóttir\\University of Iceland}
@@ -11,6 +11,19 @@ We formulate a decorative lighting placement problem with fixed hardware configu
 \end{abstract}
 \section{Problem definition}
 Let $G=(V,E)$ be the physical graph. Partition $E$ into cable connections $J_0$, outer frames $J_1$, moving sash members $J_2$, and fixed internal edges $J_3$. Preferred mullion faces form $J_3'\subseteq J_3$. Hardware quantities and socket assignments are fixed within each scenario.
+The input is reviewed in two stages: the physical connections are checked first (Figure~\ref{fig:connectivity}), followed by the edge priorities (Figure~\ref{fig:priorities}). Grey shows the underlying structure; the coloured overlays represent graph edges rather than an optimised installation.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/geometry-connectivity.pdf}
+\caption{Physical window structure and socket-to-frame connections. Purple arrows mark socket entry edges.}
+\label{fig:connectivity}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/geometry-priorities.pdf}
+\caption{Lighting priorities on the same physical geometry. The two faces of each mullion are classified independently; the fixed members above and below an opening are distinguished from the moving sash.}
+\label{fig:priorities}
+\end{figure}
 \section{Candidate generation}
 A strand ends at a physical junction. For a walk with $m$ traversals and strand length $L$, the first traversal fraction is
 \[

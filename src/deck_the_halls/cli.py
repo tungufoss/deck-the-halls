@@ -16,6 +16,10 @@ def main():
     solve.add_argument("--root", type=Path, default=Path.cwd())
     solve.add_argument("--scenario", choices=list("ABCDEF"))
     solve.add_argument("--all", action="store_true")
+    review = sub.add_parser("review", help="Generate a room geometry review without optimisation")
+    review.add_argument("--root", type=Path, default=Path.cwd())
+    review.add_argument("--config", type=Path, default=Path("living-room.yaml"))
+    review.add_argument("--output", type=Path, default=Path("geometry-review"))
     validate = sub.add_parser("validate")
     validate.add_argument("--root", type=Path, default=Path.cwd())
     args = parser.parse_args()
@@ -28,6 +32,9 @@ def main():
             print(result)
         return
     root = args.root.resolve()
+    if args.command == "review":
+        subprocess.run(["node", "geometry-review.mjs", "--config", str(args.config), "--output", str(args.output)], cwd=root, check=True)
+        return
     if args.command == "validate":
         subprocess.run([sys.executable, str(root / "check_plan.py")], cwd=root, check=True)
         return

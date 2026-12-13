@@ -101,3 +101,29 @@ The open-source HiGHS MILP solver (through SciPy) selects connected walks from a
 The Dots-only scenarios compare the two owned sets, one additional Dots 200, two additional Dots 200, and one additional Dots 400. A separate Curtain scenario substitutes for G5's outer-frame requirement when its width and lead are sufficient; the bottom rail remains optional. Purchase price is calculated after solving each hardware configuration, rather than coupled to route selection.
 
 The existing Pages workflow checks committed results. The new experiment workflow runs the solver independently.
+
+### Review geometry before solving
+
+Generate a local, private preview directly from the room YAML (no optimisation):
+
+```sh
+node geometry-review.mjs --config living-room.yaml --output geometry-review
+quarto preview geometry-review
+```
+
+Alternatively open `geometry-review/index.html` directly. Review physical socket
+connections first, then edge priorities and the two faces of each mullion. If
+anything is incorrect, edit the YAML, regenerate the preview and only then run
+the solver with that same configuration. The current graph builder derives
+socket links from the YAML geometry; the preview exposes these links rather
+than claiming explicit socket-link overrides are implemented.
+
+The installed Python CLI also exposes this as
+`deck-the-halls review --config living-room.yaml`. Regenerate the paper's
+vector figures from the same SVG source using Inkscape:
+```sh
+node geometry-review.mjs --output site/assets --figures-only
+for name in geometry-connectivity geometry-priorities; do
+  inkscape "site/assets/$name.svg" --export-filename="paper/figures/$name.pdf"
+done
+```

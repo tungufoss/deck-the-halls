@@ -63,7 +63,7 @@ def normalise(config,scenario=None):
         a,b=vertices[e["from"]],vertices[e["to"]];d=mm(e["length"])
         if d<=0 or a["id"]==b["id"]:raise ValueError("Invalid physical segment")
         i=len(edges)
-        edges.append(dict(index=i,i=a["id"],j=b["id"],**{"from":a,"to":b},d=d,length=d/1000,set=KEYS[e["target"]],role=e.get("role", ""),kind="graph",window="",label=e["id"],preferred=False,leadOnly=e["from"] in sockets or e["to"] in sockets))
+        edges.append(dict(index=i,i=a["id"],j=b["id"],**{"from":a,"to":b},d=d,length=d/1000,set=KEYS[e["target"]],role=e.get("role", ""),kind="graph",window="",label=e["id"],preferred=bool(e.get("preferred",False)),leadOnly=e["from"] in sockets or e["to"] in sockets))
         adj[a["id"]].append((b["id"],d,i));adj[b["id"]].append((a["id"],d,i))
     if scenario is None:return {"vertices":list(vertices.values()),"edges":edges}
     sc=dict(scenario);sc["splitters"]=[vertices[v]["id"] for v in sc["splitterNames"]]

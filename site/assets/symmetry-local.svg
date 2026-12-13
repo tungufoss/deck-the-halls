@@ -1,10 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="438 12 214 198" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 166 166" role="img" aria-labelledby="title desc">
   <title id="title">Local symmetry within one window</title>
-  <desc id="desc">A Type A window is lit symmetrically around its centre; an opening sash is left clear.</desc>
-  <style>text{font-family:system-ui,sans-serif;fill:#262626}.h{font-size:22px;font-weight:700}.s{font-size:16px;fill:#55545f}.frame{fill:#f5f5f5;stroke:#8c8d9a;stroke-width:10}.mullion{stroke:#8c8d9a;stroke-width:10}.light{fill:none;stroke:#2dd2c0;stroke-width:4;stroke-linecap:round}.sash{fill:#fff;stroke:#d61f69;stroke-width:3;stroke-dasharray:7 5}</style>
-  <rect class="frame" x="470" y="42" width="150" height="140"/>
-  <path class="mullion" d="M545 42v140M470 112h150"/>
-  <path class="light" d="M458 42h174M458 182h174M458 42v140M632 42v140M532 42v140M558 42v140M470 100h75M470 124h75M545 100h75M545 124h75"/>
-  <rect class="sash" x="482" y="54" width="51" height="46"/><text class="s" x="507" y="82" text-anchor="middle">Opening</text><text class="s" x="507" y="98" text-anchor="middle">sash</text>
-  <path d="M545 30v164" stroke="#d61f69" stroke-dasharray="6 6" stroke-width="2"/>
+  <desc id="desc">A Type A window with symmetric teal lighting on the outer frame and on the upper rails of its lower panes. The opening sash is marked red and stays unlit; a dashed red centre line marks the reflection axis.</desc>
+  <defs>
+    <style>
+      text{font-family:system-ui,sans-serif;fill:#262626}
+      .frame{fill:#fff;stroke:#8c8d9a;stroke-width:7;stroke-linejoin:round}
+      .mullion{fill:none;stroke:#8c8d9a;stroke-width:7}
+      .lights{fill:none;stroke:#2dd2c0;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+      .sash{fill:#fbe8ef;stroke:#d61f69;stroke-width:2;stroke-dasharray:5 3}
+      .sash-label{font-size:11px;font-weight:650;fill:#d61f69}
+      .axis{stroke:#d61f69;stroke-width:1.8;stroke-dasharray:6 5}
+      .type-label{font-size:16px;font-weight:650}
+    </style>
+    <g id="type-a">
+      <rect class="frame" x="0" y="0" width="118" height="132"/>
+      <path class="mullion" d="M59 0v132M0 66h118"/>
+      <path class="lights" d="M7 7H111V125H7Z M7 73H53 M65 73H111"/>
+      <rect class="sash" x="12" y="12" width="40" height="46" rx="1"/>
+      <text class="sash-label" x="32" y="39" text-anchor="middle">Sash</text>
+    </g>
+    <g id="type-b"><rect class="frame" x="0" y="0" width="118" height="132"/></g>
+  </defs>
+  <g transform="translate(24 17)"><use href="#type-a"/></g>
+  <path class="axis" d="M83 5v156"/>
 </svg>

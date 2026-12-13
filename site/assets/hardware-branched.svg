@@ -9,13 +9,14 @@
       .hole{fill:#10099f}
       .controller{fill:#fff;stroke:#10099f;stroke-width:2}
       .lead{fill:none;stroke:#6d6475;stroke-width:2;stroke-dasharray:5 4}
-      .lights{fill:none;stroke:#2dd2c0;stroke-width:6;stroke-linecap:round;stroke-dasharray:0 8}
+      .lights{fill:none;stroke:url(#rainbow);stroke-width:6;stroke-linecap:round;stroke-dasharray:0 8}
       .split{fill:#fff;stroke:#10099f;stroke-width:2}
     </style>
+    <linearGradient id="rainbow" gradientUnits="userSpaceOnUse" x1="587" y1="0" x2="627" y2="0" spreadMethod="repeat"><stop offset="0" stop-color="#e53935"/><stop offset=".2" stop-color="#f9a825"/><stop offset=".4" stop-color="#43a047"/><stop offset=".6" stop-color="#1e88e5"/><stop offset=".8" stop-color="#8e24aa"/><stop offset="1" stop-color="#e53935"/></linearGradient>
   </defs>
 
-  <rect class="socket" x="400" y="67" width="32" height="36" rx="4"/>
-  <circle class="hole" cx="411" cy="81" r="2.5"/><circle class="hole" cx="421" cy="81" r="2.5"/>
+  <circle class="socket" cx="416" cy="85" r="18"/>
+  <circle class="hole" cx="411" cy="85" r="2.5"/><circle class="hole" cx="421" cy="85" r="2.5"/>
   <path class="lead" d="M432 85h34"/>
   <rect class="controller" x="466" y="70" width="64" height="30" rx="4"/>
   <text class="label" x="498" y="89" text-anchor="middle">Controller</text>

@@ -19,7 +19,7 @@
       <rect class="sash" x="12" y="12" width="40" height="46" rx="1"/>
       <text class="sash-label" x="32" y="39" text-anchor="middle">Sash</text>
     </g>
-    <g id="type-b"><rect class="frame" x="0" y="0" width="118" height="132"/></g>
+    <g id="type-b"><rect class="frame" x="0" y="0" width="118" height="132"/><path class="lights" d="M7 7H111V125H7Z"/></g>
   </defs>
   <g transform="translate(16 12)"><use href="#type-a"/><text class="type-label" x="59" y="158" text-anchor="middle">Type A</text></g>
   <g transform="translate(162 12)"><use href="#type-a"/><text class="type-label" x="59" y="158" text-anchor="middle">Type A</text></g>

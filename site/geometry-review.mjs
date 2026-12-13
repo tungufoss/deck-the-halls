@@ -37,9 +37,12 @@ export function reviewSvg(config,mode='connectivity'){
     const color=mode==='connectivity'&&!socket?'#87909b':palette[preferred?'preferred':e.set];
     const a={stroke:color,'stroke-width':socket?3.5:2.7,'stroke-linecap':'round','data-edge':index,'data-class':preferred?'J3-prime':'J'+e.set};
     if(e.set===0&&!socket)a['stroke-dasharray']='4 3';
-    if(socket){
-      // Arrow points to the exact graph entry vertex, not an inferred LED start.
+    if(socket&&mode==='connectivity'){
+      // Arrows are for checking source vertices; the priorities view shows only J₀ edges.
       a['marker-end']='url(#entry)';
+    }else if(socket){
+      a['stroke-width']=2.7;
+      a['stroke-dasharray']='4 3';
     }
     line(e.from,e.to,a);
   }
@@ -50,5 +53,5 @@ export function reviewSvg(config,mode='connectivity'){
   }
   const items=mode==='connectivity'?[[palette[0],'Socket connection'],['#87909b','Window connection'],[gray,'Physical frame']]:[[palette[0],'J₀ Connections'],[palette[1],'J₁ Outer frame'],[palette[2],'J₂ Moving sash'],[palette[3],'J₃ Fixed internal'],[palette.preferred,'J₃′ Preferred']];
   items.forEach(([c,t],i)=>{const x=35+i*(1000/items.length);el('line',{x1:x,y1:height-18,x2:x+18,y2:height-18,stroke:c,'stroke-width':3});el('text',{x:x+24,y:height-14,fill:'#354052','font-size':13},esc(t));});
-  return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(mode==='connectivity'?'Physical frame and socket connections':'Lighting priority overlay')+'" viewBox="0 0 1070 '+height+'" font-family="system-ui,sans-serif"><rect width="100%" height="100%" fill="white"/><defs><marker id="entry" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="'+palette[0]+'"/></marker></defs>'+out.join('')+'</svg>\n';
+  return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(mode==='connectivity'?'Physical frame and socket connections':'Lighting priority overlay')+'" viewBox="0 0 1070 '+height+'" font-family="system-ui,sans-serif"><defs><marker id="entry" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="'+palette[0]+'"/></marker></defs>'+out.join('')+'</svg>\n';
 }

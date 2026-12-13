@@ -14,10 +14,12 @@ project:
     - guide.js
     - report.js
     - style.css
+    - footer.html
     - installation-guide.html
     - assets/
     - img/hi/favicon.svg
     - img/hi/hi_logo.svg
+    - img/hi/hi_named_logo-en.svg
     - window-map-svg.js
     - room-annotations.js
     - community-gallery.js
@@ -34,6 +36,7 @@ project:
 format:
   haskoli-islands-html:
     css: style.css
+    include-after-body: footer.html
     include-in-header:
       - text: |
           <link rel="icon" type="image/svg+xml" href="img/hi/favicon.svg">

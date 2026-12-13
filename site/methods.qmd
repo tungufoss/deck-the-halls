@@ -53,9 +53,9 @@ A 400-LED Dots set was more cost-effective than two 200-LED sets and meant I wou
 
 As illustrated in <a href="#hardware-comparison" data-figure-ref>Figure 1</a>, upon opening the boxes I discovered that I had not had all the information up front. Rather than one continuous strand of 400 LEDs, each controller feeds two separate strands of 200 LEDs. This changes a seemingly straightforward routing problem rather substantially: the two shorter strands must both reach their common controller.
 
-<figure class="report-figure hardware-comparison" id="hardware-comparison" data-article-figure>
-<img src="assets/hardware-continuous.svg?v=2" alt="Expected: one continuous 400 LED, 20 metre illuminated strand.">
-  <img src="assets/hardware-branched.svg?v=2" alt="Supplied: two separate 200 LED, 10 metre branches sharing a controller.">
+<figure class="report-figure hardware-comparison" id="hardware-comparison" data-article-figure style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">
+<div class="hardware-panel"><strong>Expected<br>20 m · 400 LEDs</strong><img src="assets/hardware-continuous.svg?v=2" alt="One continuous 400 LED, 20 metre illuminated strand."></div>
+<div class="hardware-panel"><strong>Reality<br>2 × (10 m · 200 LEDs)</strong><img src="assets/hardware-branched.svg?v=2" alt="Two separate 200 LED, 10 metre branches sharing a controller."></div>
 <figcaption><span class="figure-number">Figure 1.</span> My original assumption versus the actual hardware: one nominal 20 m illuminated strand versus two nominal 10 m illuminated branches. Dashed segments are clear (unlit) leads; teal marks illuminated cable.</figcaption>
 </figure>
 
@@ -77,7 +77,18 @@ The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 3<
 <figcaption><span class="figure-number">Figure 3.</span> Measured interior window layout. S₁ is drawn slightly further to the left for clarity; the labelled distance is the measured distance.</figcaption>
 </figure>
 
+Start by placing the physical junctions on the layout. <a href="#fig-routing" data-figure-ref>Figure 7</a> shows the vertices that define where the network can turn or connect. Use the measured cable distances in <a href="#fig-measurement" data-figure-ref>Figure 4</a> to set the edge lengths. Then check that the socket connections in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 5</a> enter at the right vertices; each socket is a network source. Finally, classify each edge by lighting priority in <a href="#fig-placement" data-figure-ref>Figure 6</a>.
+
+<figure class="report-figure" id="fig-routing" data-article-figure>
+<div class="indexed-graph" role="region" aria-label="Numbered window schematic; scroll horizontally to inspect" tabindex="0"><img src="graph.svg?v=3" alt="Numbered routing vertices on the interior window schematic"></div>
+<figcaption><span class="figure-number"></span> Numbered physical junctions on the interior window schematic.</figcaption>
+</figure>
+
+Each blue dot marks a physical junction and the adjacent number is its index. The window outlines provide context; not every pair of vertices is joined by a physical edge. The physical graph has <span id="physical-vertices"></span> vertices and <span id="physical-edges"></span> edges. For example, the measured route distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing pair $(i,j)=$ <span id="graph-wrap-pairs"></span> in <a href="#fig-routing" data-figure-ref>Figure 7</a>.
+
 To construct the routing graph, I measure the actual cable path rather than the overall window dimensions. <a href="#fig-measurement" data-figure-ref>Figure 4</a> shows the fitting inset and the cable distance around a mullion, including its depth. These measurements determine the physical edge lengths used in the optimisation model.
+
+I set up the network in stages: first use <a href="#fig-routing" data-figure-ref>Figure 7</a> to place the physical vertices; then check their edge lengths against <a href="#fig-measurement" data-figure-ref>Figure 4</a>. Next verify the socket connections in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 5</a>, since each socket is a network source. Finally, classify the preferred and avoided frame edges in <a href="#fig-placement" data-figure-ref>Figure 6</a>.
 
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
 <div class="measurement-diagrams">
@@ -281,13 +292,6 @@ $$
 
 When $x=1$, the original limit applies. When $x=0$, the sufficiently large constant $M$ relaxes it. Choose a valid $M$ as tight as possible: needlessly large values can weaken the model's linear relaxation. An early celebrated routing application is the travelling-salesman formulation of @miller1960.
 :::
-
-<figure class="report-figure" id="fig-routing" data-article-figure>
-<div class="indexed-graph" role="region" aria-label="Numbered window schematic; scroll horizontally to inspect" tabindex="0"><img src="graph.svg?v=3" alt="Numbered routing vertices on the interior window schematic"></div>
-<figcaption><span class="figure-number">Figure 7.</span> Numbered physical junctions on the interior window schematic.</figcaption>
-</figure>
-
-Each blue dot marks a physical junction and the adjacent number is its index. The window outlines provide context; not every pair of vertices is joined by a physical edge. The physical graph has <span id="physical-vertices"></span> vertices and <span id="physical-edges"></span> edges. For example, the measured route distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing pair $(i,j)=$ <span id="graph-wrap-pairs"></span> in <a href="#fig-routing" data-figure-ref>Figure 7</a>.
 
 ## Hardware configurations as scenarios
 
@@ -841,7 +845,7 @@ Helga
     <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v18H5zM10 12h12M10 17h9M10 22h6"/></svg>
     <span class="card-title">Short illustrated introduction</span>
     <span class="card-copy">See the room, the routing problem and the main ideas without the full equations.</span>
-    <span class="card-link">Read the short version <span aria-hidden="true">→</span></span>
+    <span class="card-link">Read the TL;DR version <span aria-hidden="true">→</span></span>
   </a>
 
   <a class="reading-card" href="student-challenge.html">
@@ -855,7 +859,7 @@ Helga
     <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 25 12 7l7 18 7-18M9 18h17M12 7v18"/></svg>
     <span class="card-title">Installation guide for my home</span>
     <span class="card-copy">Use the route plan and anchor points while hanging the lights.</span>
-    <span class="card-link">See the installation guide <span aria-hidden="true">→</span></span>
+    <span class="card-link">See the guide <span aria-hidden="true">→</span></span>
   </a>
 
   <a class="reading-card" href="index.html">

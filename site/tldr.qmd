@@ -36,9 +36,9 @@ Two lighting arrangements can offer the same total length of lights but differen
 
 The diagram is the same hardware illustration used in the [detailed walkthrough](methods.html#motivation-and-setup). It shows why the controller belongs on the room sketch: a layout that looks possible when we count only illuminated cable may not reach its power socket.
 
-<figure class="article-figure hardware-comparison">
-  <img src="assets/hardware-continuous.svg?v=2" alt="Expected: one continuous 400 LED, 20 metre illuminated strand.">
-  <img src="assets/hardware-branched.svg?v=2" alt="Supplied: two separate 200 LED, 10 metre branches sharing a controller.">
+<figure class="article-figure hardware-comparison" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">
+  <div class="hardware-panel"><strong>Expected<br>20 m · 400 LEDs</strong><img src="assets/hardware-continuous.svg?v=2" alt="One continuous 400 LED, 20 metre illuminated strand."></div>
+  <div class="hardware-panel"><strong>Reality<br>2 × (10 m · 200 LEDs)</strong><img src="assets/hardware-branched.svg?v=2" alt="Two separate 200 LED, 10 metre branches sharing a controller."></div>
   <figcaption>One continuous strand and two branches can provide the same total illuminated length, but offer different routing flexibility. I expected one 400-LED strand of about 20 m; the set instead contained two 200-LED branches of about 10 m each.</figcaption>
 </figure>
 
@@ -71,7 +71,10 @@ The two puzzles also ask different things. Königsberg asks for one walk that cr
 The measured room in the detailed walkthrough has three similar windows along one wall and a wider window around the corner. Its exterior drawings give a first impression of that shape; the cable route still needs to be measured along the inside edges, around the window frames and back to a reachable socket.
 
 <figure class="article-figure">
-<img src="assets/exterior-elevations.svg" alt="Exterior view with G₅ on the left and the three G₈ windows on the right, aligned at a common window height.">
+<div class="window-elevation-grid">
+<img src="assets/exterior-corner.jpg" alt="Exterior elevation of the wider corner window.">
+<img src="assets/exterior-front.jpg" alt="Exterior elevation of three matching windows along one wall.">
+</div>
   <figcaption>Three matching windows along one wall and a wider window around the corner.</figcaption>
 </figure>
 
@@ -163,9 +166,9 @@ The [detailed walkthrough](methods.html) explains the model, equations and resul
 ## Keep exploring
 
 <div class="reading-cards explore-cards">
-  <a class="reading-card" href="methods.html"><svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v18H5zM10 12h12M10 17h9M10 22h6"/></svg><span class="card-title">Detailed walkthrough</span><span class="card-copy">Follow the model, equations and results for the living room.</span><span class="card-link">Read the detailed walkthrough <span aria-hidden="true">→</span></span></a>
+  <a class="reading-card" href="methods.html"><svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v18H5zM10 12h12M10 17h9M10 22h6"/></svg><span class="card-title">Detailed walkthrough</span><span class="card-copy">Follow the model, equations and results for the living room.</span><span class="card-link">Read the walkthrough <span aria-hidden="true">→</span></span></a>
   <a class="reading-card" href="student-challenge.html"><svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6h20v20H6zM10 11h12M10 16h7M10 21h9"/></svg><span class="card-title">Student challenge</span><span class="card-copy">Try your own formulation for a fictional room and generic lights.</span><span class="card-link">Try the unsolved case <span aria-hidden="true">→</span></span></a>
-  <a class="reading-card" href="installation-guide.html"><svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 25 12 7l7 18 7-18M9 18h17M12 7v18"/></svg><span class="card-title">Installation guide for my home</span><span class="card-copy">Use the route plan and anchor points while hanging the lights.</span><span class="card-link">See the installation guide <span aria-hidden="true">→</span></span></a>
+  <a class="reading-card" href="installation-guide.html"><svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 25 12 7l7 18 7-18M9 18h17M12 7v18"/></svg><span class="card-title">Installation guide for my home</span><span class="card-copy">Use the route plan and anchor points while hanging the lights.</span><span class="card-link">See the guide <span aria-hidden="true">→</span></span></a>
   <a class="reading-card" href="index.html"><svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v18H5zM10 12h12M10 17h9M10 22h6"/></svg><span class="card-title">Deck the Halls project</span><span class="card-copy">Return to the project overview, community gallery and source links.</span><span class="card-link">Explore the project <span aria-hidden="true">→</span></span></a>
 </div>
 

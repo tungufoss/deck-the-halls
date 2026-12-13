@@ -49,8 +49,8 @@ The homeowner already has one continuous set and one branched set. Each set prov
 
 ```{=html}
 <figure class="article-figure hardware-comparison">
-<img src="assets/hardware-continuous.svg?v=2" alt="A single continuous illuminated strand connected to a socket through one controller.">
-<img src="assets/hardware-branched.svg?v=2" alt="Two illuminated branches share one controller connected to a socket.">
+<div class="hardware-panel"><strong>Expected<br>20 m · 400 LEDs</strong><img src="assets/hardware-continuous.svg?v=2" alt="One continuous 400 LED, 20 metre illuminated strand."></div>
+<div class="hardware-panel"><strong>Reality<br>2 × (10 m · 200 LEDs)</strong><img src="assets/hardware-branched.svg?v=2" alt="Two separate 200 LED, 10 metre branches sharing a controller."></div>
 <figcaption>Generic lighting equipment for the fictional case. The continuous set (first) provides about 20 m of illuminated cable; the branched set (second) provides two illuminated branches of about 10 m each. Dashed grey lines indicate unlit leads; teal lines indicate illuminated cable. The leads are measured separately.</figcaption>
 </figure>
 ```
@@ -105,21 +105,21 @@ The detailed walkthrough is based on a different, real project instance. Its mea
     <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v18H5zM10 12h12M10 17h9M10 22h6"/></svg>
     <span class="card-title">Short illustrated introduction</span>
     <span class="card-copy">Compare your approach with the real-room routing problem and main ideas without full equations (worked example).</span>
-    <span class="card-link">Read the short version <span aria-hidden="true">→</span></span>
+    <span class="card-link">Read the TL;DR version <span aria-hidden="true">→</span></span>
   </a>
 
   <a class="reading-card" href="methods.html">
     <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6h20v20H6zM10 11h12M10 16h7M10 21h9"/></svg>
     <span class="card-title">Detailed walkthrough</span>
     <span class="card-copy">Follow the model, equations and results for the measured living room.</span>
-    <span class="card-link">Read the detailed walkthrough <span aria-hidden="true">→</span></span>
+    <span class="card-link">Read the walkthrough <span aria-hidden="true">→</span></span>
   </a>
 
   <a class="reading-card" href="installation-guide.html">
     <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 25 12 7l7 18 7-18M9 18h17M12 7v18"/></svg>
     <span class="card-title">Installation guide for my home</span>
     <span class="card-copy">Use the route plan and anchor points while hanging the lights.</span>
-    <span class="card-link">See the installation guide <span aria-hidden="true">→</span></span>
+    <span class="card-link">See the guide <span aria-hidden="true">→</span></span>
   </a>
 
   <a class="reading-card" href="index.html">

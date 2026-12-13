@@ -36,6 +36,6 @@ format:
       - text: |
           <link rel="icon" type="image/svg+xml" href="img/hi/favicon.svg">
           <script defer src="room-annotations.js?v=1"></script>
-          <script defer src="article-labels.js?v=2"></script>
+          <script defer src="article-labels.js?v=3"></script>
 website:
   title: Deck the Halls

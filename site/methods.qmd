@@ -77,98 +77,39 @@ The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 3<
 <figcaption><span class="figure-number">Figure 3.</span> Measured interior window layout. S₁ is drawn slightly further to the left for clarity; the labelled distance is the measured distance.</figcaption>
 </figure>
 
-To turn the room layout into a network, first mark every place where a cable can turn or join another section. These points are the network's vertices. Numbering them makes it possible to describe each permitted connection precisely.
+Before going further, translate the measured shape into a simplified schematic for the network. The numbered dots are its vertices: the socket positions where a strand can start, and the frame junctions, such as corner posts, where it can turn or connect (<a href="#fig-routing" data-figure-ref>Figure 4</a>).
 
 <figure class="report-figure" id="fig-routing" data-article-figure>
-<div class="indexed-graph" role="region" aria-label="Numbered window schematic; scroll horizontally to inspect" tabindex="0"><img src="graph.svg?v=3" alt="Numbered routing vertices on the interior window schematic"></div>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge numbered network vertices"><span class="zoomable-content"><img src="assets/geometry-vertices.svg" alt="The four-window frame layout with numbered physical junctions and socket starting points."></span></button>
 <figcaption><span class="figure-number"></span> Numbered physical junctions on the interior window schematic.</figcaption>
 </figure>
 
 Each blue dot marks a physical junction and the adjacent number is its index. The window outlines provide context; not every pair of vertices is joined by a physical edge. The physical graph has <span id="physical-vertices"></span> vertices and <span id="physical-edges"></span> edges. For example, the measured route distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing pair $(i,j)=$ <span id="graph-wrap-pairs"></span> in <a href="#fig-routing" data-figure-ref>Figure 7</a>.
 
-The vertices establish where a route can begin, end or turn, but the drawing does not show every permitted edge. To build the routing graph, I also need the length of each allowed connection. I measure the cable path itself rather than a straight-line or front-view distance: <a href="#fig-measurement" data-figure-ref>Figure 4</a> shows the fitting inset and the full cable crossing around a mullion.
+The vertices establish where a route can begin, end or turn, but the drawing does not show every permitted edge. To build the routing graph, I also need each allowed connection's length. I measure the cable path rather than a straight-line or front-view distance: <a href="#fig-measurement" data-figure-ref>Figure 5</a> adds the measured dimensions and post crossing to this same window layout.
 
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
-<div class="measurement-diagrams">
-<div class="measurement-panel">
-<svg viewBox="0 0 420 245" role="img" aria-label="Window measurement schematic showing overall and projected dimensions, unfolded routing width w, lighting height h, fitting inset a and mullion crossing b. One mullion shown.">
-<defs><marker id="measurement-arrow-cross" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#10099f"/></marker></defs>
-<g fill="none" stroke="#8c8d9a" stroke-width="1">
-<rect x="80" y="43" width="260" height="153" fill="#fff"/>
-<rect x="199" y="43" width="22" height="153" fill="#ccd1dc" stroke="none"/>
-<rect x="84" y="47" width="111" height="145" stroke="#d4d6df"/>
-<rect x="225" y="47" width="111" height="145" stroke="#d4d6df"/>
-</g>
-<g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-<path d="M199 55 H92 V184 H199 M221 55 H328 V184 H221" stroke="#10099f"/>
-<path d="M221 55 V184" stroke="#2dd2c0" stroke-dasharray="5 3"/>
-<path d="M199 55 H221 M199 184 H221" stroke="#6d6475" stroke-dasharray="3 3"/>
-<path d="M102 158 V174 H120 M302 65 H318 V81" stroke="#10099f" stroke-width="1.5" stroke-dasharray="3 2"/>
-</g>
-<g fill="none" stroke="#10099f" stroke-width="1">
-<path d="M80 39 V20 M340 39 V20 M92 52 V43 M328 52 V43 M76 43 H26 M76 196 H26 M90 55 H56 M90 184 H56 M199 57 V79 M221 57 V79 M92 186 V213 M102 174 V213 M330 55 H356 M320 65 H356"/>
-<g marker-start="url(#measurement-arrow-cross)" marker-end="url(#measurement-arrow-cross)">
-<path d="M80 24 H340"/><path d="M92 48 H328"/><path d="M31 43 V196"/><path d="M61 55 V184"/><path d="M199 76 H221"/><path d="M92 209 H102"/><path d="M352 55 V65"/>
-</g></g>
-<g font-family="system-ui,sans-serif" font-size="12" fill="#10099f" font-weight="600" text-anchor="middle">
-<text x="210" y="18" fill="#55545f">Overall width</text>
-<text x="210" y="39" id="g8-measurement-projected-width" fill="#10099f">Projected lighting width</text>
-<text x="16" y="120" transform="rotate(-90 16 120)" fill="#55545f">Overall height</text>
-<text x="46" y="120" transform="rotate(-90 46 120)" id="g8-measurement-height" fill="#10099f">h — lighting height</text>
-<text x="210" y="91" id="g8-measurement-wrap">b</text><text x="97" y="226" id="g8-measurement-inset">a</text><text x="365" y="65">a</text>
-</g>
-<g font-family="system-ui,sans-serif" font-size="11" fill="#55545f" text-anchor="middle">
-<text x="145" y="117" id="g8-measurement-count">n</text><text x="145" y="131">one mullion</text>
-</g>
-</svg>
-</div>
-<div class="measurement-panel">
-<svg viewBox="55 245 310 145" role="img" aria-label="Mullion cross-section showing the fitting inset, mullion depth, projected width and full cable wrap">
-<defs><marker id="measurement-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#10099f"/></marker></defs>
-<text x="210" y="260" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#55545f">Cross-section at the mullion (view from above)</text>
-<g aria-label="Mullion cross-section">
-<rect x="185" y="270" width="50" height="65" fill="#ccd1dc"/>
-<rect x="185" y="310" width="50" height="25" fill="#e1e4eb"/>
-<path d="M80 335 H185 V270 H235 V335 H340" fill="none" stroke="#8c8d9a" stroke-width="1.5"/>
-<path d="M175 310 H245" stroke="#8c8d9a" stroke-width="1.2" stroke-dasharray="3 2"/>
-<path d="M175 335 H185 V270 H235 V335 H245" fill="none" stroke="#2dd2c0" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
-<g fill="none" stroke="#10099f" stroke-width="1">
-<path d="M154 270 H181 M154 310 H181 M154 335 H181 M239 270 H269 M239 335 H269 M185 339 V350 M235 339 V350"/>
-<g marker-start="url(#measurement-arrow)" marker-end="url(#measurement-arrow)">
-<path d="M159 270 V310"/><path d="M159 310 V335"/><path d="M265 270 V335"/><path d="M185 347 H235"/>
-</g>
-</g>
-<g font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#10099f">
-<text x="149" y="294" text-anchor="end" id="g8-measurement-depth">depth</text>
-<text x="149" y="326" text-anchor="end" id="g8-measurement-cross-inset">a</text>
-<text x="280" y="305" id="g8-measurement-side">a + depth</text>
-<text x="210" y="362" text-anchor="middle" id="g8-measurement-projection">Projected width</text>
-<text x="210" y="381" text-anchor="middle" fill="#2dd2c0" id="g8-measurement-wrap-detail">b = full cable wrap</text>
-</g>
-</g>
-</svg>
-</div>
-</div>
-<figcaption><span class="figure-number">Figure 4.</span> Measuring the cable path around a recessed window and mullion.</figcaption>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements.svg" alt="The same four-window frame layout annotated with measured widths, heights and the strand length around a post."></span></button>
+<figcaption><span class="figure-number"></span> Measured dimensions follow the strand along the interior frames. A 5 cm projected post takes 18 cm of strand to traverse around its inset and sides.</figcaption>
 </figure>
 
 ::: {.callout-note}
-## Measuring a route
+## Following the cable path
 
-Measure the cable path itself, not just the window front-view width. In the cross-section, $a$ is the fitting inset on each side and $b$ is the full crossing around the mullion, including its depth and projected width. The top drawing gives the unfolded route width $w$ and lighting height $h$; the outer outline is context only and not used as a measured routing distance.
+The dimensions follow the inside of the frame. At a recessed post, the strand turns into the inset and around both sides: a 5 cm projection takes 18 cm of cable. The exterior projection gives context, but it is not the routing distance.
 :::
 
 With the vertices and edge lengths set, the next step is to verify the network sources. Each socket must connect to the correct vertex, as shown in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 5</a>.
 
 <figure class="report-figure" id="fig-geometry-connectivity" data-article-figure>
-<img src="assets/geometry-connectivity.svg" alt="Gray window structure with purple socket entry arrows and physical window connections">
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg" alt="The same four-window frame layout with single-dot sockets and dashed socket and window connections."></span></button>
 <figcaption><span class="figure-number"></span> Verify the physical window geometry and socket connections before solving.</figcaption>
 </figure>
 
 Once the allowed connections and their sources are correct, mark what each frame edge is for: outer frame, moving sash, other fixed member or preferred face. <a href="#fig-placement" data-figure-ref>Figure 6</a> shows those lighting priorities on the same network.
 
 <figure class="report-figure" id="fig-placement" data-article-figure>
-<img src="assets/geometry-priorities.svg" alt="Same windows with green outer frames, red moving sash, orange fixed internal members, blue preferred faces and purple connections">
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the window lighting priorities"><span class="zoomable-content"><img src="assets/geometry-priorities.svg" alt="The same four-window frame layout with outer frame, moving sash, fixed members, preferred edges and dashed connections highlighted."></span></button>
 <figcaption><span class="figure-number"></span> Verify lighting priorities on the same geometry. Both faces of each mullion are classified independently; the fixed sections above and below the moving sash are orange.</figcaption>
 </figure>
 
@@ -538,19 +479,9 @@ A segment lit by three strands contributes its length **once** to $M$, not twice
 
 I distinguish local symmetry within a window, global reflection across a wall, and typological consistency between windows of the same architectural type. The latter does not require a common wall or reflection axis. Ideally all three G8 windows receive the same treatment; if this is not possible, the middle window may differ while the end windows remain balanced. For G5 I look past the asymmetric moving sash and prioritise the two vertical mullion faces. Additional fixed members are desirable when spare cable can illuminate them instead of retracing already lit faces.
 
-<figure class="report-figure symmetry-row" id="fig-symmetry-scales" data-article-figure data-figure-group="symmetry" data-figure-panel="a">
-<button class="zoomable-figure" type="button" aria-label="Enlarge local symmetry example"><span class="zoomable-content"><img src="assets/symmetry-local.svg?v=3" alt="A Type A window with reflected lighting about its centre line."></span></button>
-<figcaption>Local reflection within one window: teal represents the chosen lighting treatment, and the red dashed line indicates the reflection axis. The moving sash is left unlit.</figcaption>
-</figure>
-
-<figure class="report-figure symmetry-row" id="fig-symmetry-global" data-article-figure data-figure-group="symmetry" data-figure-panel="b">
-<button class="zoomable-figure" type="button" aria-label="Enlarge wall symmetry example"><span class="zoomable-content"><img src="assets/symmetry-global.svg?v=3" alt="Two Type A windows with matching lighting treatment on opposite sides of a wall centre line."></span></button>
-<figcaption>Global reflection across a wall: the lighting treatments of matching window positions are compared after reflection, not merely by window type.</figcaption>
-</figure>
-
-<figure class="report-figure symmetry-row" id="fig-symmetry-type" data-article-figure data-figure-group="symmetry" data-figure-panel="c">
-<button class="zoomable-figure" type="button" aria-label="Enlarge typological consistency example"><span class="zoomable-content"><img src="assets/symmetry-type.svg?v=3" alt="Matching Type A windows share a lighting treatment; the single-pane Type B window differs."></span></button>
-<figcaption>Typological consistency: corresponding frame members within windows of the same architectural type share a treatment, whether or not the windows lie on the same wall or reflection axis. The schematics are illustrative and not to scale.</figcaption>
+<figure class="report-figure symmetry-examples" id="fig-symmetry-scales" data-article-figure data-figure-group="symmetry">
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the three scales of lighting symmetry"><span class="zoomable-content"><img src="assets/symmetry-scales.svg" alt="One Type A window for local symmetry, two equal-sized Type A windows for wall reflection, and three same-sized Type A windows with one Type B for type consistency. Opening sashes use a square with a cross."></span></button>
+<figcaption>Three scales of lighting symmetry: local reflection within one window, reflection across a wall, and matching treatments across windows of the same type. Every window has the same outer size in the schematic; Type A windows keep the same internal layout, and a crossed square marks an opening sash.</figcaption>
 </figure>
 
 The intended extension uses separate correspondence sets for local reflection, wall reflection and same-type matching. Wall symmetry takes precedence over same-type consistency. The existing implementation matches G8 end windows by local coordinates, rather than true wall reflection; a separate same-type penalty and the revised correspondence rules are not yet implemented. Their weights and interaction with coverage must be verified before reporting new results.

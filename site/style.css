@@ -308,10 +308,7 @@ canvas{background:#f5f5f5;border-left:4px solid var(--lime);border-radius:0;heig
 .article-figure svg{display:block;width:100%;height:auto}
 .article-figure img{display:block;max-width:100%;height:auto;margin:0 auto}
 .article-figure.elevation-overview{display:block;width:100%}
-.window-elevation-grid{width:100%;max-width:1000px;margin-inline:auto}
-.window-elevation-grid>p{display:grid;width:100%;grid-template-columns:.85fr 2fr;align-items:center;gap:.75rem;margin:0}
-.window-elevation-grid img{display:block;width:100%!important;height:300px!important;min-height:300px;max-height:none!important;object-fit:contain!important;object-position:center}
-@media(max-width:550px){.window-elevation-grid>p{grid-template-columns:1fr;min-height:0}.window-elevation-grid img{height:300px!important;min-height:0;max-height:300px!important}}
+.article-figure.elevation-overview>img{position:relative;left:50%;width:140%;max-width:none;margin:0;transform:translateX(-50%)}
 .article-figure.hardware-comparison img{width:100%}
 .koenigsberg-visuals{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1rem;align-items:center}
 .koenigsberg-visuals>p{margin:0}
@@ -338,8 +335,6 @@ canvas{background:#f5f5f5;border-left:4px solid var(--lime);border-radius:0;heig
 @media(max-width:820px){.koenigsberg-visuals{grid-template-columns:1fr}}
 .example-graph-scroll{overflow-x:auto;scrollbar-width:thin}
 .example-graph-scroll img{min-width:760px;max-width:none;width:100%;height:auto}
-.window-elevation-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:.75rem;align-items:center}
-.window-elevation-grid img{width:100%;height:auto}
 .article-figure figcaption,.problem-schematic figcaption{margin-top:.8rem;color:var(--muted);font-size:.9rem}
 .problem-schematic{margin:1.5rem 0;padding:1rem;border:1px solid var(--line);border-left:3px solid var(--lime);background:#fff;overflow-x:auto}
 .problem-schematic svg{display:block;width:100%;min-width:640px;height:auto}
@@ -614,7 +609,7 @@ body.landing-page figure.community-gallery-item::after{bottom:calc(-1 * var(--ga
   main .problem-schematic svg, main .example-graph-scroll img, main .indexed-graph img { max-width:none; }
   main table { display:block; max-width:100%; overflow-x:auto; }
   main .report-table table, main .benchmark-table table, main .coverage-heatmap table { display:table; }
-  main .window-elevation-grid, main .facade-grid, main .measurement-diagrams,
+  main .facade-grid, main .measurement-diagrams,
   main .koenigsberg-visuals, main .strand-comparison { grid-template-columns:minmax(0,1fr); }
   .site-footer { flex-wrap:wrap; overflow-wrap:anywhere; }
   main select, main input { max-width:100%; }
@@ -759,14 +754,6 @@ main figure.hardware-comparison{display:grid!important;grid-template-columns:rep
 .hardware-comparison>.hardware-panel:first-of-type{grid-column:1}
 .hardware-comparison>.hardware-panel:nth-of-type(2){grid-column:2}
 .hardware-comparison>figcaption{grid-column:1/-1}
-
-/* Shared, caption-led symmetry panels. The same artwork is used in both reading paths. */
-figure.symmetry-row{display:block}
-figure.symmetry-row .zoomable-content{display:block}
-figure.symmetry-row img{display:block;width:100%;height:auto;margin-inline:auto}
-figure.symmetry-row[data-figure-panel="a"] img{max-width:270px}
-figure.symmetry-row[data-figure-panel="b"] img{max-width:515px}
-figure.symmetry-row[data-figure-panel="c"] img{max-width:620px}
 
 /* Shared compact results and reader-navigation layout. */
 #living-room-pareto{width:100%;min-height:320px;min-width:0}

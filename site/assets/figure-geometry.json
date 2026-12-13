@@ -1,0 +1,150 @@
+{
+  "windows": [
+    {
+      "name": "G8 left",
+      "x": 0,
+      "width": 2,
+      "height": 2.19,
+      "post": 1
+    },
+    {
+      "name": "G8 middle",
+      "x": 2.8,
+      "width": 2,
+      "height": 2.19,
+      "post": 1
+    },
+    {
+      "name": "G8 right",
+      "x": 5.6,
+      "width": 2,
+      "height": 2.19,
+      "post": 1
+    },
+    {
+      "name": "G5",
+      "x": 8.49,
+      "width": 3.1,
+      "height": 2.19,
+      "post": null,
+      "optionalPosts": [
+        1,
+        2.1
+      ],
+      "postWidth": 0.18,
+      "openingSide": "right"
+    }
+  ],
+  "outlets": [
+    {
+      "name": "Left of the blue G8",
+      "x": -0.225,
+      "receptacles": 2
+    },
+    {
+      "name": "Between middle and right G8",
+      "x": 5.14,
+      "receptacles": 2
+    },
+    {
+      "name": "Right of G5",
+      "x": 12.5,
+      "receptacles": 2
+    }
+  ],
+  "floorY": 2.19,
+  "postWidth": 0.18,
+  "postProjection": 0.05,
+  "frameInset": 0.025,
+  "opening": {
+    "width": 0.91,
+    "top": 0.65,
+    "height": 0.78,
+    "side": "left"
+  },
+  "verticalRun": {
+    "spans": [
+      0.65,
+      0.78,
+      0.65
+    ],
+    "straight": 2.19,
+    "wrapped": 2.38
+  },
+  "symmetry": {
+    "types": {
+      "A": {
+        "width": 118,
+        "height": 132,
+        "centerPost": 59,
+        "horizontalRail": 66,
+        "litRails": [
+          73
+        ],
+        "sash": {
+          "x": 12,
+          "y": 12,
+          "width": 40,
+          "height": 46
+        }
+      },
+      "B": {
+        "width": 118,
+        "height": 132
+      }
+    },
+    "panels": [
+      {
+        "id": "a",
+        "title": "Local reflection",
+        "center": 159,
+        "axis": 159,
+        "windows": [
+          {
+            "type": "A",
+            "x": 100
+          }
+        ]
+      },
+      {
+        "id": "b",
+        "title": "Wall reflection",
+        "center": 481,
+        "axis": 481,
+        "windows": [
+          {
+            "type": "A",
+            "x": 350
+          },
+          {
+            "type": "A",
+            "x": 494
+          }
+        ]
+      },
+      {
+        "id": "c",
+        "title": "Same-type consistency",
+        "center": 922,
+        "windows": [
+          {
+            "type": "A",
+            "x": 665
+          },
+          {
+            "type": "A",
+            "x": 790
+          },
+          {
+            "type": "B",
+            "x": 915
+          },
+          {
+            "type": "A",
+            "x": 1040
+          }
+        ]
+      }
+    ]
+  }
+}

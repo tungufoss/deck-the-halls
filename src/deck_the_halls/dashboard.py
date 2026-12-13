@@ -331,7 +331,7 @@ def serve(root,config,database,port=8765):
                         self.send(("<!doctype html><meta charset=utf-8><svg id='map' style='width:100%;height:auto'></svg><script src='/community-layout.js'></script><script>const plan="+payload+";drawCommunityLayout(document.getElementById('map'),{submission:plan.communityGraph,choice:{layout:plan.layout},title:'Saved installation'})</script>").encode(),"text/html; charset=utf-8")
                         return
                     self.send(("<!doctype html><meta charset=utf-8><canvas id='snapshot-map' style='width:100%'></canvas><script>window.twinklyPlan="+dump(app.plan(index)).replace("<","\\u003c")+"</script><script src='/coverage.js'></script><script src='/guide.js'></script><script>drawMap(document.getElementById('snapshot-map'),window.twinklyPlan.scenarios[0],{showAnchors:true})</script>").encode(),"text/html; charset=utf-8")
-                elif path in ("/coverage.js","/guide.js","/community-layout.js","/assets/holly-border-horizontal.svg","/assets/sjonabok-edging.svg","/img/hi/favicon.svg","/assets/pallas-athena-watermark.png"):
+                elif path in ("/coverage.js","/guide.js","/community-layout.js","/assets/holly-border-horizontal.svg","/assets/sjonabok-edging.svg","/img/hi/favicon.svg","/img/hi/hi_named_logo-en.svg","/assets/pallas-athena-watermark.png"):
                     self.send((app.root/"site"/path[1:]).read_bytes(),"image/svg+xml" if path.endswith(".svg") else "image/png" if path.endswith(".png") else "text/javascript")
                 else:self.send({"error":"Not found"},status=404)
             except Exception as exc:self.send({"error":str(exc)},status=400)

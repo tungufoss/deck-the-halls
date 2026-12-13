@@ -29,6 +29,12 @@ format:
       - text: Student challenge
         icon: pencil-square
         href: student-challenge.html
+      - text: Package documentation
+        icon: box-seam
+        href: package.html
+      - text: Community contribution guide
+        icon: people
+        href: community-guide.html
       - text: Source code
         icon: github
         href: https://github.com/tungufoss/deck-the-halls
@@ -90,7 +96,7 @@ Have a different arrangement of windows, sockets or decorative lights? Help us e
 
 ## Community lighting gallery
 
-These are rooms submitted to the community gallery. Each room shows its preferred lighting solution; when no preference is recorded, the gallery shows the candidate with the greatest required-frame coverage.
+These are rooms submitted to the community gallery. My living room shows the default lighting configuration from the latest archived standard experiment. Other rooms show their recorded preferred layout when it passes the gallery’s lead-reach check; otherwise the gallery selects the checked candidate with greatest required-frame coverage. Submitted layouts are not necessarily solver-validated.
 
 ```{=html}
 <figure class="community-gallery-item">
@@ -120,5 +126,5 @@ These are rooms submitted to the community gallery. Each room shows its preferre
 <script defer src="guide.js?v=20261212-corners"></script>
 <script defer src="window-map-svg.js?v=2"></script>
 <script defer src="community-gallery-data.js"></script>
-<script defer src="community-gallery.js?v=20261212-corners"></script>
+<script defer src="community-gallery.js?v=20261213-review"></script>
 

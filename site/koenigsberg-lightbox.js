@@ -27,7 +27,8 @@
         canvas.replaceWith(image);
       });
       visual.replaceChildren(clone);
-      caption.textContent = button.dataset.zoomCaption || '';
+      const sourceCaption = button.closest('figure')?.querySelector(':scope > figcaption');
+      caption.textContent = sourceCaption?.textContent.trim() || button.dataset.zoomCaption || '';
       lightbox.hidden = false;
       lightbox.querySelector('.figure-lightbox-close')?.focus();
     });

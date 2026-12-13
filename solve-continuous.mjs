@@ -39,7 +39,7 @@ function writeGraph(){fs.writeFileSync('site/graph.js','window.twinklyGraph = '+
 const weights={outer:10,preferred:4,fixed:1,sash:25,repeat:0.35,congestion:0.9,connection:0.05,...config.preferenceWeights};
 const beamWidth=Number(process.env.TWINKLY_BEAM_WIDTH??7),poolLimit=Number(process.env.TWINKLY_POOL_LIMIT??2600);
 const direct=process.argv.includes('--network');
-const timeLimit=Number(process.env.TWINKLY_TIME_LIMIT??50);
+const timeLimit=Number(process.env.TIME_LIMIT??50);
 const v=new Map(graph.vertices.map(v=>[v.id,v]));
 const byNode=new Map(graph.vertices.map(v=>[v.id,[]]));
 for(const e of edges){byNode.get(e.i).push({e,u:e.j});byNode.get(e.j).push({e,u:e.i});}

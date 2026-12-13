@@ -38,7 +38,7 @@ jobs:
           p = yaml.safe_load(open("configs/experiments.yaml"))["profiles"][os.environ["PROFILE"]]
           with open(os.environ["GITHUB_ENV"], "a") as f:
               for key, value in zip(("BEAM_WIDTH","POOL_LIMIT","MASTER_LIMIT","TIME_LIMIT"), (p["beam"],p["pool"],p["master"],p["time_limit"])):
-                  f.write(f"TWINKLY_{key}={value}\n")
+                  f.write(f"{key if key == 'TIME_LIMIT' else 'TWINKLY_' + key}={value}\n")
           PY
       - name: Solve and validate
         run: |

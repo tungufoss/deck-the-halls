@@ -1,9 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="370 26 490 194" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 188" role="img" aria-labelledby="title desc">
   <title id="title">Typological consistency between window types</title>
-  <desc id="desc">Three Type A windows share a lighting pattern; a different single-pane Type B window is treated differently.</desc>
-  <style>text{font-family:system-ui,sans-serif;fill:#262626}.h{font-size:22px;font-weight:700}.s{font-size:16px;fill:#55545f}.frame{fill:#f5f5f5;stroke:#8c8d9a;stroke-width:8}.mullion{stroke:#8c8d9a;stroke-width:8}.light{fill:none;stroke:#2dd2c0;stroke-width:3.5;stroke-linecap:round}.lbl{font-size:15px;font-weight:700}</style>
-  <g transform="translate(400 54)"><rect class="frame" width="92" height="116"/><path class="mullion" d="M46 0v116M0 58h92"/><path class="light" d="M-9 0h110M-9 116h110M-9 0v116M101 0v116M39 0v116M53 0v116M0 52h46M0 64h46M46 52h46M46 64h46"/><text class="lbl" x="46" y="143" text-anchor="middle">Type A</text></g>
-  <g transform="translate(510 54)"><rect class="frame" width="92" height="116"/><path class="mullion" d="M46 0v116M0 58h92"/><path class="light" d="M-9 0h110M-9 116h110M-9 0v116M101 0v116M39 0v116M53 0v116M0 52h46M0 64h46M46 52h46M46 64h46"/><text class="lbl" x="46" y="143" text-anchor="middle">Type A</text></g>
-  <g transform="translate(620 54)"><rect class="frame" width="92" height="116"/><text class="lbl" x="46" y="143" text-anchor="middle">Type B</text></g>
-  <g transform="translate(730 54)"><rect class="frame" width="92" height="116"/><path class="mullion" d="M46 0v116M0 58h92"/><path class="light" d="M-9 0h110M-9 116h110M-9 0v116M101 0v116M39 0v116M53 0v116M0 52h46M0 64h46M46 52h46M46 64h46"/><text class="lbl" x="46" y="143" text-anchor="middle">Type A</text></g>
+  <desc id="desc">Three Type A windows share outer-frame and lower-pane upper-rail lighting. The single-pane Type B window differs. Red marks opening sashes; all sashes stay unlit.</desc>
+  <defs>
+    <style>
+      text{font-family:system-ui,sans-serif;fill:#262626}
+      .frame{fill:#fff;stroke:#8c8d9a;stroke-width:7;stroke-linejoin:round}
+      .mullion{fill:none;stroke:#8c8d9a;stroke-width:7}
+      .lights{fill:none;stroke:#2dd2c0;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+      .sash{fill:#fbe8ef;stroke:#d61f69;stroke-width:2;stroke-dasharray:5 3}
+      .sash-label{font-size:11px;font-weight:650;fill:#d61f69}
+      .axis{stroke:#d61f69;stroke-width:1.8;stroke-dasharray:6 5}
+      .type-label{font-size:16px;font-weight:650}
+    </style>
+    <g id="type-a">
+      <rect class="frame" x="0" y="0" width="118" height="132"/>
+      <path class="mullion" d="M59 0v132M0 66h118"/>
+      <path class="lights" d="M7 7H111V125H7Z M7 73H53 M65 73H111"/>
+      <rect class="sash" x="12" y="12" width="40" height="46" rx="1"/>
+      <text class="sash-label" x="32" y="39" text-anchor="middle">Sash</text>
+    </g>
+    <g id="type-b"><rect class="frame" x="0" y="0" width="118" height="132"/></g>
+  </defs>
+  <g transform="translate(16 12)"><use href="#type-a"/><text class="type-label" x="59" y="158" text-anchor="middle">Type A</text></g>
+  <g transform="translate(162 12)"><use href="#type-a"/><text class="type-label" x="59" y="158" text-anchor="middle">Type A</text></g>
+  <g transform="translate(308 12)"><use href="#type-b"/><text class="type-label" x="59" y="158" text-anchor="middle">Type B</text></g>
+  <g transform="translate(454 12)"><use href="#type-a"/><text class="type-label" x="59" y="158" text-anchor="middle">Type A</text></g>
 </svg>

@@ -60,39 +60,65 @@
     return Math.round(scenario.routes.reduce((n,r)=>n+r.length+r.spare,0)/plan.dotsSpecs.ledSpacing)
       +(scenario.curtain?plan.curtain.drops*plan.curtain.ledsPerDrop:0);
   }
-  // Compare price and coverage independently. Treat a full-width Curtain as
-  // satisfying the outer-frame requirement, with optional bottom-rail LEDs
-  // additionally counted as distinct physical coverage.
+  // Product names and counts shared by the purchase tables, chart and guide.
+  const products = {dots200:'Dots 200', dots400:'Dots 400', curtain400:'Curtain 400'};
+  function productBundleLabel(counts, empty='Existing lights') {
+    return Object.entries(products).filter(([id])=>counts[id]>0)
+      .map(([id,name])=>counts[id]+' × '+name).join(' + ')||empty;
+  }
+  function installedPackageCounts(route) {
+    const branches=route.branches??Array(route.sets).fill(2);
+    return {dots200:branches.filter(n=>n===1).length,
+      dots400:branches.filter(n=>n===2).length, curtain400:Number(Boolean(route.curtain))};
+  }
+  const formatCoverage = value => Number(value.toFixed(3)).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:3});
+  const formatISK = value => Math.round(value).toLocaleString('en-US');
+  // Use the SAME physical frame-length metric for selection within each hardware
+  // bundle, plotted points, dominance, table values and incremental coverage.
+  // A Curtain may satisfy the outer-frame requirement without physically
+  // lighting that frame. Its frame-equivalent credit is separate; never add it
+  // to a physical metre or use it to compare dissimilar lighting effects.
   function purchaseTradeoffs(plan) {
     const prices=plan.purchasePrices, owned=plan.purchaseObjective.ownedDots400;
-    const candidates=[...plan.scenarios,plan.hybrid,...(plan.coverageAlternatives??[])];
+    const candidates=[...plan.scenarios,plan.hybrid,...(plan.coverageAlternatives??[])].filter(Boolean);
     if(plan.purchaseOptimization?.best?.route)candidates.push(plan.purchaseOptimization.best.route);
     const best=new Map();
     for(const route of candidates) {
-      const branches=route.branches??Array(route.sets).fill(2);
-      const packageCounts={dots200:branches.filter(n=>n===1).length,
-        dots400:branches.filter(n=>n===2).length-owned,curtain400:Number(Boolean(route.curtain))};
+      const installed=installedPackageCounts(route);
+      const packageCounts={...installed,dots400:installed.dots400-owned};
       if(Object.values(packageCounts).some(n=>n<0))continue;
-      const key=packageCounts.dots200===2?'two-200':Object.keys(packageCounts).find(k=>packageCounts[k])??'none';
+      const kinds=Object.keys(products).filter(id=>packageCounts[id]>0);
+      const key=kinds.length===0?'none':kinds.length===1
+        ? (packageCounts.dots200===2?'two-200':kinds[0])
+        : kinds.map(id=>id+':'+packageCounts[id]).join('+');
+      // Group by the complete combination, not merely the first product.
+      const bundleKey=Object.keys(products).map(id=>packageCounts[id]).join(':');
+      const label=productBundleLabel(packageCounts);
+      const family=kinds.length>1?'Mixed products':kinds.length?products[kinds[0]]:'Existing lights';
+      const symbol=kinds.length>1?'square':'circle';
       const cost=Object.entries(packageCounts).reduce((total,[k,n])=>total+n*prices[k].isk,0);
       const m=coverage(plan,route);
       const credit=route.curtain?.fullTop?m.segments.filter(e=>e.kind==='frame'&&e.window===plan.curtain.window)
         .reduce((n,e)=>n+Math.abs(e.to.x-e.from.x)+Math.abs(e.to.y-e.from.y),0)/1000:0;
       const conditional=Boolean(route.curtain&&(!route.curtain.fullTop||
         (route.curtain.shortage>.001&&!plan.purchaseObjective.allowCurtainExtension)));
-      const effective=m.covered+credit;
       const eligible=!conditional&&m.requiredDark<=.001;
-      const row={key,packageCounts,cost,covered:m.covered,credit,effective,requiredDark:m.requiredDark,conditional,eligible,route};
-      const prior=best.get(key);
-      if(!prior||eligible&&!prior.eligible||eligible===prior.eligible&&(effective>prior.effective+1e-6||Math.abs(effective-prior.effective)<=1e-6&&(m.excess+m.congestion)<(coverage(plan,prior.route).excess+coverage(plan,prior.route).congestion)))best.set(key,row);
+      // Retain legacy effective for consumers explicitly reporting equivalent
+      // coverage; it is NOT the physical-frame trade-off metric.
+      const row={key,bundleKey,packageCounts,label,family,symbol,cost,covered:m.covered,credit,effective:m.covered+credit,requiredDark:m.requiredDark,conditional,eligible,route};
+      const prior=best.get(bundleKey);
+      if(!prior||eligible&&!prior.eligible||eligible===prior.eligible&&(m.covered>prior.covered+1e-6||Math.abs(m.covered-prior.covered)<=1e-6&&(m.excess+m.congestion)<(coverage(plan,prior.route).excess+coverage(plan,prior.route).congestion)))best.set(bundleKey,row);
     }
-    const rows=[...best.values()].sort((a,b)=>a.cost-b.cost);
+    const rows=[...best.values()].sort((a,b)=>a.cost-b.cost||b.covered-a.covered||a.bundleKey.localeCompare(b.bundleKey));
     for(const row of rows) {
-      row.dominated=row.eligible&&rows.some(other=>other.eligible&&other.cost<=row.cost&&other.effective>=row.effective-1e-6&&
-        (other.cost<row.cost||other.effective>row.effective+1e-6));
+      row.dominated=row.eligible&&rows.some(other=>other.eligible&&other.cost<=row.cost&&other.covered>=row.covered-1e-6&&
+        (other.cost<row.cost||other.covered>row.covered+1e-6));
+      row.status=row.conditional?(row.route.curtain.fullTop?'Conditional · Curtain lead':'Conditional · Curtain width'):!row.eligible?'Outer frame incomplete':row.dominated?'Dominated incumbent':'Non-dominated incumbent';
+      // If multiple eligible options share the next-cheaper price, compare
+      // against the one with the most physical coverage at that price.
       const cheaper=rows.filter(other=>other.eligible&&other.cost<row.cost);
-      const reference=cheaper.at(-1);
-      if(reference){row.incrementalCost=row.cost-reference.cost;row.incrementalCoverage=row.effective-reference.effective;}
+      const reference=cheaper.sort((a,b)=>b.cost-a.cost||b.covered-a.covered)[0];
+      if(reference){row.incrementalCost=row.cost-reference.cost;row.incrementalCoverage=row.covered-reference.covered;}
     }
     return rows;
   }
@@ -279,4 +305,8 @@
   root.coverageByGroup=coverageByGroup;
   root.availableLEDCount=availableLEDCount;
   root.purchaseTradeoffs=purchaseTradeoffs;
+  root.productBundleLabel=productBundleLabel;
+  root.installedPackageCounts=installedPackageCounts;
+  root.formatCoverage=formatCoverage;
+  root.formatISK=formatISK;
 })(typeof window==='undefined'?globalThis:window);

@@ -21,7 +21,7 @@ def dump(value):
 def product_scenarios(config):
     """User-selected inventory, never purchase decision variables."""
     choices=[]
-    for item in [*config["scenarios"],dict(config["hybridScenario"],id="hybrid",hybrid=True)]:
+    for item in [*config["scenarios"],*([dict(config["hybridScenario"],id="hybrid",hybrid=True)] if config.get("hybridScenario") else [])]:
         branches=item.get("branches",[2]*item["sets"])
         if len(branches)!=item["sets"] or len(item["outlets"])!=item["sets"] or any(n not in (1,2) for n in branches):
             raise ValueError("Each Dots controller needs one or two branches and one socket")
@@ -55,6 +55,8 @@ class Dashboard:
         return sqlite3.connect(self.database,timeout=30)
 
     def node(self,config,*args):
+        if yaml.safe_load(Path(config).read_text(encoding="utf-8")).get("communityGraph"):
+            return [sys.executable,"-m","deck_the_halls.community_graph","--config",str(config),*args]
         return ["node",str(self.root/"solve-continuous.mjs"),"--config",str(config),*args]
 
     def event(self,run,payload):
@@ -160,7 +162,12 @@ class Dashboard:
                 if best:self.snapshot(run,folder,params,best)
                 self.event(run,{"stage":"user-interrupt","reason":"user_interrupt","feasible":best is not None,"optimalityProven":False,"message":"Stopped by user. Last recorded feasible solution retained." if best else "Stopped by user before a feasible solution was recorded."})
             elif proc.returncode or not result.exists():
-                self.event(run,{"stage":"failed","message":"No final solution; see local solver.log. Saved incumbents remain available."})
+                prior=self.history(run)["events"]
+                outcome=next((e for e in reversed(prior) if e.get("stage")=="no-incumbent"),None)
+                if outcome:
+                    status=outcome.get("status")
+                    self.event(run,{"stage":"complete","benchmark":{"status":"Time limit reached (no feasible solution)" if status==1 else "Infeasible" if status==2 else outcome.get("message","No feasible solution"),"seconds":outcome.get("seconds")}})
+                else:self.event(run,{"stage":"failed","message":"No final solution; see local solver.log. Saved incumbents remain available."})
             else:
                 item=json.loads(result.read_text());self.event(run,{"stage":"complete","benchmark":item["benchmark"]})
         except Exception as exc:
@@ -278,8 +285,13 @@ def serve(root,config,database,port=8765):
                 elif path.startswith("/api/plan/"):self.send(app.plan(int(path.split("/")[-1])))
                 elif path.startswith("/preview/"):
                     index=int(path.split("/")[-1])
+                    plan=app.plan(index)
+                    if "communityGraph" in plan:
+                        payload=dump(plan).replace("<","\\u003c")
+                        self.send(("<!doctype html><meta charset=utf-8><svg id='map' style='width:100%;height:auto'></svg><script src='/community-layout.js'></script><script>const plan="+payload+";drawCommunityLayout(document.getElementById('map'),{submission:plan.communityGraph,choice:{layout:plan.layout},title:'Saved installation'})</script>").encode(),"text/html; charset=utf-8")
+                        return
                     self.send(("<!doctype html><meta charset=utf-8><canvas id='snapshot-map' style='width:100%'></canvas><script>window.twinklyPlan="+dump(app.plan(index)).replace("<","\\u003c")+"</script><script src='/coverage.js'></script><script src='/guide.js'></script><script>drawMap(document.getElementById('snapshot-map'),window.twinklyPlan.scenarios[0],{showAnchors:true})</script>").encode(),"text/html; charset=utf-8")
-                elif path in ("/coverage.js","/guide.js","/assets/holly-border-horizontal.svg","/assets/sjonabok-edging.svg"):
+                elif path in ("/coverage.js","/guide.js","/community-layout.js","/assets/holly-border-horizontal.svg","/assets/sjonabok-edging.svg"):
                     self.send((app.root/"site"/path[1:]).read_bytes(),"image/svg+xml" if path.endswith(".svg") else "text/javascript")
                 else:self.send({"error":"Not found"},status=404)
             except Exception as exc:self.send({"error":str(exc)},status=400)

@@ -8,19 +8,19 @@ import time
 import yaml
 
 from .dashboard import Dashboard, product_scenarios
+from .community_graph import config_from_submission, normalise
 
 def discover(root, submissions):
-    """Native configs are runnable; explicit community graphs require an adapter."""
+    """Normalise declared community graphs and enumerate their fixed scenarios."""
     paths=sorted(submissions.glob("*.json"),key=lambda p:("living-room" not in p.stem,p.name))
     if not paths:raise ValueError(f"No community submissions in {submissions}")
     for path in paths:
         data=json.loads(path.read_text(encoding="utf-8"))
-        room=data.get("roomName") or path.stem.removeprefix("tungufoss-").replace("-"," ").title()
+        room=data.get("roomName") or path.stem.removeprefix("tungufoss-").replace("-"," ").title().replace("Tv Room","TV Room")
         native=data.get("nativeConfig")
         if native is None:
-            for scenario in data.get("alternatives",[]):
-                yield {"room":room,"scenario":scenario["id"],"source":str(path),"blocked":"Explicit community graph requires a validated solver adapter"}
-            continue
+            native=config_from_submission(data)
+            for sc in native["scenarios"]:normalise(native,sc)
         # Use the repo's current measured living-room configuration rather than
         # the older archived native configuration embedded in the gallery.
         if path.stem=="tungufoss-living-room":

@@ -275,12 +275,14 @@ logged interruption. Do not run the interactive solver concurrently against
 the same database. Source configurations are not overwritten; the exact
 batch input manifest is kept locally.
 
-**Current preflight limitation:** the four non-living-room submissions use
-an explicit community graph with socket/splitter rules that the native
-window solver does not yet implement. The default batch deliberately
-refuses to start if any scenario is blocked. `--allow-partial` runs only the
-eight native living-room scenarios (five existing scenarios plus three
-submitted fixed alternatives); it exits nonzero to signal that the whole
-community experiment is incomplete. The remaining 19 published alternatives
-are listed but not solved until a validated graph adapter is available.
-This enumerates defined scenarios, not unbounded arbitrary product counts.
+All 27 defined scenarios now enter the shared direct-arc MILP. Native
+living-room geometry retains its continuous floor-splitter formulation; the
+four explicit community graphs use measured network shortest-path distances
+and fixed published controller/socket/splitter assignments. The adapter
+does not infer extra edges, optimise product selection, or silently use
+Euclidean reach. The published community preference weights for connections,
+repeat and optional members are applied; advanced room-specific symmetry,
+window completeness and corner-traversal preferences are not yet translated
+into the direct MILP. All four explicit rooms have passed short feasible
+solution smoke tests using SciPy HiGHS; native highspy and the full-length
+batch remain to be tested. Unknown graph/product inputs fail preflight.

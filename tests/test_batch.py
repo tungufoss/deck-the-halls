@@ -8,6 +8,6 @@ class BatchTest(unittest.TestCase):
         jobs=list(discover(root,root/"community/submissions"))
         self.assertEqual(jobs[0]["room"],"Living Room")
         self.assertEqual(len({(j["room"],j["scenario"]) for j in jobs}),len(jobs))
-        self.assertEqual(len([j for j in jobs if j.get("blocked")]),19)
-        self.assertEqual(len([j for j in jobs if not j.get("blocked")]),8)
+        self.assertEqual(len([j for j in jobs if j.get("blocked")]),0)
+        self.assertEqual(len([j for j in jobs if not j.get("blocked")]),27)
         self.assertIn("gallery-one-dots400",{j["scenario"] for j in jobs})

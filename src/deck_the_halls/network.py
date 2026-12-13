@@ -52,7 +52,8 @@ def interchangeable_controller_groups(scenario, allowed_edge_masks):
     dedicated = scenario.get('dedicatedG5Owner')
     for owner, socket in enumerate(scenario['outlets']):
         key = (socket, scenario['branches'][owner], owner == dedicated,
-               tuple(allowed_edge_masks[owner]))
+               tuple(allowed_edge_masks[owner]),
+               scenario.get('splitters',[None]*len(scenario['outlets']))[owner])
         groups[key].append(owner)
     return [members for members in groups.values() if len(members) > 1]
 
@@ -64,6 +65,11 @@ def solve_network(data):
     lead = round(1000 * (cfg['originalStrand']['lead'] if sc.get('originalAssumption') else cfg['branchLead']))
     power = 0 if sc.get('originalAssumption') else round(1000 * cfg['powerLead'])
     g5 = cfg['curtain']['window']
+    explicit = data.get('graphLeadDistances')
+    def reachable_intervals(owner,u,v,d):
+        distances=explicit[owner]
+        a,b=distances.get(str(u)),distances.get(str(v))
+        return [(max(1,d-lead+a),d) for _ in [0] if a is not None and a<=lead]+[(1,min(d,lead-b)) for _ in [0] if b is not None and b<lead]
     arcs = [(i, u, v) for i,e in enumerate(edges) for u,v in [(e['i'],e['j']), (e['j'],e['i'])]]
     vertices = {e[k]['id']: e[k] for e in edges for k in ('from','to')}
     incoming = {v:[a for a,(_,_,j) in enumerate(arcs) if j==v] for v in vertices}
@@ -79,6 +85,7 @@ def solve_network(data):
             for i,c in part.items(): r[i]+=c
         return r
     def allowed(e,o):
+        if e.get('leadOnly'):return False
         if sc.get('hybrid') and e['window']==g5 and not (e['label']=='Bottom rail' or (e['kind']=='mullion-wrap' and e['from']['y']==floor)):
             return False
         d=sc.get('dedicatedG5Owner')
@@ -88,7 +95,7 @@ def solve_network(data):
         raise ValueError("socket capacity exceeded")
     for o,source in enumerate(sc['outlets']):
         socket=round(cfg['outlets'][source]['x']*1000)
-        c=var(socket-power,socket+power); controllers.append(c)
+        c=var(sc['splitters'][o],sc['splitters'][o]) if explicit is not None else var(socket-power,socket+power); controllers.append(c)
         for _ in range(sc['branches'][o]):
             x=[]; f=[]; p=[]; t=[]; q=[]; roots={}; active={}
             M=len(vertices)
@@ -99,19 +106,29 @@ def solve_network(data):
                 x.append(var(0,L//d if ok else 0,cost*d))
                 # A wrap can be traversed internally, but is not a first partial edge.
                 straight=abs(A['x']-B['x'])+abs(A['y']-B['y'])==d
-                f.append(var(0,int(ok and straight)))
+                intervals=reachable_intervals(o,u,v,d) if explicit is not None else []
+                if explicit is not None and not straight:intervals=[(d,d) for lo,hi in intervals if lo<=d<=hi]
+                f.append(var(0,int(ok and (bool(intervals) if explicit is not None else straight))))
                 p.append(var(0,d,cost))
                 t.append(var(0,int(ok and B['y']>=A['y'] and e['set']!=0),cost*d))
                 q.append(var(0,M if ok else 0,integer=False))
                 row({p[a]:1,f[a]:-d},-np.inf,0)
                 row({p[a]:1,f[a]:-1},0,np.inf)
                 row({q[a]:1,x[a]:-M},-np.inf,0)
-                # Start point = B + (A-B)*p/d. Manhattan lead from splitter.
-                dx=(A['x']-B['x'])/d; dy=(A['y']-B['y'])/d
-                big=abs(socket-B['x'])+power+floor+2*d+lead
-                for sign in (-1,1):
-                    row({c:-sign,p[a]:sign*dx-dy,f[a]:big},-np.inf,
-                        lead-floor+B['y']-sign*B['x']+big)
+                if explicit is not None:
+                    # The complete start point lies on a declared graph edge.
+                    # Reachability through either endpoint is a union of intervals.
+                    selectors=[var() for _ in intervals] if ok else []
+                    row(combine({j:1 for j in selectors},{f[a]:-1}))
+                    row(combine({p[a]:1},{j:-lo for j,(lo,hi) in zip(selectors,intervals)}),0,np.inf)
+                    row(combine({p[a]:1},{j:-hi for j,(lo,hi) in zip(selectors,intervals)}),-np.inf,0)
+                else:
+                    # Native room's continuous floor splitter geometry.
+                    dx=(A['x']-B['x'])/d; dy=(A['y']-B['y'])/d
+                    big=abs(socket-B['x'])+power+floor+2*d+lead
+                    for sign in (-1,1):
+                        row({c:-sign,p[a]:sign*dx-dy,f[a]:big},-np.inf,
+                            lead-floor+B['y']-sign*B['x']+big)
                 first_lengths[a].append(p[a])
                 full_counts[i].extend([x[a],t[a]])
             row({i:1 for i in f},1,1); row({i:1 for i in t},1,1)
@@ -326,10 +343,10 @@ def solve_network(data):
     # prevents trying the full-outer formulation within the same MIP budget.
     budget=data['timeLimit']
     wants_full=bool(sc.get('requireOuter',True))
-    full_status=None
+    full_status=None; full_code=None
     if wants_full and not required:
         trial=run(True,budget/2,None)
-        full_status=trial.message
+        full_status=trial.message; full_code=trial.status
         if feasible(trial.x,True):
             required=True
             incumbent=None  # fallback start is not feasible in this stage
@@ -339,7 +356,7 @@ def solve_network(data):
     else:
         res=run(required,budget/2 if required and incumbent is None else budget,incumbent)
         if not feasible(res.x,required) and incumbent is None and required and res.status in (1,2):
-            full_status=res.message
+            full_status=res.message; full_code=res.status
             remaining=budget-(time.monotonic()-start)
             if remaining>0:
                 required=False;res=run(False,remaining,None)
@@ -347,12 +364,18 @@ def solve_network(data):
     objective=float(np.dot(costs,candidate)) if candidate is not None else None
     retained=incumbent is not None and (objective is None or objective>=warm_obj-1e-6)
     chosen=incumbent if retained else candidate
-    if chosen is None:return {'status':int(res.status),'message':res.message,'warmupSeconds':warm_seconds}
+    if chosen is None:
+        event('no-incumbent',None,required,seconds=time.monotonic()-start,status=int(res.status),message=res.message)
+        return {'status':int(res.status),'message':res.message,'warmupSeconds':warm_seconds}
     best=float(np.dot(costs,chosen))
     bound=getattr(res,'mip_dual_bound',None)
     bound=float(bound) if bound is not None and np.isfinite(bound) else None
     gap=100*max(0,best-bound)/max(abs(best),1e-10) if bound is not None else None
-    event("final",chosen,required,bound,seconds=time.monotonic()-start,status=int(res.status))
+    # A relaxed optimum is not a proof of the outer-first problem if the
+    # full-coverage stage timed out without proving infeasibility.
+    unresolved_full=wants_full and not required and full_code!=2
+    reported_status=1 if unresolved_full and res.status==0 else int(res.status)
+    event("final",chosen,required,bound,seconds=time.monotonic()-start,status=reported_status)
     routes,positions=extract(chosen)
     warm_record=None
     if warm_values is not None:
@@ -361,7 +384,7 @@ def solve_network(data):
     return {'routes':routes,'controllers':positions,
             'benchmark':{'solver':res.solver+' direct arc MILP','solverBackend':data.get('solver','highs'),'randomSeed':int(os.environ.get('SOLVER_RANDOM_SEED','0')),'solverVersion':res.solver_version,'solverInterfaceVersion':res.interface_version,'bestBound':bound,'warmupSeconds':warm_seconds,'warmupObjective':warm_obj,'warmupSolution':warm_record,'warmupFeasible':warm_obj is not None,'fullOuterStageStatus':full_status,'improvement':None if warm_obj is None or (required and incumbent is None) else warm_obj-best,'incumbentSource':'heuristic' if retained else 'direct','warmStartMode':('native MIP start' if solver=='gurobi' or res.interface_version=='highspy' else 'incumbent cutoff (SciPy HiGHS)') if incumbent is not None else 'none','seconds':time.monotonic()-start,'finalGap':gap,
                          'nodes':int(res.mip_node_count or 0),'rows':len(rows),'columns':len(costs),'samples':[],
-                         'status':'Optimal in direct formulation' if res.status==0 else 'Time limit (direct formulation)' if res.status==1 else res.message,
+                         'status':'Optimal in direct formulation' if reported_status==0 else 'Time limit (full-coverage stage unresolved)' if unresolved_full and reported_status==1 else 'Time limit (direct formulation)' if reported_status==1 else res.message,
                          'globallyCertified':False,'symmetryBreaking':symmetry_enabled,'branchOrderingRows':branch_order_rows,'controllerOrderingRows':controller_order_rows,'requiredOuter':required,'primaryObjective':best}}
 
 

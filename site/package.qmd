@@ -5,22 +5,52 @@ format: haskoli-islands-html
 
 ## Installation
 
-From a repository checkout, install Python 3.10 or later and Node.js 22.
+This is a development package (version 0.1.0). Use a checkout of the [main branch](https://github.com/tungufoss/deck-the-halls/tree/main), which contains the Python package, the Node.js candidate generator, the room configuration and the validator.
+
+Install Python 3.10 or later (the experiment workflow uses Python 3.12) and Node.js 22 with npm. From the root of the checkout:
 
 ```bash
 pip install -e .
 npm ci
 ```
 
+The Python package supplies the command-line interface and the restricted master solver. The full route-generation workflow still requires the repository's JavaScript files; installing the Python module alone is not sufficient.
+
 ## Command-line interface
+
+Generate and solve all configured scenarios, then validate the complete saved plan:
 
 ```bash
 deck-the-halls solve --all
-deck-the-halls solve --scenario F
 deck-the-halls validate
 ```
 
-The scenario identifiers A–F correspond to the original assumption, two Dots 400, one additional Dots 200, two additional Dots 200, one additional Dots 400, and the Curtain respectively.
+The solve writes `site/plan.js` and the matching graph exports. Validation checks this generated plan against the root's room configuration. The default solve (without flags) also runs all scenarios. Both commands accept `--root PATH` to select a different repository checkout.
+
+For a single-scenario diagnostic, use:
+
+```bash
+deck-the-halls solve --scenario F
+```
+
+The scenario identifiers for the measured room are:
+
+| ID | Configuration |
+| :-: | --- |
+| A | Original assumption of two continuous strands |
+| B | Two Dots 400 sets |
+| C | Two Dots 400 sets + one Dots 200 |
+| D | Two Dots 400 sets + two Dots 200 |
+| E | Three Dots 400 sets |
+| F | Two Dots 400 sets + Curtain |
+
+A single-scenario run saves its intermediate result, but it does not assemble a new complete `site/plan.js`. Run the full solve before using the complete-plan validator or generating a new website snapshot.
+
+To solve an already generated candidate model:
+
+```bash
+deck-the-halls master candidate-model.json --output result.json
+```
 
 ## Python API
 
@@ -30,11 +60,13 @@ from deck_the_halls.optimisation import solve_master
 result = solve_master(data)
 ```
 
-The input is a generated candidate model containing physical edges, candidate walks, scenario, configuration, weights and time limit. The result includes selected candidate indices, controller positions and solver benchmarks.
+The input is a generated candidate model containing physical edges, candidate walks, the scenario, configuration, weights and time limit. A successful result includes the selected candidate indices, controller positions and solver benchmarks.
 
 ## Experimental results
 
-The experiment workflow archives full configuration and plan snapshots in SQLite. See the repository README for profiles and schema. The restricted master uses SciPy/HiGHS; zero gap certifies only the candidate pool.
+The [experiment workflow](https://github.com/tungufoss/deck-the-halls/blob/main/.github/workflows/experiments.yml) validates the quick, standard and extended profiles and archives their configuration and plan snapshots in SQLite. See the [software README](https://github.com/tungufoss/deck-the-halls/blob/main/README.md) for the experimental profiles and schema, and the [publication README](https://github.com/tungufoss/deck-the-halls/blob/docs/README.md) for how the website uses the latest validated standard experiment and matching graph. Updating the documentation does not require rerunning the optimisation.
+
+The restricted master uses SciPy/HiGHS. A zero gap certifies the optimum only within the candidate pool used by the solver; it does not certify a globally optimal lighting route.
 
 ## Development status
 

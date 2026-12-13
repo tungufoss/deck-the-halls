@@ -34,11 +34,11 @@ format:
 ---
 
 ::: {.pub-note}
-**Abstract.** I use an optimisation model to compare light routes around four living-room windows, accounting for strand lengths, sockets and symmetry. With three Twinkly Dots sets, spanning <span id="abstract-led">the available</span> metres of LEDs, the coverage is <span id="abstract-coverage">calculated below</span> metres of window frame.
+**Abstract.** I use an optimisation model to compare light routes around four living-room windows, accounting for strand lengths, sockets and symmetry. With <span id="abstract-sets">the selected number of</span> Twinkly Dots sets, the available LED cable length is <span id="abstract-led">calculated below</span> metres and the routed coverage is <span id="abstract-coverage">calculated below</span> metres of physical window frame.
 :::
 
 ::: {.callout-note}
-**A worked example, not the only answer.** This walkthrough applies one modelling approach to a real, measured room. The student challenge uses a separate fictional room; its formulation need not match the choices made here. The figures and numerical comparisons below are generated from the archived SQLite experiment data. A zero solver gap certifies the restricted candidate pool, not every possible walk.
+**A worked example, not the only answer.** This walkthrough applies one modelling approach to a real, measured room. The student challenge uses a separate fictional room; its formulation need not match the choices made here. The measured inputs and numerical experiment comparisons below are retrieved from the archived SQLite run and calculated from its routes. General mathematical examples, nominal product specifications and historical anecdotes are distinguished from those experimental data. A zero solver gap certifies the restricted candidate pool, not every possible walk.
 :::
 
 ## Motivation and setup
@@ -52,9 +52,9 @@ A 400-LED Dots set was more cost-effective than two 200-LED sets and meant I wou
 As illustrated in <a href="#hardware-comparison" data-figure-ref>Figure 1</a>, upon opening the boxes I discovered that I had not had all the information up front. Rather than one continuous strand of 400 LEDs, each controller feeds two separate strands of 200 LEDs. This changes a seemingly straightforward routing problem rather substantially: the two shorter strands must both reach their common controller.
 
 <figure class="report-figure hardware-comparison" id="hardware-comparison" data-article-figure>
-<img src="assets/hardware-continuous.svg" alt="Expected: one continuous 400 LED, 20 metre illuminated strand.">
-  <img src="assets/hardware-branched.svg" alt="Supplied: two separate 200 LED, 10 metre branches sharing a controller.">
-<figcaption><span class="figure-number">Figure 1.</span> My original assumption versus the actual hardware: one 20 m illuminated strand versus two 10 m illuminated branches. Dashed segments are clear (unlit) leads; teal marks illuminated cable.</figcaption>
+<img src="assets/hardware-continuous.svg?v=2" alt="Expected: one continuous 400 LED, 20 metre illuminated strand.">
+  <img src="assets/hardware-branched.svg?v=2" alt="Supplied: two separate 200 LED, 10 metre branches sharing a controller.">
+<figcaption><span class="figure-number">Figure 1.</span> My original assumption versus the actual hardware: one nominal 20 m illuminated strand versus two nominal 10 m illuminated branches. Dashed segments are clear (unlit) leads; teal marks illuminated cable.</figcaption>
 </figure>
 
 ## The room and its constraints
@@ -75,7 +75,7 @@ The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 3<
 <figcaption><span class="figure-number">Figure 3.</span> Measured interior window layout. S₁ is drawn slightly further to the left for clarity; the labelled distance is the measured distance.</figcaption>
 </figure>
 
-To construct the routing graph, I measure the actual cable path rather than the overall window dimensions. Figure 4 shows the fitting inset and the cable distance around a mullion, including its depth. These measurements determine the physical edge lengths used in the optimisation model.
+To construct the routing graph, I measure the actual cable path rather than the overall window dimensions. <a href="#fig-measurement" data-figure-ref>Figure 4</a> shows the fitting inset and the cable distance around a mullion, including its depth. These measurements determine the physical edge lengths used in the optimisation model.
 
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
 <div class="measurement-diagrams">
@@ -100,14 +100,14 @@ To construct the routing graph, I measure the actual cable path rather than the 
 <path d="M80 24 H340"/><path d="M92 48 H328"/><path d="M31 43 V196"/><path d="M61 55 V184"/><path d="M199 76 H221"/><path d="M92 209 H102"/><path d="M352 55 V65"/>
 </g></g>
 <g font-family="system-ui,sans-serif" font-size="12" fill="#10099f" font-weight="600" text-anchor="middle">
-<text x="210" y="18" fill="#55545f">Overall width ≈ 200 cm</text>
+<text x="210" y="18" fill="#55545f">Overall width</text>
 <text x="210" y="39" id="g8-measurement-projected-width" fill="#10099f">Projected lighting width</text>
-<text x="16" y="120" transform="rotate(-90 16 120)" fill="#55545f">Overall ≈ 230 cm</text>
+<text x="16" y="120" transform="rotate(-90 16 120)" fill="#55545f">Overall height</text>
 <text x="46" y="120" transform="rotate(-90 46 120)" id="g8-measurement-height" fill="#10099f">h — lighting height</text>
 <text x="210" y="91" id="g8-measurement-wrap">b</text><text x="97" y="226" id="g8-measurement-inset">a</text><text x="365" y="65">a</text>
 </g>
 <g font-family="system-ui,sans-serif" font-size="11" fill="#55545f" text-anchor="middle">
-<text x="145" y="117" id="g8-measurement-count">n = 1</text><text x="145" y="131">one mullion</text>
+<text x="145" y="117" id="g8-measurement-count">n</text><text x="145" y="131">one mullion</text>
 </g>
 </svg>
 </div>
@@ -128,11 +128,11 @@ To construct the routing graph, I measure the actual cable path rather than the 
 </g>
 </g>
 <g font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#10099f">
-<text x="149" y="294" text-anchor="end" id="g8-measurement-depth">4 cm</text>
-<text x="149" y="326" text-anchor="end" id="g8-measurement-cross-inset">a = 2.5 cm</text>
-<text x="280" y="305" id="g8-measurement-side">6.5 cm</text>
-<text x="210" y="362" text-anchor="middle" id="g8-measurement-projection">Projected: 5 cm</text>
-<text x="210" y="381" text-anchor="middle" fill="#2dd2c0" id="g8-measurement-wrap-detail">b = 2 × (2.5 + 4) + 5 = 18 cm</text>
+<text x="149" y="294" text-anchor="end" id="g8-measurement-depth">depth</text>
+<text x="149" y="326" text-anchor="end" id="g8-measurement-cross-inset">a</text>
+<text x="280" y="305" id="g8-measurement-side">a + depth</text>
+<text x="210" y="362" text-anchor="middle" id="g8-measurement-projection">Projected width</text>
+<text x="210" y="381" text-anchor="middle" fill="#2dd2c0" id="g8-measurement-wrap-detail">b = full cable wrap</text>
 </g>
 </g>
 </svg>
@@ -144,21 +144,21 @@ To construct the routing graph, I measure the actual cable path rather than the 
 ::: {.callout-note}
 ## Measuring a route
 
-Measure the cable path itself, not just the window front-view width. In the cross-section, $a$ is the fitting inset on each side and $b$ is the full crossing around the mullion, including its depth and projected width. The top drawing gives the unfolded route width $w$ and lighting height $h$; the approximate overall dimensions are context only.
+Measure the cable path itself, not just the window front-view width. In the cross-section, $a$ is the fitting inset on each side and $b$ is the full crossing around the mullion, including its depth and projected width. The top drawing gives the unfolded route width $w$ and lighting height $h$; the outer outline is context only and not used as a measured routing distance.
 :::
 Let $J$ be the set of physical frame edges and the connections between them and the sockets. I partition it into four sets according to their role in the lighting layout, as shown in <a href="#fig-placement" data-figure-ref>Figure 5</a>.
 
-The first lighting set, $J_1$, contains the outer frame (the perimeter rails and jambs), which I want to illuminate first and foremost. There are eight perimeter edges on each $G_8$ and ten on $G_5$.
+The first lighting set, $J_1$, contains the outer frame (the perimeter rails and jambs), which I want to illuminate first and foremost. The archived geometry defines <span id="j1-g8-count">the number of</span> perimeter edges for each $G_8$ and <span id="j1-g5-count">the number of</span> for $G_5$.
 
 The second, $J_2$, contains the internal members of the opening sashes, excluding the side along the outer frame. Each of the <span id="sash-count"></span> opening sashes has three such members (two horizontal rails and one vertical jamb). These are the parts I want to keep dark because they are on the moving sashes: opening the windows, particularly in strong winds, could put extra strain on the strands.
 
-The third set, $J_3$, contains the fixed internal frame edges: the mullion faces bordering fixed panes, and the fixed horizontal rails above and below each opening sash. I would like to illuminate these if there is sufficient strand length left, preferably in a symmetric arrangement. There are five such edges in each $G_8$ and seven in $G_5$. Within $J_3$, I define a preferred subset $J_3'\subseteq J_3$: the full-height mullion face bordering the fixed pane of each $G_8$ window, and the two inward-facing mullion faces bordering the centre pane of $G_5$.
+The third set, $J_3$, contains the fixed internal frame edges: the mullion faces bordering fixed panes, and the fixed horizontal rails above and below each opening sash. I would like to illuminate these if there is sufficient strand length left, preferably in a symmetric arrangement. The corresponding counts from the archived geometry are <span id="j3-g8-count">calculated below</span> in each $G_8$ and <span id="j3-g5-count">calculated below</span> in $G_5$. Within $J_3$, I define a preferred subset $J_3'\subseteq J_3$: the full-height mullion face bordering the fixed pane of each $G_8$ window, and the two inward-facing mullion faces bordering the centre pane of $G_5$.
 
 Finally, $J_0$ contains cable connections rather than lighting targets:
 
-- **<span id="j0-wrap-count"></span> post crossings:** six per $G_8$ and eight for $G_5$.
+- **<span id="j0-wrap-count"></span> post crossings:** <span id="j0-g8-wrap-count">the count per</span> $G_8$ and <span id="j0-g5-wrap-count">the count for</span> $G_5$.
 - **<span id="j0-window-link-count"></span> connections between adjacent windows.**
-- **<span id="j0-socket-link-count"></span> socket-to-window connections:** $S_1$ to $G_8^L$, $S_2$ to $G_8^M$ and $G_8^R$, and $S_3$ to $G_5$.
+- **<span id="j0-socket-link-count"></span> socket-to-window connections:** <span id="socket-link-pairs">with the corresponding connections shown in the interior layout.</span>
 
 These consume cable length when traversed, but are not counted as illuminated or multiply lit frame length.
 
@@ -209,7 +209,7 @@ Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}
 From the lighting targets in Table 2, I can already estimate how many sets I need. Each Dots 400 provides a total LED length $L_{400}$ of <span id="target-set-length"></span>. For a lighting target of length $L$, the theoretical minimum number of sets is $\lceil L/L_{400}\rceil$. Covering just the outer frames requires at least <span id="target-baseline-sets"></span> sets. With that many sets, I have <span id="target-baseline-budget"></span> of LEDs, so I could theoretically come quite close to lighting the preferred mullions as well. But I am already <span id="target-preferred-shortfall"></span> short of that target, even before accounting for crossings and overlaps: the outer frames and preferred mullions together require at least <span id="target-preferred-sets"></span> sets. These are lower bounds, assuming every metre of LED cable contributes to the desired coverage; the actual routes also need crossings and may overlap.
 
 
-The intermediate benchmark adds the <span id="preferred-mullion-count"></span> mullion faces in $J_3'$, each measuring <span id="full-face-height"></span> cm (one in each $G_8$ and two in $G_5$), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it.
+The intermediate benchmark adds the <span id="preferred-mullion-count"></span> mullion faces in $J_3'$, each measuring <span id="full-face-height"></span> cm (the preferred fixed-pane faces defined above), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it.
 
 I also want to use the existing double sockets S₁, S₂ and S₃, without a multi-socket extension. This limits where I can place the controllers and how far their branches can reach.
 
@@ -283,36 +283,33 @@ Each blue dot marks a physical junction and the adjacent number is its index. Th
 
 ## Hardware configurations as scenarios
 
-The products introduced earlier give me a small set of predefined hardware configurations to compare. I already own two Dots 400 sets. For each configuration, I ask the same question: **given these lights, how can I arrange them to look as good as possible?**
+The products introduced earlier give me a small set of predefined hardware configurations to compare. At the start of the experiment, I already owned <span id="owned-sets">the initial number of</span> Dots 400 sets. Denote that fixed number by $q_2^0$. For each configuration, I ask the same question: **given these lights, how can I arrange them to look as good as possible?**
 
 Let $q_1$ and $q_2$ denote the total numbers of Dots 200 and Dots 400 sets used, respectively:
 
 $$
-q_1,q_2\in\mathbb{Z}_0^+,\qquad \mathbb{Z}_0^+=\{0,1,2,\ldots\},\qquad q_2\geq2.
+q_1,q_2\in\mathbb{Z}_0^+,\qquad \mathbb{Z}_0^+=\{0,1,2,\ldots\},\qquad q_2\geq q_2^0.
 $$
 
 Each row below defines one Dots-only scenario.
 
-::: {.semantic-table .table-3}
-| Additional purchase | Dots 200 ($q_1$) | Dots 400 ($q_2$) |
-|:--|--:|--:|
-| None (existing installation) | 0 | 2 |
-| One Dots 200 | 1 | 2 |
-| Two Dots 200 | 2 | 2 |
-| One Dots 400 | 0 | 3 |
-
-: <span class="table-number">Table 3.</span> Dots-only hardware quantities held fixed in each optimisation scenario.
-:::
+<div class="report-table semantic-table table-3">
+<table>
+<caption><span class="table-number">Table 3.</span> Dots-only hardware quantities held fixed in each archived optimisation scenario.</caption>
+<thead><tr><th>Additional purchase</th><th>Dots 200 (q₁)</th><th>Dots 400 (q₂)</th></tr></thead>
+<tbody id="scenario-configurations"></tbody>
+</table>
+</div>
 
 The $q_m$ are **parameters**, meaning inputs whose values are known before solving the model, rather than decision variables whose values the solver must determine. Once I choose a row, there are $q_1+q_2$ controllers and $q_1+2q_2$ strands to route. I also consider the Curtain as a separate scenario later.
 
 If $p_m$ is the unit price of product $m$, the additional purchase cost for a Dots-only scenario is
 
 $$
-P=p_1q_1+p_2(q_2-2).
+P=p_1q_1+p_2(q_2-q_2^0).
 $$
 
-The two Dots 400 sets I already own do not count towards the additional cost. Since the product quantities are fixed within a scenario, so is its price. There is no need to include price in the routing objective.
+The Dots 400 sets I already owned do not count towards the additional cost. Since the product quantities are fixed within a scenario, so is its price. There is no need to include price in the routing objective.
 
 The process is therefore:
 
@@ -348,7 +345,7 @@ For a particular branch, say $k=b=1$, the value $x_{11,ij}=1$ means that the LED
 
 A strand is a single continuous piece of cable: independently choosing a collection of edges could leave disconnected sections, which cannot be installed as one strand. I therefore construct candidate routes before solving the selection problem.
 
-The physical graph in Figure 7 contains only the actual frame junctions. Rather than inserting an arbitrary grid of additional vertices, I separate the discrete choice of edges from the continuous choice of where on the first edge the LEDs begin. I require the last edge to be traversed in full, so the strand ends at a physical junction.
+The physical graph in <a href="#fig-routing" data-figure-ref>Figure 7</a> contains only the actual frame junctions. Rather than inserting an arbitrary grid of additional vertices, I separate the discrete choice of edges from the continuous choice of where on the first edge the LEDs begin. I require the last edge to be traversed in full, so the strand ends at a physical junction.
 
 ::: {.callout-note title="From the bridges of Königsberg to Christmas lights in Garðabær"}
 At first glance, routing the Christmas lights might sound like a travelling salesman problem (TSP). However, the TSP is concerned with visiting **vertices** (such as cities), whereas I want to illuminate **edges** (the window-frame members).
@@ -367,7 +364,7 @@ r=(v_0,v_1,\ldots,v_m),\qquad
 (v_{t-1},v_t)\in E\quad (t=1,\ldots,m).
 $$
 
-The sequence specifies the walk and its orientation, including its ending vertex, but not the exact starting position. For instance, <span id="route-walk-example"></span> is a short connected walk around a corner of $G_8^L$, using the indices in Figure 7. An edge may occur more than once, and every traversal consumes cable. If the first and last edges are traversed in full, its length is
+The sequence specifies the walk and its orientation, including its ending vertex, but not the exact starting position. For instance, <span id="route-walk-example"></span> is a short connected walk around a corner of $G_8^L$, using the indices in <a href="#fig-routing" data-figure-ref>Figure 7</a>. An edge may occur more than once, and every traversal consumes cable. If the first and last edges are traversed in full, its length is
 
 $$
 L_r^{\mathrm{full}}=\sum_{t=1}^{m}d_{v_{t-1},v_t}.
@@ -415,7 +412,7 @@ $$
 \qquad 0<\alpha_{kb}\leq1.
 $$
 
-For instance, the first LED may lie 70.4 cm from a junction. There is no need to decide in advance which starting positions are allowed. All subsequent edges are traversed in full. This is an equality, not merely an upper bound on cable usage: crossing cables and any repeated LED passes still consume the available length. Clear power and branch leads are separate.
+For instance, the first LED may lie partway along a frame edge rather than at a junction. There is no need to decide in advance which starting positions are allowed. All subsequent edges are traversed in full. This is an equality, not merely an upper bound on cable usage: crossing cables and any repeated LED passes still consume the available length. Clear power and branch leads are separate.
 
 One could relax the requirement that a strand end at a junction by introducing another continuous fraction $\beta_{kb}$ for the last edge. That gives the more general formulation
 
@@ -528,15 +525,25 @@ A segment lit by three strands contributes its length **once** to $M$, not twice
 
 I distinguish local symmetry within a window, global reflection across a wall, and typological consistency between windows of the same architectural type. The latter does not require a common wall or reflection axis. Ideally all three G8 windows receive the same treatment; if this is not possible, the middle window may differ while the end windows remain balanced. For G5 I look past the asymmetric moving sash and prioritise the two vertical mullion faces. Additional fixed members are desirable when spare cable can illuminate them instead of retracing already lit faces.
 
-<figure class="report-figure" id="fig-symmetry-scales" data-article-figure>
-<img src="assets/symmetry-scales.svg?v=5" alt="Three diagrams show a Type A window, reflected Type A windows across a wall, and Type A windows that keep the same lighting around a single-pane Type B window. Grey marks frames and mullions; teal solid tracks light the outer frame and run on either side of the upper rail of the lower panes. Red marks the opening sash.">
-<figcaption>Figure 10. A generalised symmetry schematic: Type A windows share an outer-frame treatment and solid teal lights on either side of the upper rail of their lower panes. Opening sashes are marked in red and labelled “Sash”; this example leaves them unlit. The single-pane Type B window has space around it and a different structure. Schematic, not to scale.</figcaption>
+<figure class="report-figure symmetry-row" id="fig-symmetry-scales" data-article-figure data-figure-group="symmetry" data-figure-panel="a">
+<button class="zoomable-figure" type="button" aria-label="Enlarge local symmetry example"><span class="zoomable-content"><img src="assets/symmetry-local.svg?v=3" alt="A Type A window with reflected lighting about its centre line."></span></button>
+<figcaption>Local reflection within one window: teal represents the chosen lighting treatment, and the red dashed line indicates the reflection axis. The moving sash is left unlit.</figcaption>
+</figure>
+
+<figure class="report-figure symmetry-row" id="fig-symmetry-global" data-article-figure data-figure-group="symmetry" data-figure-panel="b">
+<button class="zoomable-figure" type="button" aria-label="Enlarge wall symmetry example"><span class="zoomable-content"><img src="assets/symmetry-global.svg?v=3" alt="Two Type A windows with matching lighting treatment on opposite sides of a wall centre line."></span></button>
+<figcaption>Global reflection across a wall: the lighting treatments of matching window positions are compared after reflection, not merely by window type.</figcaption>
+</figure>
+
+<figure class="report-figure symmetry-row" id="fig-symmetry-type" data-article-figure data-figure-group="symmetry" data-figure-panel="c">
+<button class="zoomable-figure" type="button" aria-label="Enlarge typological consistency example"><span class="zoomable-content"><img src="assets/symmetry-type.svg?v=3" alt="Matching Type A windows share a lighting treatment; the single-pane Type B window differs."></span></button>
+<figcaption>Typological consistency: corresponding frame members within windows of the same architectural type share a treatment, whether or not the windows lie on the same wall or reflection axis. The schematics are illustrative and not to scale.</figcaption>
 </figure>
 
 The intended extension uses separate correspondence sets for local reflection, wall reflection and same-type matching. Wall symmetry takes precedence over same-type consistency. The existing implementation matches G8 end windows by local coordinates, rather than true wall reflection; a separate same-type penalty and the revised correspondence rules are not yet implemented. Their weights and interaction with coverage must be verified before reporting new results.
 
 
-I want the lighting to look balanced when viewed from across the room. Figure 10 is a schematic overview of the three symmetry scales. The room-specific example in <a href="#fig-symmetry" data-figure-ref>Figure 11</a> applies that preference to these windows, comparing a balanced pattern with an asymmetric alternative that would be less pleasing by my standards. I would like to illuminate the preferred mullion faces in $J_3'$. On $G_5$, lighting just one of its two mullions would look lopsided. On the other wall, I can leave the centre post of a $G_8$ window unlit or light its fixed-pane face, but $G_8^L$ and $G_8^R$ must follow the same pattern. $G_8^M$ can differ. For every corresponding pair of mullion faces $e,e'$ in these groups, I require
+I want the lighting to look balanced when viewed from across the room. <a href="#fig-symmetry-scales" data-figure-ref data-figure-group-ref>Figure 10</a> is a schematic overview of the three symmetry scales. The room-specific example in <a href="#fig-symmetry" data-figure-ref>Figure 11</a> applies that preference to these windows, comparing a balanced pattern with an asymmetric alternative that would be less pleasing by my standards. I would like to illuminate the preferred mullion faces in $J_3'$. On $G_5$, lighting just one of its two mullions would look lopsided. On the other wall, I can leave the centre post of a $G_8$ window unlit or light its fixed-pane face, but $G_8^L$ and $G_8^R$ must follow the same pattern. $G_8^M$ can differ. For every corresponding pair of mullion faces $e,e'$ in these groups, I require
 
 $$
 y_e=y_{e'}.
@@ -640,7 +647,7 @@ The objective is a weighted score. Each positive term rewards a desirable featur
 : <span class="table-number">Table 5.</span> Interpretation of the terms in the aesthetic objective function.
 :::
 
-The multiply lit metre statistic still counts each physical interval only once; it is distinct from the objective's congestion cost. The original single-branch assumption uses the same route formulation with the longer strand length. The two-set configuration for 2024–2025 uses the outer-frame-first solution: outer frames have priority before any optional mullion lighting. If full outer-frame coverage is not found in the candidate pool, the fallback searches for a strongly outer-frame-weighted arrangement subject to the mullion priority and symmetry rules. For the three-set installation from 2026, I dedicate one complete Dots 400, connected to $S_3$, to $G_5$, covering its outer frame and both mullions, and use the other two sets for the three $G_8$ windows. For the latter scenario, the candidate routes of that controller are restricted to $G_5$, while all other controllers are restricted to the $G_8$ windows. The diagrams are modelled routes for the corresponding hardware configurations; solver gaps refer to the restricted candidate-route master problem. A zero gap does not certify that the bounded walk-generation search found every possible route.
+The multiply lit metre statistic still counts each physical interval only once; it is distinct from the objective's congestion cost. The original single-branch assumption uses the same route formulation with the longer strand length. The historical two-set configuration for 2024–2025 uses the outer-frame-first solution: outer frames have priority before any optional mullion lighting. If full outer-frame coverage is not found in the candidate pool, the fallback searches for a strongly outer-frame-weighted arrangement subject to the mullion priority and symmetry rules. For the 2026 dedicated-controller scenario, I dedicate one complete Dots 400, connected to the socket beside $G_5$, to that window's outer frame and both preferred mullions, and use the remaining sets for the $G_8$ windows. For the latter scenario, the candidate routes of that controller are restricted to $G_5$, while all other controllers are restricted to the $G_8$ windows. The diagrams are modelled routes for the corresponding hardware configurations; solver gaps refer to the restricted candidate-route master problem. A zero gap does not certify that the bounded walk-generation search found every possible route.
 
 The mixed-integer model is solved with [HiGHS](https://highs.dev/), an open-source mathematical optimisation solver for linear and mixed-integer programming. The solver and the implementation are freely available; no commercial licence is required. A zero optimality gap certifies optimality within the generated candidate pool; a nonzero gap means that a feasible route was found but optimality was not proven within the allotted time.
 
@@ -708,7 +715,7 @@ The G8 end-window pairing matches corresponding fixed internal physical edges by
 These details describe the current implementation, including its restrictions. They are not claims that every possible physical walk has been searched.
 
 
-## Focal areas and lexicographic optimisation
+## A possible extension: focal areas and lexicographic optimisation
 
 My dining table is near $G_8^R$ and $G_5$, so gaps in these frames are more noticeable. When two arrangements are otherwise equally good, I prefer the one that lights this focal area.
 
@@ -720,7 +727,7 @@ $$
 C_{\mathrm{focal}}=\sum_{w\in W}\tilde p_w\sum_{e\in F_w}\ell_e y_e.
 $$
 
-First maximise $A(X)$ to obtain $A^*$. Then maximise $C_{\mathrm{focal}}$ subject to $A(X)\ge A^*$ and the same constraints.
+In an exact two-stage approach, first maximise $A(X)$ to obtain $A^*$. Then maximise $C_{\mathrm{focal}}$ subject to $A(X)\ge A^*$ and the same constraints.
 
 | Arrangement | Overall score | Focal coverage | Outcome |
 |:--|--:|--:|:--|
@@ -730,7 +737,7 @@ First maximise $A(X)$ to obtain $A^*$. Then maximise $C_{\mathrm{focal}}$ subjec
 
 These numbers are illustrative, not experimental results. The secondary objective cannot compensate for a worse primary score.
 
-The configured priorities for the four windows are 0, 0, 1 and 2, respectively. Equal priorities (including all zero) skip the secondary solve. The implementation runs the second stage only after the primary restricted master is certified optimal, retaining its score within a numerical tolerance. Neutral priorities preserve the original optimisation problem, not necessarily a particular optimal route. Whether the focal preference improves the original-assumption arrangement remains to be tested.
+Equal priorities make the secondary term neutral. A future implementation could run the second stage after the primary restricted master is certified optimal, retaining its score within a numerical tolerance. Neutral priorities preserve the original optimisation problem, not necessarily a particular optimal route. This is a proposed extension; the current restricted-master solver does not perform this second solve, and the published results do not claim a focal-priority benefit.
 
 ## Different scenarios
 
@@ -778,11 +785,11 @@ Each hardware scenario now has a fixed price and a lighting arrangement obtained
 
 In optimisation, an **incumbent solution** is the best feasible solution found so far for a particular problem. It satisfies all the hard constraints, but it need not be optimal: the solver may still find a better solution, or the route-generation search may not have considered every possible route.
 
-When comparing two eligible purchase options (those meeting the outer-frame requirement), I prefer lower cost and greater coverage. An incumbent is **dominated** if another eligible option is at least as good on both measures and strictly better on at least one. For instance, if two lighting arrangements cover the same length of frame but one costs less, the more expensive one is dominated. An incumbent is **non-dominated** if no other eligible option found so far beats it in this sense. I might then have to decide whether the extra coverage of a more expensive arrangement is worth the additional price.
+When comparing two eligible purchase options (those meeting the outer-frame and lead-reach requirements), I prefer lower additional purchase cost and greater unique physical frame coverage. An incumbent is **dominated** if another eligible option is at least as good on both measures and strictly better on at least one. For instance, if two lighting arrangements cover the same length of frame but one costs less, the more expensive one is dominated. An incumbent is **non-dominated** if no other eligible option found so far beats it in this sense. I might then have to decide whether the extra coverage of a more expensive arrangement is worth the additional price.
 
-Table 9 reports this trade-off. The incremental cost and coverage columns compare each option against the next cheaper eligible option.
+Table 9 reports the same physical-frame trade-off as the plot in the [short illustrated introduction](tldr.html#compare-scenarios-then-choose). The incremental cost and coverage columns compare each option against the next cheaper eligible option. Conditional products remain visible but do not qualify for the physical-frame Pareto comparison.
 
-<div class="report-table"><table><caption><span class="table-number">Table 9.</span> Additional purchase cost and coverage trade-offs.</caption><thead><tr><th>Additional purchase</th><th>Price (ISK)</th><th>Frame lit (m)</th><th>Extra cost (ISK)</th><th>Extra coverage (m)</th><th>Trade-off status</th></tr></thead><tbody id="purchase-results"></tbody></table></div>
+<div class="report-table"><table><caption><span class="table-number">Table 9.</span> Additional purchase cost and unique physical frame coverage trade-offs.</caption><thead><tr><th>Additional purchase</th><th>Price (ISK)</th><th>Physical frame lit (m)</th><th>Extra cost (ISK)</th><th>Extra coverage (m)</th><th>Trade-off status</th></tr></thead><tbody id="purchase-results"></tbody></table></div>
 
 <p id="purchase-recommendation"></p>
 

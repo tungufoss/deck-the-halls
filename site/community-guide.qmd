@@ -3,9 +3,9 @@ title: "Contribute a room configuration"
 subtitle: "Model a room, explore a lighting plan, and review it on your phone"
 ---
 
-The solver and site are open source under the [MIT licence](https://github.com/tungufoss/deck-the-halls/blob/docs/LICENSE). Most room configurations should be manageable with the open-source solver. If a very large lighting setup needs an academic solver licence, ask the maintainer; I have access to one and can run that optimisation for you.
+The solver software is open source under the [MIT licence](https://github.com/tungufoss/deck-the-halls/blob/docs/LICENSE). Original documentation and illustrations are available under [CC BY 4.0](https://github.com/tungufoss/deck-the-halls/blob/docs/LICENSE-DOCS). Most room configurations should be manageable with the open-source solver. If a very large lighting setup needs an academic solver licence, ask the maintainer; I have access to one and can run that optimisation for you.
 
-You can explore a room privately in your own fork. Sharing a room or results is optional. A coding agent such as **OpenAI Codex** or **Claude Code** can help with the measurements, configuration, validation and visualisation.
+You can explore a room privately in a local clone or a separate private repository. A fork of the public repository is public, so keep private measurements and sketches out of its published commits. Sharing a room or results is optional. A coding agent such as **OpenAI Codex** or **Claude Code** can help with the measurements, configuration, validation and visualisation.
 
 ## Dependencies
 
@@ -24,7 +24,7 @@ The solver optimises the model you give it, from its available candidate routes;
 
 ## Set up your room and products
 
-1. Fork the [Deck the Halls repository](https://github.com/tungufoss/deck-the-halls) and clone your fork.
+1. Clone the [Deck the Halls repository](https://github.com/tungufoss/deck-the-halls) and use the `main` branch for modelling. If you want to contribute public, anonymised material, you can fork the repository first. The `docs` branch is for the published site.
 2. Install the environment with `make setup`. The repository's `requirements.txt` installs the Python packages, and the setup also installs the Node dependencies.
 3. Copy [`living-room.yaml`](https://github.com/tungufoss/deck-the-halls/blob/main/living-room.yaml) to a new file named for your GitHub username and room, such as `community/rooms/yourgithubusername-living-room.yaml`. You can anonymise the name if you prefer. Replace the example geometry with your window/frame dimensions, posts, sockets, cable routes and assumptions. Keep identifying details out of the configuration.
 4. Choose the products to explore in the product/inventory configuration, separately from the room geometry. The current pool is Twinkly Dots and Curtain because those are the products I own and have been investigating. I am happy to add other products and brands. Choose products you already have, or ones you are considering adding to your setup.
@@ -56,4 +56,4 @@ Review the assumptions and the generated routes before installing. You remain in
 
 If you want to contribute to the public project, open a pull request with a sanitised room configuration and a short description of the assumptions. Do not include addresses, identifying floor plans, private photos or personal contact details. The maintainer will review the geometry and decide whether to add the preferred lighting scheme to the community gallery.
 
-If you would like your baseline and results to support the research project, say so in the pull request. Sharing is optional. A submitted configuration is an example under its stated assumptions, not an installation recommendation or a guarantee of global optimality.
+If you would like your baseline and results to support the research project, say so in the pull request. Sharing is optional. A submitted configuration is an example under its stated assumptions, not an installation recommendation or a guarantee of global optimality. The gallery calculates coverage metrics from submitted layout data; the gallery’s lead-reach check does not replace full solver validation. My living-room gallery entry is generated from the latest archived standard experiment in SQLite.

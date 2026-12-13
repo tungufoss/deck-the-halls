@@ -65,10 +65,10 @@ The exterior elevation in <a href="#fig-exterior" data-figure-ref>Figure 2</a> s
 
 <figure class="exterior-grid" id="fig-exterior" data-article-figure>
 <img src="assets/exterior-elevations.svg" alt="Exterior view with G₅ on the left and the three G₈ windows on the right, aligned at a common window height.">
-<figcaption><span class="figure-number">Figure 2.</span> Exterior view from the technical drawings: adjacent elevation (G₅) on the left and front elevation (G₈) on the right.</figcaption>
+<figcaption><span class="figure-number">Figure 2.</span> Outside elevations from the technical drawings. I use them to mock up the interior layout, but the recessed windows do not follow these projected dimensions along the cable path.</figcaption>
 </figure>
 
-The exterior drawing shows projected distances. For routing the lights, I measure the actual path along the inside of the frames and around the recessed wall sections. Similarly, a mullion projects only <span id="post-projection"></span> cm, but tracing the cable around its sides requires <span id="post-wrap"></span> cm. <a href="#fig-room" data-figure-ref>Figure 3</a> shows those routing distances rather than a simple projected elevation. The small detours indicate where the cable wraps around a post or crosses a recessed section (schematic, not drawn to scale in the depth direction).
+The outside drawing is a useful starting point, but the windows sit back in the concrete. I therefore mock up the interior from it and measure the strand along the inside route, including the inset and the sides of each mullion. A mullion that projects only <span id="post-projection"></span> cm across the elevation takes <span id="post-wrap"></span> cm of strand to traverse. <a href="#fig-room" data-figure-ref>Figure 3</a> shows these interior routing distances; its small detours indicate cable wraps and inset crossings and are schematic in depth.
 
 The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 3</a> shows $G_5$ unfolded to the right. The dimensions follow the measured route rather than the exterior projection. S₁, S₂ and S₃ indicate the double electrical sockets. The straight height is shown on the left, and the clear upper pane, opening sash and lower pane heights on the right, excluding the horizontal rails. Each post or sash-rail wrap marker represents <span id="post-wrap-caption"></span> cm of cable.
 
@@ -77,7 +77,7 @@ The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 3<
 <figcaption><span class="figure-number">Figure 3.</span> Measured interior window layout. S₁ is drawn slightly further to the left for clarity; the labelled distance is the measured distance.</figcaption>
 </figure>
 
-Start by placing the physical junctions on the layout. <a href="#fig-routing" data-figure-ref>Figure 7</a> shows the vertices that define where the network can turn or connect. Use the measured cable distances in <a href="#fig-measurement" data-figure-ref>Figure 4</a> to set the edge lengths. Then check that the socket connections in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 5</a> enter at the right vertices; each socket is a network source. Finally, classify each edge by lighting priority in <a href="#fig-placement" data-figure-ref>Figure 6</a>.
+To turn the room layout into a network, first mark every place where a cable can turn or join another section. These points are the network's vertices. Numbering them makes it possible to describe each permitted connection precisely.
 
 <figure class="report-figure" id="fig-routing" data-article-figure>
 <div class="indexed-graph" role="region" aria-label="Numbered window schematic; scroll horizontally to inspect" tabindex="0"><img src="graph.svg?v=3" alt="Numbered routing vertices on the interior window schematic"></div>
@@ -86,9 +86,7 @@ Start by placing the physical junctions on the layout. <a href="#fig-routing" da
 
 Each blue dot marks a physical junction and the adjacent number is its index. The window outlines provide context; not every pair of vertices is joined by a physical edge. The physical graph has <span id="physical-vertices"></span> vertices and <span id="physical-edges"></span> edges. For example, the measured route distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing pair $(i,j)=$ <span id="graph-wrap-pairs"></span> in <a href="#fig-routing" data-figure-ref>Figure 7</a>.
 
-To construct the routing graph, I measure the actual cable path rather than the overall window dimensions. <a href="#fig-measurement" data-figure-ref>Figure 4</a> shows the fitting inset and the cable distance around a mullion, including its depth. These measurements determine the physical edge lengths used in the optimisation model.
-
-I set up the network in stages: first use <a href="#fig-routing" data-figure-ref>Figure 7</a> to place the physical vertices; then check their edge lengths against <a href="#fig-measurement" data-figure-ref>Figure 4</a>. Next verify the socket connections in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 5</a>, since each socket is a network source. Finally, classify the preferred and avoided frame edges in <a href="#fig-placement" data-figure-ref>Figure 6</a>.
+The vertices establish where a route can begin, end or turn, but the drawing does not show every permitted edge. To build the routing graph, I also need the length of each allowed connection. I measure the cable path itself rather than a straight-line or front-view distance: <a href="#fig-measurement" data-figure-ref>Figure 4</a> shows the fitting inset and the full cable crossing around a mullion.
 
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
 <div class="measurement-diagrams">
@@ -159,6 +157,21 @@ I set up the network in stages: first use <a href="#fig-routing" data-figure-ref
 
 Measure the cable path itself, not just the window front-view width. In the cross-section, $a$ is the fitting inset on each side and $b$ is the full crossing around the mullion, including its depth and projected width. The top drawing gives the unfolded route width $w$ and lighting height $h$; the outer outline is context only and not used as a measured routing distance.
 :::
+
+With the vertices and edge lengths set, the next step is to verify the network sources. Each socket must connect to the correct vertex, as shown in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 5</a>.
+
+<figure class="report-figure" id="fig-geometry-connectivity" data-article-figure>
+<img src="assets/geometry-connectivity.svg" alt="Gray window structure with purple socket entry arrows and physical window connections">
+<figcaption><span class="figure-number"></span> Verify the physical window geometry and socket connections before solving.</figcaption>
+</figure>
+
+Once the allowed connections and their sources are correct, mark what each frame edge is for: outer frame, moving sash, other fixed member or preferred face. <a href="#fig-placement" data-figure-ref>Figure 6</a> shows those lighting priorities on the same network.
+
+<figure class="report-figure" id="fig-placement" data-article-figure>
+<img src="assets/geometry-priorities.svg" alt="Same windows with green outer frames, red moving sash, orange fixed internal members, blue preferred faces and purple connections">
+<figcaption><span class="figure-number"></span> Verify lighting priorities on the same geometry. Both faces of each mullion are classified independently; the fixed sections above and below the moving sash are orange.</figcaption>
+</figure>
+
 Let $J$ be the set of physical frame edges and the connections between them and the sockets. I partition it into four sets according to their role in the lighting layout, as shown in <a href="#fig-placement" data-figure-ref>Figure 5</a>.
 
 The first lighting set, $J_1$, contains the outer frame (the perimeter rails and jambs), which I want to illuminate first and foremost. The archived geometry defines <span id="j1-g8-count">the number of</span> perimeter edges for each $G_8$ and <span id="j1-g5-count">the number of</span> for $G_5$.
@@ -181,18 +194,6 @@ $$
 J=J_0\cup J_1\cup J_2\cup J_3,
 \qquad J_a\cap J_b=\varnothing\quad(a\ne b).
 $$
-
-<figure class="report-figure" id="fig-geometry-connectivity" data-article-figure>
-<img src="assets/geometry-connectivity.svg" alt="Gray window structure with purple socket entry arrows and physical window connections">
-<figcaption><span class="figure-number"></span> Verify the physical window geometry and socket connections before solving.</figcaption>
-</figure>
-
-<figure class="report-figure" id="fig-placement" data-article-figure>
-<img src="assets/geometry-priorities.svg" alt="Same windows with green outer frames, red moving sash, orange fixed internal members, blue preferred faces and purple connections">
-<figcaption><span class="figure-number"></span> Verify lighting priorities on the same geometry. Both faces of each mullion are classified independently; the fixed sections above and below the moving sash are orange.</figcaption>
-</figure>
-
-
 
 <div class="figure-lightbox" id="figure-lightbox" role="dialog" aria-modal="true" aria-label="Enlarged illustration" tabindex="-1" hidden>
 <div class="figure-lightbox-panel"><button class="figure-lightbox-close" type="button" aria-label="Close enlarged illustration">Close</button><figure><div id="figure-lightbox-visual"></div><figcaption id="figure-lightbox-caption"></figcaption></figure></div>

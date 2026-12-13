@@ -70,7 +70,7 @@ The two puzzles also ask different things. Königsberg asks for one walk that cr
 
 The measured room in the detailed walkthrough has three similar windows along one wall and a wider window around the corner. Its exterior drawings give a first impression of that shape; the cable route still needs to be measured along the inside edges, around the window frames and back to a reachable socket.
 
-<figure class="article-figure">
+<figure class="article-figure elevation-overview">
 <div class="window-elevation-grid">
 <img src="assets/exterior-corner.jpg" alt="Exterior elevation of the wider corner window.">
 <img src="assets/exterior-front.jpg" alt="Exterior elevation of three matching windows along one wall.">

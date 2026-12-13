@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deck the halls · Run history</title>
+<style>
+:root{--navy:#1c3e64;--teal:#83bdba}*{box-sizing:border-box}body{font:16px system-ui;color:var(--navy);background:#f7faf9;margin:0 auto;max-width:1180px;padding:24px}a{color:inherit}header{border-bottom:3px solid var(--teal);padding-bottom:16px}h1{margin:8px 0}h2{font-size:1.2rem;margin:0}p{margin:8px 0}label{display:inline-grid;gap:5px;margin:12px 12px 12px 0}select{font:inherit;color:inherit;border:1px solid var(--teal);border-radius:6px;padding:8px;background:white}#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}article{padding:18px;background:white;border:1px solid var(--teal);border-radius:12px;min-width:0}small{display:block;opacity:.8}iframe{width:100%;height:210px;border:0;background:#fafafa}dl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}dt{font-size:.78rem}dd{margin:3px 0;font-weight:600}.pill{display:inline-block;background:#e3efee;border-radius:20px;padding:5px 10px;font-size:.85rem}.empty{padding:24px;text-align:center;background:#f0f6f5}.links{display:flex;gap:16px;flex-wrap:wrap;margin-top:15px}button{font:inherit;background:var(--navy);color:white;border:0;border-radius:6px;padding:8px 12px;cursor:pointer}
+</style>
+<header><a href="/">← Local optimisation</a><h1>Run history</h1><p>Compare saved installations across your product configurations.</p></header>
+<label>Product configuration<select id="products"><option value="">All configurations</option></select></label>
+<label>Sort by<select id="sort"><option value="recent">Most recent</option><option value="coverage">Outer-frame coverage</option></select></label>
+<p id="summary" role="status"></p><main id="gallery"></main>
+<script>
+const $=id=>document.getElementById(id);let runs=[];
+function el(tag,txt){const n=document.createElement(tag);if(txt!=null)n.textContent=txt;return n}
+const label=r=>r.parameters.productLabel??r.parameters.scenario;
+const minutes=n=>n==null?'—':(n/60).toFixed(1)+' min';
+const number=(n,s='')=>n==null?'—':n.toFixed(2)+s;
+const coverage=s=>s?.frameTotal>0&&s.darkOuter!=null?100*(1-s.darkOuter/s.frameTotal):null;
+const last=r=>r.snapshots.at(-1);
+const human=s=>({'user-interrupt':'Stopped by user','abandoned':'Run ended without final status','failed':'Failed / no final solution','warming':'Warm-up','mip-stage':'Optimising','mip':'Optimising','complete':'Completed','stop-requested':'Stopping'})[s]??s;
+function render(){
+ const filter=$('products').value, rows=runs.filter(r=>!filter||label(r)===filter);
+ if($('sort').value==='coverage')rows.sort((a,b)=>(coverage(last(b))??-1)-(coverage(last(a))??-1));
+ $('summary').textContent=rows.length+' runs · '+rows.filter(r=>r.snapshots.length).length+' with saved installations';
+ $('gallery').replaceChildren();
+ if(!rows.length){const empty=el('p','No matching runs yet. Start an optimisation to populate your history.');empty.className='empty';$('gallery').append(empty)}
+ for(const r of rows){
+ const card=el('article'), heading=el('h2',label(r)), time=el('small',new Date(r.created*1000).toLocaleString()),status=el('p',human(r.status));status.className='pill';
+ card.append(heading,time,status);
+ const frame=el('iframe');frame.title='Saved installation for '+label(r);frame.loading='lazy';
+ const selector=el('select'),metrics=el('dl');
+ function show(s){
+ metrics.replaceChildren();if(s)frame.src='/preview/'+s.id;
+ const final=s?.id===last(r)?.id&&r.stage==='complete';
+ const fields=[['Outer-frame coverage',coverage(s)==null?'—':coverage(s).toFixed(1)+'%'],['Dark outer frame',number(s?.darkOuter,' m')],['Overlap',number(s?.overlap,' m')],['Warm-up runtime',minutes(r.warmupSeconds)],['MIP runtime',minutes(r.mipSeconds)],['Optimality gap',final?number(r.gap,'%'):'—']];
+ for(const [k,v] of fields){const d=el('div');d.append(el('dt',k),el('dd',v));metrics.append(d)}
+ }
+ if(r.snapshots.length){for(const s of r.snapshots)selector.append(new Option(human(s.stage)+' · '+new Date(s.created*1000).toLocaleTimeString(),s.id));selector.value=last(r).id;selector.setAttribute('aria-label','Saved installation snapshot');selector.onchange=()=>show(r.snapshots.find(s=>s.id===+selector.value));card.append(frame,selector);show(last(r))}
+ else {const empty=el('p','No feasible solution recorded.');empty.className='empty';card.append(empty);show(null)}
+ card.append(metrics,el('small','Budget: '+minutes(r.parameters.warmupSeconds)+' warm-up + '+minutes(r.parameters.mipSeconds)+' MIP · Seed '+r.parameters.seed));
+ const links=el('div');links.className='links';const details=el('a','View run details');details.href='/?run='+encodeURIComponent(r.id);const exp=el('button','Export JSON');exp.onclick=async()=>{const response=await fetch('/api/export/'+r.id);if(!response.ok){$('summary').textContent='Export failed';return}const blob=await response.blob(),a=el('a');a.href=URL.createObjectURL(blob);a.download='deck-the-halls-'+r.id+'.json';a.click();URL.revokeObjectURL(a.href)};links.append(details,exp);card.append(links);$('gallery').append(card)
+ }
+}
+$('products').onchange=render;$('sort').onchange=render;
+(async()=>{const response=await fetch('/api/gallery');if(!response.ok)throw Error('Could not load history');runs=await response.json();for(const name of [...new Set(runs.map(label))])$('products').append(new Option(name,name));render()})().catch(e=>$('summary').textContent=e.message);
+</script></html>

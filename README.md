@@ -240,3 +240,9 @@ per second, stops the process tree, retains the most recent recorded feasible
 incumbent if one exists, and logs `user_interrupt` separately from time
 limits and solver failures. With SciPy, a solution not yet returned by the
 solver cannot be recovered on interruption.
+
+The **Run history** page at http://127.0.0.1:8765/history reads the same
+SQLite database, displays saved installation snapshots using the guide
+renderer, and lets users filter by fixed inventory, sort by outer-frame
+coverage, inspect past runs, and export selected runs. Missing metrics and
+runs without an incumbent are shown explicitly, not as zero-valued results.

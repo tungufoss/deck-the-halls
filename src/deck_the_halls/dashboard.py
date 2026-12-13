@@ -182,6 +182,35 @@ class Dashboard:
             meta["snapshots"]=[dict(id=i,created=t,stage=json.loads(p)["stage"]) for i,t,p in db.execute("SELECT id,created,payload FROM snapshots WHERE run_id=? ORDER BY id",(run,))]
             return meta
 
+    def gallery(self):
+        """Read-only, compact summaries drawn from saved events and snapshots."""
+        result=[]
+        with self.db() as db:
+            for run in self.history():
+                rid=run["id"]
+                events=[(t,json.loads(p)) for t,p in db.execute(
+                    "SELECT created,payload FROM events WHERE run_id=? ORDER BY id",(rid,))]
+                last=events[-1][1] if events else {}
+                warm=next((e for _,e in events if e.get("stage")=="warmup"),{})
+                benchmark=last.get("benchmark",{})
+                snapshots=[]
+                for i,t,p,plan in db.execute("SELECT id,created,payload,plan FROM snapshots WHERE run_id=? ORDER BY id",(rid,)):
+                    record=json.loads(p)
+                    item=json.loads(plan)["scenarios"][0]
+                    snapshots.append(dict(id=i,created=t,stage=record["stage"],objective=record.get("objective"),
+                        requiredOuter=record.get("requiredOuter"),darkOuter=item.get("uncovered"),
+                        frameTotal=item.get("frameTotal"),overlap=item.get("overlap"),lightLength=item.get("totalLightLength")))
+                latest=snapshots[-1] if snapshots else None
+                stage=last.get("stage","queued")
+                if stage not in ("complete","failed","user-interrupt") and rid!=self.active:stage="abandoned"
+                result.append(dict(**run,stage=stage,status=benchmark.get("status",stage),
+                    warmupSeconds=warm.get("seconds"),mipSeconds=benchmark.get("seconds"),
+                    gap=benchmark.get("finalGap"),bound=benchmark.get("bestBound"),
+                    objective=benchmark.get("primaryObjective",latest.get("objective") if latest else None),
+                    elapsedSeconds=max(0,(events[-1][0] if events else run["created"])-run["created"]),
+                    snapshots=snapshots))
+        return result
+
     def plan(self,index):
         with self.db() as db:
             return json.loads(db.execute("SELECT plan FROM snapshots WHERE id=?",(index,)).fetchone()[0])
@@ -201,10 +230,12 @@ def serve(root,config,database,port=8765):
             self.send_response(status);self.send_header("Content-Type",kind);self.send_header("Cache-Control","no-store");self.send_header("X-Content-Type-Options","nosniff");self.end_headers();self.wfile.write(data)
         def do_GET(self):
             try:
-                path=self.path
+                path=self.path.split("?",1)[0]
                 if path=="/":
                     self.send((app.root/"site/local-dashboard.html").read_text().replace("__TOKEN__",app.token).encode(),"text/html; charset=utf-8")
                 elif path=="/api/config":self.send({"yaml":app.config.read_text(),"seed":app.seed,"scenarios":product_scenarios(yaml.safe_load(app.config.read_text()))})
+                elif path=="/history":self.send((app.root/"site/run-history.html").read_bytes(),"text/html; charset=utf-8")
+                elif path=="/api/gallery":self.send(app.gallery())
                 elif path=="/api/history":self.send(app.history())
                 elif path.startswith("/api/run/"):self.send(app.history(path.split("/")[-1]))
                 elif path.startswith("/api/export/"):self.send(app.export(path.split("/")[-1]))

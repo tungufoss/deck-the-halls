@@ -133,3 +133,25 @@ or lexicographic focal scoring. It reports a solver gap for its own model,
 not a global certificate for the original continuous problem. A failed
 time-limited solve is not evidence of infeasibility. No published plans or
 archived experiments have been replaced.
+
+#### Select the MILP backend
+
+HiGHS (via SciPy) remains the default. To use Gurobi with a valid licence:
+
+```sh
+pip install -e '.[gurobi]'
+TIME_LIMIT=3600 deck-the-halls solve --network --solver gurobi --all
+TIME_LIMIT=3600 deck-the-halls solve --network --solver highs --all
+```
+
+Both backends receive the same sparse MILP matrix, objective, variable bounds,
+integrality flags and row bounds. The time limit applies per solve attempt,
+including any separate outer-frame fallback. Gurobi is optional and currently
+supported for the direct network formulation only. No silent solver fallback
+occurs if Gurobi is unavailable.
+
+The existing archive command stores the backend, solver/interface version,
+objective, best bound, gap, nodes, elapsed time and route result in each
+scenario's JSON. Query `scenario_solver_stats` in a newly created or updated
+archive for comparison without changing the existing tables. Use distinct run
+IDs for each backend and archive validated plans before overwriting them.

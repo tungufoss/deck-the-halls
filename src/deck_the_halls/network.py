@@ -9,7 +9,7 @@ import sys
 import time
 from collections import Counter, defaultdict
 import numpy as np
-from scipy.optimize import Bounds, LinearConstraint, milp
+from .backends import solve_milp
 from scipy.sparse import coo_matrix
 
 
@@ -164,8 +164,7 @@ def solve_network(data):
         lower=lb.copy()
         if require_outer:
             for i in outer: lower[cover[i]]=edges[i]['d']
-        return milp(np.array(costs),integrality=np.array(ints),bounds=Bounds(lower,ub),
-                    constraints=LinearConstraint(A,lows,highs),options={'time_limit':data['timeLimit'],'mip_rel_gap':0.0})
+        return solve_milp(costs,ints,lower,ub,A,lows,highs,data['timeLimit'],data.get('solver','highs'))
     required=bool(sc.get('requireOuter',True))
     res=run(required)
     if res.x is None and required and res.status in (1,2):
@@ -178,9 +177,9 @@ def solve_network(data):
         path=ordered_trail([values[j] for j in x],arcs[a][2],arcs[b][1],arcs)
         routes.append({'owner':owner,'walk':[[*arcs[a],int(values[p[a]])],*[[*arcs[j],edges[arcs[j][0]]['d']] for j in path+[b]]]})
     return {'routes':routes,'controllers':[int(values[j]) for j in controllers],
-            'benchmark':{'solver':'HiGHS direct arc MILP','seconds':time.monotonic()-start,'finalGap':100*float(res.mip_gap or 0),
+            'benchmark':{'solver':res.solver+' direct arc MILP','solverBackend':data.get('solver','highs'),'solverVersion':res.solver_version,'solverInterfaceVersion':res.interface_version,'bestBound':float(res.mip_dual_bound) if getattr(res,'mip_dual_bound',None) is not None and np.isfinite(res.mip_dual_bound) else None,'seconds':time.monotonic()-start,'finalGap':100*float(res.mip_gap) if res.mip_gap is not None and np.isfinite(res.mip_gap) else None,
                          'nodes':int(res.mip_node_count or 0),'rows':len(rows),'columns':len(costs),'samples':[],
-                         'status':'Optimal in direct formulation' if res.status==0 else 'Time limit (direct formulation)',
+                         'status':'Optimal in direct formulation' if res.status==0 else 'Time limit (direct formulation)' if res.status==1 else res.message,
                          'globallyCertified':False,'requiredOuter':required,'primaryObjective':float(res.fun)}}
 
 

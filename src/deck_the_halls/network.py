@@ -40,6 +40,22 @@ def ordered_trail(counts, start, end, arcs):
     return path
 
 
+def interchangeable_controller_groups(scenario, allowed_edge_masks):
+    """Identical sockets, hardware/branch counts and eligibility in this model.
+
+    Dedicated owners are kept distinct even if the input graph happens to
+    make their allowed-edge masks equal. Extend this key if owner-specific
+    hardware or constraints are added to the formulation.
+    """
+    groups = defaultdict(list)
+    dedicated = scenario.get('dedicatedG5Owner')
+    for owner, socket in enumerate(scenario['outlets']):
+        key = (socket, scenario['branches'][owner], owner == dedicated,
+               tuple(allowed_edge_masks[owner]))
+        groups[key].append(owner)
+    return [members for members in groups.values() if len(members) > 1]
+
+
 def solve_network(data):
     edges, sc, cfg, w = (data[k] for k in ('edges', 'scenario', 'config', 'weights'))
     L = round(1000 * (cfg['originalStrand']['length'] if sc.get('originalAssumption') else cfg['branchLength']))
@@ -112,6 +128,35 @@ def solve_network(data):
                 row(combine({roots[v]:1},{f[a]:-M for a in incoming[v]}),-np.inf,0)
                 row(combine({roots[v]:1,active[v]:-1},{q[a]:1 for a in incoming[v]},{q[a]:-1 for a in outgoing[v]}))
             branches.append((o,x,f,p,t))
+    # Branch IDs are arbitrary within a controller. Controller IDs are
+    # arbitrary only within a class with identical socket/hardware/eligibility.
+    # These rows select representatives of label permutations, not aesthetic
+    # lighting patterns, and do not perturb the objective.
+    symmetry_enabled = data.get('symmetryBreaking', True)
+    branch_order_rows = controller_order_rows = 0
+    if symmetry_enabled:
+        by_owner = defaultdict(list)
+        for owner, _, f, _, _ in branches:
+            by_owner[owner].append(f)
+        def first_arc_terms(f, sign=1):
+            return {j:sign*a for a,j in enumerate(f)}
+        for fs in by_owner.values():
+            for left,right in zip(fs,fs[1:]):
+                row(combine(first_arc_terms(left),first_arc_terms(right,-1)),
+                    -np.inf,0)
+                branch_order_rows += 1
+        masks = [[allowed(e,o) for e in edges] for o in range(len(controllers))]
+        for group in interchangeable_controller_groups(sc,masks):
+            for left,right in zip(group,group[1:]):
+                # Integer millimetre positions are ordered first; if equal,
+                # order the first branch's start arc (already branch-sorted).
+                # The arc index lies in [0, len(arcs)-1], so this is an exact
+                # lexicographic encoding without extra binary variables.
+                row(combine({controllers[left]:len(arcs),controllers[right]:-len(arcs)},
+                            first_arc_terms(by_owner[left][0]),
+                            first_arc_terms(by_owner[right][0],-1)),
+                    -np.inf,0)
+                controller_order_rows += 1
     cover={}; lit={}
     for i,e in enumerate(edges):
         if e['set']==0: continue
@@ -180,7 +225,7 @@ def solve_network(data):
             'benchmark':{'solver':res.solver+' direct arc MILP','solverBackend':data.get('solver','highs'),'solverVersion':res.solver_version,'solverInterfaceVersion':res.interface_version,'bestBound':float(res.mip_dual_bound) if getattr(res,'mip_dual_bound',None) is not None and np.isfinite(res.mip_dual_bound) else None,'seconds':time.monotonic()-start,'finalGap':100*float(res.mip_gap) if res.mip_gap is not None and np.isfinite(res.mip_gap) else None,
                          'nodes':int(res.mip_node_count or 0),'rows':len(rows),'columns':len(costs),'samples':[],
                          'status':'Optimal in direct formulation' if res.status==0 else 'Time limit (direct formulation)' if res.status==1 else res.message,
-                         'globallyCertified':False,'requiredOuter':required,'primaryObjective':float(res.fun)}}
+                         'globallyCertified':False,'symmetryBreaking':symmetry_enabled,'branchOrderingRows':branch_order_rows,'controllerOrderingRows':controller_order_rows,'requiredOuter':required,'primaryObjective':float(res.fun)}}
 
 
 if __name__=='__main__':

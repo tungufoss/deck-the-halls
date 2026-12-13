@@ -39,6 +39,7 @@ function writeGraph(){fs.writeFileSync('site/graph.js','window.twinklyGraph = '+
 const weights={outer:10,preferred:4,fixed:1,sash:25,repeat:0.35,congestion:0.9,connection:0.05,...config.preferenceWeights};
 const beamWidth=Number(process.env.TWINKLY_BEAM_WIDTH??7),poolLimit=Number(process.env.TWINKLY_POOL_LIMIT??2600);
 const direct=process.argv.includes('--network');
+const symmetryBreaking=!process.argv.includes('--no-symmetry-breaking');
 const solver=process.argv.includes('--solver')?process.argv[process.argv.indexOf('--solver')+1]:'highs';
 if(!['highs','gurobi'].includes(solver)||(!direct&&solver==='gurobi'))throw Error('Use --network --solver highs|gurobi');
 const timeLimit=Number(process.env.TIME_LIMIT??50);
@@ -181,7 +182,7 @@ function solveScenario(scenario){
   const path='/tmp/twinkly-continuous-'+names+'.json';
   let columns,result;
   if(direct){
-    const input={edges,scenario,config,weights,timeLimit,solver,routingMethod:"direct-arc"};
+    const input={edges,scenario,config,weights,timeLimit,solver,symmetryBreaking,routingMethod:"direct-arc"};
     fs.writeFileSync(path,JSON.stringify(input));
     const execution=spawnSync(process.env.DECK_THE_HALLS_PYTHON??'python',['-m','deck_the_halls.network',path],{encoding:'utf8',maxBuffer:8*1024*1024});
     if(execution.status!==0)throw Error(execution.stderr+'\n'+execution.stdout);
@@ -230,7 +231,7 @@ const results=Object.fromEntries(tasks.map(([name,s])=>{
   const modelPath='/tmp/twinkly-continuous-'+name+'.json',resultPath='/tmp/twinkly-result-'+name+'.json';
   const saved=JSON.parse(fs.readFileSync(modelPath,'utf8'));
   const scenario={...s,branches:s.branches??Array(s.sets).fill(2)};
-  if((saved.solver??"highs")!==solver||(saved.routingMethod??"candidate-pool")!==(direct?"direct-arc":"candidate-pool")||JSON.stringify(saved.config)!==JSON.stringify(config)||JSON.stringify(saved.edges)!==JSON.stringify(edges)||JSON.stringify(saved.scenario)!==JSON.stringify(scenario)||fs.statSync(resultPath).mtimeMs<fs.statSync(modelPath).mtimeMs)throw Error('Missing or stale scenario result: '+name);
+  if((direct&&(saved.symmetryBreaking??true)!==symmetryBreaking)||(saved.solver??"highs")!==solver||(saved.routingMethod??"candidate-pool")!==(direct?"direct-arc":"candidate-pool")||JSON.stringify(saved.config)!==JSON.stringify(config)||JSON.stringify(saved.edges)!==JSON.stringify(edges)||JSON.stringify(saved.scenario)!==JSON.stringify(scenario)||fs.statSync(resultPath).mtimeMs<fs.statSync(modelPath).mtimeMs)throw Error('Missing or stale scenario result: '+name);
   return [name,JSON.parse(fs.readFileSync(resultPath,'utf8'))];
 }));
 const plan={...config,model:'continuous-start',benchmark:{solver,timeLimit,beamWidth,poolLimit,masterLimit:Number(process.env.TWINKLY_MASTER_LIMIT??220)},preferenceWeights:weights,scenarios:config.scenarios.map(s=>results[String(s.id??s.sets)]),hybrid:results.hybrid,assumption:results.original,cornerAnchors,frameSegments};

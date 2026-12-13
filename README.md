@@ -155,3 +155,21 @@ objective, best bound, gap, nodes, elapsed time and route result in each
 scenario's JSON. Query `scenario_solver_stats` in a newly created or updated
 archive for comparison without changing the existing tables. Use distinct run
 IDs for each backend and archive validated plans before overwriting them.
+
+#### Label symmetry breaking
+
+The direct network MILP orders interchangeable branches by selected directed
+starting-arc index within each controller. It orders interchangeable
+controllers by integer splitter coordinate, breaking coordinate ties by their
+first branch's starting-arc index. Controller equivalence requires the same
+socket, branch count (hardware in the current formulation), dedicated-owner
+role and edge-eligibility mask. These constraints do not change the lighting
+objective or impose aesthetic symmetry. Ties can leave further label symmetry.
+Benchmark against the unstrengthened model with:
+
+```sh
+deck-the-halls solve --network --solver highs --no-symmetry-breaking --scenario D
+```
+
+The scenario benchmark records whether symmetry breaking is enabled and the
+number of branch/controller ordering constraints.

@@ -2,10 +2,16 @@
 const comparedScenarios=plan.scenarios;
 const scenariosForReport=[['a','Original assumption',plan.assumption],...comparedScenarios.map((item,i)=>[String.fromCharCode(98+i),item.id?.startsWith('coverage-')?item.sets+' Dots · '+(item.outerAsymmetryWeight?'symmetry-penalised alternative':'coverage-optimised alternative'):scenarioName(item),item]),[String.fromCharCode(98+comparedScenarios.length),'Dots + Curtain',plan.hybrid]];
 const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=windowNotation(value);};
-const metres=v=>Number(v.toFixed(3)).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:3});
+const metres=formatCoverage;
 const socket=socketId;
 const totalLED=(item,m)=>item.routes.reduce((sum,r)=>sum+r.length+r.spare,0)+m.curtainLED;
 const actual=plan.scenarios.find(s=>scenarioKey(s)===String(plan.defaultSets));
+setText('abstract-sets',installedPackageCounts(actual).dots400);
+setText('owned-sets',plan.purchaseObjective.ownedDots400);
+const provenance=plan.experimentProvenance;
+if(provenance)setText('experiment-provenance','Validated archive run '+provenance.id+' · '+new Date(provenance.createdAt).toISOString().slice(0,10));
+const priorities=plan.focalCoverage?.priorities;
+if(priorities)setText('focal-priorities',plan.windows.map(w=>w.name+': '+(priorities[w.name]??0)).join(', '));
 setText('abstract-led',Number(totalLED(actual,frameCoverage(plan,actual)).toFixed(3)).toLocaleString('en'));
 setText('abstract-coverage',metres(frameCoverage(plan,actual).covered));
 const targets=coverageTargets(plan);
@@ -56,6 +62,14 @@ setText('routing-g8-length',metres(routingLength(plan.windows[0]))+' m');
 setText('routing-g5-length',metres(routingLength(plan.windows.find(w=>w.name===plan.curtain.window)))+' m');
 for(const [i,count] of targets.counts.entries())setText('j'+(i+1)+'-count',count);
 const connections=connectionMembers(plan);
+const windowsByType={g8:plan.windows.filter(w=>w.name.startsWith('G8')),g5:plan.windows.filter(w=>w.name===plan.curtain.window)};
+for(const [type,windows] of Object.entries(windowsByType)){
+  const values=fn=>[...new Set(windows.map(fn))].join(' / ');
+  setText('j1-'+type+'-count',values(w=>placementMembers(plan,w).counts[0]));
+  setText('j3-'+type+'-count',values(w=>placementMembers(plan,w).counts[2]));
+  setText('j0-'+type+'-wrap-count',values(w=>connections.wraps.filter(e=>e.window===w.name).length));
+}
+setText('socket-link-pairs',connections.links.filter(e=>e.kind==='socket-link').map(e=>socket(e.socket)+' to '+e.windows.join(', ')).join('; '));
 const frameCount=targets.counts.reduce((a,b)=>a+b,0);
 setText('j0-wrap-count',connections.wraps.length);
 setText('j0-window-link-count',connections.links.filter(e=>e.kind==='window-link').length);
@@ -64,14 +78,14 @@ setText('j0-count',connections.count);
 setText('j-total-count',frameCount+connections.count);
 setText('absolute-max',metres(targets.absolute)+' m');
 setText('distance-big-m',metres(Math.max(plan.originalStrand.length,plan.branchLength)+1)+' m');
-setText('outer-asymmetry-weight',plan.outerAsymmetryWeight??10);
+setText('outer-asymmetry-weight',plan.outerAsymmetryWeight??'—');
 setText('post-projection',plan.postProjection*100);
 setText('post-wrap',plan.postWidth*100);
 setText('post-wrap-caption',plan.postWidth*100);
 const sashCount=plan.opening?plan.windows.length:0;
 setText('sash-count',sashCount);
 const prices=plan.purchasePrices;
-const isk=value=>new Intl.NumberFormat('is-IS').format(value)+' ISK';
+const isk=value=>formatISK(value)+' ISK';
 if(prices){
   setText('purchase-price-date',new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(prices.date)));
   for(const key of ['dots200','dots400','curtain400']){
@@ -84,8 +98,8 @@ if(prices){
 const mixed=plan.scenarios.find(s=>s.id==='mixed');
 if(mixed){
   const m=frameCoverage(plan,mixed), a=frameCoverage(plan,actual);
-  const outerDark=metres(mixed.uncovered);
-  setText('mixed-result','Would a Dots 200 suffice? The five-strand plan covers '+metres(m.covered)+' m of frame, with '+outerDark+' m of the outer frame left dark and '+metres(m.dark)+' m dark across all lightable frame members. The three-Dots-400 installation covers '+metres(a.covered)+' m. The cost–coverage comparison below uses the best route found for each hardware configuration.');
+  const outerDark=metres(m.requiredDark);
+  setText('mixed-result','Would a Dots 200 suffice? The '+mixed.routes.length+'-strand plan covers '+metres(m.covered)+' m of frame, with '+outerDark+' m of the outer frame left dark and '+metres(m.dark)+' m dark across all lightable frame members. The '+productBundleLabel(installedPackageCounts(actual))+' installation covers '+metres(a.covered)+' m. The cost–coverage comparison below uses the best route found for each hardware configuration.');
 }
 // Fill graph-based examples from the same exported graph as the SVG.
 const graph=physicalGraph(plan);
@@ -149,7 +163,7 @@ function row(id, cells){
   cells.forEach((value,i)=>{const cell=document.createElement(i?'td':'th');if(!i)cell.scope='row';cell.textContent=value;
     if(id==='priority-allocation' && (i===1||i===2)) cell.classList.add(parseFloat(value)===0?'status-good':'status-bad');
     if(id==='priority-allocation' && i===3) cell.classList.add(value==='Meets rule'?'status-good':'status-bad');
-    if(id==='purchase-results' && i===5) cell.classList.add(value==='Non-dominated incumbent'?'status-good':value==='Conditional · curtain lead'?'status-neutral':'status-bad');
+    if(id==='purchase-results' && i===5) cell.classList.add(value==='Non-dominated incumbent'?'status-good':String(value).startsWith('Conditional')?'status-neutral':'status-bad');
     if(id==='solve-results' && i===4) cell.classList.add(String(value).startsWith('0.00%')?'status-good':'status-neutral');
     tr.append(cell);});
   document.getElementById(id).append(tr);
@@ -185,21 +199,22 @@ for(const [letter,name,item] of scenariosForReport){
 // Number every article figure in document order, including dynamically
 const purchase=plan.purchaseOptimization;
 if(purchase){
-  const name=p=>[[p.dots200,'Dots 200'],[p.dots400,'Dots 400'],[p.curtain400,'Curtain 400']].filter(([n])=>n).map(([n,product])=>n+' × '+product).join(' + ')||'None';
   const optimum=purchase.best;
   const alternatives=purchaseTradeoffs(plan);
   const signed=(n,format)=> (n>0?'+':n<0?'−':'')+format(Math.abs(n));
-  for(const option of alternatives.filter(o=>!o.route.curtain)){
-    const status=option.conditional?'Conditional · curtain lead':!option.eligible?'Outer frame incomplete':option.dominated?'Dominated incumbent':'Non-dominated incumbent';
-    row('purchase-results',[name(option.packageCounts),isk(option.cost),metres(option.covered),
+  const configTable=document.getElementById('scenario-configurations');
+  if(configTable)for(const option of alternatives.filter(o=>!o.route.curtain))
+    row('scenario-configurations',[option.label,option.packageCounts.dots200,option.packageCounts.dots400]);
+  for(const option of alternatives){
+    row('purchase-results',[option.label,isk(option.cost),metres(option.covered),
       option.incrementalCost==null?'—':signed(option.incrementalCost,isk),
-      option.incrementalCoverage==null?'—':signed(option.incrementalCoverage,metres),status]);
+      option.incrementalCoverage==null?'—':signed(option.incrementalCoverage,metres),option.status]);
   }
-  if(optimum)setText('purchase-recommendation',(purchase.optimal?'Minimum additional cost: ':'Best known feasible purchase: ')+name(optimum.package)+' at '+isk(optimum.package.cost)+'. '+(purchase.optimal?'This meets the outer-frame requirement, but does not necessarily maximise coverage.':'A cheaper configuration remains unresolved; optimality has not been established.'));
+  if(optimum)setText('purchase-recommendation',(purchase.optimal?'Minimum additional cost: ':'Best known feasible purchase: ')+productBundleLabel(optimum.package)+' at '+isk(optimum.package.cost)+'. '+(purchase.optimal?'This meets the outer-frame requirement, but does not necessarily maximise coverage.':'A cheaper configuration remains unresolved; optimality has not been established.'));
   const d200=alternatives.find(o=>o.key==='dots200'),d400=alternatives.find(o=>o.key==='dots400'),curtain=alternatives.find(o=>o.key==='curtain400');
   if(d200&&d400){
     const ceiling=plan.frameSegments.filter(e=>e.kind==='frame'||!e.label.includes('(opposite face)')).reduce((n,e)=>n+e.length,0);
-    const gain=d400.effective-d200.effective;
+    const gain=d400.covered-d200.covered;
     const maxText=d400.route.mode==='standard'&&Math.abs(d400.covered-ceiling)<.001?' The Dots 400 alternative reaches the '+metres(ceiling)+' m fixed-pane routing coverage ceiling.':'';
     setText('tradeoff-summary','Moving from a Dots 200 to a Dots 400 costs '+isk(d400.cost-d200.cost)+' more and '+(gain>=0?'adds ':'loses ')+metres(Math.abs(gain))+' m of coverage in the best routes found.'+maxText+
 

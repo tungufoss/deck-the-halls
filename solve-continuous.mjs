@@ -38,6 +38,7 @@ if(process.argv.includes('--write-graph')){writeGraph();process.exit(0);}
 function writeGraph(){fs.writeFileSync('site/graph.js','window.twinklyGraph = '+JSON.stringify(graphData)+';\n');fs.writeFileSync('site/graph.svg',graphSvg(graph,config.windows,config));}
 const weights={outer:10,preferred:4,fixed:1,sash:25,repeat:0.35,congestion:0.9,connection:0.05,...config.preferenceWeights};
 const beamWidth=Number(process.env.TWINKLY_BEAM_WIDTH??7),poolLimit=Number(process.env.TWINKLY_POOL_LIMIT??2600);
+const direct=process.argv.includes('--network');
 const timeLimit=Number(process.env.TWINKLY_TIME_LIMIT??50);
 const v=new Map(graph.vertices.map(v=>[v.id,v]));
 const byNode=new Map(graph.vertices.map(v=>[v.id,[]]));
@@ -177,7 +178,13 @@ function solveScenario(scenario){
   console.log('Solving',names);
   const path='/tmp/twinkly-continuous-'+names+'.json';
   let columns,result;
-  if(process.env.TWINKLY_COLLECT){
+  if(direct){
+    const input={edges,scenario,config,weights,timeLimit,routingMethod:"direct-arc"};
+    fs.writeFileSync(path,JSON.stringify(input));
+    const execution=spawnSync(process.env.DECK_THE_HALLS_PYTHON??'python',['-m','deck_the_halls.network',path],{encoding:'utf8',maxBuffer:8*1024*1024});
+    if(execution.status!==0)throw Error(execution.stderr+'\n'+execution.stdout);
+    result=JSON.parse(execution.stdout);
+  }else if(process.env.TWINKLY_COLLECT){
     const saved=JSON.parse(fs.readFileSync(path,'utf8'));
     if(JSON.stringify({...saved.config,scenarios:undefined})!==JSON.stringify({...config,scenarios:undefined})||JSON.stringify(saved.edges)!==JSON.stringify(edges)||JSON.stringify(saved.scenario)!==JSON.stringify(scenario))throw Error('Cached model is not current');
     columns=saved.columns;
@@ -191,12 +198,12 @@ function solveScenario(scenario){
     if(execution.status!==0)throw Error(execution.stderr+'\n'+execution.stdout);
     result=JSON.parse(execution.stdout);
   }
-  if(!result.selected)throw Error('No feasible incumbent: '+JSON.stringify(result));
+  if(!result.selected&&!result.routes)throw Error('No feasible incumbent: '+JSON.stringify(result));
   const controllers=scenario.outlets.map((source,owner)=>({source,x:result.controllers[owner],plug:mm(config.outlets[source].x),extension:0}));
   const indexes=Array(scenario.sets).fill(0);
-  const routes=result.selected.map(i=>columns[i]).sort((a,b)=>a.owner-b.owner||a.lo-b.lo).map(c=>routeOutput(c,controllers[c.owner],scenario,++indexes[c.owner]));
+  const routes=(result.routes??result.selected.map(i=>columns[i])).sort((a,b)=>a.owner-b.owner||((a.lo??0)-(b.lo??0))).map(c=>routeOutput(c,controllers[c.owner],scenario,++indexes[c.owner]));
   const curtain=scenario.hybrid?curtainLayout():undefined;
-  const item={sets:scenario.sets,id:scenario.id,branches:scenario.branches,originalAssumption:scenario.originalAssumption,dedicatedG5Owner:scenario.dedicatedG5Owner,mode:'continuous-start',controllers,routes,curtain,benchmark:result.benchmark,outerAsymmetryWeight:config.outerAsymmetryWeight};
+  const item={sets:scenario.sets,id:scenario.id,branches:scenario.branches,originalAssumption:scenario.originalAssumption,dedicatedG5Owner:scenario.dedicatedG5Owner,mode:'continuous-start',routingMethod:direct?'direct-arc':'candidate-pool',controllers,routes,curtain,benchmark:result.benchmark,outerAsymmetryWeight:config.outerAsymmetryWeight};
   const m=frameCoverage({...config,frameSegments},item);
   item.missing=m.segments.filter(s=>s.kind==='frame'&&!s.count&&!(curtain?.fullTop&&s.window===g5)).map(s=>({...s,length:dist(s.from,s.to)/1000}));
   item.uncovered=m.requiredDark;item.frameTotal=frameSegments.filter(s=>s.kind==='frame'&&!(curtain?.fullTop&&s.window===g5)).reduce((a,s)=>a+s.length,0);
@@ -221,12 +228,12 @@ const results=Object.fromEntries(tasks.map(([name,s])=>{
   const modelPath='/tmp/twinkly-continuous-'+name+'.json',resultPath='/tmp/twinkly-result-'+name+'.json';
   const saved=JSON.parse(fs.readFileSync(modelPath,'utf8'));
   const scenario={...s,branches:s.branches??Array(s.sets).fill(2)};
-  if(JSON.stringify(saved.config)!==JSON.stringify(config)||JSON.stringify(saved.edges)!==JSON.stringify(edges)||JSON.stringify(saved.scenario)!==JSON.stringify(scenario)||fs.statSync(resultPath).mtimeMs<fs.statSync(modelPath).mtimeMs)throw Error('Missing or stale scenario result: '+name);
+  if((saved.routingMethod??"candidate-pool")!==(direct?"direct-arc":"candidate-pool")||JSON.stringify(saved.config)!==JSON.stringify(config)||JSON.stringify(saved.edges)!==JSON.stringify(edges)||JSON.stringify(saved.scenario)!==JSON.stringify(scenario)||fs.statSync(resultPath).mtimeMs<fs.statSync(modelPath).mtimeMs)throw Error('Missing or stale scenario result: '+name);
   return [name,JSON.parse(fs.readFileSync(resultPath,'utf8'))];
 }));
 const plan={...config,model:'continuous-start',benchmark:{timeLimit,beamWidth,poolLimit,masterLimit:Number(process.env.TWINKLY_MASTER_LIMIT??220)},preferenceWeights:weights,scenarios:config.scenarios.map(s=>results[String(s.id??s.sets)]),hybrid:results.hybrid,assumption:results.original,cornerAnchors,frameSegments};
 const alternatives=purchaseTradeoffs(plan);
 const eligible=alternatives.filter(r=>r.eligible).sort((a,b)=>a.cost-b.cost);
 const winner=eligible[0];
-plan.purchaseOptimization={optimal:Boolean(winner&&winner.cost===0),best:winner?{package:{...winner.packageCounts,cost:winner.cost},routeKey:winner.route.curtain?'hybrid':String(winner.route.id??winner.route.sets)}:null,curtain:plan.hybrid.curtain,method:'Enumerated hardware scenarios; fixed socket assignments and restricted route pools'};
+plan.purchaseOptimization={optimal:Boolean(winner&&winner.cost===0),best:winner?{package:{...winner.packageCounts,cost:winner.cost},routeKey:winner.route.curtain?'hybrid':String(winner.route.id??winner.route.sets)}:null,curtain:plan.hybrid.curtain,method:direct?'Enumerated hardware scenarios; fixed socket assignments and direct arc routing':'Enumerated hardware scenarios; fixed socket assignments and restricted route pools'};
 fs.writeFileSync('site/plan.js','window.twinklyPlan = '+JSON.stringify(plan)+';\n');writeGraph();

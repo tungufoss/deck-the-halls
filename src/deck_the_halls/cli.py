@@ -16,6 +16,7 @@ def main():
     solve.add_argument("--root", type=Path, default=Path.cwd())
     solve.add_argument("--scenario", choices=list("ABCDEF"))
     solve.add_argument("--all", action="store_true")
+    solve.add_argument("--network", action="store_true", help="Experimental direct arc MILP (no route pool)")
     validate = sub.add_parser("validate")
     validate.add_argument("--root", type=Path, default=Path.cwd())
     args = parser.parse_args()
@@ -33,6 +34,8 @@ def main():
         return
     names = dict(zip("ABCDEF", ["original", "2", "mixed", "two-200", "3", "hybrid"]))
     cmd = ["node", "solve-continuous.mjs"]
+    if args.network:
+        cmd.append("--network")
     if args.scenario:
         cmd += ["--scenario-only", names[args.scenario]]
     subprocess.run(cmd, cwd=root, check=True, env={**os.environ, "DECK_THE_HALLS_PYTHON": sys.executable})

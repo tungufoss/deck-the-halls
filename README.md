@@ -101,3 +101,35 @@ The open-source HiGHS MILP solver (through SciPy) selects connected walks from a
 The Dots-only scenarios compare the two owned sets, one additional Dots 200, two additional Dots 200, and one additional Dots 400. A separate Curtain scenario substitutes for G5's outer-frame requirement when its width and lead are sufficient; the bottom rail remains optional. Purchase price is calculated after solving each hardware configuration, rather than coupled to route selection.
 
 The existing Pages workflow checks committed results. The new experiment workflow runs the solver independently.
+
+### Experimental direct network routing
+
+On the network-routing branch, install with `pip install -e .` and `npm ci`,
+then run:
+
+```sh
+deck-the-halls solve --network --scenario B
+# Or run all hardware scenarios and generate the existing plan:
+deck-the-halls solve --network --all
+PYTHONPATH=src python -m unittest discover -s tests -v
+```
+
+The Python MILP selects integer traversal counts on directed physical edges,
+a first traversal (possibly partial), a terminal traversal, and shared
+controller positions. Length and lead reach are enforced in millimetres.
+Flow balance and a separate connectivity flow enforce a connected Euler
+trail; the final traversal is selected explicitly and cannot run upwards.
+Euler extraction only orders the selected traversals. Node.js still provides
+the shared graph geometry and report serialization, but does not generate
+candidate routes in this mode. The legacy solver is unchanged by default.
+
+This is an experimental formulation, not yet a replacement for the published
+results. It restricts partial starts to straight edges and final traversals
+to lighting edges, allows repeated traversals, and uses exact union coverage
+and repeat length. It currently uses a stronger outer-first rule and
+equal-length optional-member symmetry rather than the legacy exact interval
+symmetry, and does not yet reproduce congestion, soft wall/type symmetry,
+or lexicographic focal scoring. It reports a solver gap for its own model,
+not a global certificate for the original continuous problem. A failed
+time-limited solve is not evidence of infeasibility. No published plans or
+archived experiments have been replaced.

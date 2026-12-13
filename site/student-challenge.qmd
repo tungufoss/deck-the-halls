@@ -49,8 +49,8 @@ The homeowner already has one continuous set and one branched set. Each set prov
 
 ```{=html}
 <figure class="article-figure hardware-comparison">
-<img src="assets/hardware-continuous.svg" alt="A single continuous illuminated strand connected to a socket through one controller.">
-<img src="assets/hardware-branched.svg" alt="Two illuminated branches share one controller connected to a socket.">
+<img src="assets/hardware-continuous.svg?v=2" alt="A single continuous illuminated strand connected to a socket through one controller.">
+<img src="assets/hardware-branched.svg?v=2" alt="Two illuminated branches share one controller connected to a socket.">
 <figcaption>Generic lighting equipment for the fictional case. The continuous set (first) provides about 20 m of illuminated cable; the branched set (second) provides two illuminated branches of about 10 m each. Dashed grey lines indicate unlit leads; teal lines indicate illuminated cable. The leads are measured separately.</figcaption>
 </figure>
 ```

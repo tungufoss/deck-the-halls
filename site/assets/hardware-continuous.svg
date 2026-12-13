@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 176">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 48 380 112" role="img" aria-labelledby="title desc">
+  <title id="title">Continuous lighting strand</title>
+  <desc id="desc">One socket and controller connect through unlit leads to one continuous illuminated strand.</desc>
   <defs>
     <style>
       text{font-family:system-ui,sans-serif;fill:#262626}
-      .heading{font-size:14px;font-weight:700}
-      .sub{font-size:12px;fill:#55545f}
       .label{font-size:11px;fill:#55545f}
       .socket{fill:#fff;stroke:#10099f;stroke-width:2}
       .hole{fill:#10099f}
@@ -13,8 +13,6 @@
       .split{fill:#fff;stroke:#10099f;stroke-width:2}
     </style>
   </defs>
-  <text class="heading" x="16" y="20">What I expected</text>
-  <text class="sub" x="16" y="39">400 LEDs · 20 m continuous</text>
   <rect class="socket" x="18" y="67" width="32" height="36" rx="4"/>
   <circle class="hole" cx="29" cy="81" r="2.5"/><circle class="hole" cx="39" cy="81" r="2.5"/>
   <path class="lead" d="M50 85h42"/>

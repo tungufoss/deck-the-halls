@@ -63,3 +63,28 @@ for(let n=1;n<=4;n++){
  const m=frameCoverage(example,{routes:Array.from({length:n},()=>({steps:[step],length:1,spare:0}))});
  close(m.covered,1);close(m.multiple,n>=2?1:0);close(m.excess,n-1);close(m.congestion,Math.max(n-2,0));
 }
+
+// The public price/coverage chart and detailed table must use identical
+// purchase bundles, physical frame values and eligibility decisions.
+const options=purchaseTradeoffs(plan);
+assert.equal(new Set(options.map(o=>o.bundleKey)).size,options.length);
+for(const o of options){
+  close(o.cost,Object.entries(o.packageCounts).reduce((n,[key,count])=>n+count*plan.purchasePrices[key].isk,0));
+  close(o.covered,frameCoverage(plan,o.route).covered);
+  assert.equal(o.label,productBundleLabel(o.packageCounts));
+  assert.equal(o.dominated,o.eligible&&options.some(other=>other.eligible&&other.cost<=o.cost&&other.covered>=o.covered-1e-6&&(other.cost<o.cost||other.covered>o.covered+1e-6)));
+  const previous=options.filter(other=>other.eligible&&other.cost<o.cost).sort((a,b)=>b.cost-a.cost||b.covered-a.covered)[0];
+  if(previous){close(o.incrementalCoverage,o.covered-previous.covered);close(o.incrementalCost,o.cost-previous.cost);}
+  if(o.conditional)assert.ok(!o.eligible&&!o.dominated);
+}
+// Synthetic bundles sharing a first product must remain distinct. Area-light
+// equivalence must not silently inflate the plotted physical-frame metre.
+const samplePlan={...plan,frameSegments:[{from:a,to:b,kind:'frame',window:plan.curtain.window}],
+  purchaseObjective:{ownedDots400:0,allowCurtainExtension:true},scenarios:[],hybrid:null,purchaseOptimization:null};
+const scenarioFor=(branches,curtain)=>({sets:branches.length,branches,curtain,routes:[{steps:[step],length:1,spare:0}]});
+samplePlan.scenarios=[scenarioFor([1,2]),scenarioFor([1,2,2]),scenarioFor([1,2],{fullTop:true,shortage:0})];
+const synthetic=purchaseTradeoffs(samplePlan);
+assert.equal(synthetic.length,3);
+const area=synthetic.find(o=>o.route.curtain);
+close(area.covered,1);close(area.credit,1);close(area.effective,2);
+assert.ok(area.dominated,'area credit must not turn equal physical coverage at higher price into a better result');

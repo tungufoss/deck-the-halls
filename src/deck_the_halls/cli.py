@@ -20,9 +20,18 @@ def main():
     solve.add_argument("--solver", choices=["highs", "gurobi"], default="highs")
     solve.add_argument("--no-symmetry-breaking", action="store_true", help="Disable direct MILP label-ordering rows for benchmarking")
     solve.add_argument("--cold-start", action="store_true", help="Skip the candidate warm-up for comparison")
+    dashboard = sub.add_parser("dashboard", help="Local HiGHS dashboard")
+    dashboard.add_argument("--root",type=Path,default=Path.cwd())
+    dashboard.add_argument("--config",type=Path,default=Path("living-room.yaml"))
+    dashboard.add_argument("--database",type=Path,default=Path(".deck-the-halls/history.sqlite"))
+    dashboard.add_argument("--port",type=int,default=8765)
     validate = sub.add_parser("validate")
     validate.add_argument("--root", type=Path, default=Path.cwd())
     args = parser.parse_args()
+    if args.command == "dashboard":
+        from .dashboard import serve
+        serve(args.root,args.root/args.config,args.root/args.database,args.port)
+        return
     if args.command == "master":
         from .optimisation import solve_master
         result = json.dumps(solve_master(json.loads(args.input.read_text())))

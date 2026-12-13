@@ -2,6 +2,9 @@
 // vertex and infer the first-edge length from the exact LED budget; there is
 // no predefined spatial grid. The finite column pool is a heuristic.
 import fs from 'node:fs';
+import os from 'node:os';
+import pathModule from 'node:path';
+const tempFile=name=>pathModule.join(process.env.DECK_RUN_DIR??os.tmpdir(),name);
 import {spawnSync} from 'node:child_process';
 import {parse} from 'yaml';
 import './site/coverage.js';
@@ -184,7 +187,7 @@ function solveScenario(scenario){
   scenario={...scenario,branches:scenario.branches??Array(scenario.sets).fill(2)};
   const names=scenario.originalAssumption?'original':scenario.hybrid?'hybrid':scenario.id??String(scenario.sets);
   console.log('Solving',names);
-  const path='/tmp/twinkly-continuous-'+names+'.json';
+  const path=tempFile('twinkly-continuous-'+names+'.json');
   let columns,result;
   if(direct){
     const warmStart=Date.now();
@@ -210,6 +213,12 @@ function solveScenario(scenario){
     if(execution.status!==0)throw Error(execution.stderr+'\n'+execution.stdout);
     result=JSON.parse(execution.stdout);
   }
+  const item=renderResult(result,scenario,columns);
+  fs.writeFileSync(tempFile('twinkly-result-'+names+'.json'),JSON.stringify(item));
+  return item;
+}
+function renderResult(result,scenario,columns){
+  scenario={...scenario,branches:scenario.branches??Array(scenario.sets).fill(2)};
   if(!result.selected&&!result.routes)throw Error('No feasible incumbent: '+JSON.stringify(result));
   const controllers=scenario.outlets.map((source,owner)=>({source,x:result.controllers[owner],plug:mm(config.outlets[source].x),extension:0}));
   const indexes=Array(scenario.sets).fill(0);
@@ -223,13 +232,19 @@ function solveScenario(scenario){
   item.totalLightLength=routes.reduce((a,r)=>a+r.length,0)+m.curtainLED;item.routedLEDLength=item.totalLightLength;item.spareLEDLength=0;
   item.leadLength=scenario.originalAssumption?scenario.sets*config.originalStrand.lead:scenario.sets*config.powerLead+routes.length*config.branchLead+(curtain?config.curtain.lead:0);
   item.totalCableLength=item.totalLightLength+item.leadLength;
-  console.log(names,'coverage',m.covered,'dark outer',m.requiredDark,'overlap',m.excess,'gap',result.benchmark.finalGap);
-  fs.writeFileSync('/tmp/twinkly-result-'+names+'.json',JSON.stringify(item));
   return item;
 }
 const original={sets:config.originalStrand.outlets.length,outlets:config.originalStrand.outlets,branches:config.originalStrand.outlets.map(()=>1),originalAssumption:true};
 const hybrid={...config.hybridScenario,hybrid:true};
 const tasks=[['original',original],...config.scenarios.map(s=>[String(s.id??s.sets),s]),['hybrid',hybrid]];
+if(process.argv.includes('--render-result')){
+  const name=process.argv[process.argv.indexOf('--scenario-only')+1];
+  const task=tasks.find(([n])=>n===name);if(!task)throw Error('Unknown scenario');
+  const record=JSON.parse(fs.readFileSync(process.argv[process.argv.indexOf('--render-result')+1],'utf8'));
+  const item=renderResult(record,task[1]);
+  console.log(JSON.stringify({...config,scenarios:[item],frameSegments,cornerAnchors}));
+  process.exit(0);
+}
 if(process.argv.includes('--scenario-only')){
   const name=process.argv[process.argv.indexOf('--scenario-only')+1],task=tasks.find(([n])=>n===name);if(!task)throw Error('Unknown scenario '+name);
   solveScenario(task[1]);process.exit(0);

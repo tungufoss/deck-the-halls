@@ -1,12 +1,15 @@
 """Solver adapters for the same sparse minimisation MILP."""
 from types import SimpleNamespace
+import os
 import numpy as np
 import scipy
 from scipy.optimize import Bounds, LinearConstraint, milp
 
 
 def solve_milp(costs, integrality, lower, upper, matrix, row_lower, row_upper,
-               time_limit, solver="highs", start=None):
+               time_limit, solver="highs", start=None, callback=None):
+    seed=int(os.environ.get("SOLVER_RANDOM_SEED","0"))
+    if not 0<=seed<=2000000000: raise ValueError("Invalid solver seed")
     costs = np.asarray(costs, dtype=float)
     integrality = np.asarray(integrality)
     lower, upper = np.asarray(lower), np.asarray(upper)
@@ -18,11 +21,11 @@ def solve_milp(costs, integrality, lower, upper, matrix, row_lower, row_upper,
             highspy = None
         if highspy is not None:
             return native_highs(highspy,costs,integrality,lower,upper,matrix,
-                                row_lower,row_upper,time_limit,start)
+                                row_lower,row_upper,time_limit,start,seed,callback)
 
         result = milp(costs, integrality=integrality, bounds=Bounds(lower, upper),
                       constraints=LinearConstraint(matrix, row_lower, row_upper),
-                      options={"time_limit": time_limit, "mip_rel_gap": 0.0})
+                      options={"time_limit": time_limit, "mip_rel_gap": 0.0, **({"random_seed":seed} if "SOLVER_RANDOM_SEED" in os.environ else {})})
         result.solver = "HiGHS"
         result.interface_version = scipy.__version__
         try:
@@ -43,6 +46,7 @@ def solve_milp(costs, integrality, lower, upper, matrix, row_lower, row_upper,
         env.start()
         with gp.Model(env=env) as model:
             model.Params.TimeLimit = time_limit
+            model.Params.Seed = seed
             model.Params.MIPGap = 0
             model.Params.MIPGapAbs = 0
             x = model.addMVar(len(costs), lb=lower, ub=upper,
@@ -72,10 +76,11 @@ def solve_milp(costs, integrality, lower, upper, matrix, row_lower, row_upper,
                 interface_version=None)
 
 
-def native_highs(hp,costs,integrality,lower,upper,matrix,row_lower,row_upper,time_limit,start):
+def native_highs(hp,costs,integrality,lower,upper,matrix,row_lower,row_upper,time_limit,start,seed=0,callback=None):
     """Use native HiGHS when installed, including a complete MIP start."""
     h=hp.Highs()
     h.setOptionValue("output_flag",False)
+    h.setOptionValue("random_seed",seed)
     h.setOptionValue("time_limit",float(time_limit))
     h.setOptionValue("mip_rel_gap",0.0)
     h.setOptionValue("mip_abs_gap",0.0)
@@ -91,6 +96,11 @@ def native_highs(hp,costs,integrality,lower,upper,matrix,row_lower,row_upper,tim
     if start is not None:
         if h.setSolution(len(costs),np.arange(len(costs),dtype=np.int32),np.asarray(start,dtype=float))==hp.HighsStatus.kError:
             raise RuntimeError("HiGHS rejected MIP start")
+    if callback is not None and hasattr(h,"cbMipImprovingSolution"):
+        def improved(e):
+            out=e.data_out
+            callback(np.asarray(out.mip_solution),float(out.mip_dual_bound))
+        h.cbMipImprovingSolution.subscribe(improved)
     h.run()
     status=h.getModelStatus()
     info=h.getInfo(); sol=h.getSolution()

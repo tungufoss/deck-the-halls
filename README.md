@@ -198,3 +198,32 @@ gap, termination status and incumbent source. A fallback outer-frame
 formulation is identified separately; no global certificate is claimed
 for the historical model. The full model still needs the remaining exact
 interval-symmetry, congestion and focal-objective requirements.
+
+### Local community dashboard (HiGHS)
+
+From a repository checkout, install the Python package with native HiGHS and
+the JavaScript graph/guide dependencies:
+
+```sh
+pip install -e ".[highs]"
+npm ci
+deck-the-halls dashboard
+```
+
+Open http://127.0.0.1:8765. Review the YAML geometry, choose a scenario, set
+independent warm-up and full MIP budgets in minutes, then save and start.
+Snapshots default to every ten minutes (zero disables periodic snapshots; warm
+and final results are still saved). The progress bars measure elapsed time,
+not optimality. Native HiGHS reports improving incumbents; with the SciPy
+fallback, intermediate snapshots retain the last known feasible solution.
+A local random seed is generated once and stored in SQLite. The dashboard
+stores configuration revisions, run parameters, events, and guide-ready
+snapshots in `.deck-the-halls/history.sqlite`; selected runs can be manually
+exported as JSON. Nothing is automatically uploaded. The JSON contains the
+configuration geometry, so inspect it before sharing. No addresses or machine
+names are collected. Gurobi remains a research command-line option:
+`deck-the-halls solve --network --solver gurobi --scenario E`.
+Set `SOLVER_RANDOM_SEED`, `WARMUP_TIME_LIMIT` and `TIME_LIMIT` (seconds for
+the two limits) for reproducible command-line comparisons. Wall time can
+vary even with a fixed seed. The dashboard is a local Python service alongside
+the static Quarto documentation, not a hosted GitHub Pages solver.

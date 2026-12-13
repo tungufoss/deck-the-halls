@@ -5,6 +5,7 @@ straight edge; subsequent traversals are complete. The last arc is explicitly
 selected, so Euler-trail extraction cannot inadvertently end upwards.
 """
 import json
+import os
 import sys
 import time
 from collections import Counter, defaultdict
@@ -272,6 +273,24 @@ def solve_network(data):
                     np.all(lhs>=np.asarray(lows)-tol) and np.all(lhs<=np.asarray(highs)+tol) and
                     np.all(np.abs(values[np.asarray(ints)==1]-np.rint(values[np.asarray(ints)==1]))<=tol))
 
+    def extract(solution):
+        values=np.rint(solution).astype(int)
+        routes=[]
+        for owner,x,f,p,t in branches:
+            a=next(a for a,j in enumerate(f) if values[j]); b=next(a for a,j in enumerate(t) if values[j])
+            path=ordered_trail([values[j] for j in x],arcs[a][2],arcs[b][1],arcs)
+            routes.append({'owner':owner,'walk':[[*arcs[a],int(values[p[a]])],*[[*arcs[j],edges[arcs[j][0]]['d']] for j in path+[b]]]})
+        return routes,[int(values[j]) for j in controllers]
+    def event(stage, values, outer, bound=None, **metrics):
+        path=os.environ.get("DECK_RUN_EVENTS")
+        if not path:return
+        record={"stage":stage,"requiredOuter":outer,"bound":bound if bound is not None and np.isfinite(bound) else None,**metrics}
+        if values is not None and feasible(values,outer):
+            routes,positions=extract(values)
+            record.update(routes=routes,controllers=positions,objective=float(np.dot(costs,values)))
+        with open(path,"a",encoding="utf-8") as stream:
+            stream.write(json.dumps(record,allow_nan=False)+"\n")
+    
     warm_start=time.monotonic()
     warm_budget=max(0,data.get('warmupTimeLimit',0)-data.get('generationSeconds',0))
     required=bool(sc.get('requireOuter',True))
@@ -291,6 +310,7 @@ def solve_network(data):
     warm_seconds=time.monotonic()-warm_start+data.get('generationSeconds',0)
     warm_values=incumbent
     warm_obj=float(np.dot(costs,incumbent)) if incumbent is not None else None
+    event("warmup",warm_values,required,seconds=warm_seconds)
     start=time.monotonic()
     def run(require_outer,seconds,initial):
         matrix=A; low=lows; high=highs
@@ -299,8 +319,9 @@ def solve_network(data):
             # objective cutoff. Gurobi additionally receives the complete start.
             matrix=vstack([A,coo_matrix(np.asarray(costs).reshape(1,-1))]).tocsc()
             low=lows+[-np.inf];high=highs+[float(np.dot(costs,initial))+1e-6]
+        event("mip-stage",None,require_outer)
         return solve_milp(costs,ints,lower_bounds(require_outer),ub,matrix,low,high,seconds,solver,
-                          start=initial)
+                          start=initial,callback=lambda x,b:event("mip",x,require_outer,b))
     # Full outer coverage has priority. A fallback warm incumbent never
     # prevents trying the full-outer formulation within the same MIP budget.
     budget=data['timeLimit']
@@ -331,21 +352,14 @@ def solve_network(data):
     bound=getattr(res,'mip_dual_bound',None)
     bound=float(bound) if bound is not None and np.isfinite(bound) else None
     gap=100*max(0,best-bound)/max(abs(best),1e-10) if bound is not None else None
-    def extract(solution):
-        values=np.rint(solution).astype(int)
-        routes=[]
-        for owner,x,f,p,t in branches:
-            a=next(a for a,j in enumerate(f) if values[j]); b=next(a for a,j in enumerate(t) if values[j])
-            path=ordered_trail([values[j] for j in x],arcs[a][2],arcs[b][1],arcs)
-            routes.append({'owner':owner,'walk':[[*arcs[a],int(values[p[a]])],*[[*arcs[j],edges[arcs[j][0]]['d']] for j in path+[b]]]})
-        return routes,[int(values[j]) for j in controllers]
+    event("final",chosen,required,bound,seconds=time.monotonic()-start,status=int(res.status))
     routes,positions=extract(chosen)
     warm_record=None
     if warm_values is not None:
         warm_routes,warm_positions=extract(warm_values)
         warm_record={'routes':warm_routes,'controllers':warm_positions}
     return {'routes':routes,'controllers':positions,
-            'benchmark':{'solver':res.solver+' direct arc MILP','solverBackend':data.get('solver','highs'),'solverVersion':res.solver_version,'solverInterfaceVersion':res.interface_version,'bestBound':bound,'warmupSeconds':warm_seconds,'warmupObjective':warm_obj,'warmupSolution':warm_record,'warmupFeasible':warm_obj is not None,'fullOuterStageStatus':full_status,'improvement':None if warm_obj is None or (required and incumbent is None) else warm_obj-best,'incumbentSource':'heuristic' if retained else 'direct','warmStartMode':('native MIP start' if solver=='gurobi' or res.interface_version=='highspy' else 'incumbent cutoff (SciPy HiGHS)') if incumbent is not None else 'none','seconds':time.monotonic()-start,'finalGap':gap,
+            'benchmark':{'solver':res.solver+' direct arc MILP','solverBackend':data.get('solver','highs'),'randomSeed':int(os.environ.get('SOLVER_RANDOM_SEED','0')),'solverVersion':res.solver_version,'solverInterfaceVersion':res.interface_version,'bestBound':bound,'warmupSeconds':warm_seconds,'warmupObjective':warm_obj,'warmupSolution':warm_record,'warmupFeasible':warm_obj is not None,'fullOuterStageStatus':full_status,'improvement':None if warm_obj is None or (required and incumbent is None) else warm_obj-best,'incumbentSource':'heuristic' if retained else 'direct','warmStartMode':('native MIP start' if solver=='gurobi' or res.interface_version=='highspy' else 'incumbent cutoff (SciPy HiGHS)') if incumbent is not None else 'none','seconds':time.monotonic()-start,'finalGap':gap,
                          'nodes':int(res.mip_node_count or 0),'rows':len(rows),'columns':len(costs),'samples':[],
                          'status':'Optimal in direct formulation' if res.status==0 else 'Time limit (direct formulation)' if res.status==1 else res.message,
                          'globallyCertified':False,'symmetryBreaking':symmetry_enabled,'branchOrderingRows':branch_order_rows,'controllerOrderingRows':controller_order_rows,'requiredOuter':required,'primaryObjective':best}}

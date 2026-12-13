@@ -5,3 +5,5 @@ node_modules/
 site/_site/
 site/.quarto/
 scenario-*.json
+
+.deck-the-halls/

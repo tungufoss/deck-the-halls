@@ -143,8 +143,6 @@ a{color:var(--cyan)}
 .keep-exploring{margin:2rem 0 0}
 .keep-exploring>h2{margin:0 0 .75rem}
 .keep-exploring .reading-cards{grid-auto-rows:auto}
-#living-room-pareto{width:100%;min-height:410px}
-.living-room-results-table{width:100%;margin:1rem 0 2rem;border-collapse:collapse}
 main .guide-controls>figure:not(.community-gallery-item):not(.figure-lightbox){box-sizing:border-box;margin:1rem 0;padding:0;border:0;background:transparent}
 
 .landing p{margin:.85em 0;max-width:75ch}
@@ -294,8 +292,6 @@ canvas{background:#f5f5f5;border-left:4px solid var(--lime);border-radius:0;heig
 .reading-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;align-items:stretch;gap:14px;margin:1rem 0 2.5rem}
 .reading-cards>p{height:100%;margin:0;min-width:0}
 .reading-card{display:flex;height:100%;min-width:0;flex-direction:column;align-items:flex-start;gap:.55rem;padding:1.05rem 1.15rem 1rem;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:#fff}
-.reading-cards.explore-cards{grid-auto-rows:auto}
-.reading-cards.explore-cards .reading-card{height:auto}
 .reading-card:hover{border-color:var(--cyan)}
 .reading-card:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 .card-icon{width:27px;height:27px;fill:none;stroke:var(--cyan);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -753,3 +749,24 @@ figure.symmetry-row img{display:block;width:100%;height:auto;margin-inline:auto}
 figure.symmetry-row[data-figure-panel="a"] img{max-width:270px}
 figure.symmetry-row[data-figure-panel="b"] img{max-width:515px}
 figure.symmetry-row[data-figure-panel="c"] img{max-width:620px}
+
+/* Shared compact results and reader-navigation layout. */
+#living-room-pareto{width:100%;min-height:320px;min-width:0}
+#living-room-pareto svg{max-width:none}
+.pareto-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1rem;margin:.35rem 0 .75rem;font-size:.8rem;color:#262626}
+.pareto-legend span{display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap}
+.pareto-legend i{width:.75rem;height:.75rem;border-radius:50%;border:1px solid #fff;flex:none}
+.pareto-legend i.mixed{border-radius:0}
+.living-room-results-table{width:100%;margin:1rem 0 2rem;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+.living-room-results-table caption{caption-side:top;padding:.35rem 0 .55rem;color:#55545f;text-align:left}
+.living-room-results-table th,.living-room-results-table td{padding:.5rem .45rem;text-align:left;border-bottom:1px solid #d8d8e3}
+.living-room-results-table thead th{color:#10099f;background:#f5f5f5}
+.living-room-results-table tbody tr:last-child td{border-bottom:2px solid #2dd2c0}
+.reading-cards.explore-cards{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:auto;align-items:stretch;gap:9px;margin:1rem 0 1.5rem}
+.reading-cards.explore-cards .reading-card{height:auto;padding:.7rem;gap:.35rem}
+.reading-cards.explore-cards .card-icon{width:21px;height:21px}
+.reading-cards.explore-cards .card-title{font-size:.9rem}
+.reading-cards.explore-cards .card-copy,.reading-cards.explore-cards .card-link{font-size:.78rem;line-height:1.35}
+@media(max-width:760px){.reading-cards.explore-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.reading-cards.explore-cards{grid-template-columns:1fr}}
+

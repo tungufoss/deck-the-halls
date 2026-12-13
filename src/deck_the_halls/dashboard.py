@@ -76,6 +76,8 @@ class Dashboard:
         warm,mip,interval=(float(request[k])*60 for k in ("warm","mip","interval"))
         if not (0<=warm<=86400 and 0<mip<=86400 and 0<=interval<=86400):
             raise ValueError("Invalid time budgets")
+        room=str(request.get("room") or config.get("roomName") or "Unnamed room").strip()
+        if not room or len(room)>100:raise ValueError("Enter a room name (1–100 characters)")
         scenario=str(request["scenario"])
         selected=next((c for c in product_scenarios(config) if c["id"]==scenario),None)
         if selected is None:raise ValueError("Unknown product scenario")
@@ -84,9 +86,9 @@ class Dashboard:
             run=uuid.uuid4().hex
             folder=self.database.parent/"runs"/run;folder.mkdir(parents=True)
             path=folder/"config.yaml";path.write_text(content,encoding="utf-8")
-            params=dict(warmupSeconds=warm,mipSeconds=mip,snapshotSeconds=interval,scenario=scenario,products=selected["products"],productLabel=selected["label"],socketAssignments=selected["outlets"],seed=self.seed,solver="highs",logicalCPUs=os.cpu_count(),platform=platform.system(),python=platform.python_version(),configurationHash=hashlib.sha256(content.encode()).hexdigest())
+            params=dict(warmupSeconds=warm,mipSeconds=mip,snapshotSeconds=interval,scenario=scenario,room=room,products=selected["products"],productLabel=selected["label"],socketAssignments=selected["outlets"],seed=self.seed,solver="highs",logicalCPUs=os.cpu_count(),platform=platform.system(),python=platform.python_version(),configurationHash=hashlib.sha256(content.encode()).hexdigest())
             with self.db() as db:
-                previous=db.execute("SELECT configuration,graph FROM runs ORDER BY created DESC LIMIT 1").fetchone()
+                previous=db.execute("SELECT configuration,graph FROM runs WHERE coalesce(json_extract(parameters,'$.room'),'Unnamed room')=? ORDER BY created DESC LIMIT 1",(room,)).fetchone()
                 changes={}
                 if previous:
                     old=yaml.safe_load(previous[0]); previous_graph=json.loads(previous[1])
@@ -182,11 +184,37 @@ class Dashboard:
             meta["snapshots"]=[dict(id=i,created=t,stage=json.loads(p)["stage"]) for i,t,p in db.execute("SELECT id,created,payload FROM snapshots WHERE run_id=? ORDER BY id",(run,))]
             return meta
 
+    def inventory_preferences(self):
+        with self.db() as db:
+            row=db.execute("SELECT value FROM settings WHERE key='inventory_preferences'").fetchone()
+        if row:return json.loads(row[0])
+        config=yaml.safe_load(self.config.read_text())
+        prices=config.get("purchasePrices",{})
+        return {"currency":"ISK","prices":{k:prices.get(k,{}).get("isk") for k in ("dots200","dots400","curtain400")},"owned":{k:0 for k in ("dots200","dots400","curtain400")}}
+
+    def save_inventory_preferences(self, value):
+        keys=("dots200","dots400","curtain400")
+        currency=str(value["currency"]).strip().upper()
+        if len(currency)!=3 or not currency.isalpha():raise ValueError("Use a three-letter currency code")
+        prices,owned={},{}
+        for key in keys:
+            price=value["prices"].get(key)
+            if price is not None and (not isinstance(price,(int,float)) or not 0<=price<=1e12):
+                raise ValueError("Price must be nonnegative or blank")
+            quantity=value["owned"].get(key,0)
+            if type(quantity) is not int or not 0<=quantity<=100000:raise ValueError("Owned quantity must be a nonnegative integer")
+            prices[key]=price;owned[key]=quantity
+        data={"currency":currency,"prices":prices,"owned":owned}
+        with self.db() as db:
+            db.execute("INSERT INTO settings VALUES ('inventory_preferences',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(dump(data),))
+        return data
+
     def gallery(self):
         """Read-only, compact summaries drawn from saved events and snapshots."""
         result=[]
         with self.db() as db:
-            for run in self.history():
+            sequence={}
+            for run in reversed(self.history()):
                 rid=run["id"]
                 events=[(t,json.loads(p)) for t,p in db.execute(
                     "SELECT created,payload FROM events WHERE run_id=? ORDER BY id",(rid,))]
@@ -203,13 +231,20 @@ class Dashboard:
                 latest=snapshots[-1] if snapshots else None
                 stage=last.get("stage","queued")
                 if stage not in ("complete","failed","user-interrupt") and rid!=self.active:stage="abandoned"
-                result.append(dict(**run,stage=stage,status=benchmark.get("status",stage),
+                params=run["parameters"]
+                room=params.get("room","Unnamed room")
+                products=params.get("products")
+                key=(room,dump(products) if products is not None else params.get("scenario"))
+                sequence[key]=sequence.get(key,0)+1
+                raw_status=benchmark.get("status",stage)
+                category=("optimal" if raw_status.startswith("Optimal") else "time-limit" if raw_status.startswith("Time limit") else stage)
+                result.append(dict(**run,room=room,runNumber=sequence[key],statusCategory=category,stage=stage,status=raw_status,
                     warmupSeconds=warm.get("seconds"),mipSeconds=benchmark.get("seconds"),
                     gap=benchmark.get("finalGap"),bound=benchmark.get("bestBound"),
                     objective=benchmark.get("primaryObjective",latest.get("objective") if latest else None),
                     elapsedSeconds=max(0,(events[-1][0] if events else run["created"])-run["created"]),
                     snapshots=snapshots))
-        return result
+        return list(reversed(result))
 
     def plan(self,index):
         with self.db() as db:
@@ -234,7 +269,8 @@ def serve(root,config,database,port=8765):
                 if path=="/":
                     self.send((app.root/"site/local-dashboard.html").read_text().replace("__TOKEN__",app.token).encode(),"text/html; charset=utf-8")
                 elif path=="/api/config":self.send({"yaml":app.config.read_text(),"seed":app.seed,"scenarios":product_scenarios(yaml.safe_load(app.config.read_text()))})
-                elif path=="/history":self.send((app.root/"site/run-history.html").read_bytes(),"text/html; charset=utf-8")
+                elif path=="/history":self.send((app.root/"site/run-history.html").read_text().replace("__TOKEN__",app.token).encode(),"text/html; charset=utf-8")
+                elif path=="/api/inventory":self.send(app.inventory_preferences())
                 elif path=="/api/gallery":self.send(app.gallery())
                 elif path=="/api/history":self.send(app.history())
                 elif path.startswith("/api/run/"):self.send(app.history(path.split("/")[-1]))
@@ -243,7 +279,7 @@ def serve(root,config,database,port=8765):
                 elif path.startswith("/preview/"):
                     index=int(path.split("/")[-1])
                     self.send(("<!doctype html><meta charset=utf-8><canvas id='snapshot-map' style='width:100%'></canvas><script>window.twinklyPlan="+dump(app.plan(index)).replace("<","\\u003c")+"</script><script src='/coverage.js'></script><script src='/guide.js'></script><script>drawMap(document.getElementById('snapshot-map'),window.twinklyPlan.scenarios[0],{showAnchors:true})</script>").encode(),"text/html; charset=utf-8")
-                elif path in ("/coverage.js","/guide.js","/assets/holly-border-horizontal.svg"):
+                elif path in ("/coverage.js","/guide.js","/assets/holly-border-horizontal.svg","/assets/sjonabok-edging.svg"):
                     self.send((app.root/"site"/path[1:]).read_bytes(),"image/svg+xml" if path.endswith(".svg") else "text/javascript")
                 else:self.send({"error":"Not found"},status=404)
             except Exception as exc:self.send({"error":str(exc)},status=400)
@@ -257,6 +293,7 @@ def serve(root,config,database,port=8765):
                     config,graph=app.review(request["yaml"]);self.send({**graph,"scenarios":product_scenarios(config)})
                 elif self.path=="/api/start":self.send({"id":app.begin(request)})
                 elif self.path=="/api/stop":self.send(app.request_stop(request["id"]))
+                elif self.path=="/api/inventory":self.send(app.save_inventory_preferences(request))
                 else:self.send({"error":"Not found"},status=404)
             except Exception as exc:self.send({"error":str(exc)},status=400)
     print(f"Local dashboard: http://127.0.0.1:{port}",flush=True)

@@ -246,3 +246,14 @@ SQLite database, displays saved installation snapshots using the guide
 renderer, and lets users filter by fixed inventory, sort by outer-frame
 coverage, inspect past runs, and export selected runs. Missing metrics and
 runs without an incumbent are shown explicitly, not as zero-valued results.
+
+The history gallery groups repeated attempts by room and fixed product
+inventory. Enter a stable room name when starting a run (previous names are
+suggested). Older runs without a name are shown as “Unnamed room”. Select
+one or more rooms and termination statuses, optionally filter by minimum and
+maximum quantities of each product and by total or additional purchase cost.
+Local inventory and unit-price overrides are saved in the same SQLite
+database, independently of immutable optimisation records. Additional cost
+deducts owned products per candidate installation, not across multiple rooms
+simultaneously; missing prices produce unknown costs, not zero. Currency is
+a label for your entered prices, not automatic currency conversion.

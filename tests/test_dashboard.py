@@ -38,4 +38,21 @@ class DashboardTest(unittest.TestCase):
             self.assertEqual(gallery[0]["objective"],12)
             self.assertIsNone(gallery[0]["gap"])
 
+    def test_room_numbering_and_inventory_settings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config=Path(tmp)/"config.yaml";config.write_text("{}")
+            d=Dashboard(".",config,Path(tmp)/"history.sqlite")
+            for n,room in enumerate(["Living room","Kitchen","Living room"]):
+                with d.db() as db:
+                    db.execute("INSERT INTO runs VALUES (?,?,?,?,?,?)",(str(n),n,json.dumps({"room":room,"scenario":"2","products":{"dots400":2}}),"{}","{}","{}"))
+                d.event(str(n),{"stage":"complete","benchmark":{"status":"Time limit (direct formulation)"}})
+            rows=d.gallery()
+            self.assertEqual([r["runNumber"] for r in rows],[2,1,1])
+            self.assertTrue(all(r["statusCategory"]=="time-limit" for r in rows))
+            prefs={"currency":"ISK","prices":{"dots400":26000},"owned":{"dots400":2}}
+            d.save_inventory_preferences(prefs)
+            self.assertEqual(d.inventory_preferences()["owned"]["dots400"],2)
+            self.assertEqual(d.inventory_preferences()["prices"]["dots400"],26000)
+            self.assertEqual(d.gallery()[0]["parameters"]["products"]["dots400"],2)
+
 if __name__=="__main__":unittest.main()

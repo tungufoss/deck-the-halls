@@ -4,6 +4,10 @@
   const table = document.getElementById('living-room-pareto-table');
   if (!plan || !chart || !table || !window.purchaseTradeoffs) return;
 
+  const provenance = plan.experimentProvenance;
+  const provenanceField = document.getElementById('experiment-provenance');
+  if (provenance && provenanceField) provenanceField.textContent = 'Validated archive run '+provenance.id+' · '+new Date(provenance.createdAt).toISOString().slice(0,10);
+
   const colors = {'Dots 200':'#10099f', 'Dots 400':'#d61f69', 'Curtain 400':'#f28e2b', 'Mixed products':'#2dd2c0', 'Existing lights':'#8c8d9a'};
   const rows = purchaseTradeoffs(plan);
 

@@ -15,6 +15,12 @@ from contextlib import contextmanager
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import yaml
+from .community_graph import config_from_submission
+
+def community_owner(data,path):
+    owner=data.get("username") or data.get("owner") or data.get("author") or data.get("githubUsername") or path.stem.split("-",1)[0]
+    if isinstance(owner,dict):owner=owner.get("login") or owner.get("username") or ""
+    return str(owner).strip().lstrip("@").casefold()
 
 def dump(value):
     return json.dumps(value,allow_nan=False)
@@ -40,6 +46,10 @@ class Dashboard:
         self.database.parent.mkdir(parents=True,exist_ok=True)
         self.lock=threading.Lock()
         self.token=secrets.token_urlsafe(32)
+        settings_path=self.root/"configs/global.yaml"
+        settings=yaml.safe_load(settings_path.read_text(encoding="utf-8")) if settings_path.is_file() else {}
+        settings=settings or {}
+        self.username=str(settings.get("username","@tungufoss")).strip().lstrip("@").casefold()
         with self.db() as db:
             db.executescript("""
             CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT);
@@ -285,7 +295,27 @@ def serve(root,config,database,port=8765):
                 path=self.path.split("?",1)[0]
                 if path=="/":
                     self.send((app.root/"site/local-dashboard.html").read_text().replace("__TOKEN__",app.token).encode(),"text/html; charset=utf-8")
-                elif path=="/api/config":self.send({"yaml":app.config.read_text(),"seed":app.seed,"scenarios":product_scenarios(yaml.safe_load(app.config.read_text()))})
+                elif path=="/api/rooms":
+                    rooms=[]
+                    for f in sorted((app.root/"community/submissions").glob("*.json")):
+                        data=json.loads(f.read_text(encoding="utf-8")); name=data.get("roomName") or f.stem.removeprefix("tungufoss-").replace("-"," ").title()
+                        if community_owner(data,f)==app.username:rooms.append({"file":f.name,"name":name})
+                    self.send(rooms)
+                elif path=="/api/room":
+                    from urllib.parse import parse_qs,urlsplit
+                    source=Path(parse_qs(urlsplit(self.path).query).get("source",[""])[0]).name;f=app.root/"community/submissions"/source
+                    if f.suffix!=".json" or not f.is_file():raise ValueError("Unknown community room")
+                    self.send(json.loads(f.read_text(encoding="utf-8")))
+                elif path=="/api/config":
+                    from urllib.parse import parse_qs,urlsplit
+                    source=parse_qs(urlsplit(self.path).query).get("source",[""])[0]
+                    if source:
+                        f=(app.root/"community/submissions"/Path(source).name)
+                        if f.suffix!=".json" or not f.is_file():raise ValueError("Unknown community room")
+                        data=json.loads(f.read_text(encoding="utf-8"));config=config_from_submission(data);config["roomName"]=data.get("roomName") or f.stem.removeprefix("tungufoss-").replace("-"," ").title()
+                        content=yaml.safe_dump(config,sort_keys=False,allow_unicode=True)
+                    else:content=app.config.read_text(encoding="utf-8");config=yaml.safe_load(content)
+                    self.send({"yaml":content,"roomName":config.get("roomName","Unnamed room"),"seed":app.seed,"scenarios":product_scenarios(config)})
                 elif path=="/history":self.send((app.root/"site/run-history.html").read_text().replace("__TOKEN__",app.token).encode(),"text/html; charset=utf-8")
                 elif path=="/api/inventory":self.send(app.inventory_preferences())
                 elif path=="/api/gallery":self.send(app.gallery())
@@ -301,8 +331,8 @@ def serve(root,config,database,port=8765):
                         self.send(("<!doctype html><meta charset=utf-8><svg id='map' style='width:100%;height:auto'></svg><script src='/community-layout.js'></script><script>const plan="+payload+";drawCommunityLayout(document.getElementById('map'),{submission:plan.communityGraph,choice:{layout:plan.layout},title:'Saved installation'})</script>").encode(),"text/html; charset=utf-8")
                         return
                     self.send(("<!doctype html><meta charset=utf-8><canvas id='snapshot-map' style='width:100%'></canvas><script>window.twinklyPlan="+dump(app.plan(index)).replace("<","\\u003c")+"</script><script src='/coverage.js'></script><script src='/guide.js'></script><script>drawMap(document.getElementById('snapshot-map'),window.twinklyPlan.scenarios[0],{showAnchors:true})</script>").encode(),"text/html; charset=utf-8")
-                elif path in ("/coverage.js","/guide.js","/community-layout.js","/assets/holly-border-horizontal.svg","/assets/sjonabok-edging.svg"):
-                    self.send((app.root/"site"/path[1:]).read_bytes(),"image/svg+xml" if path.endswith(".svg") else "text/javascript")
+                elif path in ("/coverage.js","/guide.js","/community-layout.js","/assets/holly-border-horizontal.svg","/assets/sjonabok-edging.svg","/img/hi/favicon.svg","/assets/pallas-athena-watermark.png"):
+                    self.send((app.root/"site"/path[1:]).read_bytes(),"image/svg+xml" if path.endswith(".svg") else "image/png" if path.endswith(".png") else "text/javascript")
                 else:self.send({"error":"Not found"},status=404)
             except Exception as exc:self.send({"error":str(exc)},status=400)
         def do_POST(self):
@@ -312,7 +342,22 @@ def serve(root,config,database,port=8765):
                 if not 0<n<=2000000:raise ValueError("Invalid request size")
                 request=json.loads(self.rfile.read(n))
                 if self.path=="/api/review":
-                    config,graph=app.review(request["yaml"]);self.send({**graph,"scenarios":product_scenarios(config)})
+                    source=Path(request.get("source","")).name
+                    if source:
+                        f=app.root/"community/submissions"/source
+                        if f.suffix!=".json" or not f.is_file():raise ValueError("Unknown community room")
+                        data=json.loads(f.read_text(encoding="utf-8"));config=config_from_submission(data);config["roomName"]=data.get("roomName") or f.stem.removeprefix("tungufoss-").replace("-"," ").title();content=yaml.safe_dump(config,sort_keys=False,allow_unicode=True)
+                    else:content=request["yaml"]
+                    config,graph=app.review(content);raw=config.get("communityGraph",{});raw_vertices=raw.get("vertices",[]);sockets=[]
+                    for idx,o in enumerate(raw.get("outlets",[])):
+                        vi=next((i+1 for i,v in enumerate(raw_vertices) if v["id"]==o["vertex"]),None)
+                        if vi is not None:sockets.append({"vertex":vi,"name":o.get("name",f"S{idx+1}"),"receptacles":o.get("receptacles",0)})
+                    self.send({**graph,"yaml":content,"roomName":config.get("roomName","Unnamed room"),"scenarios":product_scenarios(config),"outlets":config.get("outlets",[]),"sockets":sockets,"windows":raw.get("windows",config.get("windows",[])),"cornerX":config.get("cornerX"),"corners":raw.get("corners",[]),"labels":raw.get("labels",[]),"doors":raw.get("doors",[]),"floorY":config.get("floorY")})
+                elif self.path=="/api/save-room":
+                    source=Path(request.get("source","")).name;f=app.root/"community/submissions"/source
+                    if f.suffix!=".json" or not f.is_file():raise ValueError("Unknown community room")
+                    data=json.loads(request["json"]);config=config_from_submission(data);config["roomName"]=data.get("roomName") or f.stem.removeprefix("tungufoss-").replace("-"," ").title();app.review(yaml.safe_dump(config,sort_keys=False,allow_unicode=True))
+                    tmp=f.with_suffix(".json.tmp");tmp.write_text(json.dumps(data,indent=2,ensure_ascii=False)+"\n",encoding="utf-8");tmp.replace(f);self.send({"saved":True})
                 elif self.path=="/api/start":self.send({"id":app.begin(request)})
                 elif self.path=="/api/stop":self.send(app.request_stop(request["id"]))
                 elif self.path=="/api/inventory":self.send(app.save_inventory_preferences(request))

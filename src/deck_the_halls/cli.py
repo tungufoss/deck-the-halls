@@ -61,3 +61,7 @@ def main():
     if args.scenario:
         cmd += ["--scenario-only", names[args.scenario]]
     subprocess.run(cmd, cwd=root, check=True, env={**os.environ, "DECK_THE_HALLS_PYTHON": sys.executable})
+
+
+if __name__ == "__main__":
+    main()

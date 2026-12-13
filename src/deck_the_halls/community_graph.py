@@ -56,14 +56,14 @@ def config_from_submission(submission):
 def normalise(config,scenario=None):
     room=config["communityGraph"]; raw=room["vertices"]
     if len({v["id"] for v in raw})!=len(raw):raise ValueError("Duplicate vertex IDs")
-    vertices={v["id"]:dict(id=i+1,x=mm(v["x"]),y=mm(v["y"]),window="") for i,v in enumerate(raw)}
+    vertices={v["id"]:dict(id=i+1,labelId=v.get("labelId",i+1),x=mm(v["x"]),y=mm(v["y"]),window="") for i,v in enumerate(raw)}
     sockets={o["vertex"] for o in room["outlets"]}
     edges=[];adj=defaultdict(list)
     for e in room["segments"]:
         a,b=vertices[e["from"]],vertices[e["to"]];d=mm(e["length"])
         if d<=0 or a["id"]==b["id"]:raise ValueError("Invalid physical segment")
         i=len(edges)
-        edges.append(dict(index=i,i=a["id"],j=b["id"],**{"from":a,"to":b},d=d,length=d/1000,set=KEYS[e["target"]],kind="graph",window="",label=e["id"],preferred=False,leadOnly=e["from"] in sockets or e["to"] in sockets))
+        edges.append(dict(index=i,i=a["id"],j=b["id"],**{"from":a,"to":b},d=d,length=d/1000,set=KEYS[e["target"]],role=e.get("role", ""),kind="graph",window="",label=e["id"],preferred=False,leadOnly=e["from"] in sockets or e["to"] in sockets))
         adj[a["id"]].append((b["id"],d,i));adj[b["id"]].append((a["id"],d,i))
     if scenario is None:return {"vertices":list(vertices.values()),"edges":edges}
     sc=dict(scenario);sc["splitters"]=[vertices[v]["id"] for v in sc["splitterNames"]]

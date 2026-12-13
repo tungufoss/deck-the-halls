@@ -19,6 +19,7 @@ def main():
     solve.add_argument("--network", action="store_true", help="Experimental direct arc MILP (no route pool)")
     solve.add_argument("--solver", choices=["highs", "gurobi"], default="highs")
     solve.add_argument("--no-symmetry-breaking", action="store_true", help="Disable direct MILP label-ordering rows for benchmarking")
+    solve.add_argument("--cold-start", action="store_true", help="Skip the candidate warm-up for comparison")
     validate = sub.add_parser("validate")
     validate.add_argument("--root", type=Path, default=Path.cwd())
     args = parser.parse_args()
@@ -40,6 +41,10 @@ def main():
         parser.error("--solver gurobi requires --network")
     if args.network:
         cmd += ["--network", "--solver", args.solver]
+    if args.cold_start:
+        if not args.network:
+            parser.error("--cold-start requires --network")
+        cmd.append("--cold-start")
     if args.no_symmetry_breaking:
         if not args.network:
             parser.error("--no-symmetry-breaking requires --network")

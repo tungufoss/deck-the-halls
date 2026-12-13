@@ -173,3 +173,28 @@ deck-the-halls solve --network --solver highs --no-symmetry-breaking --scenario 
 
 The scenario benchmark records whether symmetry breaking is enabled and the
 number of branch/controller ordering constraints.
+
+#### Two-stage matheuristic (experimental)
+
+```sh
+WARMUP_TIME_LIMIT=120 TIME_LIMIT=3000 deck-the-halls solve --network --solver highs --scenario B
+TIME_LIMIT=3000 deck-the-halls solve --network --solver highs --cold-start --scenario B
+```
+
+Beam search generates candidate walks; a restricted version of the **same**
+direct MILP selects them by linking the branch arc variables to candidate
+selectors. All original direct-model constraints and objective coefficients
+remain in place. The restricted incumbent is validated against the full
+matrix and retained if exact search cannot improve it. Candidate search
+and restricted MILP share the warm-up budget. Full MILP stages share the
+separate exact budget; setup/validation overhead may be additional.
+
+For native HiGHS starts install `pip install -e '.[highs]'`; otherwise SciPy
+HiGHS uses an incumbent objective cutoff and preserves the validated
+incumbent externally (not a native MIP start). Gurobi uses its native
+MIP start. Cold-start comparison skips candidate generation. The archive
+includes the warm-up objective and route record, final objective, bound,
+gap, termination status and incumbent source. A fallback outer-frame
+formulation is identified separately; no global certificate is claimed
+for the historical model. The full model still needs the remaining exact
+interval-symmetry, congestion and focal-objective requirements.

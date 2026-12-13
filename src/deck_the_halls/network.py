@@ -200,32 +200,155 @@ def solve_network(data):
     for i,e in enumerate(edges):
         if e['set']==3: row({lit[i]:1,post:-1},-np.inf,0)
     for i in outer: row({cover[i]:1,post:-edges[i]['d']},0,np.inf)
-    start=time.monotonic()
-    def run(require_outer):
-        rr=[];cc=[];vv=[]
-        for r,terms in enumerate(rows):
-            for j,c in terms.items(): rr.append(r);cc.append(j);vv.append(c)
-        A=coo_matrix((vv,(rr,cc)),shape=(len(rows),len(costs))).tocsc()
+    # The warm-up restricts the *same* direct MILP to candidate walks.
+    # Its incumbent is therefore already expressed in the full variable space.
+    from scipy.sparse import hstack, vstack
+    from types import SimpleNamespace
+    base_n=len(costs)
+    rr=[];cc=[];vv=[]
+    for r,terms in enumerate(rows):
+        for j,c in terms.items(): rr.append(r);cc.append(j);vv.append(c)
+    A=coo_matrix((vv,(rr,cc)),shape=(len(rows),base_n)).tocsc()
+    solver=data.get('solver','highs')
+    def lower_bounds(require_outer):
         lower=lb.copy()
         if require_outer:
             for i in outer: lower[cover[i]]=edges[i]['d']
-        return solve_milp(costs,ints,lower,ub,A,lows,highs,data['timeLimit'],data.get('solver','highs'))
+        return lower
+
+    def restricted(require_outer, seconds):
+        # A column specifies the physical route of exactly one branch. Link
+        # only route variables; all original connectivity/coverage rows remain.
+        candidates=defaultdict(list)
+        arc_index={a:i for i,a in enumerate(arcs)}
+        for c in data.get('warmColumns',[]):
+            walk=c['walk']
+            if len(walk)<2 or sum(step[3] for step in walk)!=L: continue
+            try: ids=[arc_index[tuple(step[:3])] for step in walk]
+            except KeyError: continue
+            if any(walk[i][2]!=walk[i+1][1] for i in range(len(walk)-1)): continue
+            if any(step[3]!=edges[step[0]]['d'] for step in walk[1:]): continue
+            candidates[c['owner']].append((ids,walk[0][3],c.get('score',0)))
+        # Keep a diverse bounded pool per owner; duplicates are harmless.
+        for owner,cs in candidates.items():
+            groups=defaultdict(int); kept=[]
+            for ids,length,score in sorted(cs,key=lambda c:c[2],reverse=True):
+                mask=tuple(sorted({arcs[a][0] for a in ids if edges[arcs[a][0]]['set']==1}))
+                if groups[mask]>=4:continue
+                groups[mask]+=1; kept.append((ids,length))
+                if len(kept)>=220:break
+            candidates[owner]=kept
+        extra=[]; n=base_n
+        for owner,x,f,p,t in branches:
+            valid=[]
+            for ids,length in candidates[owner]:
+                a,b=ids[0],ids[-1]
+                if not ub[f[a]] or not ub[t[b]] or not 1<=length<=ub[p[a]]:continue
+                counts=Counter(ids[1:-1])
+                if any(count>ub[x[j]] for j,count in counts.items()):continue
+                terms={f[a]:1,p[a]:length,t[b]:1,**{x[j]:count for j,count in counts.items()}}
+                valid.append((n,terms));n+=1
+            if not valid:return None
+            extra.append(({j:1 for j,_ in valid},1,1))
+            links=defaultdict(dict)
+            for j,terms in valid:
+                for k,amount in terms.items():links[k][j]=-amount
+            for k in x+f+p+t:extra.append(({k:1,**links[k]},0,0))
+        er=[];ec=[];ev=[]
+        for i,(terms,_,_) in enumerate(extra):
+            for j,v in terms.items():er.append(i);ec.append(j);ev.append(v)
+        B=vstack([hstack([A,coo_matrix((A.shape[0],n-base_n))]),coo_matrix((ev,(er,ec)),shape=(len(extra),n))]).tocsc()
+        result=solve_milp(costs+[0]*(n-base_n),ints+[1]*(n-base_n),
+            lower_bounds(require_outer)+[0]*(n-base_n),ub+[1]*(n-base_n),B,
+            lows+[l for _,l,_ in extra],highs+[h for _,_,h in extra],seconds,solver)
+        if result.x is not None:result.x=result.x[:base_n]
+        return result
+
+    def feasible(values,require_outer):
+        if values is None:return False
+        values=np.asarray(values); lo=np.asarray(lower_bounds(require_outer)); hi=np.asarray(ub)
+        lhs=A@values; tol=1e-4
+        return bool(np.all(values>=lo-tol) and np.all(values<=hi+tol) and
+                    np.all(lhs>=np.asarray(lows)-tol) and np.all(lhs<=np.asarray(highs)+tol) and
+                    np.all(np.abs(values[np.asarray(ints)==1]-np.rint(values[np.asarray(ints)==1]))<=tol))
+
+    warm_start=time.monotonic()
+    warm_budget=max(0,data.get('warmupTimeLimit',0)-data.get('generationSeconds',0))
     required=bool(sc.get('requireOuter',True))
-    res=run(required)
-    if res.x is None and required and res.status in (1,2):
-        required=False; res=run(False)
-    if res.x is None: return {'status':int(res.status),'message':res.message}
-    values=np.rint(res.x).astype(int)
-    routes=[]
-    for owner,x,f,p,t in branches:
-        a=next(a for a,j in enumerate(f) if values[j]); b=next(a for a,j in enumerate(t) if values[j])
-        path=ordered_trail([values[j] for j in x],arcs[a][2],arcs[b][1],arcs)
-        routes.append({'owner':owner,'walk':[[*arcs[a],int(values[p[a]])],*[[*arcs[j],edges[arcs[j][0]]['d']] for j in path+[b]]]})
-    return {'routes':routes,'controllers':[int(values[j]) for j in controllers],
-            'benchmark':{'solver':res.solver+' direct arc MILP','solverBackend':data.get('solver','highs'),'solverVersion':res.solver_version,'solverInterfaceVersion':res.interface_version,'bestBound':float(res.mip_dual_bound) if getattr(res,'mip_dual_bound',None) is not None and np.isfinite(res.mip_dual_bound) else None,'seconds':time.monotonic()-start,'finalGap':100*float(res.mip_gap) if res.mip_gap is not None and np.isfinite(res.mip_gap) else None,
+    incumbent=None
+    if warm_budget>0 and data.get('warmColumns'):
+        # First look for full outer coverage, then a valid outer-first solution.
+        trial=restricted(required,warm_budget/2 if required else warm_budget)
+        if trial is not None and feasible(trial.x,required):incumbent=trial.x
+        if incumbent is None and required:
+            remaining=warm_budget-(time.monotonic()-warm_start)
+            if remaining>0:
+                trial=restricted(False,remaining)
+                if trial is not None and feasible(trial.x,False):
+                    incumbent=trial.x
+                    # Do not silently equate a relaxed incumbent with full coverage.
+                    required=False
+    warm_seconds=time.monotonic()-warm_start+data.get('generationSeconds',0)
+    warm_values=incumbent
+    warm_obj=float(np.dot(costs,incumbent)) if incumbent is not None else None
+    start=time.monotonic()
+    def run(require_outer,seconds,initial):
+        matrix=A; low=lows; high=highs
+        if initial is not None:
+            # SciPy HiGHS has no MIP-start API: retain incumbent and add its
+            # objective cutoff. Gurobi additionally receives the complete start.
+            matrix=vstack([A,coo_matrix(np.asarray(costs).reshape(1,-1))]).tocsc()
+            low=lows+[-np.inf];high=highs+[float(np.dot(costs,initial))+1e-6]
+        return solve_milp(costs,ints,lower_bounds(require_outer),ub,matrix,low,high,seconds,solver,
+                          start=initial)
+    # Full outer coverage has priority. A fallback warm incumbent never
+    # prevents trying the full-outer formulation within the same MIP budget.
+    budget=data['timeLimit']
+    wants_full=bool(sc.get('requireOuter',True))
+    full_status=None
+    if wants_full and not required:
+        trial=run(True,budget/2,None)
+        full_status=trial.message
+        if feasible(trial.x,True):
+            required=True
+            incumbent=None  # fallback start is not feasible in this stage
+            res=trial
+        else:
+            res=run(False,max(.001,budget-(time.monotonic()-start)),incumbent)
+    else:
+        res=run(required,budget/2 if required and incumbent is None else budget,incumbent)
+        if not feasible(res.x,required) and incumbent is None and required and res.status in (1,2):
+            full_status=res.message
+            remaining=budget-(time.monotonic()-start)
+            if remaining>0:
+                required=False;res=run(False,remaining,None)
+    candidate=res.x if feasible(res.x,required) else None
+    objective=float(np.dot(costs,candidate)) if candidate is not None else None
+    retained=incumbent is not None and (objective is None or objective>=warm_obj-1e-6)
+    chosen=incumbent if retained else candidate
+    if chosen is None:return {'status':int(res.status),'message':res.message,'warmupSeconds':warm_seconds}
+    best=float(np.dot(costs,chosen))
+    bound=getattr(res,'mip_dual_bound',None)
+    bound=float(bound) if bound is not None and np.isfinite(bound) else None
+    gap=100*max(0,best-bound)/max(abs(best),1e-10) if bound is not None else None
+    def extract(solution):
+        values=np.rint(solution).astype(int)
+        routes=[]
+        for owner,x,f,p,t in branches:
+            a=next(a for a,j in enumerate(f) if values[j]); b=next(a for a,j in enumerate(t) if values[j])
+            path=ordered_trail([values[j] for j in x],arcs[a][2],arcs[b][1],arcs)
+            routes.append({'owner':owner,'walk':[[*arcs[a],int(values[p[a]])],*[[*arcs[j],edges[arcs[j][0]]['d']] for j in path+[b]]]})
+        return routes,[int(values[j]) for j in controllers]
+    routes,positions=extract(chosen)
+    warm_record=None
+    if warm_values is not None:
+        warm_routes,warm_positions=extract(warm_values)
+        warm_record={'routes':warm_routes,'controllers':warm_positions}
+    return {'routes':routes,'controllers':positions,
+            'benchmark':{'solver':res.solver+' direct arc MILP','solverBackend':data.get('solver','highs'),'solverVersion':res.solver_version,'solverInterfaceVersion':res.interface_version,'bestBound':bound,'warmupSeconds':warm_seconds,'warmupObjective':warm_obj,'warmupSolution':warm_record,'warmupFeasible':warm_obj is not None,'fullOuterStageStatus':full_status,'improvement':None if warm_obj is None or (required and incumbent is None) else warm_obj-best,'incumbentSource':'heuristic' if retained else 'direct','warmStartMode':('native MIP start' if solver=='gurobi' or res.interface_version=='highspy' else 'incumbent cutoff (SciPy HiGHS)') if incumbent is not None else 'none','seconds':time.monotonic()-start,'finalGap':gap,
                          'nodes':int(res.mip_node_count or 0),'rows':len(rows),'columns':len(costs),'samples':[],
                          'status':'Optimal in direct formulation' if res.status==0 else 'Time limit (direct formulation)' if res.status==1 else res.message,
-                         'globallyCertified':False,'symmetryBreaking':symmetry_enabled,'branchOrderingRows':branch_order_rows,'controllerOrderingRows':controller_order_rows,'requiredOuter':required,'primaryObjective':float(res.fun)}}
+                         'globallyCertified':False,'symmetryBreaking':symmetry_enabled,'branchOrderingRows':branch_order_rows,'controllerOrderingRows':controller_order_rows,'requiredOuter':required,'primaryObjective':best}}
 
 
 if __name__=='__main__':

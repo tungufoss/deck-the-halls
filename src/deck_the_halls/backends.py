@@ -6,12 +6,20 @@ from scipy.optimize import Bounds, LinearConstraint, milp
 
 
 def solve_milp(costs, integrality, lower, upper, matrix, row_lower, row_upper,
-               time_limit, solver="highs"):
+               time_limit, solver="highs", start=None):
     costs = np.asarray(costs, dtype=float)
     integrality = np.asarray(integrality)
     lower, upper = np.asarray(lower), np.asarray(upper)
     row_lower, row_upper = np.asarray(row_lower), np.asarray(row_upper)
     if solver == "highs":
+        try:
+            import highspy
+        except ImportError:
+            highspy = None
+        if highspy is not None:
+            return native_highs(highspy,costs,integrality,lower,upper,matrix,
+                                row_lower,row_upper,time_limit,start)
+
         result = milp(costs, integrality=integrality, bounds=Bounds(lower, upper),
                       constraints=LinearConstraint(matrix, row_lower, row_upper),
                       options={"time_limit": time_limit, "mip_rel_gap": 0.0})
@@ -48,6 +56,8 @@ def solve_milp(costs, integrality, lower, upper, matrix, row_lower, row_upper,
                                      (le, "<", row_upper)):
                 if mask.any():
                     model.addMConstr(matrix[mask], x, sense, rhs[mask])
+            if start is not None:
+                x.Start = np.asarray(start, dtype=float)
             model.optimize()
             status = {gp.GRB.OPTIMAL: 0, gp.GRB.TIME_LIMIT: 1,
                       gp.GRB.INFEASIBLE: 2, gp.GRB.UNBOUNDED: 3}.get(model.Status, 4)
@@ -60,3 +70,36 @@ def solve_milp(costs, integrality, lower, upper, matrix, row_lower, row_upper,
                 status=status, message=f"Gurobi status {model.Status}",
                 solver="Gurobi", solver_version=".".join(map(str, gp.gurobi.version())),
                 interface_version=None)
+
+
+def native_highs(hp,costs,integrality,lower,upper,matrix,row_lower,row_upper,time_limit,start):
+    """Use native HiGHS when installed, including a complete MIP start."""
+    h=hp.Highs()
+    h.setOptionValue("output_flag",False)
+    h.setOptionValue("time_limit",float(time_limit))
+    h.setOptionValue("mip_rel_gap",0.0)
+    h.setOptionValue("mip_abs_gap",0.0)
+    A=matrix.tocsc()
+    lp=hp.HighsLp()
+    lp.num_col_,lp.num_row_=A.shape[1],A.shape[0]
+    lp.col_cost_,lp.col_lower_,lp.col_upper_=costs,lower,upper
+    lp.row_lower_,lp.row_upper_=row_lower,row_upper
+    lp.integrality_=[hp.HighsVarType.kInteger if i else hp.HighsVarType.kContinuous for i in integrality]
+    lp.a_matrix_.format_=hp.MatrixFormat.kColwise
+    lp.a_matrix_.start_,lp.a_matrix_.index_,lp.a_matrix_.value_=A.indptr,A.indices,A.data
+    if h.passModel(lp)==hp.HighsStatus.kError:raise RuntimeError("HiGHS rejected model")
+    if start is not None:
+        if h.setSolution(len(costs),np.arange(len(costs),dtype=np.int32),np.asarray(start,dtype=float))==hp.HighsStatus.kError:
+            raise RuntimeError("HiGHS rejected MIP start")
+    h.run()
+    status=h.getModelStatus()
+    info=h.getInfo(); sol=h.getSolution()
+    feasible=sol.value_valid and info.primal_solution_status==2
+    return SimpleNamespace(x=np.asarray(sol.col_value) if feasible else None,
+        fun=float(info.objective_function_value) if feasible else None,
+        mip_gap=float(info.mip_gap) if feasible else None,mip_dual_bound=float(info.mip_dual_bound),
+        mip_node_count=int(info.mip_node_count),
+        status={hp.HighsModelStatus.kOptimal:0,hp.HighsModelStatus.kTimeLimit:1,
+                hp.HighsModelStatus.kInfeasible:2,hp.HighsModelStatus.kUnbounded:3}.get(status,4),
+        message=h.modelStatusToString(status),solver="HiGHS",solver_version=h.version(),
+        interface_version="highspy")

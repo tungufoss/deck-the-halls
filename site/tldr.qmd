@@ -102,13 +102,13 @@ This measured interior view unfolds the corner so we can see all the windows on 
 <figcaption>The measured interior layout. The wider window is unfolded to the right, and S₁, S₂ and S₃ are electrical sockets. The dimensions follow the cable path, rather than the exterior projection.</figcaption>
 </figure>
 
-The next drawing turns the interior layout into a network of connected paths. The numbered labels help the detailed walkthrough describe the geometry precisely.
+The next drawing identifies physical junctions on the interior layout. These labelled points form the vertices of the routing graph. The model specifies which pairs of vertices have connecting edges and which cable paths may use those edges.
 
 <figure class="article-figure">
-<div class="example-graph-scroll" role="region" aria-label="Detailed window route map; scroll horizontally to inspect" tabindex="0">
-<img src="graph.svg?v=3" alt="A numbered network of possible cable paths around four windows, with small dots at turns and connections.">
+<div class="example-graph-scroll" role="region" aria-label="Numbered physical junctions on the room layout; scroll horizontally to inspect" tabindex="0">
+<img src="graph.svg?v=3" alt="Numbered physical junctions over the interior room layout, with dots marking turns and connections.">
 </div>
-  <figcaption>The route map from the <a href="methods.html#fig-routing">detailed walkthrough</a>. Each dot marks a possible junction. The lines record connections that a strand could follow; the numbers are there for the technical explanation, not needed to follow this walkthrough.</figcaption>
+  <figcaption>The numbered physical junctions used in the <a href="methods.html#fig-routing">detailed walkthrough</a>. The dots identify vertices; the window outlines provide context, rather than showing every permitted cable connection.</figcaption>
 </figure>
 
 ## What makes an arrangement good?
@@ -163,6 +163,8 @@ The comparison below uses the best routes found in the experiments, not every po
 In my own installation, I compared the equipment I already had before thinking about a purchase. I also considered an area-lighting Curtain for one window; it was sold out, so I chose another set instead. That is one real example of how availability and preference can matter alongside an optimisation result. It is not a recommendation for another home.
 
 The [detailed walkthrough](methods.html) explains the model, equations and results for the same room. The numerical results are generated from the archived SQLite experiment data and update when new validated runs are published. Other choices may make sense for a different household.
+
+<p class="guide-provenance"><span id="experiment-provenance">Experiment provenance is unavailable in this snapshot.</span></p>
 
 ## Keep exploring
 

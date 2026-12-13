@@ -204,7 +204,7 @@ if(purchase){
   const signed=(n,format)=> (n>0?'+':n<0?'−':'')+format(Math.abs(n));
   const configTable=document.getElementById('scenario-configurations');
   if(configTable)for(const option of alternatives.filter(o=>!o.route.curtain))
-    row('scenario-configurations',[option.label,option.packageCounts.dots200,option.packageCounts.dots400]);
+    row('scenario-configurations',[option.label,installedPackageCounts(option.route).dots200,installedPackageCounts(option.route).dots400]);
   for(const option of alternatives){
     row('purchase-results',[option.label,isk(option.cost),metres(option.covered),
       option.incrementalCost==null?'—':signed(option.incrementalCost,isk),

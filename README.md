@@ -257,3 +257,30 @@ database, independently of immutable optimisation records. Additional cost
 deducts owned products per candidate installation, not across multiple rooms
 simultaneously; missing prices produce unknown costs, not zero. Currency is
 a label for your entered prices, not automatic currency conversion.
+
+### Sequential community test batch (experimental)
+
+```sh
+pip install -e ".[highs]"
+npm ci
+bash test.sh --list
+bash test.sh --allow-partial --resume
+```
+
+Defaults: 15 minutes warm-up, 60 minutes full MIP and 10-minute snapshots,
+living room first, sequentially, using the same local history database and
+persistent seed. `--resume` skips matching completed attempts; failed or
+interrupted attempts are retained and can be retried. Ctrl+C requests a
+logged interruption. Do not run the interactive solver concurrently against
+the same database. Source configurations are not overwritten; the exact
+batch input manifest is kept locally.
+
+**Current preflight limitation:** the four non-living-room submissions use
+an explicit community graph with socket/splitter rules that the native
+window solver does not yet implement. The default batch deliberately
+refuses to start if any scenario is blocked. `--allow-partial` runs only the
+eight native living-room scenarios (five existing scenarios plus three
+submitted fixed alternatives); it exits nonzero to signal that the whole
+community experiment is incomplete. The remaining 19 published alternatives
+are listed but not solved until a validated graph adapter is available.
+This enumerates defined scenarios, not unbounded arbitrary product counts.

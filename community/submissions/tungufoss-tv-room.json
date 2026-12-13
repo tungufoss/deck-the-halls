@@ -1,0 +1,1346 @@
+{
+  "socketHeight": 0.2,
+  "schemaVersion": 1,
+  "units": "m",
+  "status": "draft",
+  "vertices": [
+    {
+      "id": "v1",
+      "x": 2.15,
+      "y": 0
+    },
+    {
+      "id": "v2",
+      "x": 1.24,
+      "y": 0
+    },
+    {
+      "id": "v3",
+      "x": 2.15,
+      "y": 2.19
+    },
+    {
+      "id": "v4",
+      "x": 1.24,
+      "y": 2.19
+    },
+    {
+      "id": "v5",
+      "x": 2.15,
+      "y": 0.65
+    },
+    {
+      "id": "v6",
+      "x": 1.24,
+      "y": 0.65
+    },
+    {
+      "id": "v7",
+      "x": 2.15,
+      "y": 0.705
+    },
+    {
+      "id": "v8",
+      "x": 1.24,
+      "y": 0.705
+    },
+    {
+      "id": "v9",
+      "x": 2.15,
+      "y": 1.485
+    },
+    {
+      "id": "v10",
+      "x": 1.24,
+      "y": 1.485
+    },
+    {
+      "id": "v11",
+      "x": 2.15,
+      "y": 1.54
+    },
+    {
+      "id": "v12",
+      "x": 1.24,
+      "y": 1.54
+    },
+    {
+      "id": "v13",
+      "x": 0.0,
+      "y": 0
+    },
+    {
+      "id": "v14",
+      "x": 0.0,
+      "y": 2.19
+    },
+    {
+      "id": "v15",
+      "x": 2.85,
+      "y": 0
+    },
+    {
+      "id": "v17",
+      "x": 4.85,
+      "y": 0
+    },
+    {
+      "id": "v18",
+      "x": 2.85,
+      "y": 2.19
+    },
+    {
+      "id": "v19",
+      "x": 4.85,
+      "y": 2.19
+    },
+    {
+      "id": "socket-floor",
+      "x": 0.86,
+      "y": 2.19
+    },
+    {
+      "id": "socket-tv",
+      "x": 0.86,
+      "y": 1.99
+    },
+    {
+      "id": "v20",
+      "x": 1.06,
+      "y": 0
+    },
+    {
+      "id": "v21",
+      "x": 1.06,
+      "y": 2.19
+    }
+  ],
+  "segments": [
+    {
+      "id": "e1",
+      "from": "v1",
+      "to": "v2",
+      "length": 0.91,
+      "target": "required"
+    },
+    {
+      "id": "e2",
+      "from": "v3",
+      "to": "v4",
+      "length": 0.91,
+      "target": "required"
+    },
+    {
+      "id": "e3",
+      "from": "v5",
+      "to": "v6",
+      "length": 0.91,
+      "target": "optional"
+    },
+    {
+      "id": "e4",
+      "from": "v7",
+      "to": "v8",
+      "length": 0.91,
+      "target": "avoid"
+    },
+    {
+      "id": "e5",
+      "from": "v9",
+      "to": "v10",
+      "length": 0.91,
+      "target": "avoid"
+    },
+    {
+      "id": "e6",
+      "from": "v11",
+      "to": "v12",
+      "length": 0.91,
+      "target": "optional"
+    },
+    {
+      "id": "e7",
+      "from": "v20",
+      "to": "v13",
+      "length": 1.06,
+      "target": "required"
+    },
+    {
+      "id": "e8",
+      "from": "v21",
+      "to": "socket-floor",
+      "length": 0.2,
+      "target": "required"
+    },
+    {
+      "id": "e9",
+      "from": "v1",
+      "to": "v5",
+      "length": 0.65,
+      "target": "required"
+    },
+    {
+      "id": "e10",
+      "from": "v5",
+      "to": "v7",
+      "length": 0.18,
+      "target": "connection"
+    },
+    {
+      "id": "e11",
+      "from": "v7",
+      "to": "v9",
+      "length": 0.78,
+      "target": "required"
+    },
+    {
+      "id": "e12",
+      "from": "v9",
+      "to": "v11",
+      "length": 0.18,
+      "target": "connection"
+    },
+    {
+      "id": "e13",
+      "from": "v11",
+      "to": "v3",
+      "length": 0.65,
+      "target": "required"
+    },
+    {
+      "id": "e14",
+      "from": "v2",
+      "to": "v6",
+      "length": 0.65,
+      "target": "optional"
+    },
+    {
+      "id": "e15",
+      "from": "v6",
+      "to": "v8",
+      "length": 0.18,
+      "target": "connection"
+    },
+    {
+      "id": "e16",
+      "from": "v8",
+      "to": "v10",
+      "length": 0.78,
+      "target": "avoid"
+    },
+    {
+      "id": "e17",
+      "from": "v10",
+      "to": "v12",
+      "length": 0.18,
+      "target": "connection"
+    },
+    {
+      "id": "e18",
+      "from": "v12",
+      "to": "v4",
+      "length": 0.65,
+      "target": "optional"
+    },
+    {
+      "id": "e19",
+      "from": "v13",
+      "to": "v14",
+      "length": 2.19,
+      "target": "required"
+    },
+    {
+      "id": "e20",
+      "from": "v3",
+      "to": "v18",
+      "length": 0.7,
+      "target": "connection"
+    },
+    {
+      "id": "e21",
+      "from": "v15",
+      "to": "v17",
+      "length": 2.0,
+      "target": "required"
+    },
+    {
+      "id": "e23",
+      "from": "v15",
+      "to": "v18",
+      "length": 2.19,
+      "target": "required"
+    },
+    {
+      "id": "e24",
+      "from": "v17",
+      "to": "v19",
+      "length": 2.19,
+      "target": "required"
+    },
+    {
+      "id": "e25",
+      "from": "socket-floor",
+      "to": "v14",
+      "length": 0.86,
+      "target": "required"
+    },
+    {
+      "id": "e26",
+      "from": "socket-tv",
+      "to": "socket-floor",
+      "length": 0.2,
+      "target": "connection"
+    },
+    {
+      "id": "e27",
+      "from": "v20",
+      "to": "v21",
+      "length": 2.19,
+      "target": "required"
+    },
+    {
+      "id": "e28",
+      "from": "v20",
+      "to": "v2",
+      "length": 0.18,
+      "target": "connection"
+    },
+    {
+      "id": "e29",
+      "from": "v21",
+      "to": "v4",
+      "length": 0.18,
+      "target": "connection"
+    }
+  ],
+  "outlets": [
+    {
+      "vertex": "socket-tv",
+      "receptacles": 2
+    }
+  ],
+  "products": [
+    {
+      "id": "dots200",
+      "quantity": 2,
+      "powerLead": 0.9,
+      "branches": [
+        {
+          "litLength": 9.95,
+          "lead": 1.4
+        }
+      ],
+      "unitPrice": 22999,
+      "currency": "ISK"
+    },
+    {
+      "id": "dots400",
+      "quantity": 3,
+      "powerLead": 0.9,
+      "branches": [
+        {
+          "litLength": 9.95,
+          "lead": 1.4
+        },
+        {
+          "litLength": 9.95,
+          "lead": 1.4
+        }
+      ],
+      "unitPrice": 26999,
+      "currency": "ISK"
+    }
+  ],
+  "baseline": {
+    "approximate": false,
+    "passes": [],
+    "productCounts": {}
+  },
+  "notes": [
+    "G11: fixed 1.06 m return and 0.91 m measured sash on right, 2.19 m height. H4: one 2.00 m wide mullionless sliding opening, 2.19 m high; only top and both sides required.",
+    "Nominal intervening wall 0.70 m; baseboard connection only; no airborne traversal. No cable below sliding-door assembly; route across overhead fixed frame only. Verify actual routing and sliding leaf orientation.",
+    "Socket 0.20 m from corner and 0.20 m above floor; on left side of corner; two receptacles. No existing lighting; products not selected.",
+    "Measured sash specification: 0.91 m opening width, clear vertical spans 0.65 / 0.78 / 0.65 m, separated by two projected 0.055 m rail gaps; full drop 2.19 m. Each rail wrap costs 0.18 m, not the nominal drawing sash dimensions. Graph uses nominal overall assembly widths; sash rails use measured 0.91 m cable length.",
+    "Unfolded G11 corner between the separate pane faces, with estimated 18 cm top and bottom crossings; socket remains 20 cm before the left corner face.",
+    "Search: sampled continuous Dots routes, physically audited, not proven globally optimal. Reference product prices."
+  ],
+  "corners": [
+    1.15
+  ],
+  "labels": [
+    {
+      "x": 3.85,
+      "y": 1.25,
+      "text": "Sliding door"
+    },
+    {
+      "x": 0.53,
+      "y": 0,
+      "text": "G11"
+    },
+    {
+      "x": 3.85,
+      "y": 0,
+      "text": "H4"
+    }
+  ],
+  "paneFaces": [
+    [
+      0,
+      1.06
+    ],
+    [
+      1.24,
+      2.15
+    ],
+    [
+      2.85,
+      4.85
+    ]
+  ],
+  "routingPreferences": {
+    "splitterVertices": [
+      "socket-floor"
+    ],
+    "connectionWeight": 0.8,
+    "repeatedWeight": 0.15,
+    "optionalWeight": 0.05,
+    "stationaryMullionWeight": 0.5
+  },
+  "alternatives": [
+    {
+      "id": "one-dots200",
+      "layout": {
+        "approximate": true,
+        "passes": [
+          {
+            "segment": "e2",
+            "start": 0.054945054945054944,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e13",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e12",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e11",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e10",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e9",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e1",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e28",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e7",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e19",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e25",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e8",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e27",
+            "start": 1.0,
+            "end": 0.0593607305936073,
+            "strand": "A"
+          }
+        ],
+        "productCounts": {
+          "dots200": 1
+        },
+        "strandSockets": {
+          "A": "S1"
+        },
+        "strandSplitters": {
+          "A": "socket-floor"
+        }
+      }
+    },
+    {
+      "id": "one-dots400",
+      "layout": {
+        "approximate": true,
+        "passes": [
+          {
+            "segment": "e2",
+            "start": 0.054945054945054944,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e13",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e12",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e11",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e10",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e9",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e1",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e28",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e7",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e19",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e25",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e8",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e27",
+            "start": 1.0,
+            "end": 0.0593607305936073,
+            "strand": "A"
+          },
+          {
+            "segment": "e13",
+            "start": 0.8307692307692308,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e6",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e18",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e2",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e20",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e23",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e21",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e24",
+            "start": 0.0,
+            "end": 0.9360730593607306,
+            "strand": "B"
+          }
+        ],
+        "productCounts": {
+          "dots400": 1
+        },
+        "strandSockets": {
+          "A": "S1",
+          "B": "S1"
+        },
+        "strandSplitters": {
+          "A": "socket-floor",
+          "B": "socket-floor"
+        }
+      }
+    },
+    {
+      "id": "two-dots200",
+      "layout": {
+        "approximate": true,
+        "passes": [
+          {
+            "segment": "e2",
+            "start": 0.054945054945054944,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e13",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e12",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e11",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e10",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e9",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e1",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e28",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e7",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e19",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e25",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e8",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e27",
+            "start": 1.0,
+            "end": 0.0593607305936073,
+            "strand": "A"
+          },
+          {
+            "segment": "e13",
+            "start": 0.8307692307692308,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e6",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e18",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e2",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e20",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e23",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e21",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e24",
+            "start": 0.0,
+            "end": 0.9360730593607306,
+            "strand": "B"
+          }
+        ],
+        "productCounts": {
+          "dots200": 2
+        },
+        "strandSockets": {
+          "A": "S1",
+          "B": "S1"
+        },
+        "strandSplitters": {
+          "A": "socket-floor",
+          "B": "socket-floor"
+        }
+      }
+    },
+    {
+      "id": "dots400-plus-dots200",
+      "layout": {
+        "approximate": true,
+        "passes": [
+          {
+            "segment": "e2",
+            "start": 0.054945054945054944,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e13",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e12",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e11",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e10",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e9",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e1",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e28",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e7",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e19",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e25",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e8",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e27",
+            "start": 1.0,
+            "end": 0.0593607305936073,
+            "strand": "A"
+          },
+          {
+            "segment": "e13",
+            "start": 0.8307692307692308,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e6",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e18",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e2",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e20",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e23",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e21",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e24",
+            "start": 0.0,
+            "end": 0.9360730593607306,
+            "strand": "B"
+          },
+          {
+            "segment": "e6",
+            "start": 0.5934065934065934,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e18",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e2",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e13",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e6",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e18",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e2",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e13",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e6",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e18",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e2",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e13",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e6",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e18",
+            "start": 0.0,
+            "end": 0.3384615384615385,
+            "strand": "C"
+          }
+        ],
+        "productCounts": {
+          "dots400": 1,
+          "dots200": 1
+        },
+        "strandSockets": {
+          "A": "S1",
+          "B": "S1",
+          "C": "S1"
+        },
+        "strandSplitters": {
+          "A": "socket-floor",
+          "B": "socket-floor",
+          "C": "socket-floor"
+        }
+      }
+    },
+    {
+      "id": "two-dots400",
+      "layout": {
+        "approximate": true,
+        "passes": [
+          {
+            "segment": "e2",
+            "start": 0.054945054945054944,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e13",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e12",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e11",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e10",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e9",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e1",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e28",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e7",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e19",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e25",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e8",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "A"
+          },
+          {
+            "segment": "e27",
+            "start": 1.0,
+            "end": 0.0593607305936073,
+            "strand": "A"
+          },
+          {
+            "segment": "e13",
+            "start": 0.8307692307692308,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e6",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e18",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e2",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e20",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e23",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e21",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "B"
+          },
+          {
+            "segment": "e24",
+            "start": 0.0,
+            "end": 0.9360730593607306,
+            "strand": "B"
+          },
+          {
+            "segment": "e6",
+            "start": 0.5934065934065934,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e18",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e2",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e13",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e6",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e18",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e2",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e13",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e6",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e18",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e2",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e13",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e6",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "C"
+          },
+          {
+            "segment": "e18",
+            "start": 0.0,
+            "end": 0.3384615384615385,
+            "strand": "C"
+          },
+          {
+            "segment": "e6",
+            "start": 0.5934065934065934,
+            "end": 1.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e18",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e2",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e13",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e6",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e18",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e2",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e13",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e6",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e18",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e2",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e13",
+            "start": 1.0,
+            "end": 0.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e6",
+            "start": 0.0,
+            "end": 1.0,
+            "strand": "D"
+          },
+          {
+            "segment": "e18",
+            "start": 0.0,
+            "end": 0.3384615384615385,
+            "strand": "D"
+          }
+        ],
+        "productCounts": {
+          "dots400": 2
+        },
+        "strandSockets": {
+          "A": "S1",
+          "B": "S1",
+          "C": "S1",
+          "D": "S1"
+        },
+        "strandSplitters": {
+          "A": "socket-floor",
+          "B": "socket-floor",
+          "C": "socket-floor",
+          "D": "socket-floor"
+        }
+      }
+    }
+  ]
+}

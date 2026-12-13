@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="380 0 380 176">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="380 48 380 112" role="img" aria-labelledby="title desc">
+  <title id="title">Two branches sharing a controller</title>
+  <desc id="desc">One socket and controller connect through a splitter and two unlit leads to two illuminated branches.</desc>
   <defs>
     <style>
       text{font-family:system-ui,sans-serif;fill:#262626}
-      .heading{font-size:14px;font-weight:700}
-      .sub{font-size:12px;fill:#55545f}
       .label{font-size:11px;fill:#55545f}
       .socket{fill:#fff;stroke:#10099f;stroke-width:2}
       .hole{fill:#10099f}
@@ -13,8 +13,6 @@
       .split{fill:#fff;stroke:#10099f;stroke-width:2}
     </style>
   </defs>
-  <text class="heading" x="400" y="20">What came in the box</text>
-  <text class="sub" x="400" y="39">2 × 200 LEDs · 10 m each</text>
 
   <rect class="socket" x="400" y="67" width="32" height="36" rx="4"/>
   <circle class="hole" cx="411" cy="81" r="2.5"/><circle class="hole" cx="421" cy="81" r="2.5"/>
@@ -25,7 +23,5 @@
   <circle class="split" cx="555" cy="85" r="4"/>
   <path class="lights" d="M587 62h146M587 108h146"/>
   <text class="label" x="400" y="123">Socket</text>
-  <text class="label" x="604" y="57">10 m</text>
-  <text class="label" x="604" y="129">10 m</text>
   <text class="label" x="659" y="152" text-anchor="middle">two separate illuminated branches</text>
 </svg>

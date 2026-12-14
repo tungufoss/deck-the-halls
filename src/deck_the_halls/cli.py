@@ -15,6 +15,7 @@ def main():
     solve = sub.add_parser("solve", help="Generate routes and solve from a repository checkout")
     solve.add_argument("--root", type=Path, default=Path.cwd())
     solve.add_argument("--scenario", choices=list("ABCDEF"))
+    solve.add_argument("--warmup-method", choices=["beam", "dp", "cold"], help="Direct-MIP warm-up generator (default: beam or YAML setting)")
     solve.add_argument("--all", action="store_true")
     solve.add_argument("--network", action="store_true", help="Experimental direct arc MILP (no route pool)")
     solve.add_argument("--solver", choices=["highs", "gurobi"], default="highs")
@@ -50,6 +51,10 @@ def main():
         parser.error("--solver gurobi requires --network")
     if args.network:
         cmd += ["--network", "--solver", args.solver]
+    if args.warmup_method:
+        if not args.network:
+            parser.error("--warmup-method requires --network")
+        cmd += ["--warmup-method", args.warmup_method]
     if args.cold_start:
         if not args.network:
             parser.error("--cold-start requires --network")

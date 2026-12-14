@@ -47,7 +47,11 @@ const solver=process.argv.includes('--solver')?process.argv[process.argv.indexOf
 if(!['highs','gurobi'].includes(solver)||(!direct&&solver==='gurobi'))throw Error('Use --network --solver highs|gurobi');
 const timeLimit=Number(process.env.TIME_LIMIT??(direct?3000:50));
 const warmupTimeLimit=Number(process.env.WARMUP_TIME_LIMIT??120);
-const coldStart=process.argv.includes("--cold-start");
+const warmupMethod=process.argv.includes("--cold-start")||(direct&&warmupTimeLimit===0)?"cold":
+  (process.argv.includes("--warmup-method")?process.argv[process.argv.indexOf("--warmup-method")+1]:(config.warmupMethod??"beam"));
+if(!["beam","dp","cold"].includes(warmupMethod))throw Error("Invalid warm-up method");
+if(warmupMethod!=="beam"&&!direct)throw Error("DP and cold start require --network");
+const coldStart=warmupMethod==="cold";
 if(!Number.isFinite(timeLimit)||timeLimit<=0||!Number.isFinite(warmupTimeLimit)||warmupTimeLimit<0)throw Error("Invalid time budget");
 const v=new Map(graph.vertices.map(v=>[v.id,v]));
 const byNode=new Map(graph.vertices.map(v=>[v.id,[]]));
@@ -82,7 +86,7 @@ const allowed=(e,scenario,owner)=>{
   }
   return true;
 };
-function candidates(scenario,owner,deadline=Infinity){
+function candidates(scenario,owner,deadline=Infinity,stats=null){
   const source=scenario.outlets[owner], original=scenario.originalAssumption;
   const L=mm(original?config.originalStrand.length:config.branchLength);
   const power=mm(original?0:config.powerLead),lead=mm(original?config.originalStrand.lead:config.branchLead),socket=mm(config.outlets[source].x);
@@ -149,6 +153,8 @@ function candidates(scenario,owner,deadline=Infinity){
   const chosen=new Set(kept);
   for(const r of ranks){if(kept.length>=poolLimit)break;if(!chosen.has(r))kept.push(r);}
   console.log('  socket',source+1,'owner',owner+1,':',kept.length,'columns from',selected.size,'walks;',expanded,'expanded');
+  if(stats)stats.push({owner,labelsExpanded:expanded,candidates:kept.length,
+    distinctWalkMasks:new Set(kept.map(r=>r.mask.toString())).size});
   return kept.map(r=>({owner,lo:r.lo,hi:r.hi,walk:[r.first,...r.tail],score:r.score}));
 }
 function anchor(p,window,other,reason){
@@ -192,9 +198,13 @@ function solveScenario(scenario){
   if(direct){
     const warmStart=Date.now();
     const generationBudget=warmupTimeLimit*1000*0.4;
-    const warmColumns=coldStart||!warmupTimeLimit?[]:scenario.outlets.flatMap((_,owner)=>candidates(scenario,owner,warmStart+generationBudget*(owner+1)/scenario.outlets.length));
+    const ownerStats=[];
+    const warmColumns=warmupMethod==="beam"?scenario.outlets.flatMap((_,owner)=>candidates(scenario,owner,warmStart+generationBudget*(owner+1)/scenario.outlets.length,ownerStats)):[];
     const generationSeconds=(Date.now()-warmStart)/1000;
-    const input={edges,scenario,config,weights,timeLimit,solver,symmetryBreaking,routingMethod:"direct-arc",warmColumns,generationSeconds,warmupTimeLimit:coldStart?0:warmupTimeLimit};
+    const input={edges,scenario,config,weights,timeLimit,solver,symmetryBreaking,routingMethod:"direct-arc",warmupMethod,
+      ...(warmupMethod==="dp"?{}:{warmColumns,generationSeconds,generationMetrics:{
+        owners:ownerStats,labelsExpanded:ownerStats.reduce((n,x)=>n+x.labelsExpanded,0)}}),
+      warmupTimeLimit:coldStart?0:warmupTimeLimit};
     fs.writeFileSync(path,JSON.stringify(input));
     const execution=spawnSync(process.env.DECK_THE_HALLS_PYTHON??'python',['-m','deck_the_halls.network',path],{encoding:'utf8',maxBuffer:8*1024*1024});
     if(execution.status!==0)throw Error(execution.stderr+'\n'+execution.stdout);
@@ -255,10 +265,10 @@ const results=Object.fromEntries(tasks.map(([name,s])=>{
   const modelPath='/tmp/twinkly-continuous-'+name+'.json',resultPath='/tmp/twinkly-result-'+name+'.json';
   const saved=JSON.parse(fs.readFileSync(modelPath,'utf8'));
   const scenario={...s,branches:s.branches??Array(s.sets).fill(2)};
-  if((direct&&(saved.symmetryBreaking??true)!==symmetryBreaking)||(saved.solver??"highs")!==solver||(saved.routingMethod??"candidate-pool")!==(direct?"direct-arc":"candidate-pool")||JSON.stringify(saved.config)!==JSON.stringify(config)||JSON.stringify(saved.edges)!==JSON.stringify(edges)||JSON.stringify(saved.scenario)!==JSON.stringify(scenario)||fs.statSync(resultPath).mtimeMs<fs.statSync(modelPath).mtimeMs)throw Error('Missing or stale scenario result: '+name);
+  if((direct&&((saved.symmetryBreaking??true)!==symmetryBreaking||(saved.warmupMethod??"beam")!==warmupMethod))||(saved.solver??"highs")!==solver||(saved.routingMethod??"candidate-pool")!==(direct?"direct-arc":"candidate-pool")||JSON.stringify(saved.config)!==JSON.stringify(config)||JSON.stringify(saved.edges)!==JSON.stringify(edges)||JSON.stringify(saved.scenario)!==JSON.stringify(scenario)||fs.statSync(resultPath).mtimeMs<fs.statSync(modelPath).mtimeMs)throw Error('Missing or stale scenario result: '+name);
   return [name,JSON.parse(fs.readFileSync(resultPath,'utf8'))];
 }));
-const plan={...config,model:'continuous-start',benchmark:{solver,timeLimit,warmupTimeLimit,coldStart,beamWidth,poolLimit,masterLimit:Number(process.env.TWINKLY_MASTER_LIMIT??220)},preferenceWeights:weights,scenarios:config.scenarios.map(s=>results[String(s.id??s.sets)]),hybrid:results.hybrid,assumption:results.original,cornerAnchors,frameSegments};
+const plan={...config,model:'continuous-start',benchmark:{solver,timeLimit,warmupTimeLimit,coldStart,warmupMethod,beamWidth,poolLimit,masterLimit:Number(process.env.TWINKLY_MASTER_LIMIT??220)},preferenceWeights:weights,scenarios:config.scenarios.map(s=>results[String(s.id??s.sets)]),hybrid:results.hybrid,assumption:results.original,cornerAnchors,frameSegments};
 const alternatives=purchaseTradeoffs(plan);
 const eligible=alternatives.filter(r=>r.eligible).sort((a,b)=>a.cost-b.cost);
 const winner=eligible[0];

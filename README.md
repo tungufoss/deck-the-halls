@@ -327,7 +327,139 @@ model version is absent; the batch resume check will not skip a new-model
 run based on an old-model result. Do not compare the objectives or bounds
 of different model versions directly.
 
-A potential warm-up improvement is restricted dynamic programming (resource
-labels by vertex, used cable, covered-edge mask and first/end feasibility).
-Compare it against the existing reverse beam candidate generation at equal
-warm-up budgets; the full MILP remains the exact joint optimisation stage.
+### Experimental DP candidate generation (issue #33)
+
+The default remains the original reverse beam. The opt-in reverse DP uses
+the same direct-arc MILP (including its threshold coverage and symmetry) for
+both the restricted warm-up and the full search:
+
+```sh
+WARMUP_TIME_LIMIT=900 TIME_LIMIT=3600 deck-the-halls solve --network --scenario B --warmup-method beam
+WARMUP_TIME_LIMIT=900 TIME_LIMIT=3600 deck-the-halls solve --network --scenario B --warmup-method dp
+TIME_LIMIT=4500 deck-the-halls solve --network --scenario B --warmup-method cold
+```
+
+For the local dashboard, choose DP by adding the following optional top-level
+YAML fields before starting. Both the native room and explicit community-graph
+adapter interpret the same fields.
+
+```yaml
+warmupMethod: dp
+dpLabelLimit: 8000
+dpPoolLimit: 2600
+```
+
+DP/cold/beam can also be selected using the sequential batch, which records
+its settings and distinguishes them (including limits) when resuming:
+
+```sh
+bash test.sh --list --warmup-method dp
+# Long research experiment: run only when ready; 27 scenarios per method.
+bash test.sh --warmup-method beam --warm 15 --mip 60 --resume
+bash test.sh --warmup-method dp --warm 15 --mip 60 --resume
+bash test.sh --warmup-method cold --warm 0 --mip 75 --resume
+# Compare a cold 60-minute exact-stage budget too:
+bash test.sh --warmup-method cold --warm 0 --mip 60 --resume
+```
+
+Use the same database, saved seed, solver/interface, fixed scenario settings
+and machine for the comparative research run. Existing runs without a
+recorded generation identity remain unchanged and are not treated as a
+matching new-method run.
+
+**Algorithm.** Reverse labels start at a permitted complete terminal arc and
+extend continuous suffixes by full edges. Label state contains the current
+vertex, exact used millimetres, completely covered lighting-edge mask,
+terminal arc, and directional arc multiplicities. Equal keys give identical
+suffix coefficients in the restricted MIP; retaining a deterministic
+representative is safe for these suffixes. The remaining cable length
+determines the initial partial traversal exactly. Native inputs check an
+integer feasible shared-splitter range; community inputs check the declared
+splitter network shortest-path distances. The direct MIP still enforces the
+joint controller constraints, cross-strand coverage and symmetry. DP's score
+uses full threshold credits only for newly accepted edges, the actual repeat
+length and penalties for connections and moving sashes.
+
+The label frontier and candidate pool are bounded **per owner**, retaining
+diverse masks as well as high scores. When a cap is reached the algorithm
+heuristically prunes labels; candidate generation is not exact DP over all
+possible walks and makes no completeness or optimality claim. Positive
+integer lengths bound depth but the number of distinct coverage masks and
+arc-count vectors can grow exponentially. DP uses no random tie-breaking;
+identical budgets on different machines may still produce different pools
+because the wall-clock cutoff is cooperative. Small bounded sorting and
+setup overhead may be additional. Generation uses at most 40% of the
+configured warm-up budget (subject to that overhead); the restricted MIP
+uses the remaining warm-up time. As before, the actual routes and objectives
+of candidate-only or time-limited solutions must not be treated as global
+proofs.
+
+Run-history parameters and benchmark/events include the method, generation
+time, retained candidate count, comparable per-owner threshold-coverage mask
+diversity, and expanded-label counters. DP also records deduplication,
+pruning, peak labels and whether each owner's time limit was reached.
+The same MILP and model version allow valid final objective/bound/gap
+comparisons within the same formulation. Generation ranking is intentionally
+not the joint objective. Existing beam and DP pruning are different, so the
+relative value of the generators is a research question, not an asserted
+improvement.
+
+**Short isolated smoke test.** To exercise native scenario B without changing
+the local SQLite history or published plan, run from the repository root
+(after installing dependencies). Short budgets can yield no incumbent.
+
+```sh
+tmp=$(mktemp -d)
+for method in beam dp cold; do
+  mkdir "$tmp/$method"
+  DECK_RUN_DIR="$tmp/$method" DECK_RUN_EVENTS="$tmp/$method/events.jsonl" \
+    SOLVER_RANDOM_SEED=17 WARMUP_TIME_LIMIT=5 TIME_LIMIT=3 \
+    node solve-continuous.mjs --network --scenario-only 2 --warmup-method "$method" \
+    >"$tmp/$method/solver.log" 2>&1 || true
+done
+# Inspect the JSONL events and any twinkly-result-2.json files in "$tmp".
+python -m unittest discover -s tests -p test_dp.py
+```
+
+The unit tests also check explicit community lead reachability, partial starts,
+terminal direction, repeated edges, the exact one-third boundary,
+deterministic labels, caps, accepted warm-up and resume identity. The full
+community comparison is deliberately not run as part of implementation.
+
+For an equivalent explicit-graph smoke test, convert the published foyer
+input into a temporary YAML and run the same three methods:
+
+```sh
+python - "$tmp/foyer.yaml" <<'PYCODE'
+import json, yaml, sys
+from pathlib import Path
+from deck_the_halls.community_graph import config_from_submission
+cfg = config_from_submission(json.loads(Path("community/submissions/tungufoss-foyer.json").read_text()))
+Path(sys.argv[1]).write_text(yaml.safe_dump(cfg))
+PYCODE
+for method in beam dp cold; do
+  mkdir "$tmp/foyer-$method"
+  DECK_RUN_DIR="$tmp/foyer-$method" DECK_RUN_EVENTS="$tmp/foyer-$method/events.jsonl" \
+    SOLVER_RANDOM_SEED=17 WARMUP_TIME_LIMIT=5 TIME_LIMIT=3 \
+    python -m deck_the_halls.community_graph --config "$tmp/foyer.yaml" \
+    --network --scenario-only one-dots200 --warmup-method "$method"
+done
+```
+
+Development smoke (SciPy 1.15.3 HiGHS, seed 17; timings are illustrative
+and machine-dependent, not formal research benchmarks):
+
+| Room / scenario | Generator | Generation s | Candidates | Warm objective | Final status / objective |
+|---|---|---:|---:|---:|---|
+| Living room B | Beam | 1.338 | 5200 | — | Time limit, no incumbent |
+| Living room B | DP | 2.028 | 2878 | — | Time limit, no incumbent |
+| Living room B | Cold | 0 | 0 | — | Time limit, no incumbent |
+| Foyer one-dots200 | Beam | 0.051 | 448 | -92941 | Optimal / -92941 |
+| Foyer one-dots200 | DP | 1.286 | 2600 | -92941 | Optimal / -92941 |
+| Foyer one-dots200 | Cold | 0 | 0 | — | Optimal / -92941 |
+
+The foyer results certify the same direct formulation objective within
+solver tolerance, not the superiority of either generator. The living-room
+smoke validates selector and candidate generation only: no feasible
+joint solution was produced at these very short budgets. Existing experiment
+history was not changed.

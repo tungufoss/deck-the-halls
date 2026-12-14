@@ -12,6 +12,7 @@ from collections import Counter, defaultdict
 import numpy as np
 from .backends import solve_milp
 from .coverage import MODEL_VERSION, edge_class, threshold_mm, symmetry_pairs
+from .dp import accepted_mask, allowed_edge, candidate_settings, candidates as dp_candidates
 from scipy.sparse import coo_matrix
 
 
@@ -61,6 +62,29 @@ def interchangeable_controller_groups(scenario, allowed_edge_masks):
 
 def solve_network(data):
     edges, sc, cfg, w = (data[k] for k in ('edges', 'scenario', 'config', 'weights'))
+    data = dict(data)
+    settings = candidate_settings(cfg, data.get('warmupMethod'), data.get('warmupTimeLimit', 0))
+    if settings['method'] == 'dp':
+        data['warmColumns'], data['generationMetrics'] = dp_candidates(
+            data, data['warmupTimeLimit'] * .4, settings)
+        data['generationSeconds'] = data['generationMetrics']['generationSeconds']
+    if settings['method'] == 'cold':
+        data['warmupTimeLimit'] = 0
+        data['warmColumns'] = []
+    generation = {**settings, **data.get('generationMetrics', {}),
+                  'generationSeconds': data.get('generationSeconds', 0),
+                  'candidates': len(data.get('warmColumns', []))}
+
+    # Compute a comparable threshold-credited diversity metric for both beam
+    # and DP. A connection edge or subthreshold partial edge is not coverage.
+    candidate_thresholds=[threshold_mm(e,i,cfg) if e['set'] else 0 for i,e in enumerate(edges)]
+    masks=defaultdict(set)
+    for candidate in data.get('warmColumns', []):
+        try:
+            masks[candidate['owner']].add(accepted_mask(candidate['walk'],edges,candidate_thresholds))
+        except (IndexError,KeyError,ValueError):
+            pass  # malformed candidates still fail the existing warm-MIP checks
+    generation['distinctCoverageMasksByOwner']={str(i):len(masks[i]) for i in range(len(sc['outlets']))}
     L = round(1000 * (cfg['originalStrand']['length'] if sc.get('originalAssumption') else cfg['branchLength']))
     floor = round(cfg['floorY'] * 1000)
     lead = round(1000 * (cfg['originalStrand']['lead'] if sc.get('originalAssumption') else cfg['branchLead']))
@@ -86,11 +110,7 @@ def solve_network(data):
             for i,c in part.items(): r[i]+=c
         return r
     def allowed(e,o):
-        if e.get('leadOnly'):return False
-        if sc.get('hybrid') and e['window']==g5 and not (e['label']=='Bottom rail' or (e['kind']=='mullion-wrap' and e['from']['y']==floor)):
-            return False
-        d=sc.get('dedicatedG5Owner')
-        return d is None or (e['window']==g5)==(o==d)
+        return allowed_edge(e,o,sc,cfg)
     controllers=[]; branches=[]; first_lengths=defaultdict(list); full_counts=defaultdict(list)
     if any(n>cfg['outlets'][s].get('receptacles',1) for s,n in Counter(sc['outlets']).items()):
         raise ValueError("socket capacity exceeded")
@@ -342,7 +362,7 @@ def solve_network(data):
             record.update(routes=routes,controllers=positions,objective=float(np.dot(costs,values)),**coverage_metrics(values))
         with open(path,"a",encoding="utf-8") as stream:
             stream.write(json.dumps(record,allow_nan=False)+"\n")
-    
+
     warm_start=time.monotonic()
     warm_budget=max(0,data.get('warmupTimeLimit',0)-data.get('generationSeconds',0))
     required=bool(sc.get('requireOuter',True))
@@ -362,7 +382,7 @@ def solve_network(data):
     warm_seconds=time.monotonic()-warm_start+data.get('generationSeconds',0)
     warm_values=incumbent
     warm_obj=float(np.dot(costs,incumbent)) if incumbent is not None else None
-    event("warmup",warm_values,required,seconds=warm_seconds)
+    event("warmup",warm_values,required,seconds=warm_seconds,candidateGeneration=generation)
     start=time.monotonic()
     def run(require_outer,seconds,initial):
         matrix=A; low=lows; high=highs
@@ -401,7 +421,7 @@ def solve_network(data):
     chosen=incumbent if retained else candidate
     if chosen is None:
         event('no-incumbent',None,required,seconds=time.monotonic()-start,status=int(res.status),message=res.message)
-        return {'status':int(res.status),'message':res.message,'warmupSeconds':warm_seconds,'modelVersion':MODEL_VERSION}
+        return {'status':int(res.status),'message':res.message,'warmupSeconds':warm_seconds,'modelVersion':MODEL_VERSION, 'candidateGeneration':generation}
     best=float(np.dot(costs,chosen))
     bound=getattr(res,'mip_dual_bound',None)
     bound=float(bound) if bound is not None and np.isfinite(bound) else None
@@ -417,7 +437,7 @@ def solve_network(data):
         warm_routes,warm_positions=extract(warm_values)
         warm_record={'routes':warm_routes,'controllers':warm_positions,**coverage_metrics(warm_values)}
     return {'routes':routes,'controllers':positions,
-            'benchmark':{**coverage_metrics(chosen),'solver':res.solver+' direct arc MILP','solverBackend':data.get('solver','highs'),'randomSeed':int(os.environ.get('SOLVER_RANDOM_SEED','0')),'solverVersion':res.solver_version,'solverInterfaceVersion':res.interface_version,'bestBound':bound,'warmupSeconds':warm_seconds,'warmupObjective':warm_obj,'warmupSolution':warm_record,'warmupFeasible':warm_obj is not None,'fullOuterStageStatus':full_status,'improvement':None if warm_obj is None or (required and incumbent is None) else warm_obj-best,'incumbentSource':'heuristic' if retained else 'direct','warmStartMode':('native MIP start' if solver=='gurobi' or res.interface_version=='highspy' else 'incumbent cutoff (SciPy HiGHS)') if incumbent is not None else 'none','seconds':time.monotonic()-start,'finalGap':gap,
+            'benchmark':{**coverage_metrics(chosen),'candidateGeneration':generation,'solver':res.solver+' direct arc MILP','solverBackend':data.get('solver','highs'),'randomSeed':int(os.environ.get('SOLVER_RANDOM_SEED','0')),'solverVersion':res.solver_version,'solverInterfaceVersion':res.interface_version,'bestBound':bound,'warmupSeconds':warm_seconds,'warmupObjective':warm_obj,'warmupSolution':warm_record,'warmupFeasible':warm_obj is not None,'fullOuterStageStatus':full_status,'improvement':None if warm_obj is None or (required and incumbent is None) else warm_obj-best,'incumbentSource':'heuristic' if retained else 'direct','warmStartMode':('native MIP start' if solver=='gurobi' or res.interface_version=='highspy' else 'incumbent cutoff (SciPy HiGHS)') if incumbent is not None else 'none','seconds':time.monotonic()-start,'finalGap':gap,
                          'nodes':int(res.mip_node_count or 0),'rows':len(rows),'columns':len(costs),'samples':[],
                          'status':'Optimal in direct formulation' if reported_status==0 else 'Time limit (full-coverage stage unresolved)' if unresolved_full and reported_status==1 else 'Time limit (direct formulation)' if reported_status==1 else res.message,
                          'globallyCertified':False,'symmetryBreaking':symmetry_enabled,'branchOrderingRows':branch_order_rows,'controllerOrderingRows':controller_order_rows,'requiredOuter':required,'primaryObjective':best}}

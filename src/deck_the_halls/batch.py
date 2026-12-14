@@ -10,6 +10,7 @@ import yaml
 from .dashboard import Dashboard, product_scenarios
 from .community_graph import config_from_submission, normalise
 from .coverage import MODEL_VERSION
+from .dp import candidate_settings
 
 def discover(root, submissions):
     """Normalise declared community graphs and enumerate their fixed scenarios."""
@@ -39,10 +40,12 @@ def discover(root, submissions):
 
 def already_run(app, job, args):
     digest=hashlib.sha256(job["yaml"].encode()).hexdigest()
+    generation=candidate_settings(yaml.safe_load(job["yaml"]),getattr(args,"warmup_method",None),args.warm*60)
+    warm=0 if generation["method"]=="cold" else args.warm*60
     for record in app.history():
         p=record["parameters"]
-        if p.get("modelVersion") != MODEL_VERSION:continue
-        if (p.get("configurationHash"),p.get("room"),p.get("scenario"),p.get("warmupSeconds"),p.get("mipSeconds"),p.get("snapshotSeconds"),p.get("seed"))!=(digest,job["room"],job["scenario"],args.warm*60,args.mip*60,args.snapshots*60,app.seed):continue
+        if p.get("modelVersion") != MODEL_VERSION or p.get("candidateGeneration")!=generation:continue
+        if (p.get("configurationHash"),p.get("room"),p.get("scenario"),p.get("warmupSeconds"),p.get("mipSeconds"),p.get("snapshotSeconds"),p.get("seed"))!=(digest,job["room"],job["scenario"],warm,args.mip*60,args.snapshots*60,app.seed):continue
         last=app.history(record["id"])["events"]
         if last and last[-1]["stage"]=="complete":return True
     return False
@@ -55,6 +58,7 @@ def main():
     p.add_argument("--warm",type=float,default=15)
     p.add_argument("--mip",type=float,default=60)
     p.add_argument("--snapshots",type=float,default=10)
+    p.add_argument("--warmup-method",choices=["beam","dp","cold"], help="Override YAML warmupMethod for each scenario")
     p.add_argument("--resume",action="store_true",help="Skip matching runs already completed")
     p.add_argument("--list",action="store_true",help="Show plan without running anything")
     p.add_argument("--allow-partial",action="store_true",help="Run validated native scenarios even when other rooms are blocked")
@@ -65,7 +69,8 @@ def main():
     runnable=[j for j in jobs if not j.get("blocked")]
     blocked=[j for j in jobs if j.get("blocked")]
     for j in jobs:print(f"{j['room']} | {j['scenario']} | {j.get('blocked','ready')}",flush=True)
-    print(f"{len(runnable)} runnable; {len(blocked)} blocked. Up to {len(runnable)*(args.warm+args.mip)/60:.2f} hours plus overhead for runnable cases.",flush=True)
+    for job in runnable:job["candidateGeneration"]=candidate_settings(yaml.safe_load(job["yaml"]),args.warmup_method,args.warm*60)
+    print(f"{len(runnable)} runnable; {len(blocked)} blocked. Up to {sum(args.mip+(0 if j['candidateGeneration']['method']=='cold' else args.warm) for j in runnable)/60:.2f} hours plus overhead for runnable cases.",flush=True)
     if args.list:return 0
     if blocked and not args.allow_partial:
         print("Preflight blocked: no solves started. Use --allow-partial to run only validated native inputs.",file=sys.stderr)
@@ -87,7 +92,7 @@ def main():
     for job in runnable:
         if args.resume and already_run(app,job,args):
             print(f"Skipping completed {job['room']} / {job['scenario']}",flush=True);continue
-        run=app.begin(dict(yaml=job["yaml"],room=job["room"],scenario=job["scenario"],warm=args.warm,mip=args.mip,interval=args.snapshots))
+        run=app.begin(dict(yaml=job["yaml"],room=job["room"],scenario=job["scenario"],warm=args.warm,mip=args.mip,interval=args.snapshots,warmupMethod=job["candidateGeneration"]["method"]))
         print(f"Started {job['room']} / {job['scenario']} ({run})",flush=True)
         try:
             while app.active:time.sleep(1)

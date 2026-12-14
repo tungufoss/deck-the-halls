@@ -17,6 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import yaml
 from .community_graph import config_from_submission
 from .coverage import MODEL_VERSION
+from .dp import candidate_settings
 
 def community_owner(data,path):
     owner=data.get("username") or data.get("owner") or data.get("author") or data.get("githubUsername") or path.stem.split("-",1)[0]
@@ -99,6 +100,8 @@ class Dashboard:
         warm,mip,interval=(float(request[k])*60 for k in ("warm","mip","interval"))
         if not (0<=warm<=86400 and 0<mip<=86400 and 0<=interval<=86400):
             raise ValueError("Invalid time budgets")
+        generation=candidate_settings(config,request.get("warmupMethod"),warm)
+        if generation["method"]=="cold":warm=0
         room=str(request.get("room") or config.get("roomName") or "Unnamed room").strip()
         if not room or len(room)>100:raise ValueError("Enter a room name (1–100 characters)")
         scenario=str(request["scenario"])
@@ -109,7 +112,7 @@ class Dashboard:
             run=uuid.uuid4().hex
             folder=self.database.parent/"runs"/run;folder.mkdir(parents=True)
             path=folder/"config.yaml";path.write_text(content,encoding="utf-8")
-            params=dict(modelVersion=MODEL_VERSION,warmupSeconds=warm,mipSeconds=mip,snapshotSeconds=interval,scenario=scenario,room=room,products=selected["products"],productLabel=selected["label"],socketAssignments=selected["outlets"],seed=self.seed,solver="highs",logicalCPUs=os.cpu_count(),platform=platform.system(),python=platform.python_version(),configurationHash=hashlib.sha256(content.encode()).hexdigest())
+            params=dict(modelVersion=MODEL_VERSION,candidateGeneration=generation,warmupSeconds=warm,mipSeconds=mip,snapshotSeconds=interval,scenario=scenario,room=room,products=selected["products"],productLabel=selected["label"],socketAssignments=selected["outlets"],seed=self.seed,solver="highs",logicalCPUs=os.cpu_count(),platform=platform.system(),python=platform.python_version(),configurationHash=hashlib.sha256(content.encode()).hexdigest())
             with self.db() as db:
                 previous=db.execute("SELECT configuration,graph FROM runs WHERE coalesce(json_extract(parameters,'$.room'),'Unnamed room')=? ORDER BY created DESC LIMIT 1",(room,)).fetchone()
                 changes={}
@@ -149,7 +152,7 @@ class Dashboard:
         try:
             best=None;last=time.monotonic()
             with open(folder/"solver.log","w",encoding="utf-8") as log, events.open(encoding="utf-8") as stream:
-                proc=subprocess.Popen(self.node(folder/"config.yaml","--network","--solver","highs","--scenario-only",params["scenario"]),cwd=self.root,env=env,stdout=log,stderr=log,**({"start_new_session":True} if os.name!="nt" else {"creationflags":subprocess.CREATE_NEW_PROCESS_GROUP}))
+                proc=subprocess.Popen(self.node(folder/"config.yaml","--network","--solver","highs","--scenario-only",params["scenario"],"--warmup-method",params["candidateGeneration"]["method"]),cwd=self.root,env=env,stdout=log,stderr=log,**({"start_new_session":True} if os.name!="nt" else {"creationflags":subprocess.CREATE_NEW_PROCESS_GROUP}))
                 interrupted=False
                 while True:
                     if self.stop_requested.is_set() and proc.poll() is None and not interrupted:
@@ -187,7 +190,7 @@ class Dashboard:
                 outcome=next((e for e in reversed(prior) if e.get("stage")=="no-incumbent"),None)
                 if outcome:
                     status=outcome.get("status")
-                    self.event(run,{"stage":"complete","benchmark":{"status":"Time limit reached (no feasible solution)" if status==1 else "Infeasible" if status==2 else outcome.get("message","No feasible solution"),"seconds":outcome.get("seconds")}})
+                    self.event(run,{"stage":"complete","benchmark":{"status":"Time limit reached (no feasible solution)" if status==1 else "Infeasible" if status==2 else outcome.get("message","No feasible solution"),"seconds":outcome.get("seconds"),"candidateGeneration":next((e.get("candidateGeneration") for e in prior if e.get("stage")=="warmup"),None)}})
                 else:self.event(run,{"stage":"failed","message":"No final solution; see local solver.log. Saved incumbents remain available."})
             else:
                 item=json.loads(result.read_text());self.event(run,{"stage":"complete","benchmark":item["benchmark"]})

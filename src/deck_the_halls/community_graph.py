@@ -14,6 +14,7 @@ import time
 import yaml
 
 from .network import solve_network
+from .dp import candidate_settings
 
 KEYS={"required":1,"avoid":2,"optional":3,"connection":0}
 def mm(v):return round(float(v)*1000)
@@ -51,7 +52,7 @@ def config_from_submission(submission):
     specs={(mm(p["powerLead"]),mm(b["lead"]),mm(b["litLength"])) for p in products.values() for b in p["branches"]}
     if len(specs)!=1:raise ValueError("Mixed branch lengths/lead specifications not supported")
     power,lead,length=specs.pop()
-    return {**{k:submission[k] for k in ("coverageThresholds","edgeCoverageThresholds","symmetry") if k in submission},"communityGraph":submission,"scenarios":configs,"powerLead":power/1000,"branchLead":lead/1000,"branchLength":length/1000}
+    return {**{k:submission[k] for k in ("coverageThresholds","edgeCoverageThresholds","symmetry","warmupMethod","dpLabelLimit","dpPoolLimit") if k in submission},"communityGraph":submission,"scenarios":configs,"powerLead":power/1000,"branchLead":lead/1000,"branchLength":length/1000}
 
 def normalise(config,scenario=None):
     room=config["communityGraph"]; raw=room["vertices"]
@@ -79,7 +80,7 @@ def normalise(config,scenario=None):
     cfg={**config,"outlets":outlets,"floorY":max(v["y"] for v in vertices.values())/1000,"windows":[],"curtain":{"window":None}}
     return dict(edges=edges,scenario=sc,config=cfg,weights=weights,graphLeadDistances=reach)
 
-def candidates(data,seconds):
+def candidates(data,seconds,stats=None):
     """Bounded reverse beam walks, in the same arc-index format as the MILP."""
     deadline=time.monotonic()+seconds; L=mm(data["config"]["branchLength"]); lead=mm(data["config"]["branchLead"])
     edges=data["edges"]; adj=defaultdict(list)
@@ -89,14 +90,14 @@ def candidates(data,seconds):
     results=[]; owners=len(data["scenario"]["outlets"])
     for owner,dist in enumerate(data["graphLeadDistances"]):
         stop=time.monotonic()+max(0,deadline-time.monotonic())/(owners-owner)
-        frontier=[(0,0,v,[],frozenset()) for v in adj]; found={}
+        frontier=[(0,0,v,[],frozenset()) for v in adj]; found={};expanded=0
         for depth in range(L//min(e["d"] for e in edges)+1):
             if not frontier or time.monotonic()>=stop:break
             buckets=defaultdict(list)
             for score,used,v,walk,seen in frontier:
                 if time.monotonic()>=stop:break
                 for u,e in adj[v]:
-                    d=e["d"];i=e["index"];rem=L-used
+                    d=e["d"];i=e["index"];rem=L-used;expanded+=1
                     a,b=(e["from"],e["to"]) if u==e["i"] else (e["to"],e["from"])
                     if not walk and (e["set"]==0 or b["y"]<a["y"]):continue
                     reward=(10 if e["set"]==1 else 1 if e["set"]==3 else -25 if e["set"]==2 else -.05)
@@ -113,7 +114,10 @@ def candidates(data,seconds):
                     bucket=buckets[(u,(used+d)//200,i)];bucket.append(state);bucket.sort(key=lambda x:x[0],reverse=True);del bucket[5:]
             frontier=sorted((x for b in buckets.values() for x in b),key=lambda x:x[0],reverse=True)[:8000]
             if len(found)>12000:found=dict(sorted(found.items(),key=lambda x:x[1]["score"],reverse=True)[:6000])
-        results.extend(sorted(found.values(),key=lambda x:x["score"],reverse=True)[:2600])
+        kept=sorted(found.values(),key=lambda x:x["score"],reverse=True)[:2600]
+        results.extend(kept)
+        if stats is not None:stats.append(dict(owner=owner,labelsExpanded=expanded,candidates=len(kept),
+            distinctWalkMasks=len({tuple(sorted({s[0] for s in c["walk"]})) for c in kept})))
     return results
 
 def render(config,scenario,record):
@@ -136,13 +140,19 @@ def render(config,scenario,record):
     return {"communityGraph":room,"layout":{"passes":passes,"strandSockets":sockets,"strandSplitters":splitters},"scenarios":[{"uncovered":max(0,dark),"frameTotal":frame,"overlap":max(0,light-total),"totalLightLength":sum(sum(x[3] for x in r["walk"]) for r in record["routes"])/1000,"benchmark":record.get("benchmark")}]}
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--config",required=True);p.add_argument("--graph-only",action="store_true");p.add_argument("--network",action="store_true");p.add_argument("--solver",default="highs");p.add_argument("--scenario-only");p.add_argument("--render-result");args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--config",required=True);p.add_argument("--graph-only",action="store_true");p.add_argument("--network",action="store_true");p.add_argument("--solver",default="highs");p.add_argument("--scenario-only");p.add_argument("--render-result");p.add_argument("--warmup-method",choices=["beam","dp","cold"]);p.add_argument("--cold-start",action="store_true");args=p.parse_args()
     cfg=yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
     if args.graph_only:print(json.dumps(normalise(cfg)));return
     sc=next(s for s in cfg["scenarios"] if s["id"]==args.scenario_only)
     if args.render_result:print(json.dumps(render(cfg,sc,json.loads(Path(args.render_result).read_text()))));return
     data=normalise(cfg,sc);warm=float(os.environ.get("WARMUP_TIME_LIMIT","120"));start=time.monotonic()
-    data.update(warmColumns=candidates(data,warm*.4),generationSeconds=time.monotonic()-start,warmupTimeLimit=warm,timeLimit=float(os.environ.get("TIME_LIMIT","3000")),solver=args.solver)
+    settings=candidate_settings(cfg,"cold" if args.cold_start else args.warmup_method,warm)
+    data.update(warmupMethod=settings["method"],warmupTimeLimit=warm,timeLimit=float(os.environ.get("TIME_LIMIT","3000")),solver=args.solver)
+    if settings["method"]=="beam":
+        stats=[]
+        data.update(warmColumns=candidates(data,warm*.4,stats),generationSeconds=time.monotonic()-start,
+                    generationMetrics=dict(owners=stats,labelsExpanded=sum(s["labelsExpanded"] for s in stats)))
+    # In DP mode solve_network generates the shared Python candidate pool.
     result=solve_network(data)
     path=Path(os.environ.get("DECK_RUN_DIR","."))/("twinkly-result-"+sc["id"]+".json")
     if "routes" not in result:print(json.dumps(result));return

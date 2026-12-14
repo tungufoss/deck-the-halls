@@ -84,7 +84,7 @@ single inventory using `--scenario`. On GitHub Actions, one job per
 room/inventory combination runs independently. A new solver version tag
 starts all scenarios; a newly added community room uses the latest tag and
 runs only its own inventories. The historical workflow remains a manual
-baseline. The collector saves a combined SQLite artifact; rerun the Pages
+baseline. The collector saves a combined SQLite artifact containing optimiser runtime, bounds, gap and termination status; installation snapshots are rendered only on localhost.  rerun the Pages
 workflow to retrieve available runtime results. See [community runtime
 results](community-runtime.html).
 

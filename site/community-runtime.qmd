@@ -10,4 +10,4 @@ The complete-window count is the first priority; its upper bound is shown separa
 
 {{< include _community-runtime.md >}}
 
-The raw SQLite records, installation snapshots and manifests are available in the corresponding [GitHub Actions workflow artifacts](https://github.com/tungufoss/deck-the-halls/actions/workflows/community-network.yml). Re-run the Pages workflow after the experiments finish to retrieve new data.
+Installation snapshots are a localhost dashboard feature, not part of the cloud runtime experiment. GitHub Actions retains the raw SQLite records, final route outputs and manifests, which are available in the corresponding [GitHub Actions workflow artifacts](https://github.com/tungufoss/deck-the-halls/actions/workflows/community-network.yml). Re-run the Pages workflow after the experiments finish to retrieve new data.

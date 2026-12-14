@@ -1,0 +1,162 @@
+name: Community network experiments
+on:
+  push:
+    tags: ['v[0-9]*']
+    branches: [main]
+    paths: ['community/submissions/*.json']
+  workflow_dispatch:
+    inputs:
+      warm:
+        description: Warm-up budget (minutes)
+        type: number
+        default: 15
+      mip:
+        description: Full MIP budget (minutes)
+        type: number
+        default: 60
+      snapshot:
+        description: Incumbent snapshot interval (minutes)
+        type: number
+        default: 10
+      room:
+        description: Optional room name (blank = all rooms)
+        type: string
+        default: ''
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+      solver: ${{ steps.version.outputs.solver }}
+      revision: ${{ steps.version.outputs.revision }}
+      seed: ${{ steps.version.outputs.seed }}
+      has_jobs: ${{ steps.matrix.outputs.has_jobs }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          path: inputs
+      - id: changes
+        working-directory: inputs
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
+            git diff --diff-filter=A --name-only "$BEFORE" "$GITHUB_SHA" -- community/submissions/ > "$RUNNER_TEMP/added-rooms"
+            if ! grep -q '\.json$' "$RUNNER_TEMP/added-rooms"; then
+              echo 'skip=true' >> "$GITHUB_OUTPUT"
+            fi
+          fi
+      - id: version
+        if: steps.changes.outputs.skip != 'true'
+        working-directory: inputs
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            solver="${GITHUB_REF#refs/tags/}"
+          else
+            solver=$(git tag --list 'v[0-9]*' --sort=-version:refname | head -1)
+          fi
+          test -n "$solver"
+          echo "solver=$solver" >> "$GITHUB_OUTPUT"
+          echo "revision=$(git rev-list -n 1 "$solver")" >> "$GITHUB_OUTPUT"
+          echo "seed=$(python -c 'import secrets; print(secrets.randbelow(2000000000))')" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v6
+        if: steps.changes.outputs.skip != 'true'
+        with:
+          ref: ${{ steps.version.outputs.revision }}
+          path: solver
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e './solver[highs]'
+        if: steps.changes.outputs.skip != 'true'
+      - id: matrix
+        if: steps.changes.outputs.skip != 'true'
+        env:
+          ROOM: ${{ inputs.room }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          args=()
+          if [[ -n "$ROOM" ]]; then args+=(--room "$ROOM"); fi
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
+            # Only new submission files trigger experiments, not corrections
+            # to existing submissions or changes to unrelated code.
+            mapfile -t added < <(git -C inputs diff --diff-filter=A --name-only "$BEFORE" "$GITHUB_SHA" -- community/submissions/ | grep '\.json$' || true)
+            if (( ${#added[@]} == 0 )); then
+              echo 'has_jobs=false' >> "$GITHUB_OUTPUT"
+              echo 'matrix={"include":[]}' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            for file in "${added[@]}"; do args+=(--submission "$(basename "$file")"); done
+          fi
+          matrix=$(bash solver/test.sh --matrix --submissions "$GITHUB_WORKSPACE/inputs/community/submissions" "${args[@]}")
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo 'has_jobs=true' >> "$GITHUB_OUTPUT"
+  experiment:
+    needs: plan
+    if: needs.plan.outputs.has_jobs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.plan.outputs.revision }}
+          path: solver
+      - uses: actions/checkout@v6
+        with:
+          path: inputs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -e '.[highs]' && npm ci
+        working-directory: solver
+      - name: Solve one room and inventory
+        env:
+          ROOM: ${{ matrix.room }}
+          SCENARIO: ${{ matrix.scenario }}
+          SUBMISSION: ${{ matrix.submission }}
+          DECK_RANDOM_SEED: ${{ needs.plan.outputs.seed }}
+          DECK_SOLVER_RELEASE: ${{ needs.plan.outputs.solver }}
+          DECK_SOURCE_COMMIT: ${{ github.sha }}
+          WARM: ${{ github.event_name == 'workflow_dispatch' && format('{0}', inputs.warm) || '15' }}
+          MIP: ${{ inputs.mip || 60 }}
+          SNAPSHOT: ${{ github.event_name == 'workflow_dispatch' && format('{0}', inputs.snapshot) || '10' }}
+        run: |
+          # Limit wall time below the runner limit to leave time for uploading.
+          python -c 'import sys; w,m=map(float,sys.argv[1:]); assert w+m<=330' "$WARM" "$MIP"
+          bash solver/test.sh --submissions "$GITHUB_WORKSPACE/inputs/community/submissions" --submission "$SUBMISSION" --room "$ROOM" --scenario "$SCENARIO" --warm "$WARM" --mip "$MIP" --snapshots "$SNAPSHOT" --database "$GITHUB_WORKSPACE/results/history.sqlite"
+      - name: Upload run database and outputs even on solver failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: community-run-${{ matrix.key }}
+          path: results/
+          if-no-files-found: warn
+  collect:
+    needs: [plan, experiment]
+    if: always() && needs.plan.outputs.has_jobs == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: community-run-*
+          path: snapshots
+      - name: Merge independent histories
+        run: python -m deck_the_halls.merge_history snapshots results/community-history.sqlite
+        env:
+          PYTHONPATH: src
+      - uses: actions/upload-artifact@v4
+        with:
+          name: community-history
+          path: results/community-history.sqlite

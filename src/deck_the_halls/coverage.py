@@ -3,7 +3,7 @@ from collections import defaultdict
 from fractions import Fraction
 from itertools import combinations
 
-MODEL_VERSION = "threshold-coverage-v1"
+MODEL_VERSION = "window-lexicographic-v1"
 
 
 def edge_class(e):

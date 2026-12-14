@@ -248,8 +248,16 @@ def check_continuous(plan, config, config_path):
                 accepted[i] = actual_mm[i] >= cutoff
             outer = [i for i, e in frame.items() if e["set"] == 1 and
                      not (scenario.get("curtain") and e["window"] == config["curtain"]["window"])]
-            if scenario["benchmark"]["requiredOuter"] or any(e["set"] == 3 and actual_mm[i] for i,e in frame.items()):
+            if scenario["benchmark"]["requiredOuter"]:
                 require(all(accepted[i] for i in outer), "direct outer threshold coverage")
+            if "windowCount" in scenario["benchmark"]:
+                groups={frame[i]["window"] for i in outer}
+                qualified={name:all(accepted[i] for i in outer if frame[i]["window"]==name) for name in groups}
+                require(sum(qualified.values())==scenario["benchmark"]["windowCount"], "window count")
+                require(qualified==scenario["benchmark"]["windowCoverage"], "window satisfaction")
+                for i,e in frame.items():
+                    if e["set"]==3 and actual_mm[i]:
+                        require(qualified.get(e["window"],False), "optional lighting requires its own outer frame")
             for report in scenario["benchmark"].get("edgeCoverage", []):
                 i=report["index"]
                 require(report["actualMm"] == actual_mm[i] and report["accepted"] == accepted[i],

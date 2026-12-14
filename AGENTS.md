@@ -19,3 +19,13 @@ For repository-owned experiments, checkpoint the work in Git between runs so the
 - Record the run ID, scenario, fixed product inventory, seed, solver/version, time budgets, termination status, and applicable objective, bound and gap. Link the relevant issue in the commit message. Keep enough information to distinguish failed attempts from successful runs.
 - Use a dedicated experiment branch and one checkpoint commit per completed attempt where practical. Do not overwrite prior records. Before the next run, inspect the latest checkpoint and database.
 - The community user's local database and private YAML remain local and ignored by default. Do not commit or push participant data, identifying information, or private geometry without explicit permission. For approved research artifacts, stage the selected consistent snapshot explicitly; do not force-add the entire ignored working directory. Inspect the staged diff before committing. Do not push unless authorised.
+
+
+## Versioned research experiments
+
+Do not rerun all community experiments on a routine commit. Release a new
+solver tag only for an intentional model/algorithm version; a version tag
+triggers all published scenarios. A newly added community room uses the latest
+solver tag and runs only its own fixed inventories. Do not retag old results
+or silently compare incompatible model objectives. Keep historical publication
+data until the new run databases and figures have been reviewed.

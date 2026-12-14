@@ -1,16 +1,6 @@
 name: Run lighting experiments
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'src/**'
-      - 'configs/**'
-      - 'living-room.yaml'
-      - 'solve-continuous.mjs'
-      - 'check_plan.py'
-      - 'pyproject.toml'
-      - '.github/workflows/experiments.yml'
 permissions:
   contents: read
 jobs:

@@ -11,9 +11,10 @@ from .dashboard import Dashboard, product_scenarios
 from .community_graph import config_from_submission, normalise
 from .coverage import MODEL_VERSION
 
-def discover(root, submissions):
+def discover(root, submissions, selected=None):
     """Normalise declared community graphs and enumerate their fixed scenarios."""
     paths=sorted(submissions.glob("*.json"),key=lambda p:("living-room" not in p.stem,p.name))
+    if selected:paths=[p for p in paths if p.name in selected]
     if not paths:raise ValueError(f"No community submissions in {submissions}")
     for path in paths:
         data=json.loads(path.read_text(encoding="utf-8"))
@@ -56,12 +57,23 @@ def main():
     p.add_argument("--mip",type=float,default=60)
     p.add_argument("--snapshots",type=float,default=10)
     p.add_argument("--resume",action="store_true",help="Skip matching runs already completed")
+    p.add_argument("--room",action="append",help="Select room name; repeat for multiple rooms")
+    p.add_argument("--submission",action="append",help="Select input JSON filename; repeatable")
+    p.add_argument("--scenario",help="Select one scenario ID (optionally within a room)")
+    p.add_argument("--matrix",action="store_true",help="Print GitHub Actions matrix JSON without solving")
     p.add_argument("--list",action="store_true",help="Show plan without running anything")
     p.add_argument("--allow-partial",action="store_true",help="Run validated native scenarios even when other rooms are blocked")
     args=p.parse_args()
     root=args.root.resolve()
     if not (0<=args.warm<=1440 and 0<args.mip<=1440 and 0<=args.snapshots<=1440):p.error("Invalid time budgets")
-    jobs=list(discover(root,root/args.submissions))
+    jobs=list(discover(root,root/args.submissions,args.submission))
+    if args.room: jobs=[j for j in jobs if j["room"].casefold() in {r.casefold() for r in args.room}]
+    if args.scenario: jobs=[j for j in jobs if j["scenario"]==args.scenario]
+    if not jobs:p.error("No matching room/scenario")
+    if args.matrix:
+        print(json.dumps({"include":[{"room":j["room"],"scenario":j["scenario"],
+              "submission":Path(j["source"]).name,"key":str(i)} for i,j in enumerate(jobs) if not j.get("blocked")]}))
+        return 0
     runnable=[j for j in jobs if not j.get("blocked")]
     blocked=[j for j in jobs if j.get("blocked")]
     for j in jobs:print(f"{j['room']} | {j['scenario']} | {j.get('blocked','ready')}",flush=True)
@@ -75,13 +87,17 @@ def main():
         print("Install native HiGHS: pip install -e '.[highs]'",file=sys.stderr)
         return 2
     database=(root/args.database).resolve()
-    scratch=database.parent/"batch-current.yaml"
+    # Each worker gets private mutable YAML/manifest files, even when sharing
+    # the user's append-only SQLite history with another room process.
+    import uuid
+    worker=database.parent/"workers"/uuid.uuid4().hex
+    scratch=worker/"batch-current.yaml"
     scratch.parent.mkdir(parents=True,exist_ok=True)
     # Dashboard.begin saves its active YAML. Never overwrite the source configs.
     scratch.write_text((root/"living-room.yaml").read_text(encoding="utf-8"),encoding="utf-8")
     app=Dashboard(root,scratch,database)
     # Store the exact batch manifest locally even if the batch is interrupted.
-    manifest=database.parent/"batch-manifest.json"
+    manifest=worker/"batch-manifest.json"
     manifest.write_text(json.dumps({"warmMinutes":args.warm,"mipMinutes":args.mip,"snapshotMinutes":args.snapshots,"seed":app.seed,"jobs":jobs},indent=2),encoding="utf-8")
     failures=0
     for job in runnable:

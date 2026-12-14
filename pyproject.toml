@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "deck-the-halls"
-version = "0.1.0"
+version = "1.1.0"
 description = "Optimisation of decorative lighting routes"
 requires-python = ">=3.10"
 dependencies = ["numpy", "scipy>=1.11", "PyYAML>=6"]

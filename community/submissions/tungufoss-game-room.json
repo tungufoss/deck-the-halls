@@ -1,4 +1,27 @@
 {
+  "coverageWindows": [
+    {
+      "name": "H4",
+      "range": [
+        0,
+        2
+      ]
+    },
+    {
+      "name": "G7 left",
+      "range": [
+        2.2,
+        4.2
+      ]
+    },
+    {
+      "name": "G7 right",
+      "range": [
+        7.2,
+        9.2
+      ]
+    }
+  ],
   "socketHeight": 0.2,
   "schemaVersion": 1,
   "units": "m",

@@ -5,7 +5,7 @@ author:
   - name: Helga Ingimundardóttir
     orcid: 0000-0002-2780-3546
     affiliation: University of Iceland
-date: 2026-12-07
+date: last-modified
 date-format: "D MMMM YYYY"
 categories: [Operations research, Christmas]
 lang: en
@@ -34,11 +34,11 @@ format:
 ---
 
 ::: {.pub-note}
-**Abstract.** I use an optimisation model to compare light routes around four living-room windows, accounting for strand lengths, sockets and symmetry. With <span id="abstract-sets">the selected number of</span> Twinkly Dots sets, the available LED cable length is <span id="abstract-led">calculated below</span> metres and the routed coverage is <span id="abstract-coverage">calculated below</span> metres of physical window frame.
+**Abstract.** I use a network optimisation model to compare possible light routes around four living-room windows, accounting for strand lengths, sockets and symmetry. In the latest archived installation, with <span id="abstract-sets">the selected number of</span> Twinkly Dots sets, the available LED cable length is <span id="abstract-led">calculated below</span> metres and the routed coverage is <span id="abstract-coverage">calculated below</span> metres of physical window frame.
 :::
 
 ::: {.callout-note}
-**A worked example, not the only answer.** This walkthrough applies one modelling approach to a real, measured room. The student challenge uses a separate fictional room; its formulation need not match the choices made here. The measured inputs and numerical experiment comparisons below are retrieved from the archived SQLite run and calculated from its routes. General mathematical examples, nominal product specifications and historical anecdotes are distinguished from those experimental data. A zero solver gap certifies the restricted candidate pool, not every possible walk.
+**A worked example, not the only answer.** This walkthrough applies one modelling approach to a real, measured room. The student challenge uses a separate fictional room; its formulation need not match the choices made here. The measured inputs and numerical experiment comparisons below are retrieved from the archived SQLite run and calculated from its routes. General mathematical examples, nominal product specifications and historical anecdotes are distinguished from those experimental data. The mathematical explanation describes the current network model. The figures, results and installation guide use the latest validated SQLite standard run, which may come from the earlier candidate-only model. Numerical discussion may therefore lag the current solver and should be read as preliminary until the new experiments have been reviewed. A zero gap for a restricted master certifies only its candidate pool.
 :::
 
 <p class="guide-provenance" id="experiment-provenance">Validated archive run details load with the experiment.</p>
@@ -77,20 +77,20 @@ The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 3<
 <figcaption><span class="figure-number">Figure 3.</span> Measured interior window layout. S₁ is drawn slightly further to the left for clarity; the labelled distance is the measured distance.</figcaption>
 </figure>
 
-Before going further, translate the measured shape into a simplified schematic for the network. The numbered dots are its vertices: the socket positions where a strand can start, and the frame junctions, such as corner posts, where it can turn or connect (<a href="#fig-routing" data-figure-ref>Figure 4</a>).
+Before going further, translate the measured shape into a simplified schematic for the network. The numbered dots are its vertices: the socket positions supplying the clear leads, and the frame junctions, such as corner posts, where it can turn or connect (<a href="#fig-routing" data-figure-ref>Figure 4</a>).
 
 <figure class="report-figure" id="fig-routing" data-article-figure>
 <button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge numbered network vertices"><span class="zoomable-content"><img src="assets/geometry-vertices.svg" alt="The four-window frame layout with numbered physical junctions and socket starting points."></span></button>
-<figcaption><span class="figure-number"></span> Numbered physical junctions on the interior window schematic.</figcaption>
+<figcaption><span class="figure-number">Figure 4.</span> Numbered physical junctions on the interior window schematic.</figcaption>
 </figure>
 
-Each blue dot marks a physical junction and the adjacent number is its index. The window outlines provide context; not every pair of vertices is joined by a physical edge. The physical graph has <span id="physical-vertices"></span> vertices and <span id="physical-edges"></span> edges. For example, the measured route distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing pair $(i,j)=$ <span id="graph-wrap-pairs"></span> in <a href="#fig-routing" data-figure-ref>Figure 7</a>.
+Each blue dot marks a physical junction and the adjacent number is its index. The window outlines provide context; not every pair of vertices is joined by a physical edge. The physical graph has <span id="physical-vertices"></span> vertices and <span id="physical-edges"></span> edges. For example, the measured route distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing pair $(i,j)=$ <span id="graph-wrap-pairs"></span> in <a href="#fig-routing" data-figure-ref>Figure 4</a>.
 
-The vertices establish where a route can begin, end or turn, but the drawing does not show every permitted edge. To build the routing graph, I also need each allowed connection's length. I measure the cable path rather than a straight-line or front-view distance: <a href="#fig-measurement" data-figure-ref>Figure 5</a> adds the measured dimensions and post crossing to this same window layout.
+The vertices establish where a route can arrive, end or turn, but the drawing does not show every permitted edge. To build the routing graph, I also need each allowed connection's length. I measure the cable path rather than a straight-line or front-view distance: <a href="#fig-measurement" data-figure-ref>Figure 5</a> adds the measured dimensions and post crossing to this same window layout.
 
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
 <button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements.svg" alt="The same four-window frame layout annotated with measured widths, heights and the strand length around a post."></span></button>
-<figcaption><span class="figure-number"></span> Measured dimensions follow the strand along the interior frames. A 5 cm projected post takes 18 cm of strand to traverse around its inset and sides.</figcaption>
+<figcaption><span class="figure-number">Figure 5.</span> Measured dimensions follow the strand along the interior frames. A 5 cm projected post takes 18 cm of strand to traverse around its inset and sides.</figcaption>
 </figure>
 
 ::: {.callout-note}
@@ -99,21 +99,21 @@ The vertices establish where a route can begin, end or turn, but the drawing doe
 The dimensions follow the inside of the frame. At a recessed post, the strand turns into the inset and around both sides: a 5 cm projection takes 18 cm of cable. The exterior projection gives context, but it is not the routing distance.
 :::
 
-With the vertices and edge lengths set, the next step is to verify the network sources. Each socket must connect to the correct vertex, as shown in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 5</a>.
+With the vertices and edge lengths set, the next step is to verify the network sources. Each socket must connect to the correct vertex, as shown in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 6</a>.
 
 <figure class="report-figure" id="fig-geometry-connectivity" data-article-figure>
 <button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg" alt="The same four-window frame layout with single-dot sockets and dashed socket and window connections."></span></button>
-<figcaption><span class="figure-number"></span> Verify the physical window geometry and socket connections before solving.</figcaption>
+<figcaption><span class="figure-number">Figure 6.</span> Verify the physical window geometry and socket connections before solving.</figcaption>
 </figure>
 
-Once the allowed connections and their sources are correct, mark what each frame edge is for: outer frame, moving sash, other fixed member or preferred face. <a href="#fig-placement" data-figure-ref>Figure 6</a> shows those lighting priorities on the same network.
+Once the allowed connections and their sources are correct, mark what each frame edge is for: outer frame, moving sash, other fixed member or preferred face. <a href="#fig-placement" data-figure-ref>Figure 7</a> shows those lighting priorities on the same network.
 
 <figure class="report-figure" id="fig-placement" data-article-figure>
 <button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the window lighting priorities"><span class="zoomable-content"><img src="assets/geometry-priorities.svg" alt="The same four-window frame layout with outer frame, moving sash, fixed members, preferred edges and dashed connections highlighted."></span></button>
-<figcaption><span class="figure-number"></span> Verify lighting priorities on the same geometry. Both faces of each mullion are classified independently; the fixed sections above and below the moving sash are orange.</figcaption>
+<figcaption><span class="figure-number">Figure 7.</span> Verify lighting priorities on the same geometry. Both faces of each mullion are classified independently; the fixed sections above and below the moving sash are orange.</figcaption>
 </figure>
 
-Let $J$ be the set of physical frame edges and the connections between them and the sockets. I partition it into four sets according to their role in the lighting layout, as shown in <a href="#fig-placement" data-figure-ref>Figure 5</a>.
+Let $J$ be the set of physical frame edges and the connections between them and the sockets. I partition it into four sets according to their role in the lighting layout, as shown in <a href="#fig-placement" data-figure-ref>Figure 7</a>.
 
 The first lighting set, $J_1$, contains the outer frame (the perimeter rails and jambs), which I want to illuminate first and foremost. The archived geometry defines <span id="j1-g8-count">the number of</span> perimeter edges for each $G_8$ and <span id="j1-g5-count">the number of</span> for $G_5$.
 
@@ -134,13 +134,13 @@ The complete partition is
 $$
 J=J_0\cup J_1\cup J_2\cup J_3,
 \qquad J_a\cap J_b=\varnothing\quad(a\ne b).
-$$
+$$ {#eq-partition}
 
 <div class="figure-lightbox" id="figure-lightbox" role="dialog" aria-modal="true" aria-label="Enlarged illustration" tabindex="-1" hidden>
 <div class="figure-lightbox-panel"><button class="figure-lightbox-close" type="button" aria-label="Close enlarged illustration">Close</button><figure><div id="figure-lightbox-visual"></div><figcaption id="figure-lightbox-caption"></figcaption></figure></div>
 </div>
 
-::: {.semantic-table .table-1}
+::: {#table-edge-classes .semantic-table .table-1}
 | Set | Description | Priority | Edges |
 |:---|:---|:---|---:|
 | $J_0$ | Cable connections | Ignored | <span id="j0-count"></span> |
@@ -152,11 +152,11 @@ $$
 : <span class="table-number">Table 1.</span> Partition of the physical graph edges by lighting priority.
 :::
 
-Each edge in Table 1 represents a physical section of the window frame or a cable connection. For example, a vertical mullion face can be a single edge, even though a strand may start or finish partway along it.
+Each edge in <a href="#table-edge-classes" data-table-ref>Table 1</a> represents a physical section of the window frame or a cable connection. For example, a vertical mullion face can be a single edge, even though a strand may start or finish partway along it.
 
 Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}$; the routing indices are introduced below. Counting each member once, the coverage benchmarks are:
 
-::: {.semantic-table .table-2}
+::: {#table-targets .semantic-table .table-2}
 | Lighting target | Frame length |
 |:---|---:|
 | Baseline: outer frames only, $\sum_{(i,j)\in J_1}d_{ij}$ | <span id="baseline-coverage"></span> |
@@ -167,7 +167,7 @@ Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}
 : <span class="table-number">Table 2.</span> Frame-length benchmarks for different lighting targets.
 :::
 
-From the lighting targets in Table 2, I can already estimate how many sets I need. Each Dots 400 provides a total LED length $L_{400}$ of <span id="target-set-length"></span>. For a lighting target of length $L$, the theoretical minimum number of sets is $\lceil L/L_{400}\rceil$. Covering just the outer frames requires at least <span id="target-baseline-sets"></span> sets. With that many sets, I have <span id="target-baseline-budget"></span> of LEDs, so I could theoretically come quite close to lighting the preferred mullions as well. But I am already <span id="target-preferred-shortfall"></span> short of that target, even before accounting for crossings and overlaps: the outer frames and preferred mullions together require at least <span id="target-preferred-sets"></span> sets. These are lower bounds, assuming every metre of LED cable contributes to the desired coverage; the actual routes also need crossings and may overlap.
+From the lighting targets in <a href="#table-targets" data-table-ref>Table 2</a>, I can already estimate how many sets I need. Each Dots 400 provides a total LED length $L_{400}$ of <span id="target-set-length"></span>. For a lighting target of length $L$, the theoretical minimum number of sets is $\lceil L/L_{400}\rceil$. Covering just the outer frames requires at least <span id="target-baseline-sets"></span> sets. With that many sets, I have <span id="target-baseline-budget"></span> of LEDs, so I could theoretically come quite close to lighting the preferred mullions as well. But I am already <span id="target-preferred-shortfall"></span> short of that target, even before accounting for crossings and overlaps: the outer frames and preferred mullions together require at least <span id="target-preferred-sets"></span> sets. These are lower bounds, assuming every metre of LED cable contributes to the desired coverage; the actual routes also need crossings and may overlap.
 
 
 The intermediate benchmark adds the <span id="preferred-mullion-count"></span> mullion faces in $J_3'$, each measuring <span id="full-face-height"></span> cm (the preferred fixed-pane faces defined above), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it.
@@ -183,7 +183,7 @@ I compare the existing installation with adding one or two Dots 200 sets, or ano
 <div><a href="https://twinkly.com/en-eu/products/dots"><img src="assets/dots-400.webp" alt="Twinkly Dots 400 packaging"></a><strong>Twinkly Dots</strong><p>Available in 200- and 400-LED sets.<br><a href="https://twinkly.com/en-eu/products/dots">Product details at Twinkly</a>.</p></div>
 <div><a href="https://twinkly.com/en-eu/products/curtain"><img src="assets/curtain-400.webp" alt="Twinkly Curtain 400 packaging"></a><strong>Twinkly Curtain 400</strong><p>A different lighting effect for G₅.<br> <a href="https://twinkly.com/en-eu/products/curtain">Product details at Twinkly</a>.</p></div>
 </div>
-<figcaption><span class="figure-number">Figure 6.</span> Twinkly Dots and Curtain products considered for the additional purchase.</figcaption>
+<figcaption><span class="figure-number">Figure 8.</span> Twinkly Dots and Curtain products considered for the additional purchase.</figcaption>
 </figure>
 
 At my local hardware store, buying one Dots 400 set is <span id="two-200-saving"></span> cheaper than buying two Dots 200 sets, even though both options provide the same number of LEDs. This is why I originally chose the Dots 400, and why I account for product prices rather than simply counting strands.
@@ -196,44 +196,15 @@ For the numerical comparison, I use the following prices listed by BYKO on <span
 
 ## Solving the Christmas light problem
 
-My usual approach is a heuristic: a practical rule of thumb for finding a good route. To compare alternatives systematically, I translate the problem into a mixed-integer optimisation model. I first turn the measured window layout into a routing graph. Each candidate path must fit the available LED length, and each controller must be assigned to an existing socket.
+My usual approach is a **heuristic**: a practical rule of thumb for finding a good route. I can improve on that by letting a mathematical model choose a connected route for each strand.
 
-To describe the possible light routes, I represent the window frames and their connections as an undirected graph $G=(V,E)$, where $V$ is the set of vertices (junctions) and $E$ is the set of edges (physical connections). The edge set is precisely the partition defined above:
+The physical graph $G=(V,E)$ uses the edge classes in @eq-partition. As shown in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 6</a>, a vertex is a junction and an edge is a measured cable path. A socket may be linked to corners on both sides of it. Only connections present in the configuration are available: a missing edge is not a shortcut with zero distance. A physical edge $e=\{i,j\}$ has two possible directions, called **arcs**, $a=(i,j)$ and $\bar a=(j,i)$. Let $A$ be the set of these arcs and $d_e$ the length in millimetres. Working in integer millimetres makes partial starting lengths and the coverage threshold precise.
 
-$$
-E=J=J_0\cup J_1\cup J_2\cup J_3.
-$$
-
-Every physical edge is available to the general routing model. I prefer the outer frames first, then the mullion faces in $J_3'$, then the other fixed internal members in $J_3\setminus J_3'$. The moving sash members in $J_2$ are possible to traverse but strongly discouraged. These are preferences, not prohibitions; they belong in the objective, not in the measured distances.
-
-::: {.callout-note title="Hard and soft constraints"}
-**TL;DR.** A hard constraint is a rule that every feasible solution must obey. For example, a route cannot use more LED cable than the strand contains.
-
-A soft constraint is a preference that may be violated at a cost. I strongly prefer not to route lights along the moving sashes. Instead of forbidding this outright, I can subtract a penalty from the objective for each metre of cable that traverses a moving sash member. A larger penalty makes such a route less attractive, but it does not make the route infeasible. The solver weighs this penalty against the other benefits of the solution.
+::: {.callout-note title="Hard rules and soft preferences"}
+A **hard constraint** is a rule every feasible installation must follow, such as the length of a strand or its connection to a controller. A **soft preference** gives an undesirable feature a penalty rather than forbidding it entirely. I strongly discourage moving-sash lighting, for example, while still allowing it where necessary.
 :::
 
-
-For a connected pair $(i,j)\in E$, $d_{ij}=d_{ji}$ denotes the measured cable distance along that edge. A pair of vertices with no physical connection must not be joined directly; setting its distance to zero would make that impossible shortcut free. Instead, we can use a prohibitive value $M_d$:
-
-$$
-\tilde d_{ij}=\begin{cases}
-d_{ij}, & (i,j)\in E,\\
-M_d, & (i,j)\notin E,\ i\ne j,\\
-0, & i=j.
-\end{cases}
-$$
-
-Choose $M_d$ larger than the longest available strand (for example, <span id="distance-big-m"></span> here), so such a shortcut can never fit the cable budget. A sparse graph can instead omit non-edges altogether.
-
-::: {.callout-note title="The Big-M trick in operations research"}
-**TL;DR.** Big-$M$ is a classical OR trick: a sufficiently large constant can discourage an undesirable arc in a network model (see @hillier2024 [Section 10.6]) or express an *if–then* rule using linear inequalities. For example, if a binary variable $x$ indicates whether a route is chosen, the conditional rule $x=1\Rightarrow t\leq L$ can be written as
-
-$$
-t\leq L+M(1-x).
-$$
-
-When $x=1$, the original limit applies. When $x=0$, the sufficiently large constant $M$ relaxes it. Choose a valid $M$ as tight as possible: needlessly large values can weaken the model's linear relaxation. An early celebrated routing application is the travelling-salesman formulation of @miller1960.
-:::
+Only permitted arcs enter the optimisation. The model does not need a large artificial distance for a missing connection. Some conditional constraints do use a sufficiently large bound, often called **Big-$M$**: for example, a bound on the number of traversals of an arc is $\lfloor L/d_e\rfloor$ for a strand of length $L$. The bound must be valid; unnecessarily large values can weaken the linear relaxation [@hillier2024]. Different constraints can require different bounds.
 
 ## Hardware configurations as scenarios
 
@@ -243,25 +214,25 @@ Let $q_1$ and $q_2$ denote the total numbers of Dots 200 and Dots 400 sets used,
 
 $$
 q_1,q_2\in\mathbb{Z}_0^+,\qquad \mathbb{Z}_0^+=\{0,1,2,\ldots\},\qquad q_2\geq q_2^0.
-$$
+$$ {#eq-inventory}
 
-Each row below defines one Dots-only scenario.
+Each row in <a href="#table-hardware" data-table-ref>Table 3</a> defines one Dots-only scenario.
 
 <div class="report-table semantic-table table-3">
-<table>
+<table id="table-hardware">
 <caption><span class="table-number">Table 3.</span> Dots-only hardware quantities held fixed in each archived optimisation scenario.</caption>
 <thead><tr><th>Additional purchase</th><th>Total Dots 200 (q₁)</th><th>Total Dots 400 (q₂)</th></tr></thead>
 <tbody id="scenario-configurations"></tbody>
 </table>
 </div>
 
-The $q_m$ are **parameters**, meaning inputs whose values are known before solving the model, rather than decision variables whose values the solver must determine. Once I choose a row, there are $q_1+q_2$ controllers and $q_1+2q_2$ strands to route. I also consider the Curtain as a separate scenario later.
+The product counts in @eq-inventory are **parameters**, meaning inputs whose values are known before solving the model, rather than decision variables whose values the solver must determine. Once I choose a row, there are $q_1+q_2$ controllers and $q_1+2q_2$ strands to route. I also consider the Curtain as a separate scenario later.
 
 If $p_m$ is the unit price of product $m$, the additional purchase cost for a Dots-only scenario is
 
 $$
 P=p_1q_1+p_2(q_2-q_2^0).
-$$
+$$ {#eq-cost}
 
 The Dots 400 sets I already owned do not count towards the additional cost. Since the product quantities are fixed within a scenario, so is its price. There is no need to include price in the routing objective.
 
@@ -274,32 +245,58 @@ The process is therefore:
 
 I solve a separate mixed-integer optimisation problem for each configuration. The objective is to find the best aesthetic arrangement, balancing coverage, symmetry and unnecessary overlap. Once I have a proposed arrangement for each price tag, I can make an informed choice about which one I prefer. I do not have to decide in advance how much an extra metre of illuminated frame is worth to me.
 
-## Deciding which edges to light
+## From edges to connected strands
 
-Let $k$ index the Dots sets in the chosen configuration, and let $b_k$ denote the number of branches of set $k$. A Dots 400 has $b_k=2$ and a Dots 200 has $b_k=1$. Within set $k$, let $b\in\{1,\ldots,b_k\}$ index its branches.
-
-I now introduce the binary edge-use variable:
-
-$$
-x_{kb,ij}=\begin{cases}
-1,&\text{if branch }b\text{ of set }k\text{ uses edge }(i,j),\\
-0,&\text{otherwise.}
-\end{cases}
-\qquad (i,j)\in E.
-$$
-
-For a particular branch, say $k=b=1$, the value $x_{11,ij}=1$ means that the LED-bearing part of that branch follows the edge, while $x_{11,ij}=0$ means it does not. On a lightable frame edge this corresponds to lighting at least part of that edge; crossings in $J_0$ consume cable without contributing to frame coverage. <a href="#fig-decision" data-figure-ref>Figure 8</a> illustrates two such edge decisions.
+Let $k$ index controllers, and $b$ index their branches. A Dots 400 has two branches and a Dots 200 has one. Instead of choosing a precomputed complete route, the full model chooses directed traversals for each branch. In <a href="#fig-decision" data-figure-ref>Figure 9</a>, the highlighted and grey dashed edges illustrate which physical members one strand might use.
 
 <figure class="report-figure decision-example" id="fig-decision" data-article-figure>
 <canvas id="decision-example-map" role="img" aria-label="G₈ᴸ: one grey dashed edge is unused and one solid dark-blue edge is used by branch 1 of set 1. Edge labels give the actual vertex indices."></canvas>
-<figcaption><span class="figure-number">Figure 8.</span> Reading the binary edge variable for the first branch of the first set. Grey dashed edge <span id="decision-edge-0"></span> is unused; dark-blue edge <span id="decision-edge-1"></span> is used. The two decisions are illustrative, not a complete feasible route.</figcaption>
+<figcaption><span class="figure-number">Figure 9.</span> Illustration of one strand’s edge selection (not a coverage-threshold decision). Grey dashed edge <span id="decision-edge-0"></span> is unused; dark-blue edge <span id="decision-edge-1"></span> is used. The two decisions are illustrative, not a complete feasible route.</figcaption>
 </figure>
 
-## From edges to routes
+Define the variables in <a href="#table-variables" data-table-ref>Table 4</a> for arc $a$ and branch $(k,b)$.
 
-A strand is a single continuous piece of cable: independently choosing a collection of edges could leave disconnected sections, which cannot be installed as one strand. I therefore construct candidate routes before solving the selection problem.
 
-The physical graph in <a href="#fig-routing" data-figure-ref>Figure 7</a> contains only the actual frame junctions. Rather than inserting an arbitrary grid of additional vertices, I separate the discrete choice of edges from the continuous choice of where on the first edge the LEDs begin. I require the last edge to be traversed in full, so the strand ends at a physical junction.
+::: {#table-variables .semantic-table}
+| Symbol | Meaning |
+|:--|:--|
+| $f_{a,kb}\in\{0,1\}$ | Is this the first arc? |
+| $p_{a,kb}\in\{0,\ldots,d_e\}$ | Illuminated millimetres on the first arc |
+| $n_{a,kb}\in\mathbb Z_{\ge0}$ | Number of complete intermediate traversals |
+| $t_{a,kb}\in\{0,1\}$ | Is this the last arc (a complete traversal)? |
+
+: Strand decision variables.
+:::
+
+The first and last arc must each be selected once. The first arc may be only partially traversed; if it is selected, its length must be positive.
+
+$$
+\sum_{a\in A}f_{a,kb}=1,\qquad
+\sum_{a\in A}t_{a,kb}=1,\qquad
+f_{a,kb}\le p_{a,kb}\le d_e f_{a,kb}.
+$$ {#eq-start-end}
+
+With @eq-start-end in place, each branch has exactly $L_k$ millimetres of LED cable. The relation @eq-length counts the partial start and all complete traversals, including repeat passes and connection edges.
+
+$$
+\sum_{a\in A}\left[p_{a,kb}+d_e(n_{a,kb}+t_{a,kb})\right]=L_k.
+$$ {#eq-length}
+
+The fraction of the selected first edge is $\xi^0_{a,kb}=p_{a,kb}/d_e$; it lies in $[0,1]$. Intermediate traversals are complete, and may be repeated. The last traversal ends on a lighting edge at a real junction and may not point upwards. The endpoint is chosen by the model, rather than fixed in advance.
+
+### Why the route stays connected
+
+A strand cannot jump between two disconnected parts of a window. At each vertex $v$, let $A^+(v)$ contain arcs leaving it and $A^-(v)$ arcs entering it. The intermediate traversals have to balance, except for the vertex reached by the first arc and the vertex where the final arc starts.
+
+$$
+\sum_{a\in A^+(v)} n_{a,kb}-
+\sum_{a\in A^-(v)} n_{a,kb}
+=
+\sum_{a\in A^-(v)} f_{a,kb}-
+\sum_{a\in A^+(v)} t_{a,kb}.
+$$ {#eq-flow}
+
+Think of @eq-flow like a busy road junction: a cable arriving at a junction must also leave, unless it is the beginning or end of the intermediate route. Balance alone could still leave a disconnected loop. The model therefore sends an auxiliary **connectivity flow** from the destination of the first arc to every active intermediate vertex, using only selected intermediate arcs. A used vertex consumes one unit; an unused arc cannot carry this artificial flow. The connectivity-flow bound is the number of vertices, $|V|$. This rules out detached loops while allowing a connected route to revisit vertices. Once the solver has chosen the traversals, they can be ordered into a continuous Euler trail; this step does not make new optimisation decisions.
 
 ::: {.callout-note title="From the bridges of Königsberg to Christmas lights in Garðabær"}
 At first glance, routing the Christmas lights might sound like a travelling salesman problem (TSP). However, the TSP is concerned with visiting **vertices** (such as cities), whereas I want to illuminate **edges** (the window-frame members).
@@ -311,93 +308,28 @@ Over a century later, William Rowan Hamilton presented his Icosian game in Dubli
 My problem is closer to **arc routing**, particularly the Rural Postman Problem, where only certain edges require service and other edges may be used to connect them [@ghiani2015]. Ideally, I would cover every desired frame edge exactly once across all strands. But I have several strands of fixed length, limited socket reach, optional edges and symmetry preferences. I may therefore have to retrace parts of a route or leave some edges unlit. In the following model I use walks, not necessarily trails: a vertex or an edge may be revisited, although I penalise overlapping LEDs.
 :::
 
-A candidate route $r$ is an ordered sequence of vertices in $G$,
+### Partial edges and controller reach
+
+The start is determined by the available cable left after all subsequent full traversals. If I install a strand backwards from a recognisable endpoint, the remaining LED length can determine where its first LED lies. For a walk $r=(v_0,\ldots,v_m)$ this is
 
 $$
-r=(v_0,v_1,\ldots,v_m),\qquad
-(v_{t-1},v_t)\in E\quad (t=1,\ldots,m).
-$$
+\xi^0=\frac{L_k-\sum_{j=2}^{m}d_{v_{j-1}v_j}}{d_{v_0v_1}},
+\qquad 0<\xi^0\le1.
+$$ {#eq-fraction}
 
-The sequence specifies the walk and its orientation, including its ending vertex, but not the exact starting position. For instance, <span id="route-walk-example"></span> is a short connected walk around a corner of $G_8^L$, using the indices in <a href="#fig-routing" data-figure-ref>Figure 7</a>. An edge may occur more than once, and every traversal consumes cable. If the first and last edges are traversed in full, its length is
+For instance, <span id="route-walk-example"></span> is a short connected walk around a corner of $G_8^L$ in <a href="#fig-routing" data-figure-ref>Figure 4</a>. The relation @eq-fraction gives the initial portion of a candidate walk; @eq-length enforces the same idea directly in the full model. This keeps the original physical junctions, rather than inventing a grid of possible starting positions.
 
-$$
-L_r^{\mathrm{full}}=\sum_{t=1}^{m}d_{v_{t-1},v_t}.
-$$
-
-To generate candidate walks, I work backwards from possible ending vertices along the physical edges. I retain full traversals while the remaining LED length is greater than the next edge length, then traverse just enough of that first edge to consume the strand exactly. The initial fraction is determined analytically by the cable budget. A bounded candidate-generation search keeps diverse walks; the solver compares those walks rather than certifying a global optimum over every possible walk.
-
-Let $R_k$ denote the collection of candidate walks available to set $k$, accounting for its hardware and socket reach. I distinguish the route-selection binary from the edge-use binary by using a capital letter:
+Both branches of one controller must share its location. In the unfolded living room, let $s_k$ be the controller position on the floor, $o_k$ its assigned socket, and $(a_{kb},h_{kb})$ the first LED's horizontal position and height above the floor. The clear leads have lengths $L_P$ and $L_B$.
 
 $$
-X_{kbr}=\begin{cases}
-1,&\text{if branch }b\text{ of set }k\text{ selects walk }r,\\
-0,&\text{otherwise.}
-\end{cases}
-$$
+|s_k-o_k|\le L_P,\qquad |s_k-a_{kb}|+h_{kb}\le L_B.
+$$ {#eq-leads}
 
-By specifying a connected walk, every candidate already satisfies continuity. Every branch of every set in the chosen configuration needs exactly one walk:
+The relation @eq-leads expresses the lead budgets for this room. The model activates the starting-position restriction for the selected first arc; other arcs cannot impose an unrelated start position. In community rooms described by explicit graphs, the controller/splitter assignment is fixed and reach is measured along the declared connections, not through a wall or across an omitted edge. The clear leads never count as frame lighting.
 
-$$
-\sum_{r\in R_k}X_{kbr}=1,\qquad \forall k,b.
-$$
+## Measuring the frame: length versus a covered edge
 
-Under my original assumption, $b_k=1$ and each route is allowed twice the usual branch length.
-
-## Partial edges
-
-It would be quite a coincidence if the combined lengths of the frame edges and crossings in my living room added up to exactly the length of an LED strand. To use the entire strand, I therefore need to allow partial edge coverage. In principle, both the first and last edges could be partially illuminated, but for simplicity I require each strand to end at a frame junction and allow partial coverage only at its beginning.
-
-Let $f_{kb,ij}\in[0,1]$ be the fraction of lightable edge $(i,j)$ illuminated by branch $b$ of set $k$. An unused edge has $f_{kb,ij}=0$; an edge illuminated along its full length has $f_{kb,ij}=1$. On a lightable edge the fraction and the binary describe the same use at different levels of detail:
-
-$$
-x_{kb,ij}=\mathbf{1}\{f_{kb,ij}>0\}.
-$$
-
-For a branch selecting a walk $r=(v_0,\ldots,v_m)$, let $\alpha_{kb}\in(0,1]$ be the fraction of the first edge traversed and $L_k$ its available LED strand length. I require every LED metre to be accounted for:
-
-$$
-\alpha_{kb}d_{v_0v_1}+\sum_{t=2}^{m}d_{v_{t-1}v_t}=L_k.
-$$
-
-Consequently, for a given candidate walk, the initial fraction is
-
-$$
-\alpha_{kb}=\frac{L_k-\sum_{t=2}^{m}d_{v_{t-1}v_t}}{d_{v_0v_1}},
-\qquad 0<\alpha_{kb}\leq1.
-$$
-
-For instance, the first LED may lie partway along a frame edge rather than at a junction. There is no need to decide in advance which starting positions are allowed. All subsequent edges are traversed in full. This is an equality, not merely an upper bound on cable usage: crossing cables and any repeated LED passes still consume the available length. Clear power and branch leads are separate.
-
-One could relax the requirement that a strand end at a junction by introducing another continuous fraction $\beta_{kb}$ for the last edge. That gives the more general formulation
-
-$$
-\alpha_{kb}d_{v_0v_1}+\sum_{t=2}^{m-1}d_{v_{t-1}v_t}
-+\beta_{kb}d_{v_{m-1}v_m}=L_k,
-$$
-
-for walks with at least two traversals. Unlike the starting-only formulation, fixing the walk would then leave a continuous allocation decision between its two terminal edges.
-
-There is also a practical reason for keeping the end of each strand at a junction. When hanging the lights, I find it easier to start with the last LED at a recognisable corner and work backwards towards the controller. This saves me from having to get out a measuring tape to locate a precise starting point halfway along a frame member. The anchors are also less conspicuous at the corners and junctions than in the middle of a frame.
-
-I allow a little slack in my measurements, as I do not want to pull the strands too tight and risk damaging them. Any small difference between the measured and installed route can be accommodated along the first edge, which will generally be only partially illuminated. If the fitted route uses less cable than anticipated, that edge may receive slightly more coverage in practice.
-
-## Sharing a controller
-
-Let $s_k$ be the controller's position along the unfolded floor, $o_k$ the position of its socket, $L_P$ the power-lead length, and $L_B$ the branch-lead length. Branch $b$ of set $k$ starts at horizontal coordinate $a_{kb}$ and height $h_{kb}$ above the floor, determined by its selected walk and continuous starting position. The controller and unlit cable must be able to reach that start:
-
-$$
-|s_k-o_k|\leq L_P,
-\qquad
-|s_k-a_{kb}|+h_{kb}\leq L_B.
-$$
-
-The conditional inequality is implemented using the route-selection binary variables and big-$M$ constraints; the leads are not LED-bearing and never contribute to coverage.
-
-## Measuring the frame
-
-Recall that $E$ is the set of physical edges in the routing graph. The starting positions of candidate walks are derived from the length equality, not a prescribed grid. To measure partial coverage and overlap exactly, I subdivide each lightable edge into smaller **frame intervals** at the computed starting positions of all candidate walks. I denote this collection of intervals by $F$ (for frame). The connections in $J_0$ are excluded.
-
-For example, if a strand starts 0.5 m from one end of a 2 m frame edge and runs towards the other end, that edge can be divided into a 0.5 m interval and a 1.5 m interval. The strand illuminates the second interval but not the first, as shown in <a href="#fig-frame-intervals" data-figure-ref>Figure 9</a>.
+A strand may light only part of an edge; several strands may overlap. <a href="#fig-frame-intervals" data-figure-ref>Figure 10</a> shows a simple example: 1.5 m of a 2 m edge is lit, leaving 0.5 m dark.
 
 <figure class="report-figure frame-interval-figure" id="fig-frame-intervals" data-article-figure>
 <svg viewBox="0 0 420 148" style="display:block;width:412px;max-width:100%;height:auto" role="img" aria-label="A 2 metre physical edge with a junction at each end is divided at a strand starting position 0.5 metres from the left end. The first 0.5 metre interval is dark and the remaining 1.5 metres are lit. The starting position is not a routing vertex.">
@@ -406,7 +338,7 @@ For example, if a strand starts 0.5 m from one end of a 2 m frame edge and runs 
 <path d="M25 38 H385" stroke="#6d6475" stroke-width="2.5" fill="none"/>
 <circle cx="25" cy="38" r="4.5" fill="#10099f"/><circle cx="385" cy="38" r="4.5" fill="#10099f"/>
 <text x="205" y="59" text-anchor="middle">2 m</text>
-<text x="25" y="84" font-weight="600">Two frame intervals in F</text>
+<text x="25" y="84" font-weight="600">Actual illuminated portion</text>
 <path d="M25 108 H115" stroke="#8c8d9a" stroke-width="3" stroke-dasharray="5 4" fill="none"/>
 <path d="M115 108 H385" stroke="#2dd2c0" stroke-width="4" fill="none"/>
 <circle cx="25" cy="108" r="4.5" fill="#10099f"/><circle cx="385" cy="108" r="4.5" fill="#10099f"/>
@@ -415,287 +347,155 @@ For example, if a strand starts 0.5 m from one end of a 2 m frame edge and runs 
 <text x="250" y="130" text-anchor="middle" fill="#2dd2c0">1.5 m lit</text>
 </g>
 </svg>
-<figcaption><span class="figure-number">Figure 9.</span> Subdividing a physical edge into coverage intervals. Solid dark-blue dots are physical junctions; the open teal marker is the strand starting position, not a new routing vertex.</figcaption>
+<figcaption><span class="figure-number">Figure 10.</span> Measuring the unique illuminated portion of a physical edge. Solid dark-blue dots are physical junctions; the open teal marker is the strand starting position, not a new routing vertex.</figcaption>
 </figure>
 
-Both intervals belong to $F$, while the original 2 m edge belongs to $E$. These subdivisions are used solely for coverage accounting; they do not introduce new vertices or change the routing graph. Thus $F$ is a subdivision of $E\setminus J_0$, rather than a subset of $E$. It contains all frame intervals, including those that may remain dark, and is defined before the optimisation.
-
-For each interval $e\in F$, its length $\ell_e$ is known, and the number of LED passes is
+For a physical edge $e$ let $y_e$ be the integer number of complete traversals across all branches and both directions, and $c_e$ be the **unique** illuminated length. For an unlit connection ($e\in J_0$) we only measure cable use, not frame coverage.
 
 $$
-n_e=\sum_{k,b,r} a_{re}X_{kbr},
-$$
+y_e=\sum_{k,b}\sum_{a\in A(e)}(n_{a,kb}+t_{a,kb}).
+$$ {#eq-full-count}
 
-where $a_{re}$ counts the traversals of interval $e$ by candidate walk $r$, including repeated traversals by the same strand. Connections in $J_0$ and clear leads are excluded from frame-coverage accounting.
-
-Introduce the coverage decision variable
+In @eq-full-count, $A(e)$ is the pair of directed arcs of the physical edge. If there is any complete traversal, $c_e=d_e$. Otherwise the longest first traversal from each direction determines the illuminated portions from the two ends. The union is capped at the edge length even if those portions overlap.
 
 $$
-y_e=
-\begin{cases}
-1,&\text{if }n_e\geq 1,\\
-0,&\text{otherwise.}
-\end{cases}
-$$
+c_e=\min\left(d_e,\ d_e\,\mathbf{1}_{y_e>0}
++P_e^++P_e^-\right).
+$$ {#eq-union}
 
-Once the solver has selected the routes, let $F^*\subseteq F$ denote the set of intervals that are actually illuminated in the solution:
+Here $P_e^+$ and $P_e^-$ are the maximum first-leg lengths over strands in the respective directions. The implementation represents these maxima and the minimum by linear constraints and auxiliary variables. Thus @eq-union is exact, not just a reward for using an edge.
 
-$$
-F^*=\{e\in F:y_e=1\}.
-$$
-
-Unlike $F$, which is known in advance, $F^*$ depends on the selected routes.
-
-Similarly, $z_e=1$ if $n_e\geq2$, and 0 otherwise. These indicators can be linked to the selected routes by linear inequalities using a valid upper bound on the number of passes. The coverage indicators distinguish unlit intervals, intervals lit once, and intervals lit more than once.
-
-Table 2 established the lighting targets from the measured window geometry. I now use the intervals in $F$ to measure how much of that frame is dark, lit once or lit more than once. The total lightable frame length and its three constituent parts are:
+For the aesthetic decision, I want a simple yes/no answer rather than demanding every millimetre of an edge be lit. I introduce a binary variable $x_e$ for every lighting edge: **strictly more than one third of its length must be illuminated**. Exactly a third does not qualify. With integer lengths the default threshold is $T_e=\lfloor d_e/3\rfloor+1$; the configuration may override this fraction.
 
 $$
-\begin{aligned}
-T &= \sum_{e\in F}\ell_e, &&\text{(Total lightable length)}\\
-D &= \sum_{e\in F}\ell_e(1-y_e), &&\text{(Dark: no LED passes)}\\
-U &= \sum_{e\in F}\ell_e(y_e-z_e), &&\text{(Uniquely lit: one LED pass)}\\
-M &= \sum_{e\in F}\ell_e z_e, &&\text{(Multiply lit: two or more passes).}
-\end{aligned}
-$$
+x_e=\begin{cases}1&c_e\ge T_e,\\0&c_e<T_e.\end{cases}
+$$ {#eq-coverage}
 
-Subdividing the frame does not change its total length, so we can also calculate $T$ directly from the original physical edges:
+Two linear inequalities enforce @eq-coverage in the MILP, whichever value $x_e$ takes:
 
 $$
-T=\sum_{(i,j)\in E\setminus J_0}d_{ij}=\sum_{(i,j)\in J_1\cup J_2\cup J_3}d_{ij}.
-$$
+T_e x_e\le c_e\le T_e-1+(d_e-T_e+1)x_e.
+$$ {#eq-threshold-linear}
 
-The three categories partition the frame, so $T=D+U+M$. Total coverage can therefore be written as
+Using @eq-threshold-linear, a 2,190 mm member qualifies at 731 mm but not at 730 mm. This does **not** claim 2.19 m is physically lit when only 731 mm is illuminated. The model's credited coverage uses the binary decision; the actual measurement uses the union length.
+
+For a lighting-edge set $S$, the credited and actual coverage are respectively
 
 $$
-C=\sum_{e\in F^*}\ell_e=U+M=T-D.
-$$
+C_x(S)=\sum_{e\in S}d_ex_e,\qquad
+C(S)=\sum_{e\in S}c_e.
+$$ {#eq-credit-actual}
 
-A segment lit by three strands contributes its length **once** to $M$, not twice. Excess LED cable on the frame is instead $R=\sum_e\ell_e(n_e-y_e)$. To discourage concentrating the excess on one member, define an additional congestion measure $K=\sum_e\ell_e(n_e-y_e-z_e)$. This counts the third and every subsequent pass; two separate double-lit metres therefore cost less than one triple-lit metre with the same total redundant cable length. This is useful for optimisation, but is not the same quantity as multiply lit frame length.
+Actual dark length is the total physical length minus $C$. Multiply lit length counts any physical portion receiving at least two passes **once**, even if it receives three. Excess cable is a different statistic: each repeated millimetre is counted again. Let $Q_e$ be the LED cable used on edge $e$, including the partial starts. The redundancy measure is
+
+$$
+R=\sum_{e\in J\setminus J_0}(Q_e-c_e).
+$$ {#eq-repeat}
+
+The measure in @eq-repeat is why we retain physical-length accounting as well as the structural coverage decision.
 
 ## Symmetry and objective
 
 ### Three scales of architectural symmetry
 
-I distinguish local symmetry within a window, global reflection across a wall, and typological consistency between windows of the same architectural type. The latter does not require a common wall or reflection axis. Ideally all three G8 windows receive the same treatment; if this is not possible, the middle window may differ while the end windows remain balanced. For G5 I look past the asymmetric moving sash and prioritise the two vertical mullion faces. Additional fixed members are desirable when spare cable can illuminate them instead of retracing already lit faces.
+I distinguish local reflection within a window, global reflection across a wall, and consistency between windows of the same type. They are illustrated in <a href="#fig-symmetry-scales" data-figure-ref>Figure 11</a>.
 
 <figure class="report-figure symmetry-examples" id="fig-symmetry-scales" data-article-figure data-figure-group="symmetry">
 <button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the three scales of lighting symmetry"><span class="zoomable-content"><img src="assets/symmetry-scales.svg" alt="One Type A window for local symmetry, two equal-sized Type A windows for wall reflection, and three same-sized Type A windows with one Type B for type consistency. Opening sashes use a square with a cross."></span></button>
 <figcaption>Three scales of lighting symmetry: local reflection within one window, reflection across a wall, and matching treatments across windows of the same type. Every window has the same outer size in the schematic; Type A windows keep the same internal layout, and a crossed square marks an opening sash.</figcaption>
 </figure>
 
-The intended extension uses separate correspondence sets for local reflection, wall reflection and same-type matching. Wall symmetry takes precedence over same-type consistency. The existing implementation matches G8 end windows by local coordinates, rather than true wall reflection; a separate same-type penalty and the revised correspondence rules are not yet implemented. Their weights and interaction with coverage must be verified before reporting new results.
-
-
-I want the lighting to look balanced when viewed from across the room. <a href="#fig-symmetry-scales" data-figure-ref data-figure-group-ref>Figure 10</a> is a schematic overview of the three symmetry scales. The room-specific example in <a href="#fig-symmetry" data-figure-ref>Figure 11</a> applies that preference to these windows, comparing a balanced pattern with an asymmetric alternative that would be less pleasing by my standards. I would like to illuminate the preferred mullion faces in $J_3'$. On $G_5$, lighting just one of its two mullions would look lopsided. On the other wall, I can leave the centre post of a $G_8$ window unlit or light its fixed-pane face, but $G_8^L$ and $G_8^R$ must follow the same pattern. $G_8^M$ can differ. For every corresponding pair of mullion faces $e,e'$ in these groups, I require
+For each scale I define a set of corresponding edge pairs. The code matches equal-length, same-class edges by their actual endpoints under reflection or translation; the configuration can explicitly supply additional pairs. An edge that has no corresponding physical edge is not invented. For a pair $(e,e')$, the mismatch is
 
 $$
-y_e=y_{e'}.
-$$
+\delta_{ee'}=|x_e-x_{e'}|.
+$$ {#eq-symmetry}
 
-Mullions are a secondary priority: I do not want to light them while substantial portions of any outer frame remain dark. Let $E_w$ be the outer-frame segments of window $w$, and let $L_w^{\min}$ be the length of its shortest complete outer side (top, bottom, left or right). I introduce $u=1$ if any mullion face is lit, and $u=0$ otherwise, with $y_e\leq u$ for each mullion face and $u\leq\sum_{e\in E_{\rm mullion}}y_e$. Then
+The four inequalities $\delta\ge x_e-x_{e'}$, $\delta\ge x_{e'}-x_e$, $\delta\le x_e+x_{e'}$ and $\delta\le2-x_e-x_{e'}$ make @eq-symmetry exact even if the penalty weight is zero. <a href="#table-symmetry" data-table-ref>Table 5</a> illustrates the binary comparison.
 
-$$
-\sum_{e\in E_w}\ell_e y_e
-\geq
-\left(\sum_{e\in E_w}\ell_e-L_w^{\min}+\delta\right)u,
-\qquad \forall w
-$$
 
-where $\delta$ is one millimetre, the resolution of the model. Thus, if any mullion is illuminated, the total unlit perimeter of **each** window must be strictly less than one complete side. Small partial gaps are allowed, but a complete side cannot be left dark. For the split-strand scenarios below, I further require complete coverage of each outer frame, whenever a feasible combination can be found in the route pool:
+::: {#table-symmetry .semantic-table}
+| Illumination of two corresponding edges | $x_e$ | $x_{e'}$ | Mismatch |
+|:--|:--:|:--:|:--:|
+| Both exceed one third | 1 | 1 | 0 |
+| One exceeds one third; one does not | 1 | 0 | 1 |
+| Neither exceeds one third | 0 | 0 | 0 |
 
-$$
-y_e=1\qquad\forall e\in E_{\mathrm{outer}}.
-$$
-
-If a mullion is illuminated, I want the outer frame of that window to look symmetric as well. However, requiring exactly the same illuminated length on both sides would be unnecessarily restrictive, particularly with partial starting edges. For this symmetry rule, I count a physical outer-frame edge as lit if any part of it is illuminated. Let $F_{ij}$ be the intervals belonging to physical edge $(i,j)$, and define
-
-$$
-g_{ij}=\begin{cases}
-1,&\text{if any }e\in F_{ij}\text{ has }y_e=1,\\
-0,&\text{otherwise.}
-\end{cases}
-$$
-
-Let $p_w=1$ if any optional fixed internal edge of window $w$ is lit, and 0 otherwise. For each pair of physical outer-frame edges $(i,j)$ and $(i',j')$ whose reflected spans overlap in window $w$, I require
-
-$$
-|g_{ij}-g_{i'j'}|\leq 1-p_w.
-$$
-
-How do we read this constraint? Think of $g_{ij}$ as a simple yes/no question: **is any part of this edge lit?** It does not tell us how much of the edge is illuminated. When $p_w=1$, the two reflected edges must have the same answer.
-
-::: {.semantic-table .table-4}
-| Reflected outer-frame edges | $g_{ij}$ | $g_{i'j'}$ | Hard symmetry rule ($p_w=1$) |
-|:--|:--:|:--:|:--|
-| Both fully lit | 1 | 1 | Satisfied |
-| One fully lit, one partially lit | 1 | 1 | Satisfied |
-| Both partially lit | 1 | 1 | Satisfied |
-| One lit, one completely dark | 1 | 0 (or vice versa) | Violated |
-| Both completely dark | 0 | 0 | Satisfied |
-
-: <span class="table-number">Table 4.</span> Binary examples showing when the conditional hard symmetry rule is satisfied.
+: Interpreting a symmetry mismatch.
 :::
 
-The table illustrates this particular constraint, not the feasibility of the whole lighting arrangement. Other rules still apply, including the priority given to outer-frame coverage. When $p_w=0$, the hard symmetry rule is inactive.
-
-This is the difference between **structural symmetry** (both corresponding edges are lit or both are dark) and **exact symmetry of coverage** (the illuminated portions also match when reflected). I prefer the latter, but I do not want to rule out an otherwise attractive arrangement because of a small gap. I therefore penalise mismatched reflected intervals regardless of whether a mullion is lit. For every pair $(e,e')\in\mathcal R$ of reflected outer-frame sections, I introduce a binary asymmetry indicator $t_{ee'}$:
-
-$$
-t_{ee'}\geq y_e-y_{e'},\qquad
-t_{ee'}\geq y_{e'}-y_e.
-$$
-
-If $w_{ee'}$ is the length of the overlapping reflected interval, the penalty measure is
-
-$$
-H=\sum_{(e,e')\in\mathcal R} w_{ee'}t_{ee'}.
-$$
-
-The soft penalty $H$ measures the length of the mismatched reflected portions, counting each pair once. For example, if one edge is fully lit and its equally long reflected counterpart has a 10 cm dark gap, the hard symmetry rule is satisfied but the mismatch contributes 10 cm to $H$. I assign a high penalty to $H$ even when no mullion is lit. This preserves my preference for symmetry without ruling out otherwise attractive arrangements.
+For each scale $s$ with pair set $\mathcal R_s$, I measure symmetry as $1-\sum\delta_{ee'}/|\mathcal R_s|$; when there are no pairs, the score is undefined rather than perfect. This measures **structural symmetry**: two qualifying edges may have different actual illuminated lengths. The penalty favours matching patterns without requiring identical intervals, as <a href="#fig-symmetry" data-figure-ref>Figure 12</a> illustrates.
 
 <figure class="report-figure symmetry-examples" id="fig-symmetry" data-article-figure>
 <strong>(a) Symmetric</strong>
 <canvas id="symmetry-valid-map" role="img" aria-label="Valid symmetry example: G₈ᴸ and G₈ᴿ have matching lit mullions, G₈ᴹ has none, and G₅ has its paired mullions lit"></canvas>
 <strong>(b) Asymmetric</strong>
 <canvas id="symmetry-invalid-map" role="img" aria-label="Invalid symmetry example: one G₈ end has a lit mullion and the other does not, one G₅ mullion is lit without its partner, and the right jamb of G₈ᴸ is missing"></canvas>
-<figcaption><span class="figure-number">Figure 11.</span> Room-specific illustration of the symmetry preference: dark blue marks the frames, teal the lit mullion faces, and dashed red the deliberately missing counterparts in (b). Panel (a) shows the balanced pattern I prefer; panel (b) is an asymmetric comparison, not a solver result or complete strand route. G₈ᴹ can have its own pattern.</figcaption>
+<figcaption><span class="figure-number">Figure 12.</span> Room-specific illustration of the symmetry preference: dark blue marks the frames, teal the lit mullion faces, and dashed red the deliberately missing counterparts in (b). Panel (a) shows the balanced pattern I prefer; panel (b) is an asymmetric comparison, not a solver result or complete strand route. G₈ᴹ can have its own pattern.</figcaption>
 </figure>
+
+### Priorities and hard rules
+
+Optional fixed internal members are secondary. In the direct model, if any such member receives light, every eligible outer-frame edge must qualify according to @eq-coverage. The preferred G5 mullion faces and explicitly paired optional members in the end windows have hard binary equality rules where applicable. The solver first seeks a solution in which all eligible outer edges qualify; if needed, it tries a fallback without that requirement (but still respects the rule for optional members). A time limit without an incumbent in the first stage does not show that satisfying all outer edges is impossible.
+
+These are aesthetic choices, not universal laws. In particular, the threshold rule is less restrictive than requiring the entire perimeter to be illuminated. The archived historical installation was evaluated using the older full-length rules.
 
 ## The aesthetic objective
 
-With the hardware configuration fixed, I can now put the lighting preferences together into a single objective function. I reward useful illumination and subtract penalties for undesirable features. The aim is not simply to light as many metres as possible, but to light the right metres in a balanced arrangement.
-
-The preference model distinguishes these sets explicitly. Define the unique illuminated length in a set $S$ by $C(S)=\sum_{e\in F(S)}\ell_e y_e$, where $F(S)$ contains the intervals belonging to physical edges in $S$, and let $Q_2$ represent total cable traversal on moving sash edges. The resulting objective is
+Once a hardware scenario is fixed, I can reward useful illumination and penalise undesirable cable use. Let $Q_2$ be the total LED cable on moving sashes and $Q_0$ the cable on connections. Let $H_s$ be the sum of mismatches for scale $s$, weighted by the mean lengths of the paired edges.
 
 $$
-\max\quad w_1 C(J_1)+w_{3'}C(J_3')+w_3C(J_3\setminus J_3')-\rho Q_2-\lambda H-\epsilon R-\gamma K-\kappa Q_0,
-$$
+\begin{aligned}
+\max\quad &w_1 C_x(J_1)+w_{3'}C_x(J_3')\\
+&+w_3 C_x(J_3\setminus J_3')\\
+&-\rho Q_2-\epsilon R-\kappa Q_0-\sum_s\lambda_s H_s.
+\end{aligned}
+$$ {#eq-objective}
 
-with $w_1>w_{3'}>w_3>0$ and a large but finite $\rho>0$. This rewards the most desirable edges while allowing, but discouraging, moving sash traversals.
 
-The objective is a weighted score. Each positive term rewards a desirable feature, and each negative term makes an undesirable feature less attractive.
+::: {#table-objective .semantic-table}
+| Term | Interpretation |
+|:--|:--|
+| $w_1,w_{3'},w_3$ | Rewards outer frames, preferred faces and other fixed edges, in that order |
+| $\rho Q_2$ | Discourages cable on moving sashes |
+| $\epsilon R$ | Penalises redundant LED cable |
+| $\kappa Q_0$ | Penalises cable on connections |
+| $\lambda_s H_s$ | Encourages matching local, wall and same-type coverage |
 
-::: {.semantic-table .table-5}
-| Term | What it measures | Effect on the arrangement |
-|:--|:--|:--|
-| $w_1 C(J_1)$ | Outer-frame coverage | Highest coverage reward |
-| $w_{3'}C(J_3')$ | Preferred mullion faces | Secondary coverage reward |
-| $w_3C(J_3\setminus J_3')$ | Other fixed internal members | Lower coverage reward |
-| $-\rho Q_2$ | Cable along moving sashes | Strongly discourages lighting moving parts |
-| $-\lambda H$ | Reflected outer-frame mismatch | Encourages symmetry |
-| $-\epsilon R$ | Redundant LED cable on the frame | Discourages repeated passes |
-| $-\gamma K$ | Third and subsequent passes | Discourages concentrating overlap |
-| $-\kappa Q_0$ | LED cable on connections | Small penalty for cable not lighting the frame |
-
-: <span class="table-number">Table 5.</span> Interpretation of the terms in the aesthetic objective function.
+: Meaning of the weighted objective.
 :::
 
-The multiply lit metre statistic still counts each physical interval only once; it is distinct from the objective's congestion cost. The original single-branch assumption uses the same route formulation with the longer strand length. The historical two-set configuration for 2024–2025 uses the outer-frame-first solution: outer frames have priority before any optional mullion lighting. If full outer-frame coverage is not found in the candidate pool, the fallback searches for a strongly outer-frame-weighted arrangement subject to the mullion priority and symmetry rules. For the 2026 dedicated-controller scenario, I dedicate one complete Dots 400, connected to the socket beside $G_5$, to that window's outer frame and both preferred mullions, and use the remaining sets for the $G_8$ windows. For the latter scenario, the candidate routes of that controller are restricted to $G_5$, while all other controllers are restricted to the $G_8$ windows. The diagrams are modelled routes for the corresponding hardware configurations; solver gaps refer to the restricted candidate-route master problem. A zero gap does not certify that the bounded walk-generation search found every possible route.
+<a href="#table-objective" data-table-ref>Table 6</a> explains each term. The relation @eq-objective uses lengths in millimetres and adjustable weights. The solver minimises the negative of this expression. Purchase prices are not part of the routing objective: they are compared between scenarios using @eq-cost. Actual metre values in the results below are not the credited length in @eq-credit-actual.
 
-The mixed-integer model is solved with [HiGHS](https://highs.dev/), an open-source mathematical optimisation solver for linear and mixed-integer programming. The solver and the implementation are freely available; no commercial licence is required. A zero optimality gap certifies optimality within the generated candidate pool; a nonzero gap means that a feasible route was found but optimality was not proven within the allotted time.
+The model also orders interchangeable branches of a controller by starting-arc index and interchangeable controllers by their position and initial arc when their hardware and restrictions are identical. This is **symmetry breaking in the search**, not a requirement for symmetrical lighting: it avoids considering identical installations under multiple labels.
 
+## How I solve the model: a warm-up and a fuller search
 
-## Exact correspondence with the implemented MILP
+A full network model has many combinations of arc traversals. I first use a fast heuristic to generate a diverse pool of connected candidate walks. It works backwards from admissible terminal arcs, with @eq-fraction determining the first partial edge. I then solve a restricted mixed-integer model that can select only these candidate walks, but uses the **same** network variables, objective and constraints as the full model. This is a *matheuristic*: a heuristic guided by a mathematical optimisation model.
 
-The branch-indexed variables above explain the physical problem. In the implemented restricted master, branches of the same controller are interchangeable. I use one binary variable $X_{kr}$ per retained candidate record, with
+The whole warm-up shares its own time limit. If it finds a feasible installation, I validate it against the full model and start the full MILP from that incumbent. The second stage may select any admissible arc route, not merely those in the candidate pool. It has a separate time limit. If it finds an improvement, I return the improved installation. Otherwise I retain the validated warm-up result. If no feasible solution is found in either stage, I report that fact rather than inventing an installation.
 
-$$
-\sum_{r\in R_k}X_{kr}=b_k.
-$$
+The solver is open-source [HiGHS](https://highs.dev/). With native HiGHS the incumbent can be provided as a MIP start; the SciPy interface instead retains it externally and adds an objective cutoff. Gurobi is optional for research comparisons. The experimental batch is configured for a 15-minute warm-up and a one-hour full MIP per scenario; the local budgets are configurable.
 
-Each candidate record can be selected at most once. This is an additional restriction relative to the branch-indexed formulation, which would permit two branches to select the same candidate. Branch labels are assigned after solving. The edge-use variables $x_{kb,ij}$ and fractions $f_{kb,ij}$ are descriptive quantities recovered from selected walks, not independent MILP variables.
+An **incumbent** is the best feasible installation found so far. A valid **bound** tells us how good the theoretical optimum could be. If the two coincide within solver tolerance, the solver can establish optimality for the specified formulation. If time runs out, I report the best feasible solution, runtime, bound and gap if known, along with whether the warm-up was retained. These are model-specific claims, not proof of physical or aesthetic perfection. A gap from the old candidate-only model certifies only its restricted pool.
 
-### Controller reach
-
-For each candidate $r$, let $[\underline s_{kr},\overline s_{kr}]$ be its precomputed feasible controller interval. The socket bounds are $l_k=o_k-L_P$ and $u_k=o_k+L_P$. The implemented conditional bounds are
-
-$$
-s_k\ge l_k+(\underline s_{kr}-l_k)X_{kr},
-\qquad
-s_k\le u_k-(u_k-\overline s_{kr})X_{kr},
-$$
-
-where only bounds tighter than the socket bounds are added. The original single-strand assumption fixes the controller at the socket instead. No separate lead-selection binary is necessary.
-
-### Counting passes
-
-Let $j(e)$ denote the physical edge containing interval $e$. The code introduces an integer full-pass count $v_j$ for each lightable physical edge. If $A_{krj}$ counts full traversals and $B_{kre}$ counts partial traversals covering interval $e$, then
-
-$$
-v_j=\sum_{k,r}A_{krj}X_{kr},\qquad
-n_e=v_{j(e)}+\sum_{k,r}B_{kre}X_{kr}.
-$$
-
-For a valid upper bound $N_e$ on passes, the exact indicator constraints are
-
-$$
-y_e\le n_e\le N_e y_e,\qquad
-2z_e\le n_e\le 1+N_e z_e.
-$$
-
-The code stores $n_e$ as a linear expression, rather than a separate variable. Lengths are represented in integer millimetres. Cuts also include matching subdivisions on paired internal edges of equal length.
-
-### Objective coefficients
-
-Let $c_e$ denote the coverage reward for interval $e$ (zero on moving sashes). Expanding the redundancy and congestion terms gives the equivalent minimisation objective used by SciPy:
-
-$$
-\min\quad
-\rho Q_2+\kappa Q_0+
-(\epsilon+\gamma)\sum_{e\in F}\ell_e n_e
--\sum_{e\in F}\ell_e(c_e+\epsilon+\gamma)y_e
--\gamma\sum_{e\in F}\ell_e z_e+\lambda H.
-$$
-
-The traversal costs are assigned to candidate variables; the coverage credits are assigned to the interval indicators. This is an algebraic rearrangement, not a different aesthetic objective.
-
-### Scope of the hard constraints
-
-The implementation first attempts full outer-frame coverage, then solves a fallback model if no incumbent is obtained. This is not a proof that full coverage is impossible if the first attempt times out. In the fallback, the global internal-lighting flag is linked by $y_e\le u$ to every fixed internal interval (not only preferred faces). The code does not impose the reverse implication for this global flag; setting it to zero when no internal interval is lit is always possible. The per-window flag $p_w$ is linked in both directions.
-
-The G8 end-window pairing matches corresponding fixed internal physical edges by local geometry, not only preferred faces. G5 pairs its two preferred faces when their lengths match. Matching interval indicators are constrained to equality. Reflected outer-edge indicators and the soft mismatch variables are constructed only in the fallback model. In the full-outer model, required outer intervals already have equal coverage. The Curtain window is excluded from the outer-coverage requirement and fallback outer symmetry constraints; its lower-rail priority revision remains to be implemented. The dedicated G5 controller scenario also requires full coverage of its preferred faces.
-
-These details describe the current implementation, including its restrictions. They are not claims that every possible physical walk has been searched.
+The [local dashboard](package.html#running-locally) displays the warm-up and subsequent feasible snapshots, and stores runs in an append-only SQLite history. It is optional; the same model can run from the command line. A separate research experiment is investigating dynamic programming for candidate generation. It is not yet the default. Exact interval symmetry, congestion-specific penalties and focal-area tie-breaking remain possible extensions, not implemented terms of @eq-objective.
 
 
-## A possible extension: focal areas and lexicographic optimisation
 
-My dining table is near $G_8^R$ and $G_5$, so gaps in these frames are more noticeable. When two arrangements are otherwise equally good, I prefer the one that lights this focal area.
+## Preliminary results from the latest archived run
 
-Think of a tournament: competitors are ranked by their scores first, and a tie-breaker is used only when scores are equal. This is called **lexicographic optimisation**, named after dictionary ordering, where the second letter determines order only when the first letters agree.
-
-Let $A(X)$ be the original aesthetic score and $p_w$ the visual priority of window $w$. To make equal priorities neutral, define $\tilde p_w=p_w-\min_{v\in W}p_v$. The secondary score is
-
-$$
-C_{\mathrm{focal}}=\sum_{w\in W}\tilde p_w\sum_{e\in F_w}\ell_e y_e.
-$$
-
-In an exact two-stage approach, first maximise $A(X)$ to obtain $A^*$. Then maximise $C_{\mathrm{focal}}$ subject to $A(X)\ge A^*$ and the same constraints.
-
-| Arrangement | Overall score | Focal coverage | Outcome |
-|:--|--:|--:|:--|
-| A | 100 | 12 m | |
-| B | 100 | 15 m | Preferred |
-| C | 99 | 17 m | Lower primary score |
-
-These numbers are illustrative, not experimental results. The secondary objective cannot compensate for a worse primary score.
-
-The archived configuration lists the intended window priorities as <span id="focal-priorities">the configured values</span>. Equal priorities make the secondary term neutral. A future implementation could run the second stage after the primary restricted master is certified optimal, retaining its score within a numerical tolerance. Neutral priorities preserve the original optimisation problem, not necessarily a particular optimal route. This is a proposed extension; the current restricted-master solver does not perform this second solve, and the published results do not claim a focal-priority benefit.
-
-## Different scenarios
-
-The alternatives are shown together, using the same measured geometry, selected routes and coverage calculation as the results table. Each coloured line represents a strand; dashed coloured lines are clear or tucked cable. Dashed grey segments show frame left dark, and dark magenta dashed segments mark multiply lit frame sections.
+The alternatives below are taken from the most recent validated standard run in SQLite. The plots and reported physical coverage use that run’s own geometry and routes. If the archive still uses the historical candidate-only solver, these are preliminary comparisons under that earlier formulation; the model explanation above is newer and any interpretation may be out of date. The new objective, threshold indicators and symmetry scores must not be inferred from these earlier results. See <a href="#original" data-figure-ref>the original-assumption figure</a> and the following scenario panels. Each coloured line represents a strand; dashed coloured lines are clear or tucked cable. Dashed grey segments show frame left dark, and dark magenta dashed segments mark multiply lit frame sections.
 
 <div id="scenario-figures"></div>
 
 ## Results at a glance
 
-The frame lengths below are calculated from the union of the actual LED-bearing routes. Clear leads, floor crossings and tucked cable cannot inflate frame coverage. Coverage is unique illuminated frame length, including portions with multiple passes. The percentage uses the routing-graph maximum for the corresponding window group. Overlit means two or more LED passes, counted once; underlit means no LED passes.
+<a href="#table-coverage" data-table-ref>Table 7</a> reports actual physical frame lengths, not threshold credit. The frame lengths below are calculated from the union of the actual LED-bearing routes. Clear leads, floor crossings and tucked cable cannot inflate frame coverage. Coverage is unique illuminated frame length, including portions with multiple passes. The percentage uses the routing-graph maximum for the corresponding window group. Overlit means two or more LED passes, counted once; underlit means no LED passes.
 
 <div class="report-table coverage-heatmap">
-<table aria-label="Frame coverage by scenario and window group">
-<caption><span class="table-number">Table 6.</span> Unique, multiply lit and unlit frame lengths by scenario and window group.</caption>
+<table id="table-coverage" aria-label="Frame coverage by scenario and window group">
+<caption><span class="table-number">Table 7.</span> Unique, multiply lit and unlit frame lengths by scenario and window group.</caption>
 <thead>
 <tr><th rowspan="2" scope="col">Scenario</th><th colspan="3" scope="colgroup" class="metric-start">Coverage (m / %)</th><th colspan="3" scope="colgroup" class="metric-start">Overlit (m)</th><th colspan="3" scope="colgroup" class="metric-start">Underlit (m)</th></tr>
 <tr><th scope="col" class="metric-start">All</th><th scope="col">G₈</th><th scope="col">G₅</th><th scope="col" class="metric-start">All</th><th scope="col">G₈</th><th scope="col">G₅</th><th scope="col" class="metric-start">All</th><th scope="col">G₈</th><th scope="col">G₅</th></tr>
@@ -709,17 +509,17 @@ The frame lengths below are calculated from the union of the actual LED-bearing 
 The colour intensity shows the proportion of the corresponding group's frame length: teal indicates covered frame, red indicates overlap and grey indicates unlit frame. All combines the three $G_8$ windows and $G_5$.
 
 <div class="report-table">
-<table>
-<caption><span class="table-number">Table 7.</span> Allocation of the available LEDs across frame coverage, overlap (including third and subsequent passes), off-frame routes, and spare cable.</caption>
+<table id="table-led">
+<caption><span class="table-number">Table 8.</span> Allocation of the available LEDs across frame coverage, overlap (including third and subsequent passes), off-frame routes, and spare cable.</caption>
 <thead><tr><th scope="col">Scenario</th><th scope="col">LEDs available (#)</th><th scope="col">LED length available (m)</th><th scope="col">Redundant LED (m)</th><th scope="col">Third+ passes (m)</th><th scope="col">Off-frame LED (m)</th><th scope="col">Spare LED (m)</th></tr></thead>
 <tbody id="led-allocation"></tbody>
 </table>
 </div>
 
-<div class="report-table"><table>
-<caption><span class="table-number">Table 8.</span> Outer-frame coverage, symmetry and mullion-priority checks.</caption>
+<div class="report-table"><table id="table-priority">
+<caption><span class="table-number">Table 9.</span> Outer-frame coverage, symmetry and mullion-priority checks.</caption>
 <thead><tr><th>Scenario</th><th>Required outer frame dark (m)</th><th>Outer asymmetry (m)</th><th>Mullion priority</th></tr></thead><tbody id="priority-allocation"></tbody></table></div>
-The LED cable budget is distinct from the frame length: coverage plus redundant LED cable, off-frame LED cable, spare LED cable add up to the available LED length. The third-and-subsequent-pass column is a subset of redundant LED cable, not an additional allocation. Clear power and splitter leads can be bundled, and are not included in the frame-coverage or LED-allocation tables.
+<a href="#table-led" data-table-ref>Table 8</a> accounts for cable use; <a href="#table-priority" data-table-ref>Table 9</a> reports the archived full-length priority and symmetry checks, which are not the new binary thresholds. The LED cable budget is distinct from the frame length: coverage plus redundant LED cable, off-frame LED cable, spare LED cable add up to the available LED length. The third-and-subsequent-pass column is a subset of redundant LED cable, not an additional allocation. Clear power and splitter leads can be bundled, and are not included in the frame-coverage or LED-allocation tables.
 
 <p id="mixed-result"></p>
 
@@ -731,9 +531,9 @@ In optimisation, an **incumbent solution** is the best feasible solution found s
 
 When comparing two eligible purchase options (those meeting the outer-frame and lead-reach requirements), I prefer lower additional purchase cost and greater unique physical frame coverage. An incumbent is **dominated** if another eligible option is at least as good on both measures and strictly better on at least one. For instance, if two lighting arrangements cover the same length of frame but one costs less, the more expensive one is dominated. An incumbent is **non-dominated** if no other eligible option found so far beats it in this sense. I might then have to decide whether the extra coverage of a more expensive arrangement is worth the additional price.
 
-Table 9 reports the same physical-frame trade-off as the plot in the [short illustrated introduction](tldr.html#compare-scenarios-then-choose). The incremental cost and coverage columns compare each option against the next cheaper eligible option. Conditional products remain visible but do not qualify for the physical-frame Pareto comparison.
+<a href="#table-cost" data-table-ref>Table 10</a> reports the same physical-frame trade-off as the plot in the [short illustrated introduction](tldr.html#compare-scenarios-then-choose). The incremental cost and coverage columns compare each option against the next cheaper eligible option. Conditional products remain visible but do not qualify for the physical-frame Pareto comparison.
 
-<div class="report-table"><table><caption><span class="table-number">Table 9.</span> Additional purchase cost and unique physical frame coverage trade-offs.</caption><thead><tr><th>Additional purchase</th><th>Price (ISK)</th><th>Physical frame lit (m)</th><th>Extra cost (ISK)</th><th>Extra coverage (m)</th><th>Trade-off status</th></tr></thead><tbody id="purchase-results"></tbody></table></div>
+<div class="report-table"><table id="table-cost"><caption><span class="table-number">Table 10.</span> Additional purchase cost and unique physical frame coverage trade-offs.</caption><thead><tr><th>Additional purchase</th><th>Price (ISK)</th><th>Physical frame lit (m)</th><th>Extra cost (ISK)</th><th>Extra coverage (m)</th><th>Trade-off status</th></tr></thead><tbody id="purchase-results"></tbody></table></div>
 
 <p id="purchase-recommendation"></p>
 
@@ -751,13 +551,13 @@ A Curtain 400 changes what I want to illuminate on $G_5$. For this separate scen
 
 <p id="curtain-comparison"></p>
 
-The Curtain drops are reported separately from physical frame coverage. A full-width Curtain receives a frame-equivalent credit for satisfying the $G_5$ outer-frame requirement, not for physically illuminating its perimeter. A Curtain requiring extra reach remains conditional until the lead requirement is resolved.
+The Curtain layout is shown in <a href="#hybrid" data-figure-ref>the Curtain figure</a>. The Curtain drops are reported separately from physical frame coverage. A full-width Curtain receives a frame-equivalent credit for satisfying the $G_5$ outer-frame requirement, not for physically illuminating its perimeter. A Curtain requiring extra reach remains conditional until the lead requirement is resolved.
 
 ## Solver performance
 
-The original assumption and individual split-strand models differ in the number of candidate decisions and in the requirement for the strands to share a controller. The comparison below comes directly from the solver results. Solver time and gap refer to the actual runs, rather than a theoretical complexity estimate.
+<a href="#table-performance" data-table-ref>Table 11</a> reports the archived run’s solver time and gap, not a benchmark of the new two-stage model. For a historical candidate-only result, a zero gap means optimal within that candidate pool. We will update the comparison of warm-up runtime, full MIP runtime, incumbent source and bound when the new validated experiments are available.
 
-<div class="report-table"><table><caption><span class="table-number">Table 10.</span> Model sizes, solution times and final optimality gaps.</caption><thead><tr><th>Scenario</th><th>Decision variables</th><th>Constraints</th><th>Solver time (s)</th><th>Optimality gap / status</th></tr></thead><tbody id="solve-results"></tbody></table></div>
+<div class="report-table"><table id="table-performance"><caption><span class="table-number">Table 11.</span> Model sizes, solution times and final optimality gaps.</caption><thead><tr><th>Scenario</th><th>Decision variables</th><th>Constraints</th><th>Solver time (s)</th><th>Optimality gap / status</th></tr></thead><tbody id="solve-results"></tbody></table></div>
 
 ## What I ended up hanging
 

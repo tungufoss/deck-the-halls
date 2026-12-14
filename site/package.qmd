@@ -14,7 +14,18 @@ pip install -e .
 npm ci
 ```
 
-The Python package supplies the command-line interface and the restricted master solver. The full route-generation workflow still requires the repository's JavaScript files; installing the Python module alone is not sufficient.
+The Python package supplies the command-line interface, the restricted warm-up MIP and the full direct-network MILP. The full route-generation workflow still requires the repository's JavaScript files; installing the Python module alone is not sufficient.
+
+## Running locally
+
+You can run the model without the website. The optional dashboard is a local application, not the public Quarto documentation.
+
+```bash
+deck-the-halls review --config living-room.yaml
+deck-the-halls dashboard
+```
+
+The dashboard runs on localhost (port 8765 by default). Review the graph, choose the fixed inventory, set separate warm-up and full-MIP budgets and view the run history. Local runs use an append-only SQLite history; the batch runner uses the same database. Use the command line below if you do not need a browser.
 
 ## Command-line interface
 
@@ -25,7 +36,7 @@ deck-the-halls solve --all
 deck-the-halls validate
 ```
 
-The solve writes `site/plan.js` and the matching graph exports. Validation checks this generated plan against the root's room configuration. The default solve (without flags) also runs all scenarios. Both commands accept `--root PATH` to select a different repository checkout.
+The solve writes `site/plan.js` and the matching graph exports. Validation checks this generated plan against the root's room configuration. The default solve (without flags) also runs all scenarios. It uses a candidate-route warm-up followed by the full network MIP, retaining the validated warm-up if no better incumbent is found. The budgets are configurable with `WARMUP_TIME_LIMIT` and `TIME_LIMIT` (seconds). For a community batch, `bash test.sh --list` checks the scenarios and `bash test.sh` runs them with default 15-minute and 60-minute budgets per scenario. Both commands accept `--root PATH` to select a different repository checkout.
 
 For a single-scenario diagnostic, use:
 
@@ -33,7 +44,7 @@ For a single-scenario diagnostic, use:
 deck-the-halls solve --scenario F
 ```
 
-The scenario identifiers for the measured room are:
+The scenario identifiers for the measured room are listed in Table 1:
 
 | ID | Configuration |
 | :-: | --- |
@@ -44,9 +55,13 @@ The scenario identifiers for the measured room are:
 | E | Three Dots 400 sets |
 | F | Two Dots 400 sets + Curtain |
 
+: Fixed product scenarios.
+
 A single-scenario run saves its intermediate result, but it does not assemble a new complete `site/plan.js`. Run the full solve before using the complete-plan validator or generating a new website snapshot.
 
-To solve an already generated candidate model:
+To run the historical candidate-only baseline, add `--candidate-only`. To skip the warm-up in the network solver, add `--cold-start`.
+
+To solve an already generated historical candidate model:
 
 ```bash
 deck-the-halls master candidate-model.json --output result.json
@@ -55,18 +70,18 @@ deck-the-halls master candidate-model.json --output result.json
 ## Python API
 
 ```python
-from deck_the_halls.optimisation import solve_master
+from deck_the_halls.network import solve_network
 
-result = solve_master(data)
+result = solve_network(data)
 ```
 
-The input is a generated candidate model containing physical edges, candidate walks, the scenario, configuration, weights and time limit. A successful result includes the selected candidate indices, controller positions and solver benchmarks.
+The input contains physical edges, the scenario, configuration, weights and time budgets; optional warm-up candidate walks use the same arc representation. A successful result contains connected routes, controller positions and solver benchmarks. The historical API `deck_the_halls.optimisation.solve_master` remains available.
 
 ## Experimental results
 
 The [experiment workflow](https://github.com/tungufoss/deck-the-halls/blob/main/.github/workflows/experiments.yml) validates the quick, standard and extended profiles and archives their configuration and plan snapshots in SQLite. See the [software README](https://github.com/tungufoss/deck-the-halls/blob/main/README.md) for the experimental profiles and schema, and the [publication README](https://github.com/tungufoss/deck-the-halls/blob/docs/README.md) for how the website uses the latest validated standard experiment and matching graph. Updating the documentation does not require rerunning the optimisation.
 
-The restricted master uses SciPy/HiGHS. A zero gap certifies the optimum only within the candidate pool used by the solver; it does not certify a globally optimal lighting route.
+The network solver uses open-source HiGHS. Install `pip install -e ".[highs]"` for native MIP starts. The SciPy fallback retains a validated warm-up incumbent and uses an objective cutoff. Existing published numerical comparisons read the most recent validated SQLite standard run, which may still represent the candidate-only formulation. A zero gap on that historical model certifies only its candidate pool. The new model reports its own bound and gap when available; do not compare objective values across different model versions.
 
 ## Development status
 

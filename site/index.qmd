@@ -83,9 +83,9 @@ How can mathematics help us make better use of Christmas lights? Follow an every
   <a class="reading-card" href="https://github.com/tungufoss/deck-the-halls/blob/docs/paper/main.tex">
     <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h11l6 6v18H8zM19 4v7h6M12 16h9M12 21h9"/></svg>
     <span class="card-title">Research paper</span>
-    <span class="card-status">Work in progress</span>
-    <span class="card-copy">“Deck the Halls: Optimising decorative lighting routes on a physical graph” is a developing methods manuscript.</span>
-    <span class="card-link">View the manuscript source <span aria-hidden="true">→</span></span>
+    <span class="card-status">Placeholder</span>
+    <span class="card-copy">“Deck the Halls: Optimising decorative lighting routes on a physical graph” is a placeholder for future academic research; the friendly walkthrough is the primary publication.</span>
+    <span class="card-link">View the placeholder source <span aria-hidden="true">→</span></span>
   </a>
 
 </div>

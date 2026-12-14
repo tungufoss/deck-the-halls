@@ -6,6 +6,7 @@ function labelSlug(text, prefix) {
   return `${prefix}-${slug || 'item'}`;
 }
 
+function labelArticle() {
 const figures = [...document.querySelectorAll('main figure')]
   .filter(figure => !figure.closest('.community-gallery-item, .figure-lightbox') && figure.querySelector(':scope > figcaption'));
 const figureNumbers = new Map();
@@ -38,6 +39,7 @@ document.querySelectorAll('a[data-figure-ref], a[data-figure-group-ref]').forEac
 });
 
 const tables = [...document.querySelectorAll('main table')].filter(table => table.querySelector('caption'));
+const tableNumbers = new Map();
 tables.forEach((table, index) => {
   const caption = table.querySelector('caption');
   const label = caption.querySelector('.table-number') ?? document.createElement('span');
@@ -45,4 +47,24 @@ tables.forEach((table, index) => {
   label.textContent = `Table ${index + 1}.`;
   if (!label.parentElement) caption.prepend(label, document.createTextNode(' '));
   if (!table.id) table.id = labelSlug(caption.textContent.replace(/^Table\s+\d+\.\s*/, ''), 'tbl');
+  tableNumbers.set(table.id, index + 1);
+  const wrapper = table.closest('.semantic-table[id]');
+  if (wrapper) tableNumbers.set(wrapper.id, index + 1);
 });
+
+document.querySelectorAll('a[data-table-ref]').forEach(link => {
+  const target = link.getAttribute('href');
+  if (!target?.startsWith('#')) return;
+  const number = tableNumbers.get(target.slice(1));
+  if (number) link.textContent = `Table ${number}`;
+});
+}
+
+// Defer numbering until every deferred report script has inserted its figures.
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', labelArticle, {once: true});
+} else {
+  // Deferred scripts execute before DOMContentLoaded, even while interactive.
+  if (document.readyState === 'interactive') document.addEventListener('DOMContentLoaded', labelArticle, {once: true});
+  else labelArticle();
+}

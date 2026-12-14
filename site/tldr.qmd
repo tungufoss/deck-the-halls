@@ -13,42 +13,21 @@ format:
 <script defer src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script defer src="tldr-results.js?v=5"></script>
 <script defer src="koenigsberg-lightbox.js?v=2"></script>
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-  const canvas = document.getElementById("intro-room-map");
-  if (!canvas || typeof drawMap !== "function") return;
-  const draw = () => drawMap(canvas, null, {dimensions:true, report:true});
-  new ResizeObserver(draw).observe(canvas);
-  draw();
-});
-</script>
 
 
-Putting up Christmas lights is full of small decisions. Which strand goes on which window? Where can its controller reach? Should every part of the frame glow, or is a neat, balanced outline more pleasing? What if the product you prefer is unavailable?
+In 2024 I bought Christmas lights expecting one continuous 20-metre strand per set. Instead, each controller fed two shorter branches (<a href="#intro-hardware" data-figure-ref>Figure 1</a>). The same amount of cable gives different possibilities when both branches must reach the same controller.
 
-In 2024, I bought two light sets assuming each was one continuous 20-metre strand. At home I found that each controller split into two shorter branches. The lights still went up, but the layout had dark patches and some sections were lit more than once. This season, I started asking whether a little planning could help. Every year, I forget exactly how I put the lights up the previous year, and I never seem to remember to draw a schematic before taking them down.
-
-Operations research (OR) is a way to study decisions with choices, limits and competing goals. Its useful part is not that a computer declares one arrangement beautiful. It is that we can make the choices and compromises visible, then decide which ones suit the household.
-
-## A controller changes the route
-
-Two lighting arrangements can offer the same total length of lights but different routing options. A single continuous strand follows one path. Two shorter branches can start near different windows, but they share a controller and both must reach it. The unlit lead from the socket to the controller, and from the controller to the first light, needs room too.
-
-The diagram is the same hardware illustration used in the [detailed walkthrough](methods.html#motivation-and-setup). It shows why the controller belongs on the room sketch: a layout that looks possible when we count only illuminated cable may not reach its power socket.
-
-<figure class="article-figure hardware-comparison" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">
+<figure id="intro-hardware" class="article-figure hardware-comparison" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">
   <div class="hardware-panel"><strong>Expected<br>20 m · 400 LEDs</strong><img src="assets/hardware-continuous.svg?v=2" alt="One continuous 400 LED, 20 metre illuminated strand."></div>
   <div class="hardware-panel"><strong>Reality<br>2 × (10 m · 200 LEDs)</strong><img src="assets/hardware-branched.svg?v=2" alt="Two separate 200 LED, 10 metre branches sharing a controller."></div>
   <figcaption>One continuous strand and two branches can provide the same total illuminated length, but offer different routing flexibility. I expected one 400-LED strand of about 20 m; the set instead contained two 200-LED branches of about 10 m each.</figcaption>
 </figure>
 
-That difference changes what is **feasible**. A route can have enough illuminated length and still fail because the controller cannot reach a socket, one branch is too short, or the branches cannot share a sensible controller position. Writing down these details helps prevent an attractive but impossible plan.
+## Draw a network
 
-## From the bridges of Königsberg to Christmas lights in Garðabær
+Euler’s famous seven-bridges puzzle shows why **connections** matter more than a map’s decorative details (<a href="#intro-bridges" data-figure-ref>Figure 2</a>). For Christmas lights, the dots are junctions and the lines are actual cable paths. Missing connections cannot be used.
 
-In 1736, Euler took up a famous question: could one cross each of Königsberg’s seven bridges exactly once? The clever move was to simplify the map without losing what mattered: treat each separate piece of land as a dot, and each bridge as a line connecting two dots.
-
-<figure class="article-figure koenigsberg-map">
+<figure id="intro-bridges" class="article-figure koenigsberg-map">
 <button class="zoomable-figure" type="button" data-zoom-alt="The traced Merian-Erben map of Königsberg with the River Pregel and seven bridges, alongside the matching network diagram." aria-label="Enlarge the map and network together"><span class="koenigsberg-visuals zoomable-content"><img class="koenigsberg-map-image" src="assets/koenigsberg-map-traced.svg" alt="Map of Königsberg with the River Pregel and seven bridges marked in one SVG."><img class="koenigsberg-network" src="assets/koenigsberg-network.svg" alt="Network of the same seven bridges connecting the north and south banks, Kneiphof and Lomse."></span></button>
 <figcaption>Map by Merian-Erben, 1651, <a href="https://commons.wikimedia.org/wiki/File:Image-Koenigsberg,_Map_by_Merian-Erben_1652.jpg">Wikimedia Commons image</a>. The River Pregel (teal) and seven bridges (magenta) connect Königsberg’s districts: the north and south banks and the islands of Kneiphof and Lomse.</figcaption>
 </figure>
@@ -60,95 +39,46 @@ In 1736, Euler took up a famous question: could one cross each of Königsberg’
 </div>
 </div>
 
-The answer is no. Each of the four land areas has an odd number of bridges meeting it. In a walk that uses every bridge once, most places must have a way in and a way out; only the starting place and ending place can be exceptions. Four odd places cannot all be start or finish points. Euler’s simple argument showed that the layout itself makes the walk impossible.
 
-This is the beginning of graph theory: keep the connections that matter and set aside decorative details. The dots are called **vertices** and the lines connecting them are called **edges**. The bridges are like the frame sections we might want to light. The land areas are closer to the spaces between those boundaries, such as the window panes—not to the posts themselves.
 
-For the actual lighting route, we draw a different but related graph. Vertices mark places a cable can arrive or turn: window corners, intersections between rails and posts, and connections to leads or sockets. Edges represent possible cable sections, including the frame pieces, posts or mullions that could be lit. A post can therefore be part of an edge; the points where it meets other frame pieces are vertices.
-
-The two puzzles also ask different things. Königsberg asks for one walk that crosses every bridge exactly once. A lighting plan can leave low-priority frame dark, cover only part of an edge, or pass over one again. It must stay within the available cable and reach its controller, while balancing coverage, overlap, symmetry, cost and taste.
-
-## From the map to the room
-
-The measured room in the detailed walkthrough has three similar windows along one wall and a wider window around the corner. Its exterior drawings give a first impression of that shape; the cable route still needs to be measured along the inside edges, around the window frames and back to a reachable socket.
-
-<figure class="article-figure elevation-overview">
-<img src="assets/exterior-elevations.svg" alt="Exterior elevation with the wider G5 window on the left and three matching G8 windows on the right, aligned at a common height.">
-  <figcaption>Three matching windows along one wall and a wider window around the corner.</figcaption>
-</figure>
-
-Before going further, we translate the room shape into a simple network sketch. Figure 4 in the detailed walkthrough marks the socket starting points and frame junctions where a strand can turn or connect.
-
-<figure class="article-figure">
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the numbered room vertices"><span class="zoomable-content"><img src="assets/geometry-vertices.svg" alt="The four-window frame layout with numbered physical junctions and socket starting points."></span></button>
-  <figcaption>The numbered physical junctions used in the <a href="methods.html#fig-routing">detailed walkthrough</a>. The dots identify vertices; the window outlines provide context, rather than showing every permitted cable connection.</figcaption>
-</figure>
-
-This measured interior view unfolds the corner so we can see all the windows on one line. The sockets and the dimensions along the cable path come from the same room configuration used in the detailed walkthrough.
-
-<figure class="report-figure" id="fig-intro-room">
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured interior layout"><span class="zoomable-content"><canvas id="intro-room-map" role="img" aria-label="Measured internal window layout, including frame dimensions, window posts, sash and electrical sockets"></canvas></span></button>
-<figcaption>The measured interior layout. The wider window is unfolded to the right, and S₁, S₂ and S₃ are electrical sockets. The dimensions follow the cable path, rather than the exterior projection.</figcaption>
-</figure>
-
-First check where the cable can enter the frames. Then check which members you want lit.
+Check that the sockets reach the correct corners (<a href="#fig-geometry-connectivity" data-figure-ref>Figure 3</a>), then classify the edges (<a href="#fig-geometry-priorities" data-figure-ref>Figure 4</a>). I prefer the outer frame and selected fixed mullions; a moving sash is undesirable.
 
 <figure class="report-figure" id="fig-geometry-connectivity" data-article-figure>
 <button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg" alt="The same four-window frame layout with single-dot sockets and dashed socket and window connections."></span></button>
 <figcaption><span class="figure-number"></span> Verify the physical window geometry and socket connections before solving.</figcaption>
 </figure>
 
-With the network sources checked, we can classify each frame edge by its role. The next view adds the lighting priorities to the same window geometry.
-
 <figure class="report-figure" id="fig-geometry-priorities" data-article-figure>
 <button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the window lighting priorities"><span class="zoomable-content"><img src="assets/geometry-priorities.svg" alt="The same four-window frame layout with outer frame, moving sash, fixed members, preferred edges and dashed connections highlighted."></span></button>
 <figcaption><span class="figure-number"></span> Verify lighting priorities on the same geometry. Both faces of each mullion are classified independently; the fixed sections above and below the moving sash are orange.</figcaption>
 </figure>
 
+## Let the mathematical model choose the routes
 
+For each fixed set of products, every strand must be connected, reach its controller and use its exact LED length. The first edge can be partially lit; subsequent traversals are complete. An edge counts as covered for the aesthetic score if **strictly more than one third** is illuminated. Actual illuminated metres are measured separately. The model rewards coverage and balanced patterns, while discouraging repeat passes and moving-sash lighting.
 
-## What makes an arrangement good?
-
-In everyday language, an **objective** describes what we want more of or less of. For example: light the important parts of each window, avoid conspicuous gaps, do not waste cable by lighting the same section repeatedly, and keep the result balanced. If buying another set is possible, cost matters as well.
-
-These aims can pull against each other. Filling a dark patch may mean buying more lights. Tracing a tidy outline may use cable that could reach another window. Lighting the area behind a window can make it glow while doing less to trace its frame. There is no single “best” arrangement until we say which compromises matter most.
-
-Symmetry can mean several things: the two sides of one window might match; windows on opposite ends of a wall might look alike; or windows of the same type might get similar treatment even around a corner. The detailed walkthrough uses this same three-scale illustration. It also shows why exact sameness can be too strict: different sockets and wall positions can make a near-match more practical than a perfect mirror.
-
-<figure class="article-figure symmetry-examples" id="fig-symmetry-scales" data-figure-group="symmetry">
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the three scales of lighting symmetry"><span class="zoomable-content"><img src="assets/symmetry-scales.svg" alt="One Type A window for local symmetry, two equal-sized Type A windows for wall reflection, and three same-sized Type A windows with one Type B for type consistency. Opening sashes use a square with a cross."></span></button>
-<figcaption>Local reflection, wall reflection and same-type consistency, shown on one shared scale. The Type A windows match in size and use a crossed square to mark the opening sash.</figcaption>
-</figure>
-
-We can treat perfect symmetry as a **hard constraint**: any arrangement that breaks it is ruled out. Or we can call symmetry a **soft preference**: a small mismatch is allowed, but the model gives it a penalty or reports it as a separate trade-off. Choosing a penalty means deciding how much balance is worth compared with coverage, cost or avoiding overlap. That is a value judgement for the household, not a fact that a solver can discover.
-
-## Feasible, good and optimal
-
-A **feasible** arrangement follows every rule we made mandatory. The strands fit, the leads reach their sockets, and the route avoids anything that must stay clear. A **good** arrangement also suits the homeowner’s taste: perhaps it is balanced and avoids large dark gaps. An **optimal** arrangement is the best one according to a particular model, among the alternatives the model actually considered.
-
-That last phrase matters. The project software compares a bounded set of generated routes. A solver may prove that it found the best route in that set without proving that every physically imaginable route was considered. The quality of an answer depends on the measurements, the simplifications and the routes made available to compare.
+First, a fast heuristic generates candidate walks and a small optimisation chooses a feasible combination. This is the **warm-up**. Next, a full network model searches beyond that candidate pool. If it cannot improve the warm-up result within its time budget, the warm-up is returned. A feasible result is not necessarily a proven optimum.
 
 ## Compare scenarios, then choose
 
-It is often clearer to compare a few scenarios than to combine every preference into one score. First ask what can be done with the lights already on hand. Then ask what might change if an extra set were purchased, or if a different kind of fixture were considered. Each scenario has its own feasible layouts and costs.
+More lights do not automatically mean a better installation. Compare additional purchase cost and actual illuminated frame length, as in <a href="#intro-cost" data-figure-ref>Figure 5</a> and <a href="#intro-results" data-table-ref>Table 1</a>. A Curtain lights an area instead of tracing a frame, so its benefit is separate.
 
-Suppose one option costs less and lights a little less frame, while another costs more and lights more. Neither automatically suits everyone. An option is **non-dominated** if no other eligible option costs no more and covers at least as much frame, with a strict improvement in at least one measure. Together, such choices form a **Pareto frontier**: improving one measure means accepting a worse result on another.
+::: {.callout-note}
+The numbers below come from the most recent validated standard run in SQLite. They may still reflect the earlier candidate-only method; the discussion here describes the newer network model. Treat the numerical comparison as preliminary until the new experiments are reviewed.
+:::
 
-The comparison below uses the best routes found in the experiments, not every possible route. It reports the extra purchase cost (lights already owned cost nothing here) and the unique length of frame actually illuminated. A Curtain lights an area rather than tracing the frame; its separate area-lighting benefit is not counted as physical frame coverage. Incomplete outer-frame coverage and unresolved Curtain lead reach are flagged rather than treated as eligible Pareto alternatives.
-
-<figure class="living-room-results">
+<figure id="intro-cost" class="living-room-results">
 <div id="living-room-pareto" role="img" aria-label="Interactive plot of price and frame coverage by lighting product option"></div>
 <figcaption>Additional purchase cost and physical frame coverage for the best routes found. Circles show one product type; squares show a mixed bundle. Hover over or tap a point for the product mix, cost, coverage and comparison status.</figcaption>
 </figure>
-<table class="living-room-results-table">
+
+<table id="intro-results" class="living-room-results-table">
 <caption>Living-room product options and physical frame coverage</caption>
 <thead><tr><th>Lighting option</th><th>Additional cost (ISK)</th><th>Physical frame lit</th><th>Result</th></tr></thead>
 <tbody id="living-room-pareto-table"></tbody>
 </table>
 
-In my own installation, I compared the equipment I already had before thinking about a purchase. I also considered an area-lighting Curtain for one window; it was sold out, so I chose another set instead. That is one real example of how availability and preference can matter alongside an optimisation result. It is not a recommendation for another home.
-
-The [detailed walkthrough](methods.html) explains the model, equations and results for the same room. The numerical results are generated from the archived SQLite experiment data and update when new validated runs are published. Other choices may make sense for a different household.
+I considered a Curtain, but it was sold out, so I bought another Dots set. The model helps me compare choices; it does not decide what I should buy.
 
 <p class="guide-provenance"><span id="experiment-provenance">Experiment provenance is unavailable in this snapshot.</span></p>
 

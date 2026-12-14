@@ -91,9 +91,11 @@ function paintEdgeSets() {
     const set = edge.target === "connection" ? "J0" : edge.target === "required" ? "J1" : edge.target === "avoid" ? "J2" : "J3";
     line.dataset.set = set;
     line.dataset.preferred = String(!!edge.preferred);
-    const normalColors = { connection: "#1c3e64", outer_frame: "#77787d", moving_sash: "#bd4545", internal_member: "#77787d" };
+    const normalColors = { connection: "#1c3e64", outer_frame: "#c3c7cf", moving_sash: "#bd4545", internal_member: "#c3c7cf" };
     line.setAttribute("stroke", activeReviewStep === 4 ? (edge.preferred ? setColor.J3p : setColor[set]) : (normalColors[line.dataset.role] || ["#1c3e64", "#77787d", "#bd4545", "#77787d"][Number(set.slice(-1))] || "#1c3e64"));
-    line.setAttribute("stroke-width", activeReviewStep === 4 ? "38" : "26");
+    const frameRole = line.dataset.role === "outer_frame" || line.dataset.role === "internal_member";
+    const sashRole = line.dataset.role === "moving_sash";
+    line.setAttribute("stroke-width", activeReviewStep === 4 ? "38" : frameRole ? "55" : sashRole ? "34" : "26");
   });
 }
 
@@ -130,10 +132,8 @@ function setGeometryStep(step) {
   $("geometryNext").textContent = step === 1 ? "Vertices look right, continue" : step === 2 ? "Measurements look right, continue" : step === 3 ? "Socket connections look right, continue" : "Save edge sets and geometry";
   $("geometryNext").hidden = false;
   $("approveGeometry").hidden = !(step === 4 && geometrySaved && !geometryDirty);
-  $("annotateVertices").checked = step === 1;
-  $("showMeasurements").checked = step === 2;
-  document.querySelectorAll(".vertex-annotation").forEach(item => { item.style.display = step === 1 && $("annotateVertices").checked ? "" : "none"; });
-  document.querySelectorAll(".measurement-label").forEach(item => { item.style.display = step === 2 && $("showMeasurements").checked ? "" : "none"; });
+  document.querySelectorAll(".vertex-annotation").forEach(item => { item.style.display = step === 1 ? "" : "none"; });
+  document.querySelectorAll(".measurement-label").forEach(item => { item.style.display = step === 2 ? "" : "none"; });
   $("graph").style.cursor = step === 4 ? "crosshair" : "zoom-in";
   if (step === 3) updateSocketReview();
   if (step === 2) updateMeasurementList();
@@ -194,5 +194,3 @@ $("review").onclick = async () => {
   } catch (error) { $("reviewStatus").textContent = error.message; }
 };
 $("edgeSet").onchange = () => { $("edgeSelectionStatus").textContent = "Selected " + $("edgeSet").selectedOptions[0].text + "; click edges in the diagram."; };
-$("annotateVertices").onchange = () => document.querySelectorAll(".vertex-annotation").forEach(item => { item.style.display = activeReviewStep === 1 && $("annotateVertices").checked ? "" : "none"; });
-$("showMeasurements").onchange = () => document.querySelectorAll(".measurement-label").forEach(item => { item.style.display = activeReviewStep === 2 && $("showMeasurements").checked ? "" : "none"; });

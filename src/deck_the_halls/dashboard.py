@@ -58,7 +58,7 @@ class Dashboard:
             CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY,run_id TEXT,created REAL,payload TEXT);
             CREATE TABLE IF NOT EXISTS snapshots(id INTEGER PRIMARY KEY,run_id TEXT,created REAL,payload TEXT,plan TEXT);
             """)
-            db.execute("INSERT OR IGNORE INTO settings VALUES ('seed',?)",(str(secrets.randbelow(2000000000)),))
+            db.execute("INSERT OR IGNORE INTO settings VALUES ('seed',?)",(str(int(os.environ["DECK_RANDOM_SEED"]) if "DECK_RANDOM_SEED" in os.environ else secrets.randbelow(2000000000)),))
             self.seed=int(db.execute("SELECT value FROM settings WHERE key='seed'").fetchone()[0])
         self.active=None
         self.stop_requested=threading.Event()
@@ -109,7 +109,7 @@ class Dashboard:
             run=uuid.uuid4().hex
             folder=self.database.parent/"runs"/run;folder.mkdir(parents=True)
             path=folder/"config.yaml";path.write_text(content,encoding="utf-8")
-            params=dict(modelVersion=MODEL_VERSION,warmupSeconds=warm,mipSeconds=mip,snapshotSeconds=interval,scenario=scenario,room=room,products=selected["products"],productLabel=selected["label"],socketAssignments=selected["outlets"],seed=self.seed,solver="highs",logicalCPUs=os.cpu_count(),platform=platform.system(),python=platform.python_version(),configurationHash=hashlib.sha256(content.encode()).hexdigest())
+            params=dict(modelVersion=MODEL_VERSION,solverRelease=os.environ.get("DECK_SOLVER_RELEASE"),sourceCommit=os.environ.get("DECK_SOURCE_COMMIT"),warmupSeconds=warm,mipSeconds=mip,snapshotSeconds=interval,scenario=scenario,room=room,products=selected["products"],productLabel=selected["label"],socketAssignments=selected["outlets"],seed=self.seed,solver="highs",logicalCPUs=os.cpu_count(),platform=platform.system(),python=platform.python_version(),configurationHash=hashlib.sha256(content.encode()).hexdigest())
             with self.db() as db:
                 previous=db.execute("SELECT configuration,graph FROM runs WHERE coalesce(json_extract(parameters,'$.room'),'Unnamed room')=? ORDER BY created DESC LIMIT 1",(room,)).fetchone()
                 changes={}
@@ -169,7 +169,7 @@ class Dashboard:
                     if line:
                         record=json.loads(line);self.event(run,{k:v for k,v in record.items() if k not in ("routes","controllers")})
                         if "routes" in record:
-                            if best is None or record["stage"]=="final" or (record["requiredOuter"] and not best["requiredOuter"]) or (record["requiredOuter"]==best["requiredOuter"] and record["objective"]<=best["objective"]):
+                            if best is None or record["stage"]=="final" or (record.get("windowCount",int(record["requiredOuter"])),-record["objective"]) >= (best.get("windowCount",int(best["requiredOuter"])),-best["objective"]):
                                 best=record
                             if record["stage"] in ("warmup","final"):
                                 self.snapshot(run,folder,params,record);last=time.monotonic()

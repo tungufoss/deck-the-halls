@@ -180,7 +180,7 @@ TIME_LIMIT=3600 deck-the-halls solve --network --solver highs --all
 ```
 
 Both backends receive the same sparse MILP matrix, objective, variable bounds,
-integrality flags and row bounds. The full MIP time limit is shared by its outer-frame and fallback stages. Gurobi is optional and currently
+integrality flags and row bounds. The full MIP time limit is shared by window-count and aesthetic stages. Gurobi is optional and currently
 supported for the direct network formulation only. No silent solver fallback
 occurs if Gurobi is unavailable.
 
@@ -228,8 +228,7 @@ HiGHS uses an incumbent objective cutoff and preserves the validated
 incumbent externally (not a native MIP start). Gurobi uses its native
 MIP start. Cold-start comparison skips candidate generation. The archive
 includes the warm-up objective and route record, final objective, bound,
-gap, termination status and incumbent source. A fallback outer-frame
-formulation is identified separately; no global certificate is claimed
+gap, termination status and incumbent source. The satisfied-window count and its independent bound are recorded; no global certificate is claimed
 for the historical model. The full model still needs the remaining exact
 interval-symmetry, congestion and focal-objective requirements.
 
@@ -322,7 +321,7 @@ does not infer extra edges, optimise product selection, or silently use
 Euclidean reach. The published community preference weights for connections,
 repeat and optional members are applied; declared window ranges and type symmetry
 groups are used for matching coverage pairs. Other advanced room-specific symmetry,
-window completeness and corner-traversal preferences are not yet translated
+corner-traversal preferences are not yet translated
 into the direct MILP. All four explicit rooms have passed short feasible
 solution smoke tests using SciPy HiGHS; native highspy and the full-length
 batch remain to be tested. Unknown graph/product inputs fail preflight.
@@ -342,9 +341,7 @@ segment ID). Thresholds must be in [0,1).
 
 Coverage credit is d_e x_e; actual illuminated length is c_e, not the credit.
 Full traversals and partial starts still consume their exact physical cable
-length, and repeat and sash penalties still use actual length. The outer-first
-stage now requires all eligible J1 edges to qualify, rather than every
-millimetre to be lit. Explicit hard optional-member symmetry compares binary
+length, and repeat and sash penalties still use actual length. The first objective maximises the number of complete windows. Every eligible J1 edge of a window must qualify, rather than every millimetre being lit. Explicit hard optional-member symmetry compares binary
 coverage rather than exact lengths.
 
 For each geometric pair (e,f), delta = |x_e-x_f| is enforced by four linear
@@ -371,3 +368,35 @@ labels by vertex, used cable, covered-edge mask and first/end feasibility).
 Compare it against the existing reverse beam candidate generation at equal
 warm-up budgets; the full MILP remains the exact joint optimisation stage.
 
+
+
+### Versioned community experiments (v1.1)
+
+A window is satisfied iff all eligible outer-frame edges meet their coverage
+threshold. First maximise the number of satisfied windows; then fix the best
+count and minimise the original aesthetic objective. Optional edges may receive
+light only when their own window is satisfied. The full and restricted MIPs
+use the same constraints. The solver records the count, its upper bound and
+whether it is proven; an aesthetic bound conditional on a non-proven count is
+not a global lexicographic gap. The first stage initially receives half its
+budget, leaving the rest for aesthetics. A known theoretical maximum skips
+the full primary solve. For explicit submissions, declare coverageWindows
+(name and unfolded horizontal range) for each assembly, including corner
+assemblies; review the mappings before publishing.
+
+Run individual rooms locally with `bash test.sh --room "Kitchen"`.
+Independent workers use distinct working files; each room can share the local
+SQLite history. Avoid running the same room/scenario twice simultaneously.
+
+The Community network experiments Actions workflow uses one matrix job per
+room/inventory combination (not one long sequential job per room). A new
+version tag vMAJOR.MINOR[.PATCH] triggers all scenarios; a new community JSON
+added to main runs only that submission using the most recent version tag.
+Other main modifications and docs edits do not start the research runs. The
+historical publication-baseline workflow is manual only. A manual community
+run supports selecting a room and budgets. Each job uploads its SQLite history
+and installation output, and the collector merges database records into a
+downloadable community-history artifact without overwriting earlier validated
+publication results. A release tag pins solver code; the run also records the
+input commit and seed. Use the GitHub run artifacts to audit results before
+publishing revised numerical discussion.

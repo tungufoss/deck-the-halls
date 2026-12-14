@@ -231,12 +231,22 @@ def solve_network(data):
             row({delta:1,u:1,v:-1},0,np.inf)
             row({delta:1,u:-1,v:-1},-np.inf,0)
             row({delta:1,u:1,v:1},-np.inf,2)
-    outer=[i for i,e in enumerate(edges) if e['set']==1 and not(sc.get('hybrid') and e['window']==g5)]
-    # Optional members only after all outer edges meet the coverage threshold.
-    post=var()
+    # A window qualifies exactly when every eligible J1 edge qualifies.
+    # A curtain-satisfied window is handled by the fixed product scenario.
+    outer_groups=defaultdict(list)
     for i,e in enumerate(edges):
-        if e['set']==3: row({lit[i]:1,post:-1},-np.inf,0)
-    for i in outer: row({acceptable[i]:1,post:-1},0,np.inf)
+        if e['set']==1 and i not in excluded:
+            outer_groups[e['window']].append(i)
+    window_vars={}
+    for name, members in outer_groups.items():
+        z=window_vars[name]=var()
+        for i in members: row({z:1,acceptable[i]:-1},-np.inf,0)
+        row(combine({acceptable[i]:1 for i in members},{z:-1}),-np.inf,len(members)-1)
+    for i,e in enumerate(edges):
+        if e['set']==3:
+            # Gate actual lighting, not just credited optional coverage.
+            z=window_vars.get(e['window'])
+            row({lit[i]:1,z:-1} if z is not None else {lit[i]:1},-np.inf,0)
     # The warm-up restricts the *same* direct MILP to candidate walks.
     # Its incumbent is therefore already expressed in the full variable space.
     from scipy.sparse import hstack, vstack
@@ -247,13 +257,12 @@ def solve_network(data):
         for j,c in terms.items(): rr.append(r);cc.append(j);vv.append(c)
     A=coo_matrix((vv,(rr,cc)),shape=(len(rows),base_n)).tocsc()
     solver=data.get('solver','highs')
-    def lower_bounds(require_outer):
-        lower=lb.copy()
-        if require_outer:
-            for i in outer: lower[acceptable[i]]=1
-        return lower
+    primary=[-int(i in window_vars.values()) for i in range(base_n)]
+    window_row=coo_matrix((-np.asarray(primary)).reshape(1,-1))
+    def count(values):
+        return int(round(-np.dot(primary,values))) if values is not None else -1
 
-    def restricted(require_outer, seconds):
+    def restricted(objective, seconds, fixed=None):
         # A column specifies the physical route of exactly one branch. Link
         # only route variables; all original connectivity/coverage rows remain.
         candidates=defaultdict(list)
@@ -295,17 +304,20 @@ def solve_network(data):
         for i,(terms,_,_) in enumerate(extra):
             for j,v in terms.items():er.append(i);ec.append(j);ev.append(v)
         B=vstack([hstack([A,coo_matrix((A.shape[0],n-base_n))]),coo_matrix((ev,(er,ec)),shape=(len(extra),n))]).tocsc()
-        result=solve_milp(costs+[0]*(n-base_n),ints+[1]*(n-base_n),
-            lower_bounds(require_outer)+[0]*(n-base_n),ub+[1]*(n-base_n),B,
-            lows+[l for _,l,_ in extra],highs+[h for _,_,h in extra],seconds,solver)
+        low=lows+[l for _,l,_ in extra]; high=highs+[h for _,_,h in extra]
+        if fixed is not None:
+            B=vstack([B,hstack([window_row,coo_matrix((1,n-base_n))])]).tocsc()
+            low=low+[fixed];high=high+[fixed]
+        result=solve_milp(objective+[0]*(n-base_n),ints+[1]*(n-base_n),
+            lb+[0]*(n-base_n),ub+[1]*(n-base_n),B,low,high,seconds,solver)
         if result.x is not None:result.x=result.x[:base_n]
         return result
 
-    def feasible(values,require_outer):
+    def feasible(values,fixed=None):
         if values is None:return False
-        values=np.asarray(values); lo=np.asarray(lower_bounds(require_outer)); hi=np.asarray(ub)
+        values=np.asarray(values); lo=np.asarray(lb); hi=np.asarray(ub)
         lhs=A@values; tol=1e-4
-        return bool(np.all(values>=lo-tol) and np.all(values<=hi+tol) and
+        return bool((fixed is None or count(values)==fixed) and np.all(values>=lo-tol) and np.all(values<=hi+tol) and
                     np.all(lhs>=np.asarray(lows)-tol) and np.all(lhs<=np.asarray(highs)+tol) and
                     np.all(np.abs(values[np.asarray(ints)==1]-np.rint(values[np.asarray(ints)==1]))<=tol))
 
@@ -331,96 +343,123 @@ def solve_network(data):
         for category, entries in pairs.items():
             n=len(entries); mismatches=sum(int(values[differences[category,a,b]]) for a,b in entries)
             symmetry[category]=dict(pairs=n,mismatches=mismatches,score=1-mismatches/n if n else None)
-        return dict(modelVersion=MODEL_VERSION,coverageMetrics=dict(totals),edgeCoverage=details,symmetryMetrics=symmetry)
+        return dict(modelVersion=MODEL_VERSION,coverageMetrics=dict(totals),edgeCoverage=details,symmetryMetrics=symmetry,
+                    windowCount=count(solution),windowTotal=len(window_vars),
+                    windowCoverage={name:bool(values[z]) for name,z in window_vars.items()})
 
-    def event(stage, values, outer, bound=None, **metrics):
+    def score(values):
+        return float(np.dot(costs,values))
+    def better(candidate, incumbent):
+        if not feasible(candidate):return incumbent
+        if incumbent is None or count(candidate)>count(incumbent) or (
+                count(candidate)==count(incumbent) and score(candidate)<score(incumbent)-1e-6):
+            return candidate
+        return incumbent
+    def finite_bound(result):
+        b=getattr(result,'mip_dual_bound',None)
+        return float(b) if b is not None and np.isfinite(b) else None
+    def event(stage, values, bound=None, **metrics):
         path=os.environ.get("DECK_RUN_EVENTS")
         if not path:return
-        record={"stage":stage,"requiredOuter":outer,"bound":bound if bound is not None and np.isfinite(bound) else None,**metrics}
-        if values is not None and feasible(values,outer):
+        record={"stage":stage,"bound":bound,**metrics}
+        if feasible(values):
             routes,positions=extract(values)
-            record.update(routes=routes,controllers=positions,objective=float(np.dot(costs,values)),**coverage_metrics(values))
+            record.update(routes=routes,controllers=positions,objective=score(values),
+                          requiredOuter=count(values)==len(window_vars),**coverage_metrics(values))
         with open(path,"a",encoding="utf-8") as stream:
             stream.write(json.dumps(record,allow_nan=False)+"\n")
-    
+
+    # Both stages work on identical variables and constraints; stage two fixes
+    # the incumbent window count, not individual windows, so it may swap them.
     warm_start=time.monotonic()
     warm_budget=max(0,data.get('warmupTimeLimit',0)-data.get('generationSeconds',0))
-    required=bool(sc.get('requireOuter',True))
     incumbent=None
     if warm_budget>0 and data.get('warmColumns'):
-        # First look for full outer coverage, then a valid outer-first solution.
-        trial=restricted(required,warm_budget/2 if required else warm_budget)
-        if trial is not None and feasible(trial.x,required):incumbent=trial.x
-        if incumbent is None and required:
-            remaining=warm_budget-(time.monotonic()-warm_start)
-            if remaining>0:
-                trial=restricted(False,remaining)
-                if trial is not None and feasible(trial.x,False):
-                    incumbent=trial.x
-                    # Do not silently equate a relaxed incumbent with full coverage.
-                    required=False
+        trial=restricted(primary,warm_budget/2)
+        if trial is not None:incumbent=better(trial.x,incumbent)
+        remaining=warm_budget-(time.monotonic()-warm_start)
+        if remaining>0:
+            trial=restricted(costs if incumbent is not None else primary,remaining,
+                             count(incumbent) if incumbent is not None else None)
+            if trial is not None:incumbent=better(trial.x,incumbent)
     warm_seconds=time.monotonic()-warm_start+data.get('generationSeconds',0)
     warm_values=incumbent
-    warm_obj=float(np.dot(costs,incumbent)) if incumbent is not None else None
-    event("warmup",warm_values,required,seconds=warm_seconds)
+    warm_obj=score(warm_values) if warm_values is not None else None
+    event("warmup",warm_values,seconds=warm_seconds)
     start=time.monotonic()
-    def run(require_outer,seconds,initial):
-        matrix=A; low=lows; high=highs
+    def run(objective,seconds,initial,fixed=None):
+        matrix=A; low=lows.copy(); high=highs.copy()
+        if fixed is not None:
+            matrix=vstack([matrix,window_row]).tocsc()
+            low.append(fixed);high.append(fixed)
         if initial is not None:
-            # SciPy HiGHS has no MIP-start API: retain incumbent and add its
-            # objective cutoff. Gurobi additionally receives the complete start.
-            matrix=vstack([A,coo_matrix(np.asarray(costs).reshape(1,-1))]).tocsc()
-            low=lows+[-np.inf];high=highs+[float(np.dot(costs,initial))+1e-6]
-        event("mip-stage",None,require_outer)
-        return solve_milp(costs,ints,lower_bounds(require_outer),ub,matrix,low,high,seconds,solver,
-                          start=initial,callback=lambda x,b:event("mip",x,require_outer,b))
-    # Full outer coverage has priority. A fallback warm incumbent never
-    # prevents trying the full-outer formulation within the same MIP budget.
-    budget=data['timeLimit']
-    wants_full=bool(sc.get('requireOuter',True))
-    full_status=None; full_code=None
-    if wants_full and not required:
-        trial=run(True,budget/2,None)
-        full_status=trial.message; full_code=trial.status
-        if feasible(trial.x,True):
-            required=True
-            incumbent=None  # fallback start is not feasible in this stage
-            res=trial
-        else:
-            res=run(False,max(.001,budget-(time.monotonic()-start)),incumbent)
+            # Preserve the incumbent even without native MIP-start support.
+            matrix=vstack([matrix,coo_matrix(np.asarray(objective).reshape(1,-1))]).tocsc()
+            low.append(-np.inf);high.append(float(np.dot(objective,initial))+1e-6)
+        phase='windows' if objective is primary else 'aesthetics'
+        event("mip-stage",None,phase=phase)
+        def on_incumbent(x,b):
+            b=float(b) if np.isfinite(b) else None
+            event("mip",x,b if phase=='aesthetics' else None,
+                  phase=phase,windowCountBound=min(len(window_vars),-b) if b is not None and phase=='windows' else None)
+        return solve_milp(objective,ints,lb,ub,matrix,low,high,seconds,solver,
+                          start=initial,callback=on_incumbent)
+    budget=data['timeLimit']; upper=len(window_vars); primary_res=None
+    # A known theoretical maximum needs no first-stage solve.
+    if incumbent is None or count(incumbent)<upper:
+        primary_res=run(primary,budget/2,incumbent)
+        incumbent=better(primary_res.x,incumbent)
+        b=finite_bound(primary_res)
+        if b is not None:upper=min(upper,int(np.floor(-b+1e-6)))
+        if primary_res.status==0 and incumbent is not None:upper=count(incumbent)
+    remaining=max(.001,budget-(time.monotonic()-start))
+    if incumbent is None:
+        # No first-stage incumbent yet: keep searching for primary feasibility.
+        res=run(primary,remaining,None)
+        incumbent=better(res.x,incumbent)
+        b=finite_bound(res)
+        if b is not None:upper=min(upper,int(np.floor(-b+1e-6)))
+        if res.status==0 and incumbent is not None:upper=count(incumbent)
+        secondary=False
     else:
-        res=run(required,budget/2 if required and incumbent is None else budget,incumbent)
-        if not feasible(res.x,required) and incumbent is None and required and res.status in (1,2):
-            full_status=res.message; full_code=res.status
-            remaining=budget-(time.monotonic()-start)
-            if remaining>0:
-                required=False;res=run(False,remaining,None)
-    candidate=res.x if feasible(res.x,required) else None
-    objective=float(np.dot(costs,candidate)) if candidate is not None else None
-    retained=incumbent is not None and (objective is None or objective>=warm_obj-1e-6)
-    chosen=incumbent if retained else candidate
+        fixed=count(incumbent)
+        upper=max(fixed,upper)
+        event("mip",incumbent,phase="windows",windowCountBound=upper)
+        res=run(costs,remaining,incumbent,fixed)
+        if feasible(res.x,fixed):incumbent=better(res.x,incumbent)
+        secondary=True
+    chosen=incumbent
     if chosen is None:
-        event('no-incumbent',None,required,seconds=time.monotonic()-start,status=int(res.status),message=res.message)
+        event('no-incumbent',None,seconds=time.monotonic()-start,status=int(res.status),message=res.message)
         return {'status':int(res.status),'message':res.message,'warmupSeconds':warm_seconds,'modelVersion':MODEL_VERSION}
-    best=float(np.dot(costs,chosen))
-    bound=getattr(res,'mip_dual_bound',None)
-    bound=float(bound) if bound is not None and np.isfinite(bound) else None
+    best=score(chosen); found=count(chosen); upper=max(found,upper)
+    primary_proven=found==upper
+    bound=finite_bound(res) if secondary and primary_proven else None
     gap=100*max(0,best-bound)/max(abs(best),1e-10) if bound is not None else None
-    # A relaxed optimum is not a proof of the outer-first problem if the
-    # full-coverage stage timed out without proving infeasibility.
-    unresolved_full=wants_full and not required and full_code!=2
-    reported_status=1 if unresolved_full and res.status==0 else int(res.status)
-    event("final",chosen,required,bound,seconds=time.monotonic()-start,status=reported_status)
+    optimal=primary_proven and secondary and res.status==0
+    reported_status=0 if optimal else 1 if res.status in (0,1) else int(res.status)
+    event("final",chosen,bound,seconds=time.monotonic()-start,status=reported_status,
+          windowCountBound=upper,windowCountProven=primary_proven)
     routes,positions=extract(chosen)
     warm_record=None
     if warm_values is not None:
         warm_routes,warm_positions=extract(warm_values)
         warm_record={'routes':warm_routes,'controllers':warm_positions,**coverage_metrics(warm_values)}
+    retained=chosen is warm_values
     return {'routes':routes,'controllers':positions,
-            'benchmark':{**coverage_metrics(chosen),'solver':res.solver+' direct arc MILP','solverBackend':data.get('solver','highs'),'randomSeed':int(os.environ.get('SOLVER_RANDOM_SEED','0')),'solverVersion':res.solver_version,'solverInterfaceVersion':res.interface_version,'bestBound':bound,'warmupSeconds':warm_seconds,'warmupObjective':warm_obj,'warmupSolution':warm_record,'warmupFeasible':warm_obj is not None,'fullOuterStageStatus':full_status,'improvement':None if warm_obj is None or (required and incumbent is None) else warm_obj-best,'incumbentSource':'heuristic' if retained else 'direct','warmStartMode':('native MIP start' if solver=='gurobi' or res.interface_version=='highspy' else 'incumbent cutoff (SciPy HiGHS)') if incumbent is not None else 'none','seconds':time.monotonic()-start,'finalGap':gap,
-                         'nodes':int(res.mip_node_count or 0),'rows':len(rows),'columns':len(costs),'samples':[],
-                         'status':'Optimal in direct formulation' if reported_status==0 else 'Time limit (full-coverage stage unresolved)' if unresolved_full and reported_status==1 else 'Time limit (direct formulation)' if reported_status==1 else res.message,
-                         'globallyCertified':False,'symmetryBreaking':symmetry_enabled,'branchOrderingRows':branch_order_rows,'controllerOrderingRows':controller_order_rows,'requiredOuter':required,'primaryObjective':best}}
+            'benchmark':{**coverage_metrics(chosen),'solver':res.solver+' direct arc MILP','solverBackend':solver,
+                         'randomSeed':int(os.environ.get('SOLVER_RANDOM_SEED','0')),'solverVersion':res.solver_version,'solverInterfaceVersion':res.interface_version,
+                         'bestBound':bound,'conditionalAestheticBound':finite_bound(res) if secondary else None,
+                         'windowCountBound':upper,'windowCountProven':primary_proven,
+                         'warmupSeconds':warm_seconds,'warmupObjective':warm_obj,'warmupSolution':warm_record,'warmupFeasible':warm_obj is not None,
+                         'windowCountImprovement':found-count(warm_values) if warm_values is not None else None,
+                         'improvement':warm_obj-best if warm_values is not None and found==count(warm_values) else None,
+                         'incumbentSource':'heuristic' if retained else 'direct',
+                         'warmStartMode':('native MIP start' if solver=='gurobi' or res.interface_version=='highspy' else 'incumbent cutoff (SciPy HiGHS)') if warm_values is not None else 'none',
+                         'seconds':time.monotonic()-start,'finalGap':gap,
+                         'nodes':int(res.mip_node_count or 0)+int(getattr(primary_res,'mip_node_count',0) or 0),'rows':len(rows),'columns':len(costs),'samples':[],
+                         'status':'Optimal in direct formulation' if optimal else 'Time limit (window count unresolved)' if not primary_proven and reported_status==1 else 'Time limit (direct formulation)' if reported_status==1 else res.message,
+                         'globallyCertified':False,'symmetryBreaking':symmetry_enabled,'branchOrderingRows':branch_order_rows,'controllerOrderingRows':controller_order_rows,'requiredOuter':found==len(window_vars),'primaryObjective':best}}
 
 
 if __name__=='__main__':

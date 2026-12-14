@@ -58,12 +58,19 @@ def normalise(config,scenario=None):
     if len({v["id"] for v in raw})!=len(raw):raise ValueError("Duplicate vertex IDs")
     vertices={v["id"]:dict(id=i+1,labelId=v.get("labelId",i+1),x=mm(v["x"]),y=mm(v["y"]),window="") for i,v in enumerate(raw)}
     sockets={o["vertex"] for o in room["outlets"]}
+    # Window assemblies are declared separately from pane faces: a corner
+    # window or a mullioned window can contain several panes.
+    groups=room.get("coverageWindows",[])
     edges=[];adj=defaultdict(list)
     for e in room["segments"]:
         a,b=vertices[e["from"]],vertices[e["to"]];d=mm(e["length"])
         if d<=0 or a["id"]==b["id"]:raise ValueError("Invalid physical segment")
         i=len(edges)
-        edges.append(dict(index=i,i=a["id"],j=b["id"],**{"from":a,"to":b},d=d,length=d/1000,set=KEYS[e["target"]],role=e.get("role", ""),kind="graph",window="",label=e["id"],preferred=False,leadOnly=e["from"] in sockets or e["to"] in sockets))
+        names=[g["name"] for g in groups if all(mm(g["range"][0])<=v["x"]<=mm(g["range"][1]) for v in (a,b))]
+        if e["target"] in ("required","optional") and len(names)!=1:
+            raise ValueError(f"Declare exactly one coverage window for {e['id']}")
+        window=names[0] if len(names)==1 else ""
+        edges.append(dict(index=i,i=a["id"],j=b["id"],**{"from":a,"to":b},d=d,length=d/1000,set=KEYS[e["target"]],role=e.get("role", ""),kind="graph",window=window,label=e["id"],preferred=False,leadOnly=e["from"] in sockets or e["to"] in sockets))
         adj[a["id"]].append((b["id"],d,i));adj[b["id"]].append((a["id"],d,i))
     if scenario is None:return {"vertices":list(vertices.values()),"edges":edges}
     sc=dict(scenario);sc["splitters"]=[vertices[v]["id"] for v in sc["splitterNames"]]

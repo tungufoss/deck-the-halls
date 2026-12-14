@@ -43,6 +43,7 @@ def already_run(app, job, args):
     for record in app.history():
         p=record["parameters"]
         if p.get("modelVersion") != MODEL_VERSION:continue
+        if p.get("renderSnapshots",True)!= (not args.no_render_snapshots):continue
         if (p.get("configurationHash"),p.get("room"),p.get("scenario"),p.get("warmupSeconds"),p.get("mipSeconds"),p.get("snapshotSeconds"),p.get("seed"))!=(digest,job["room"],job["scenario"],args.warm*60,args.mip*60,args.snapshots*60,app.seed):continue
         last=app.history(record["id"])["events"]
         if last and last[-1]["stage"]=="complete":return True
@@ -56,6 +57,7 @@ def main():
     p.add_argument("--warm",type=float,default=15)
     p.add_argument("--mip",type=float,default=60)
     p.add_argument("--snapshots",type=float,default=10)
+    p.add_argument("--no-render-snapshots",action="store_true",help="Record solver metrics and raw results without rendering any installation snapshots")
     p.add_argument("--resume",action="store_true",help="Skip matching runs already completed")
     p.add_argument("--room",action="append",help="Select room name; repeat for multiple rooms")
     p.add_argument("--submission",action="append",help="Select input JSON filename; repeatable")
@@ -64,6 +66,7 @@ def main():
     p.add_argument("--list",action="store_true",help="Show plan without running anything")
     p.add_argument("--allow-partial",action="store_true",help="Run validated native scenarios even when other rooms are blocked")
     args=p.parse_args()
+    if args.no_render_snapshots:args.snapshots=0
     root=args.root.resolve()
     if not (0<=args.warm<=1440 and 0<args.mip<=1440 and 0<=args.snapshots<=1440):p.error("Invalid time budgets")
     jobs=list(discover(root,root/args.submissions,args.submission))
@@ -98,12 +101,12 @@ def main():
     app=Dashboard(root,scratch,database)
     # Store the exact batch manifest locally even if the batch is interrupted.
     manifest=worker/"batch-manifest.json"
-    manifest.write_text(json.dumps({"warmMinutes":args.warm,"mipMinutes":args.mip,"snapshotMinutes":args.snapshots,"seed":app.seed,"jobs":jobs},indent=2),encoding="utf-8")
+    manifest.write_text(json.dumps({"warmMinutes":args.warm,"mipMinutes":args.mip,"snapshotMinutes":args.snapshots,"renderSnapshots":not args.no_render_snapshots,"seed":app.seed,"jobs":jobs},indent=2),encoding="utf-8")
     failures=0
     for job in runnable:
         if args.resume and already_run(app,job,args):
             print(f"Skipping completed {job['room']} / {job['scenario']}",flush=True);continue
-        run=app.begin(dict(yaml=job["yaml"],room=job["room"],scenario=job["scenario"],warm=args.warm,mip=args.mip,interval=args.snapshots))
+        run=app.begin(dict(yaml=job["yaml"],room=job["room"],scenario=job["scenario"],warm=args.warm,mip=args.mip,interval=args.snapshots,renderSnapshots=not args.no_render_snapshots))
         print(f"Started {job['room']} / {job['scenario']} ({run})",flush=True)
         try:
             while app.active:time.sleep(1)

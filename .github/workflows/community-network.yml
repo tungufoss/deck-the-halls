@@ -14,10 +14,6 @@ on:
         description: Full MIP budget (minutes)
         type: number
         default: 60
-      snapshot:
-        description: Incumbent snapshot interval (minutes)
-        type: number
-        default: 10
       room:
         description: Optional room name (blank = all rooms)
         type: string
@@ -130,11 +126,10 @@ jobs:
           DECK_SOURCE_COMMIT: ${{ github.sha }}
           WARM: ${{ github.event_name == 'workflow_dispatch' && format('{0}', inputs.warm) || '15' }}
           MIP: ${{ inputs.mip || 60 }}
-          SNAPSHOT: ${{ github.event_name == 'workflow_dispatch' && format('{0}', inputs.snapshot) || '10' }}
         run: |
           # Limit wall time below the runner limit to leave time for uploading.
           python -c 'import sys; w,m=map(float,sys.argv[1:]); assert w+m<=330' "$WARM" "$MIP"
-          bash solver/test.sh --submissions "$GITHUB_WORKSPACE/inputs/community/submissions" --submission "$SUBMISSION" --room "$ROOM" --scenario "$SCENARIO" --warm "$WARM" --mip "$MIP" --snapshots "$SNAPSHOT" --database "$GITHUB_WORKSPACE/results/history.sqlite"
+          bash solver/test.sh --submissions "$GITHUB_WORKSPACE/inputs/community/submissions" --submission "$SUBMISSION" --room "$ROOM" --scenario "$SCENARIO" --warm "$WARM" --mip "$MIP" --snapshots 0 --no-render-snapshots --database "$GITHUB_WORKSPACE/results/history.sqlite"
       - name: Upload run database and outputs even on solver failure
         if: always()
         uses: actions/upload-artifact@v4

@@ -1,6 +1,7 @@
 import tempfile
 import json
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from deck_the_halls.dashboard import Dashboard, product_scenarios
 
@@ -38,6 +39,22 @@ class DashboardTest(unittest.TestCase):
             self.assertEqual(gallery[0]["objective"],12)
             self.assertIsNone(gallery[0]["gap"])
 
+    def test_cloud_run_does_not_render_installation_snapshots(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d=Dashboard(".",Path(tmp)/"config.yaml",Path(tmp)/"history.sqlite")
+            folder=Path(tmp)/"run"
+            folder.mkdir()
+            with patch("deck_the_halls.dashboard.subprocess.check_output") as render:
+                d.snapshot("r",folder,{"renderSnapshots":False},{"stage":"warmup"})
+                d.snapshot("r",folder,{"renderSnapshots":False},{"stage":"final"})
+                render.assert_not_called()
+            d.event("r",{"stage":"complete","benchmark":{"warmupSeconds":5,"seconds":10,
+                        "bestBound":12,"finalGap":2.5,"status":"Time limit"}})
+            with d.db() as db:
+                self.assertEqual(db.execute("SELECT count(*) FROM snapshots").fetchone()[0],0)
+                record=json.loads(db.execute("SELECT payload FROM events").fetchone()[0])
+                self.assertEqual(record["benchmark"]["finalGap"],2.5)
+                self.assertEqual(record["benchmark"]["seconds"],10)
     def test_room_numbering_and_inventory_settings(self):
         with tempfile.TemporaryDirectory() as tmp:
             config=Path(tmp)/"config.yaml";config.write_text("{}")

@@ -109,7 +109,7 @@ class Dashboard:
             run=uuid.uuid4().hex
             folder=self.database.parent/"runs"/run;folder.mkdir(parents=True)
             path=folder/"config.yaml";path.write_text(content,encoding="utf-8")
-            params=dict(modelVersion=MODEL_VERSION,solverRelease=os.environ.get("DECK_SOLVER_RELEASE"),sourceCommit=os.environ.get("DECK_SOURCE_COMMIT"),warmupSeconds=warm,mipSeconds=mip,snapshotSeconds=interval,scenario=scenario,room=room,products=selected["products"],productLabel=selected["label"],socketAssignments=selected["outlets"],seed=self.seed,solver="highs",logicalCPUs=os.cpu_count(),platform=platform.system(),python=platform.python_version(),configurationHash=hashlib.sha256(content.encode()).hexdigest())
+            params=dict(modelVersion=MODEL_VERSION,solverRelease=os.environ.get("DECK_SOLVER_RELEASE"),sourceCommit=os.environ.get("DECK_SOURCE_COMMIT"),warmupSeconds=warm,mipSeconds=mip,snapshotSeconds=interval,renderSnapshots=request.get("renderSnapshots",True),scenario=scenario,room=room,products=selected["products"],productLabel=selected["label"],socketAssignments=selected["outlets"],seed=self.seed,solver="highs",logicalCPUs=os.cpu_count(),platform=platform.system(),python=platform.python_version(),configurationHash=hashlib.sha256(content.encode()).hexdigest())
             with self.db() as db:
                 previous=db.execute("SELECT configuration,graph FROM runs WHERE coalesce(json_extract(parameters,'$.room'),'Unnamed room')=? ORDER BY created DESC LIMIT 1",(room,)).fetchone()
                 changes={}
@@ -128,6 +128,9 @@ class Dashboard:
         return run
 
     def snapshot(self,run,folder,params,record):
+        # Cloud experiments need the optimiser events and final route data,
+        # not the live dashboard's guide-rendered installation snapshots.
+        if not params.get("renderSnapshots",True):return
         path=folder/"snapshot.json";path.write_text(dump(record),encoding="utf-8")
         plan=json.loads(subprocess.check_output(self.node(folder/"config.yaml","--network","--scenario-only",params["scenario"],"--render-result",str(path)),cwd=self.root,text=True,timeout=30))
         with self.db() as db:

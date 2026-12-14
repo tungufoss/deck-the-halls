@@ -394,8 +394,10 @@ version tag vMAJOR.MINOR[.PATCH] triggers all scenarios; a new community JSON
 added to main runs only that submission using the most recent version tag.
 Other main modifications and docs edits do not start the research runs. The
 historical publication-baseline workflow is manual only. A manual community
-run supports selecting a room and budgets. Each job uploads its SQLite history
-and installation output, and the collector merges database records into a
+run supports selecting a room and budgets. Each job records solver runtime, objective, bound, gap and status in SQLite and
+retains its final route output without rendering installation snapshots. The
+10-minute visual snapshots remain a localhost feature. Each job uploads its SQLite history
+and final output, and the collector merges database records into a
 downloadable community-history artifact without overwriting earlier validated
 publication results. A release tag pins solver code; the run also records the
 input commit and seed. Use the GitHub run artifacts to audit results before

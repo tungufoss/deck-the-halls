@@ -11,6 +11,8 @@ opening:
   height: 0.78
   side: left
 cornerX: 8.49
+coverageThresholds:
+  default: "1/3"  # strict: more than one-third of unique edge length
 outerAsymmetryWeight: 10
 pairedPostWindow: G5
 postSymmetryGroups:

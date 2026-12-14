@@ -8,7 +8,7 @@ import { graphSvg } from './graph-svg.mjs';
 import './site/coverage.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
-const timeLimit = Number(process.env.TWINKLY_TIME_LIMIT ?? 3600);
+const timeLimit = Number(process.env.TIME_LIMIT ?? 3600);
 const displayInterval = 1;
 const configPath = process.argv.find((arg, i, args) => args[i - 1] === '--config') ?? 'living-room.yaml';
 const config = parseYaml(readFileSync(join(root, configPath), 'utf8'));

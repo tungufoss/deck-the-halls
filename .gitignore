@@ -6,4 +6,5 @@ site/_site/
 site/.quarto/
 scenario-*.json
 
+.deck-the-halls/
 geometry-review/

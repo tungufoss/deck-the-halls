@@ -208,6 +208,8 @@ def check_continuous(plan, config, config_path):
                     lo,hi = (edge["length"]-step["length"],edge["length"]) if end==b else (0,step["length"])
                     ranges[step["edge"]].append((lo,hi))
                 previous = end
+        direct = scenario.get("routingMethod") == "direct-arc"
+        actual_mm = {i: 0 for i in ranges}
         dark = covered = multiple = excess = congestion = required_dark = 0
         for i, intervals in ranges.items():
             e = edges[i]
@@ -221,6 +223,7 @@ def check_continuous(plan, config, config_path):
                     if e["set"]==1 and not(scenario.get("curtain",{}).get("fullTop") and e["window"]==config["curtain"]["window"]): required_dark += d
                 else:
                     covered += d
+                    actual_mm[i] += round(d*1000)
                     if n>1: multiple += d
                     excess += max(0,n-1)*d
                     congestion += max(0,n-2)*d
@@ -229,6 +232,34 @@ def check_continuous(plan, config, config_path):
         require(close(covered+excess+connectors,sum(r["length"] for r in scenario["routes"])), "independent LED balance")
         require(close(covered+dark,sum(e["length"] for e in edges if e["set"])), "independent frame balance")
         require(close(congestion,excess-multiple), "congestion is excess beyond two passes")
+        if direct:
+            # The direct model credits an edge strictly above its configurable
+            # threshold. Validate unique coverage reconstructed from routes,
+            # not the reported mask or the historical full-length criterion.
+            from fractions import Fraction
+            accepted = {}
+            for i, e in frame.items():
+                cls = "J3preferred" if e["set"] == 3 and e.get("preferred") else f"J{e['set']}"
+                thresholds = config.get("coverageThresholds", {})
+                overrides = config.get("edgeCoverageThresholds", {})
+                alpha = Fraction(str(overrides.get(str(i), overrides.get(e["label"],
+                    thresholds.get(cls, thresholds.get(f"J{e['set']}", thresholds.get("default", "1/3")))))))
+                cutoff = int(alpha * round(edges[i]["length"] * 1000)) + 1
+                accepted[i] = actual_mm[i] >= cutoff
+            outer = [i for i, e in frame.items() if e["set"] == 1 and
+                     not (scenario.get("curtain") and e["window"] == config["curtain"]["window"])]
+            if scenario["benchmark"]["requiredOuter"] or any(e["set"] == 3 and actual_mm[i] for i,e in frame.items()):
+                require(all(accepted[i] for i in outer), "direct outer threshold coverage")
+            for report in scenario["benchmark"].get("edgeCoverage", []):
+                i=report["index"]
+                require(report["actualMm"] == actual_mm[i] and report["accepted"] == accepted[i],
+                        "independent direct coverage calculation")
+            for route in scenario["routes"]:
+                last=route["steps"][-1]
+                require(not last["connection"] and last["to"]["y"] >= last["from"]["y"],
+                        "direct terminal direction")
+            print(f"{scenario.get('id') or scenario['sets']}: {covered:.2f} m covered, {multiple:.2f} m multiply lit, {required_dark:.2f} m required outer dark")
+            continue
         if scenario["benchmark"]["requiredOuter"]: require(close(required_dark,0), "full required outer frame")
         # Check the conditional hard symmetry rule on original physical
         # edges, rather than imposing exact equality of interval lengths.

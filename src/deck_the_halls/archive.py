@@ -31,6 +31,20 @@ def main():
           solver_seconds REAL, decision_variables INTEGER, constraints INTEGER,
           gap REAL, status TEXT, result_json TEXT,
           PRIMARY KEY(experiment_id, scenario));
+        DROP VIEW IF EXISTS scenario_solver_stats;
+        CREATE VIEW scenario_solver_stats AS
+          SELECT experiment_id, scenario, solver_seconds, gap, status,
+            json_extract(result_json, '$.benchmark.solver') AS solver,
+            json_extract(result_json, '$.benchmark.solverVersion') AS solver_version,
+            json_extract(result_json, '$.benchmark.solverInterfaceVersion') AS interface_version,
+            json_extract(result_json, '$.benchmark.primaryObjective') AS objective_value,
+            json_extract(result_json, '$.benchmark.bestBound') AS best_bound,
+            json_extract(result_json, '$.benchmark.warmupSeconds') AS warmup_seconds,
+            json_extract(result_json, '$.benchmark.warmupObjective') AS warmup_objective,
+            json_extract(result_json, '$.benchmark.improvement') AS improvement,
+            json_extract(result_json, '$.benchmark.incumbentSource') AS incumbent_source,
+            json_extract(result_json, '$.benchmark.warmStartMode') AS warm_start_mode
+          FROM scenario_runs;
         """)
         db.execute("INSERT INTO experiments VALUES (?,?,?,?,?,?,?,?,?)",
           (a.run_id,a.commit,a.profile,datetime.now(timezone.utc).isoformat(),

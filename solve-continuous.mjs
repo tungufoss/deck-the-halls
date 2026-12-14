@@ -2,6 +2,9 @@
 // vertex and infer the first-edge length from the exact LED budget; there is
 // no predefined spatial grid. The finite column pool is a heuristic.
 import fs from 'node:fs';
+import os from 'node:os';
+import pathModule from 'node:path';
+const tempFile=name=>pathModule.join(process.env.DECK_RUN_DIR??os.tmpdir(),name);
 import {spawnSync} from 'node:child_process';
 import {parse} from 'yaml';
 import './site/coverage.js';
@@ -38,7 +41,18 @@ if(process.argv.includes('--write-graph')){writeGraph();process.exit(0);}
 function writeGraph(){fs.writeFileSync('site/graph.js','window.twinklyGraph = '+JSON.stringify(graphData)+';\n');fs.writeFileSync('site/graph.svg',graphSvg(graph,config.windows,config));}
 const weights={outer:10,preferred:4,fixed:1,sash:25,repeat:0.35,congestion:0.9,connection:0.05,...config.preferenceWeights};
 const beamWidth=Number(process.env.TWINKLY_BEAM_WIDTH??7),poolLimit=Number(process.env.TWINKLY_POOL_LIMIT??2600);
-const timeLimit=Number(process.env.TWINKLY_TIME_LIMIT??50);
+// Direct routing is the default; the old restricted master is an explicit
+// comparative baseline (and remains in the historical publication pipeline).
+if(process.argv.includes('--network')&&process.argv.includes('--candidate-only'))throw Error('Choose one routing method');
+const direct=!process.argv.includes('--candidate-only');
+const symmetryBreaking=!process.argv.includes('--no-symmetry-breaking');
+const solver=process.argv.includes('--solver')?process.argv[process.argv.indexOf('--solver')+1]:'highs';
+if(!['highs','gurobi'].includes(solver)||(!direct&&solver==='gurobi'))throw Error('Use --network --solver highs|gurobi');
+const timeLimit=Number(process.env.TIME_LIMIT??(direct?3000:50));
+const warmupTimeLimit=Number(process.env.WARMUP_TIME_LIMIT??120);
+const coldStart=process.argv.includes("--cold-start");
+if(!direct&&(coldStart||!symmetryBreaking))throw Error("Cold start and symmetry ablation require direct routing");
+if(!Number.isFinite(timeLimit)||timeLimit<=0||!Number.isFinite(warmupTimeLimit)||warmupTimeLimit<0)throw Error("Invalid time budget");
 const v=new Map(graph.vertices.map(v=>[v.id,v]));
 const byNode=new Map(graph.vertices.map(v=>[v.id,[]]));
 for(const e of edges){byNode.get(e.i).push({e,u:e.j});byNode.get(e.j).push({e,u:e.i});}
@@ -72,7 +86,7 @@ const allowed=(e,scenario,owner)=>{
   }
   return true;
 };
-function candidates(scenario,owner){
+function candidates(scenario,owner,deadline=Infinity){
   const source=scenario.outlets[owner], original=scenario.originalAssumption;
   const L=mm(original?config.originalStrand.length:config.branchLength);
   const power=mm(original?0:config.powerLead),lead=mm(original?config.originalStrand.lead:config.branchLead),socket=mm(config.outlets[source].x);
@@ -98,6 +112,7 @@ function candidates(scenario,owner){
   for(let depth=0;frontier.length&&depth<Math.ceil(L/Math.min(...edges.map(e=>e.d)))+1;depth++){
     const next=new Map();
     for(const state of frontier){
+      if(Date.now()>=deadline)break;
       for(const {e,u} of adj.get(state.at)){
         // Do not double back immediately over a tucked crossing. Repeated
         // frame passes elsewhere are legal and penalised.
@@ -120,6 +135,7 @@ function candidates(scenario,owner){
         expanded++;
       }
     }
+    if(Date.now()>=deadline)break;
     frontier=[...next.values()].flat();
     // Bound generation memory without constraining endpoint locations.
     if(frontier.length>35000)frontier.sort((a,b)=>b.score-a.score).length=35000;
@@ -175,9 +191,19 @@ function solveScenario(scenario){
   scenario={...scenario,branches:scenario.branches??Array(scenario.sets).fill(2)};
   const names=scenario.originalAssumption?'original':scenario.hybrid?'hybrid':scenario.id??String(scenario.sets);
   console.log('Solving',names);
-  const path='/tmp/twinkly-continuous-'+names+'.json';
+  const path=tempFile('twinkly-continuous-'+names+'.json');
   let columns,result;
-  if(process.env.TWINKLY_COLLECT){
+  if(direct){
+    const warmStart=Date.now();
+    const generationBudget=warmupTimeLimit*1000*0.4;
+    const warmColumns=coldStart||!warmupTimeLimit?[]:scenario.outlets.flatMap((_,owner)=>candidates(scenario,owner,warmStart+generationBudget*(owner+1)/scenario.outlets.length));
+    const generationSeconds=(Date.now()-warmStart)/1000;
+    const input={edges,scenario,config,weights,timeLimit,solver,symmetryBreaking,routingMethod:"direct-arc",warmColumns,generationSeconds,warmupTimeLimit:coldStart?0:warmupTimeLimit};
+    fs.writeFileSync(path,JSON.stringify(input));
+    const execution=spawnSync(process.env.DECK_THE_HALLS_PYTHON??'python',['-m','deck_the_halls.network',path],{encoding:'utf8',maxBuffer:8*1024*1024});
+    if(execution.status!==0)throw Error(execution.stderr+'\n'+execution.stdout);
+    result=JSON.parse(execution.stdout);
+  }else if(process.env.TWINKLY_COLLECT){
     const saved=JSON.parse(fs.readFileSync(path,'utf8'));
     if(JSON.stringify({...saved.config,scenarios:undefined})!==JSON.stringify({...config,scenarios:undefined})||JSON.stringify(saved.edges)!==JSON.stringify(edges)||JSON.stringify(saved.scenario)!==JSON.stringify(scenario))throw Error('Cached model is not current');
     columns=saved.columns;
@@ -191,12 +217,18 @@ function solveScenario(scenario){
     if(execution.status!==0)throw Error(execution.stderr+'\n'+execution.stdout);
     result=JSON.parse(execution.stdout);
   }
-  if(!result.selected)throw Error('No feasible incumbent: '+JSON.stringify(result));
+  const item=renderResult(result,scenario,columns);
+  fs.writeFileSync(tempFile('twinkly-result-'+names+'.json'),JSON.stringify(item));
+  return item;
+}
+function renderResult(result,scenario,columns){
+  scenario={...scenario,branches:scenario.branches??Array(scenario.sets).fill(2)};
+  if(!result.selected&&!result.routes)throw Error('No feasible incumbent: '+JSON.stringify(result));
   const controllers=scenario.outlets.map((source,owner)=>({source,x:result.controllers[owner],plug:mm(config.outlets[source].x),extension:0}));
   const indexes=Array(scenario.sets).fill(0);
-  const routes=result.selected.map(i=>columns[i]).sort((a,b)=>a.owner-b.owner||a.lo-b.lo).map(c=>routeOutput(c,controllers[c.owner],scenario,++indexes[c.owner]));
+  const routes=(result.routes??result.selected.map(i=>columns[i])).sort((a,b)=>a.owner-b.owner||((a.lo??0)-(b.lo??0))).map(c=>routeOutput(c,controllers[c.owner],scenario,++indexes[c.owner]));
   const curtain=scenario.hybrid?curtainLayout():undefined;
-  const item={sets:scenario.sets,id:scenario.id,branches:scenario.branches,originalAssumption:scenario.originalAssumption,dedicatedG5Owner:scenario.dedicatedG5Owner,mode:'continuous-start',controllers,routes,curtain,benchmark:result.benchmark,outerAsymmetryWeight:config.outerAsymmetryWeight};
+  const item={sets:scenario.sets,id:scenario.id,branches:scenario.branches,originalAssumption:scenario.originalAssumption,dedicatedG5Owner:scenario.dedicatedG5Owner,mode:'continuous-start',routingMethod:direct?'direct-arc':'candidate-pool',controllers,routes,curtain,benchmark:result.benchmark,outerAsymmetryWeight:config.outerAsymmetryWeight};
   const m=frameCoverage({...config,frameSegments},item);
   item.missing=m.segments.filter(s=>s.kind==='frame'&&!s.count&&!(curtain?.fullTop&&s.window===g5)).map(s=>({...s,length:dist(s.from,s.to)/1000}));
   item.uncovered=m.requiredDark;item.frameTotal=frameSegments.filter(s=>s.kind==='frame'&&!(curtain?.fullTop&&s.window===g5)).reduce((a,s)=>a+s.length,0);
@@ -204,13 +236,19 @@ function solveScenario(scenario){
   item.totalLightLength=routes.reduce((a,r)=>a+r.length,0)+m.curtainLED;item.routedLEDLength=item.totalLightLength;item.spareLEDLength=0;
   item.leadLength=scenario.originalAssumption?scenario.sets*config.originalStrand.lead:scenario.sets*config.powerLead+routes.length*config.branchLead+(curtain?config.curtain.lead:0);
   item.totalCableLength=item.totalLightLength+item.leadLength;
-  console.log(names,'coverage',m.covered,'dark outer',m.requiredDark,'overlap',m.excess,'gap',result.benchmark.finalGap);
-  fs.writeFileSync('/tmp/twinkly-result-'+names+'.json',JSON.stringify(item));
   return item;
 }
 const original={sets:config.originalStrand.outlets.length,outlets:config.originalStrand.outlets,branches:config.originalStrand.outlets.map(()=>1),originalAssumption:true};
 const hybrid={...config.hybridScenario,hybrid:true};
 const tasks=[['original',original],...config.scenarios.map(s=>[String(s.id??s.sets),s]),['hybrid',hybrid]];
+if(process.argv.includes('--render-result')){
+  const name=process.argv[process.argv.indexOf('--scenario-only')+1];
+  const task=tasks.find(([n])=>n===name);if(!task)throw Error('Unknown scenario');
+  const record=JSON.parse(fs.readFileSync(process.argv[process.argv.indexOf('--render-result')+1],'utf8'));
+  const item=renderResult(record,task[1]);
+  console.log(JSON.stringify({...config,scenarios:[item],frameSegments,cornerAnchors}));
+  process.exit(0);
+}
 if(process.argv.includes('--scenario-only')){
   const name=process.argv[process.argv.indexOf('--scenario-only')+1],task=tasks.find(([n])=>n===name);if(!task)throw Error('Unknown scenario '+name);
   solveScenario(task[1]);process.exit(0);
@@ -221,12 +259,12 @@ const results=Object.fromEntries(tasks.map(([name,s])=>{
   const modelPath='/tmp/twinkly-continuous-'+name+'.json',resultPath='/tmp/twinkly-result-'+name+'.json';
   const saved=JSON.parse(fs.readFileSync(modelPath,'utf8'));
   const scenario={...s,branches:s.branches??Array(s.sets).fill(2)};
-  if(JSON.stringify(saved.config)!==JSON.stringify(config)||JSON.stringify(saved.edges)!==JSON.stringify(edges)||JSON.stringify(saved.scenario)!==JSON.stringify(scenario)||fs.statSync(resultPath).mtimeMs<fs.statSync(modelPath).mtimeMs)throw Error('Missing or stale scenario result: '+name);
+  if((direct&&(saved.symmetryBreaking??true)!==symmetryBreaking)||(saved.solver??"highs")!==solver||(saved.routingMethod??"candidate-pool")!==(direct?"direct-arc":"candidate-pool")||JSON.stringify(saved.config)!==JSON.stringify(config)||JSON.stringify(saved.edges)!==JSON.stringify(edges)||JSON.stringify(saved.scenario)!==JSON.stringify(scenario)||fs.statSync(resultPath).mtimeMs<fs.statSync(modelPath).mtimeMs)throw Error('Missing or stale scenario result: '+name);
   return [name,JSON.parse(fs.readFileSync(resultPath,'utf8'))];
 }));
-const plan={...config,model:'continuous-start',benchmark:{timeLimit,beamWidth,poolLimit,masterLimit:Number(process.env.TWINKLY_MASTER_LIMIT??220)},preferenceWeights:weights,scenarios:config.scenarios.map(s=>results[String(s.id??s.sets)]),hybrid:results.hybrid,assumption:results.original,cornerAnchors,frameSegments};
+const plan={...config,model:'continuous-start',benchmark:{solver,timeLimit,warmupTimeLimit,coldStart,beamWidth,poolLimit,masterLimit:Number(process.env.TWINKLY_MASTER_LIMIT??220)},preferenceWeights:weights,scenarios:config.scenarios.map(s=>results[String(s.id??s.sets)]),hybrid:results.hybrid,assumption:results.original,cornerAnchors,frameSegments};
 const alternatives=purchaseTradeoffs(plan);
 const eligible=alternatives.filter(r=>r.eligible).sort((a,b)=>a.cost-b.cost);
 const winner=eligible[0];
-plan.purchaseOptimization={optimal:Boolean(winner&&winner.cost===0),best:winner?{package:{...winner.packageCounts,cost:winner.cost},routeKey:winner.route.curtain?'hybrid':String(winner.route.id??winner.route.sets)}:null,curtain:plan.hybrid.curtain,method:'Enumerated hardware scenarios; fixed socket assignments and restricted route pools'};
+plan.purchaseOptimization={optimal:Boolean(winner&&winner.cost===0),best:winner?{package:{...winner.packageCounts,cost:winner.cost},routeKey:winner.route.curtain?'hybrid':String(winner.route.id??winner.route.sets)}:null,curtain:plan.hybrid.curtain,method:direct?'Enumerated hardware scenarios; fixed socket assignments and direct arc routing':'Enumerated hardware scenarios; fixed socket assignments and restricted route pools'};
 fs.writeFileSync('site/plan.js','window.twinklyPlan = '+JSON.stringify(plan)+';\n');writeGraph();

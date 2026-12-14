@@ -436,7 +436,32 @@ For each scale $s$ with pair set $\mathcal R_s$, I measure symmetry as $1-\sum\d
 
 ### Priorities and hard rules
 
-Optional fixed internal members are secondary. In the direct model, if any such member receives light, every eligible outer-frame edge must qualify according to @eq-coverage. The preferred G5 mullion faces and explicitly paired optional members in the end windows have hard binary equality rules where applicable. The solver first seeks a solution in which all eligible outer edges qualify; if needed, it tries a fallback without that requirement (but still respects the rule for optional members). A time limit without an incumbent in the first stage does not show that satisfying all outer edges is impossible.
+I prefer a complete window to two half-lit windows. Let $J_1(w)$ be the eligible outer edges of window $w$ and $z_w$ a binary indicator: it equals one if **every** such edge qualifies according to @eq-coverage.
+
+$$
+\begin{aligned}
+z_w &\le x_e && (e\in J_1(w)),\\
+z_w &\ge \sum_{e\in J_1(w)}x_e-|J_1(w)|+1.
+\end{aligned}
+$$ {#eq-window-complete}
+
+Equation @eq-window-complete is a logical AND written with linear constraints. For example, if a window has four outer edges, three qualifying edges are not enough to set its indicator to one. A window assembly may contain several panes; the user defines which edges belong to it. Any area already covered by a fixed Curtain is excluded from the routing decision.
+
+The first objective is to maximise the number of satisfied windows:
+
+$$
+\max\quad Z=\sum_w z_w.
+$$ {#eq-window-priority}
+
+I then fix $Z$ to the best count found by @eq-window-priority and optimise the individual edge coverage, symmetry and cable overlap using @eq-objective. The chosen windows can still change as long as their total count remains the same. This is a **lexicographic objective**: an attractive but incomplete pattern never beats a solution with more satisfied windows.
+
+Optional fixed internal members may receive light only when their **own** window qualifies, not when every window in the room qualifies. With $c_e$ the actual illuminated length and $d_e$ its total length:
+
+$$
+c_e\le d_e z_w\qquad(e\in J_3(w)).
+$$ {#eq-optional-gate}
+
+Equation @eq-optional-gate uses actual light rather than threshold credit, so even a short illuminated piece of a mullion is disallowed until its own outer frame qualifies. The preferred G5 mullion faces and explicitly paired optional members in the end windows retain their hard binary equality rules where applicable. If the first stage times out, the best count is still useful, but is not claimed to be maximal unless the count bound proves it.
 
 These are aesthetic choices, not universal laws. In particular, the threshold rule is less restrictive than requiring the entire perimeter to be illuminated. The archived historical installation was evaluated using the older full-length rules.
 
@@ -477,9 +502,9 @@ The whole warm-up shares its own time limit. If it finds a feasible installation
 
 The solver is open-source [HiGHS](https://highs.dev/). With native HiGHS the incumbent can be provided as a MIP start; the SciPy interface instead retains it externally and adds an objective cutoff. Gurobi is optional for research comparisons. The experimental batch is configured for a 15-minute warm-up and a one-hour full MIP per scenario; the local budgets are configurable.
 
-An **incumbent** is the best feasible installation found so far. A valid **bound** tells us how good the theoretical optimum could be. If the two coincide within solver tolerance, the solver can establish optimality for the specified formulation. If time runs out, I report the best feasible solution, runtime, bound and gap if known, along with whether the warm-up was retained. These are model-specific claims, not proof of physical or aesthetic perfection. A gap from the old candidate-only model certifies only its restricted pool.
+An **incumbent** is the best feasible installation found so far. A valid **bound** tells us how good the theoretical optimum could be. For the first objective the count bound is an upper bound on satisfied windows. An aesthetic bound from a fixed count is only conditional on that count; the solver can establish lexicographic optimality only when both priorities are proven. If time runs out, I report the best feasible solution, runtime, bound and gap if known, along with whether the warm-up was retained. These are model-specific claims, not proof of physical or aesthetic perfection. A gap from the old candidate-only model certifies only its restricted pool.
 
-The [local dashboard](package.html#running-locally) displays the warm-up and subsequent feasible snapshots, and stores runs in an append-only SQLite history. It is optional; the same model can run from the command line. A separate research experiment is investigating dynamic programming for candidate generation. It is not yet the default. Exact interval symmetry, congestion-specific penalties and focal-area tie-breaking remain possible extensions, not implemented terms of @eq-objective.
+Versioned research runs use one GitHub Actions job per room and inventory scenario. See the [community runtime results](community-runtime.html) for the available artifact metrics. The [local dashboard](package.html#running-locally) displays the warm-up and subsequent feasible snapshots, and stores runs in an append-only SQLite history. It is optional; the same model can run from the command line. A separate research experiment is investigating dynamic programming for candidate generation. It is not yet the default. Exact interval symmetry, congestion-specific penalties and focal-area tie-breaking remain possible extensions, not implemented terms of @eq-objective.
 
 
 

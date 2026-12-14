@@ -77,6 +77,17 @@ result = solve_network(data)
 
 The input contains physical edges, the scenario, configuration, weights and time budgets; optional warm-up candidate walks use the same arc representation. A successful result contains connected routes, controller positions and solver benchmarks. The historical API `deck_the_halls.optimisation.solve_master` remains available.
 
+## Versioned community experiments
+
+Run a room separately with `bash test.sh --room "Kitchen"` or filter to a
+single inventory using `--scenario`. On GitHub Actions, one job per
+room/inventory combination runs independently. A new solver version tag
+starts all scenarios; a newly added community room uses the latest tag and
+runs only its own inventories. The historical workflow remains a manual
+baseline. The collector saves a combined SQLite artifact; rerun the Pages
+workflow to retrieve available runtime results. See [community runtime
+results](community-runtime.html).
+
 ## Experimental results
 
 The [experiment workflow](https://github.com/tungufoss/deck-the-halls/blob/main/.github/workflows/experiments.yml) validates the quick, standard and extended profiles and archives their configuration and plan snapshots in SQLite. See the [software README](https://github.com/tungufoss/deck-the-halls/blob/main/README.md) for the experimental profiles and schema, and the [publication README](https://github.com/tungufoss/deck-the-halls/blob/docs/README.md) for how the website uses the latest validated standard experiment and matching graph. Updating the documentation does not require rerunning the optimisation.

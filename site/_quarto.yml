@@ -33,6 +33,7 @@ project:
     - student-challenge.qmd
     - package.qmd
     - community-guide.qmd
+    - community-runtime.qmd
 format:
   haskoli-islands-html:
     css: style.css

@@ -55,7 +55,7 @@ Check that the sockets reach the correct corners (<a href="#fig-geometry-connect
 
 ## Let the mathematical model choose the routes
 
-For each fixed set of products, every strand must be connected, reach its controller and use its exact LED length. The first edge can be partially lit; subsequent traversals are complete. An edge counts as covered for the aesthetic score if **strictly more than one third** is illuminated. Actual illuminated metres are measured separately. The model rewards coverage and balanced patterns, while discouraging repeat passes and moving-sash lighting.
+For each fixed set of products, every strand must be connected, reach its controller and use its exact LED length. The first edge can be partially lit; subsequent traversals are complete. An edge counts as covered for the aesthetic score if **strictly more than one third** is illuminated. Actual illuminated metres are measured separately. The first priority is the number of windows with every outer edge qualifying. Only then does the model improve coverage and symmetry, while discouraging repeated cable and moving-sash lighting. Optional mullions may be lit only when their own window qualifies.
 
 First, a fast heuristic generates candidate walks and a small optimisation chooses a feasible combination. This is the **warm-up**. Next, a full network model searches beyond that candidate pool. If it cannot improve the warm-up result within its time budget, the warm-up is returned. A feasible result is not necessarily a proven optimum.
 

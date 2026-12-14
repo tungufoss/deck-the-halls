@@ -10,6 +10,11 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      community_run_id:
+        description: Optional experiment run ID (blank = available recent artifacts)
+        type: string
+        default: ''
 permissions:
   contents: read
   actions: read
@@ -46,6 +51,26 @@ jobs:
             gh run download "${run_id%%-*}" --name experiment-standard --dir snapshot
             cp snapshot/site/graph.js snapshot/site/graph.svg site/
           fi
+      - name: Retrieve available versioned community runtime artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REQUESTED_RUN: ${{ inputs.community_run_id }}
+        run: |
+          mkdir -p results/community
+          if [[ -n "$REQUESTED_RUN" ]]; then
+            [[ "$REQUESTED_RUN" =~ ^[0-9]+$ ]]
+            gh run download "$REQUESTED_RUN" --name community-history --dir "results/community/$REQUESTED_RUN"
+          else
+            # Each new-room run contains only that room. Retrieve recent
+            # artifacts rather than replacing all prior rows with one room.
+            ids=$(gh run list --workflow community-network.yml --status completed --limit 50 --json databaseId --jq '.[].databaseId')
+            for id in $ids; do
+              if ! gh run download "$id" --name community-history --dir "results/community/$id"; then
+                echo "::notice::No available community-history artifact for run $id"
+              fi
+            done
+          fi
+          python site/export_community_runtime.py results/community site/_community-runtime.md
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

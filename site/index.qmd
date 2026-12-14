@@ -35,6 +35,9 @@ format:
       - text: Community contribution guide
         icon: people
         href: community-guide.html
+      - text: Community runtime results
+        icon: stopwatch
+        href: community-runtime.html
       - text: Source code
         icon: github
         href: https://github.com/tungufoss/deck-the-halls

@@ -55,6 +55,8 @@ def main():
         if not args.network:
             parser.error("--warmup-method requires --network")
         cmd += ["--warmup-method", args.warmup_method]
+    # The downstream selector gives this legacy cold-start alias priority
+    # over either --warmup-method or a configured YAML method.
     if args.cold_start:
         if not args.network:
             parser.error("--cold-start requires --network")

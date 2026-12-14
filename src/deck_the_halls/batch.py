@@ -39,6 +39,13 @@ def discover(root, submissions):
             yield {"room":room,"scenario":scenario["id"],"source":str(path),"yaml":content,"products":scenario["products"]}
 
 def already_run(app, job, args):
+    """Resume only a complete run with identical experimental settings.
+
+    Generation identity is additional to graph/configuration hash, seed and
+    budgets: DP should not accidentally skip a completed beam experiment.
+    Historical runs without an identity are not silently treated as beam,
+    and failed/interrupted runs remain available but are not skipped.
+    """
     digest=hashlib.sha256(job["yaml"].encode()).hexdigest()
     generation=candidate_settings(yaml.safe_load(job["yaml"]),getattr(args,"warmup_method",None),args.warm*60)
     warm=0 if generation["method"]=="cold" else args.warm*60

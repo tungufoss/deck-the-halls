@@ -63,6 +63,10 @@ def interchangeable_controller_groups(scenario, allowed_edge_masks):
 def solve_network(data):
     edges, sc, cfg, w = (data[k] for k in ('edges', 'scenario', 'config', 'weights'))
     data = dict(data)
+    # Beam columns arrive from the native/community adapters. In DP mode
+    # generate them here instead, so both graph sources exercise one Python
+    # implementation; a cold run skips both generators. Reserve 40% of the
+    # requested warm-up budget for generation and record actual elapsed time.
     settings = candidate_settings(cfg, data.get('warmupMethod'), data.get('warmupTimeLimit', 0))
     if settings['method'] == 'dp':
         data['warmColumns'], data['generationMetrics'] = dp_candidates(
@@ -286,7 +290,9 @@ def solve_network(data):
             if any(walk[i][2]!=walk[i+1][1] for i in range(len(walk)-1)): continue
             if any(step[3]!=edges[step[0]]['d'] for step in walk[1:]): continue
             candidates[c['owner']].append((ids,walk[0][3],c.get('score',0)))
-        # Keep a diverse bounded pool per owner; duplicates are harmless.
+        # Shared heuristic thinning is deliberately identical for beam and
+        # DP. It groups by traversed J1 edges (not the stricter accepted-mask
+        # metric reported above) and caps the model size at 220 per owner.
         for owner,cs in candidates.items():
             groups=defaultdict(int); kept=[]
             for ids,length,score in sorted(cs,key=lambda c:c[2],reverse=True):
@@ -303,9 +309,17 @@ def solve_network(data):
                 if not ub[f[a]] or not ub[t[b]] or not 1<=length<=ub[p[a]]:continue
                 counts=Counter(ids[1:-1])
                 if any(count>ub[x[j]] for j,count in counts.items()):continue
+                # Column coefficient vector in the original route variables:
+                # f = chosen first directed arc, p = its illuminated mm,
+                # t = chosen last arc, x = internal directed traversal counts.
+                # All coverage/lead/symmetry variables remain free to the MIP;
+                # no DP ranking score enters the restricted/full objective.
                 terms={f[a]:1,p[a]:length,t[b]:1,**{x[j]:count for j,count in counts.items()}}
                 valid.append((n,terms));n+=1
             if not valid:return None
+            # Select exactly one column per branch. Equating each original
+            # route variable to its selected-column coefficient preserves all
+            # original constraints while restricting the possible walks.
             extra.append(({j:1 for j,_ in valid},1,1))
             links=defaultdict(dict)
             for j,terms in valid:
@@ -318,6 +332,9 @@ def solve_network(data):
         result=solve_milp(costs+[0]*(n-base_n),ints+[1]*(n-base_n),
             lower_bounds(require_outer)+[0]*(n-base_n),ub+[1]*(n-base_n),B,
             lows+[l for _,l,_ in extra],highs+[h for _,_,h in extra],seconds,solver)
+        # Remove only the appended candidate-selection variables. The
+        # resulting incumbent already has the full direct-MIP coordinates:
+        # it must pass feasible() before being used for the unrestricted run.
         if result.x is not None:result.x=result.x[:base_n]
         return result
 
@@ -364,6 +381,9 @@ def solve_network(data):
             stream.write(json.dumps(record,allow_nan=False)+"\n")
 
     warm_start=time.monotonic()
+    # Charge elapsed generation against the shared warm budget, including
+    # cooperative cutoff overhead. Building/validating the model can add
+    # elapsed overhead beyond the solver's own time limit.
     warm_budget=max(0,data.get('warmupTimeLimit',0)-data.get('generationSeconds',0))
     required=bool(sc.get('requireOuter',True))
     incumbent=None

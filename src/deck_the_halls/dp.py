@@ -2,6 +2,19 @@
 
 Only the candidate generator is approximate. The full arc MIP still decides
 the combination, shared controller locations, union coverage and symmetry.
+
+The resource-labeling procedure works backwards from a legal final arc.
+For a suffix ending at that arc, its state is (v, l, S, t, n): current vertex
+v, used length l in integer mm, completely covered lighting-edge mask S,
+terminal directed arc t, and directed traversal-count vector n. Prepending a
+complete arc of length d gives a new state with l+d and its updated mask
+and counts. The remaining cable L-l determines a potentially partial first
+arc, whose lead feasibility is checked separately.
+
+Labels are processed in layers by number of complete traversals, not by
+rounding l to distance buckets. Equal states can be deduplicated exactly for
+the restricted MIP; the additional label/pool caps are heuristic. In
+particular this is not an algorithm proving the optimum of the joint model.
 """
 from collections import defaultdict
 from dataclasses import dataclass
@@ -12,7 +25,13 @@ from .coverage import threshold_mm
 
 
 def candidate_settings(config, method=None, warm_seconds=None):
-    """Canonical, JSON-safe parameters used by dashboard/batch resume."""
+    """Canonical, JSON-safe identity used by dashboard/batch resume.
+
+    An explicit method overrides YAML, which defaults to beam; zero warm-up
+    means cold regardless of the requested generator. The identity includes
+    active limits only, so unused DP limits do not distinguish beam runs.
+    The legacy native and community beam generators have different limits.
+    """
     method = method or config.get("warmupMethod", "beam")
     if method not in ("beam", "dp", "cold"):
         raise ValueError("warmupMethod must be beam, dp or cold")
@@ -47,7 +66,13 @@ def allowed_edge(e, owner, scenario, config):
 
 
 def initial_reach(data, owner, e, a, b, length):
-    """Check the exact integer first-leg length against the MIP lead rows."""
+    """Check the exact integer first-leg length against the MIP lead rows.
+
+    The directed arc is a -> b; the first illuminated point is length mm
+    back from b (toward a). The suffix already fixes the rest of the strand.
+    This test certifies only that one branch can start here, not that all
+    branches sharing a native splitter can use the same splitter location.
+    """
     cfg, sc = data["config"], data["scenario"]
     original = sc.get("originalAssumption")
     lead = round(1000 * (cfg["originalStrand"]["lead"] if original else cfg["branchLead"]))
@@ -56,6 +81,10 @@ def initial_reach(data, owner, e, a, b, length):
         return False
     straight = abs(a["x"]-b["x"]) + abs(a["y"]-b["y"]) == d
     if "graphLeadDistances" in data:
+        # Explicit community graphs have a published, fixed splitter and
+        # measured shortest-path lengths to graph vertices. A lead can enter
+        # the first edge through a (d-length mm more) or b (length mm more).
+        # Curved wraps can be selected in full, never cut partway through.
         if not straight and length != d:
             return False
         dist = data["graphLeadDistances"][owner]
@@ -68,8 +97,11 @@ def initial_reach(data, owner, e, a, b, length):
     socket = round(1000 * cfg["outlets"][sc["outlets"][owner]]["x"])
     power = 0 if original else round(1000 * cfg["powerLead"])
     floor = round(cfg["floorY"] * 1000)
-    # Rational interpolation avoids rounding a fractional endpoint. An integer
-    # splitter location must exist in the resulting feasible interval.
+    # Native geometry: the first illuminated point (X,Y) is B+(A-B)*p/d.
+    # A splitter position C must satisfy |C-X| + floor-Y <= lead and
+    # socket-power <= C <= socket+power. Store the numerators X*d and Y*d
+    # so the ceil/floor intersection tests existence of an integer C without
+    # rounding the illuminated point (matching the direct-MIP lead rows).
     x = b["x"] * d + (a["x"] - b["x"]) * length
     y = b["y"] * d + (a["y"] - b["y"]) * length
     reach = (lead - floor) * d + y
@@ -81,9 +113,17 @@ def initial_reach(data, owner, e, a, b, length):
 def gain(e, seen, length, threshold, weights):
     """Single-strand reward, with exact unique length and threshold credit.
 
-    The DP extends a suffix of complete traversals. Only its final prepended
-    initial traversal may be partial. The joint MIP (not this score) accounts
-    for coverage shared between strands and for aesthetic symmetry.
+    The DP extends a suffix of complete traversals. Here seen means the
+    lighting edge is already covered by a full pass in that suffix. Only the
+    final prepended initial traversal may be partial. A new edge receives
+    weight*d exactly when its unique illuminated length reaches its strict
+    threshold T=floor(fraction*d)+1, not weight*actual length. Any repeated
+    illuminated mm is charged, even if the same edge is reversed. J0 always
+    incurs the connection cost, never threshold credit.
+
+    This maximization score is only for candidate ranking; the joint MIP
+    minimizes its cost and accounts for coverage shared between strands
+    and for aesthetic symmetry.
     """
     if e["set"] == 0:
         return -weights["connection"] * length
@@ -97,6 +137,12 @@ def gain(e, seen, length, threshold, weights):
 
 @dataclass(frozen=True)
 class Label:
+    """One continuous suffix plus the coefficients needed to extend it.
+
+    Counts include the terminal arc; keeping end_arc separate means the
+    master can recover the counts of the internal full arcs by removing it.
+    The walk is retained to reconstruct a concrete route for transport.
+    """
     at: int
     used: int
     mask: int
@@ -108,8 +154,12 @@ class Label:
     @property
     def key(self):
         # Equal keys have identical suffix traversal coefficients in the MIP,
-        # terminal arc, used length and current vertex. No transition forbids
-        # an immediate reversal, so the preceding arc is not needed.
+        # terminal arc, used length, threshold credit and current vertex.
+        # They also permit exactly the same predecessor arcs and first-leg
+        # lengths. No transition forbids an immediate reversal, so the
+        # preceding arc is not needed. A representative therefore suffices.
+        # Do not infer dominance between different counts/masks/vertices:
+        # a lower-scoring route can complement other strands in the master.
         return (self.at, self.used, self.mask, self.end_arc, self.counts)
 
 
@@ -136,6 +186,7 @@ def prune_labels(labels, limit):
 
 
 def prune_candidates(candidates, limit):
+    """Heuristic pool selection: first one per accepted-lighting mask."""
     ordered = sorted(candidates.items(), key=lambda kv: (-kv[1]["score"], kv[0]))
     kept, remaining, groups = [], [], set()
     for key, candidate in ordered:
@@ -149,7 +200,12 @@ def prune_candidates(candidates, limit):
 
 
 def accepted_mask(walk, edges, thresholds):
-    """The credited-lighting mask of a single candidate (not J0)."""
+    """The credited-lighting mask of a single candidate (not J0).
+
+    There is at most one partial pass and all others illuminate a full
+    edge, so testing each pass independently yields the route's union mask.
+    The master computes union illumination across *different* routes.
+    """
     mask = 0
     for i,_,_,p in walk:
         if edges[i]["set"] and p >= thresholds[i]:
@@ -174,6 +230,8 @@ def candidates(data, seconds, settings=None):
     owners = len(sc["outlets"])
     result, owner_stats = [], []
     for owner in range(owners):
+        # Divide the remaining time among the remaining controllers. If an
+        # owner exhausts its labels early, the next owners inherit the slack.
         stop = time.monotonic() + max(0, deadline-time.monotonic())/(owners-owner)
         incoming = defaultdict(list)
         labels, found = {}, {}
@@ -186,8 +244,11 @@ def candidates(data, seconds, settings=None):
             for direction,(a,b) in enumerate(((e["from"],e["to"]),(e["to"],e["from"]))):
                 arc = 2*i+direction
                 incoming[b["id"]].append((i, arc, a, b))
+                # Initialize legal terminal arcs: the last leg is full and
+                # must not end upwards or on J0. d<L reserves positive cable
+                # for the required first leg (at least two legs in the MIP).
                 if e["set"] == 0 or b["y"] < a["y"] or e["d"] >= L:
-                    continue  # terminal traversal is complete and not upward
+                    continue
                 label = Label(a["id"], e["d"], 1<<i, arc, ((arc,1),),
                               gain(e,False,e["d"],thresholds[i],w),
                               ((i,a["id"],b["id"],e["d"]),))
@@ -195,6 +256,8 @@ def candidates(data, seconds, settings=None):
         if len(labels) > label_limit:
             pruned += len(labels)-label_limit
             labels = prune_labels(labels,label_limit)
+        # Each layer adds one complete predecessor arc. Strictly positive
+        # lengths ensure termination even when physical vertices are revisited.
         while labels and time.monotonic() < stop:
             peak = max(peak,len(labels))
             next_labels = {}
@@ -209,9 +272,15 @@ def candidates(data, seconds, settings=None):
                     e = edges[i]; d = e["d"]
                     seen = bool(label.mask & (1<<i))
                     if remaining <= d:
+                        # This arc must close the route. Clip only this first
+                        # traversal to the exact residual length; do not
+                        # continue a label with zero or negative cable left.
                         if not initial_reach(data,owner,e,a,b,remaining):
                             continue
                         score = label.score + gain(e,seen,remaining,thresholds[i],w)
+                        # Two finalized walks with this key have the same
+                        # first arc, length, terminal arc and internal full
+                        # traversal counts: they select the same MIP column.
                         key = (arc, remaining, label.end_arc, label.counts)
                         if key not in found:
                             finished += 1
@@ -220,6 +289,9 @@ def candidates(data, seconds, settings=None):
                                 mask |= 1<<i
                             found[key] = dict(owner=owner,walk=((i,a["id"],b["id"],remaining),)+label.walk,
                                               score=score,_mask=mask)
+                            # Reserve temporary headroom to avoid sorting
+                            # after every insertion. Final retention is at
+                            # most pool_limit, but this is not a hard memory cap.
                             if len(found) >= 2*pool_limit:
                                 candidate_pruned += len(found)-pool_limit
                                 found = prune_candidates(found,pool_limit)
@@ -236,6 +308,9 @@ def candidates(data, seconds, settings=None):
                             next_labels[key] = next_label
                     else:
                         next_labels[key] = next_label
+                    # This deletion is heuristic (unlike key deduplication).
+                    # The transient map can reach twice the configured label
+                    # limit before thinning to a bounded retained frontier.
                     if len(next_labels) >= 2*label_limit:
                         peak=max(peak,len(next_labels))
                         pruned += len(next_labels)-label_limit

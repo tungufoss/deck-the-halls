@@ -100,6 +100,9 @@ class Dashboard:
         warm,mip,interval=(float(request[k])*60 for k in ("warm","mip","interval"))
         if not (0<=warm<=86400 and 0<mip<=86400 and 0<=interval<=86400):
             raise ValueError("Invalid time budgets")
+        # Store effective generation identity, not just requested flags.
+        # Cold runs consume no warm budget; the worker subsequently receives
+        # this resolved method while the saved YAML retains its own limits.
         generation=candidate_settings(config,request.get("warmupMethod"),warm)
         if generation["method"]=="cold":warm=0
         room=str(request.get("room") or config.get("roomName") or "Unnamed room").strip()

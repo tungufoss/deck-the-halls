@@ -43,14 +43,9 @@
 </section>
 <section class="keep-exploring" aria-labelledby="keep-exploring-title">
   <h2 id="keep-exploring-title">Keep exploring</h2>
-  <div class="reading-cards explore-cards">
-    <a class="reading-card" href="index.html"><svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v18H5zM10 12h12M10 17h9M10 22h6"/></svg><span class="card-title">Project overview</span><span class="card-copy">Return to the project, community gallery and source links.</span><span class="card-link">Explore the project <span aria-hidden="true">→</span></span></a>
-    <a class="reading-card" href="tldr.html"><svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v18H5zM10 12h12M10 17h9M10 22h6"/></svg><span class="card-title">Short illustrated introduction</span><span class="card-copy">See the room, route problem and main ideas.</span><span class="card-link">Read the short version <span aria-hidden="true">→</span></span></a>
-    <a class="reading-card" href="methods.html"><svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6h20v20H6zM10 11h12M10 16h12M10 21h8"/></svg><span class="card-title">Detailed walkthrough</span><span class="card-copy">Explore the mathematical formulation and results.</span><span class="card-link">Read the walkthrough <span aria-hidden="true">→</span></span></a>
-    <a class="reading-card" href="student-challenge.html"><svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6h20v20H6zM10 11h12M10 16h7M10 21h9"/></svg><span class="card-title">Student challenge</span><span class="card-copy">Try your own formulation for a fictional room.</span><span class="card-link">Try the unsolved case <span aria-hidden="true">→</span></span></a>
-  </div>
+  <div class="reading-cards explore-cards" aria-label="Project pages"></div>
 </section>
-<footer class="site-footer project-footer"><span>© 2026 Helga Ingimundardóttir</span><span class="project-footer-title">Deck the Halls</span><a href="https://english.hi.is/" aria-label="University of Iceland"><img src="img/hi/hi_named_logo-en.svg" alt="University of Iceland"></a></footer>
+<script src="explore-cards.js" defer></script>
 </main>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
@@ -62,5 +57,10 @@ document.addEventListener('DOMContentLoaded', () => {
   target.style.overflowWrap = 'anywhere';
 });
 </script>
+<footer class="site-footer project-footer">
+  <span>© 2026 Helga Ingimundardóttir</span>
+  <span class="project-footer-title">Deck the Halls</span>
+  <a href="https://english.hi.is/" aria-label="University of Iceland"><img src="img/hi/hi_named_logo-en.svg" alt="University of Iceland"></a>
+</footer>
 </body>
 </html>

@@ -26,9 +26,6 @@ format:
       - text: Detailed walkthrough
         icon: journal-text
         href: methods.html
-      - text: Student challenge
-        icon: pencil-square
-        href: student-challenge.html
       - text: Package documentation
         icon: box-seam
         href: package.html
@@ -58,40 +55,9 @@ How can mathematics help us make better use of Christmas lights? Follow an every
 
 </div>
 
-## Choose how to explore
+## Keep exploring
 
-<div class="reading-cards">
-
-  <a class="reading-card" href="tldr.html">
-    <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v18H5zM10 12h12M10 17h9M10 22h6"/></svg>
-    <span class="card-title">Short illustrated introduction</span>
-    <span class="card-copy">An illustrated story about Königsberg, route choices, preferences and what an optimisation model can tell us.</span>
-    <span class="card-link">Read the story <span aria-hidden="true">→</span></span>
-  </a>
-
-  <a class="reading-card" href="methods.html">
-    <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25 12 7l7 18 8-18M8 17h16"/></svg>
-    <span class="card-title">Detailed walkthrough</span>
-    <span class="card-copy">A worked example for introductory operations research, with the modelling choices, computational approach and limitations.</span>
-    <span class="card-link">Explore the detailed walkthrough <span aria-hidden="true">→</span></span>
-  </a>
-
-  <a class="reading-card" href="student-challenge.html">
-    <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6h20v20H6zM10 11h12M10 16h7M10 21h9"/></svg>
-    <span class="card-title">Student challenge</span>
-    <span class="card-copy">A fictional room, generic lights and an open-ended modelling problem. Formulate your own feasible and good solution.</span>
-    <span class="card-link">Try the unsolved case <span aria-hidden="true">→</span></span>
-  </a>
-
-  <a class="reading-card" href="https://github.com/tungufoss/deck-the-halls/blob/docs/paper/main.tex">
-    <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h11l6 6v18H8zM19 4v7h6M12 16h9M12 21h9"/></svg>
-    <span class="card-title">Research paper</span>
-    <span class="card-status">Placeholder</span>
-    <span class="card-copy">“Deck the Halls: Optimising decorative lighting routes on a physical graph” is a placeholder for future academic research; the friendly walkthrough is the primary publication.</span>
-    <span class="card-link">View the placeholder source <span aria-hidden="true">→</span></span>
-  </a>
-
-</div>
+<div class="reading-cards explore-cards" aria-label="Project pages"></div>
 
 ## Contribute a room configuration
 

@@ -2,7 +2,7 @@
 *{box-sizing:border-box}
 body{position:relative;margin:0;background:radial-gradient(ellipse at 20% -10%,#f1f0ff 0,transparent 43rem),var(--bg);color:var(--ink);font:16px/1.55 "Jost",system-ui,sans-serif}
 body::before{content:"";position:absolute;z-index:0;inset:0 auto 0 max(0px,calc((100vw - 950px)/2 - clamp(56px,7vw,78px) - 10px));width:clamp(56px,7vw,78px);background:url("assets/holly-border.svg") center top/100% 260px repeat-y;pointer-events:none}
-body::after{content:"";position:fixed;z-index:2;right:clamp(16px,calc(8vw - 80px),32px);bottom:28px;width:clamp(100px,calc(38vw - 361px),210px);height:clamp(100px,calc(38vw - 361px),210px);background:url("img/hi/hi_logo.svg") center/contain no-repeat;opacity:.14;pointer-events:none}
+body::after{content:"";position:fixed;z-index:2;right:clamp(16px,calc(8vw - 80px),32px);bottom:88px;width:clamp(100px,calc(38vw - 361px),210px);height:clamp(100px,calc(38vw - 361px),210px);background:url("img/hi/hi_logo.svg") center/contain no-repeat;opacity:.14;pointer-events:none}
 main{margin:auto;max-width:950px;padding:clamp(16px,5vw,56px)}
 body>main{position:relative;z-index:1}
 #quarto-content{position:relative;z-index:1}
@@ -187,6 +187,14 @@ header{border-bottom:3px solid var(--lime);padding-bottom:1.25rem}
 .project-footer>a{justify-self:end;display:block;line-height:0}
 .project-footer img{display:block;width:112px;height:54px;object-fit:contain}
 @media(max-width:560px){.project-footer{grid-template-columns:1fr auto;gap:.6rem}.project-footer-title{grid-column:1/-1;grid-row:1}.project-footer>span:first-child{grid-column:1;grid-row:2}.project-footer>a{grid-column:2;grid-row:2}.project-footer img{width:85px;height:42px}}
+/* Shared full-width footer used across Quarto and standalone pages. */
+body{min-height:100vh;display:flex;flex-direction:column}
+body>main,body>#quarto-content{flex:1 0 auto}
+.project-footer{box-sizing:border-box;position:relative;z-index:3;flex:0 0 auto;width:100vw;max-width:none;min-height:66px;margin: auto 0 0 calc(50% - 50vw);padding:12px 24px;background:#10099f;border:0;color:#fff;font-weight:700}
+.project-footer-title{color:#fff;font-weight:800}
+.project-footer>a{color:#fff}
+.project-footer img{width:168px;height:38px;filter:brightness(0) invert(1)}
+@media(max-width:560px){.project-footer{min-height:60px;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding:10px 12px;font-size:.72rem}.project-footer-title{grid-column:auto;grid-row:auto;font-size:.82rem}.project-footer>span:first-child{grid-column:auto;grid-row:auto}.project-footer>a{grid-column:auto;grid-row:auto}.project-footer img{width:128px;height:29px}}
 .problem-schematic{margin:1.25rem 0;background:#f5f5f5;border-left:4px solid var(--lime);padding:1rem;overflow-x:auto}
 .problem-schematic svg{display:block;width:100%;min-width:680px;height:auto}
 .problem-schematic figcaption{max-width:72ch}
@@ -767,11 +775,24 @@ main figure.hardware-comparison{display:grid!important;grid-template-columns:rep
 .living-room-results-table th,.living-room-results-table td{padding:.5rem .45rem;text-align:left;border-bottom:1px solid #d8d8e3}
 .living-room-results-table thead th{color:#10099f;background:#f5f5f5}
 .living-room-results-table tbody tr:last-child td{border-bottom:2px solid #2dd2c0}
-.reading-cards.explore-cards{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;align-items:stretch;gap:9px;margin:1rem 0 1.5rem}
+.reading-cards.explore-cards{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;align-items:stretch;gap:9px;margin:1rem 0 1.5rem}
 .reading-cards.explore-cards .reading-card{height:100%;padding:.7rem;gap:.35rem}
 .reading-cards.explore-cards .card-icon{width:21px;height:21px}
 .reading-cards.explore-cards .card-title{font-size:.9rem}
 .reading-cards.explore-cards .card-copy,.reading-cards.explore-cards .card-link{font-size:.78rem;line-height:1.35}
 @media(max-width:760px){.reading-cards.explore-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.reading-cards.explore-cards{grid-template-columns:1fr}}
+
+/* Keep the shared page footer edge-to-edge, outside the Quarto article grid. */
+body{min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+body>main,body>#quarto-content{flex:1 0 auto}
+body>#quarto-content{width:100%;max-width:none}
+body>.project-footer{position:relative;box-sizing:border-box;z-index:3;flex:0 0 auto;align-self:stretch;width:100%!important;max-width:none!important;min-height:66px;margin:auto 0 0;padding:12px 24px;background:#10099f;border:0;color:#fff;font-weight:700}
+body::before{bottom:66px}
+body::after{position:absolute;bottom:90px}
+.project-footer-title{color:#fff!important;font-weight:800}
+.project-footer>a{color:#fff}
+.project-footer img{width:168px;height:38px;filter:brightness(0) invert(1)}
+@media(max-width:560px){body>.project-footer{min-height:60px;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding:10px 12px;font-size:.72rem}.project-footer-title{font-size:.82rem}.project-footer img{width:128px;height:29px}body::before{bottom:60px}}
+.run-pill{display:inline-flex;align-items:center;width:fit-content;max-width:100%;margin:.2rem 0 1rem;padding:.35rem .75rem;border:1px solid #c6c4df;border-radius:999px;background:#f4f3ff;color:#10099f;font-size:.82rem;font-weight:700;overflow-wrap:anywhere}
 

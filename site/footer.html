@@ -3,3 +3,9 @@
   <span class="project-footer-title">Deck the Halls</span>
   <a href="https://english.hi.is/" aria-label="University of Iceland"><img src="img/hi/hi_named_logo-en.svg" alt="University of Iceland"></a>
 </footer>
+<script>
+  // Quarto renders the include inside its article grid. Move the shared footer
+  // to the body so its blue background can span the whole page width.
+  document.body.append(document.querySelector("footer.project-footer"));
+</script>
+<script src="explore-cards.js" defer></script>

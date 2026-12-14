@@ -26,11 +26,11 @@ project:
     - community-gallery-data.js
     - build-community-gallery-data.mjs
     - article-labels.js
+    - explore-cards.js
   render:
     - index.qmd
     - tldr.qmd
     - methods.qmd
-    - student-challenge.qmd
     - package.qmd
     - community-guide.qmd
     - community-runtime.qmd

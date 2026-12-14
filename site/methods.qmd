@@ -5,7 +5,8 @@ author:
   - name: Helga Ingimundardóttir
     orcid: 0000-0002-2780-3546
     affiliation: University of Iceland
-date: last-modified
+date: 2026-12-07
+date-modified: 2026-12-14
 date-format: "D MMMM YYYY"
 categories: [Operations research, Christmas]
 lang: en
@@ -38,10 +39,10 @@ format:
 :::
 
 ::: {.callout-note}
-**A worked example, not the only answer.** This walkthrough applies one modelling approach to a real, measured room. The student challenge uses a separate fictional room; its formulation need not match the choices made here. The measured inputs and numerical experiment comparisons below are retrieved from the archived SQLite run and calculated from its routes. General mathematical examples, nominal product specifications and historical anecdotes are distinguished from those experimental data. The mathematical explanation describes the current network model. The figures, results and installation guide use the latest validated SQLite standard run, which may come from the earlier candidate-only model. Numerical discussion may therefore lag the current solver and should be read as preliminary until the new experiments have been reviewed. A zero gap for a restricted master certifies only its candidate pool.
+**Work in progress.** The methods and numerical results are being updated and may be out of sync.
 :::
 
-<p class="guide-provenance" id="experiment-provenance">Validated archive run details load with the experiment.</p>
+<p class="run-pill" id="experiment-provenance">Validated archive run 49093746554-1-standard · 2026-12-13</p>
 
 ## Motivation and setup
 
@@ -56,25 +57,21 @@ As illustrated in <a href="#hardware-comparison" data-figure-ref>Figure 1</a>, u
 <figure class="report-figure hardware-comparison" id="hardware-comparison" data-article-figure style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">
 <div class="hardware-panel"><strong>Expected<br>20 m · 400 LEDs</strong><img src="assets/hardware-continuous.svg?v=2" alt="One continuous 400 LED, 20 metre illuminated strand."></div>
 <div class="hardware-panel"><strong>Reality<br>2 × (10 m · 200 LEDs)</strong><img src="assets/hardware-branched.svg?v=2" alt="Two separate 200 LED, 10 metre branches sharing a controller."></div>
-<figcaption><span class="figure-number">Figure 1.</span> My original assumption versus the actual hardware: one nominal 20 m illuminated strand versus two nominal 10 m illuminated branches. Dashed segments are clear (unlit) leads; teal marks illuminated cable.</figcaption>
+<figcaption><span class="figure-number">Figure 1.</span> My original assumption versus the actual hardware, per Dots set. Each box contains two 10 m LED strands, not one 20 m strand; my two boxes contained 40 m of LEDs in total. Dashed segments are clear (unlit) leads; multicolor bulbs mark the illuminated cable.</figcaption>
 </figure>
 
 ## The room and its constraints
 
-The exterior elevation in <a href="#fig-exterior" data-figure-ref>Figure 2</a> shows my four living-room windows: three G8 windows along one wall and a wider G5 window around the corner. For simplicity, throughout this walkthrough I refer to the left, middle and right G8 windows (as viewed from inside) as $G_8^L$, $G_8^M$ and $G_8^R$, respectively, and to the wider window as $G_5$. The technical drawings are slightly outdated; in particular, some of the opening sashes have been mirrored since the drawings were made.
+The exterior elevation in <a href="#fig-exterior" data-figure-ref>Figure 2</a> shows my four living-room windows: three G8 windows along one wall and a wider G5 window around the corner. For simplicity, throughout this walkthrough I refer to the left, middle and right G8 windows (as viewed from inside) as $G_8^L$, $G_8^M$ and $G_8^R$, respectively, and to the wider window as $G_5$. The technical drawings are slightly outdated; some opening sashes have been mirrored and changed size since the drawings were filed online.
 
 <figure class="exterior-grid" id="fig-exterior" data-article-figure>
 <img src="assets/exterior-elevations.svg" alt="Exterior view with G₅ on the left and the three G₈ windows on the right, aligned at a common window height.">
 <figcaption><span class="figure-number">Figure 2.</span> Outside elevations from the technical drawings. I use them to mock up the interior layout, but the recessed windows do not follow these projected dimensions along the cable path.</figcaption>
 </figure>
 
-The outside drawing is a useful starting point, but the windows sit back in the concrete. I therefore mock up the interior from it and measure the strand along the inside route, including the inset and the sides of each mullion. A mullion that projects only <span id="post-projection"></span> cm across the elevation takes <span id="post-wrap"></span> cm of strand to traverse. <a href="#fig-room" data-figure-ref>Figure 3</a> shows these interior routing distances; its small detours indicate cable wraps and inset crossings and are schematic in depth.
-
-The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 3</a> shows $G_5$ unfolded to the right. The dimensions follow the measured route rather than the exterior projection. S₁, S₂ and S₃ indicate the double electrical sockets. The straight height is shown on the left, and the clear upper pane, opening sash and lower pane heights on the right, excluding the horizontal rails. Each post or sash-rail wrap marker represents <span id="post-wrap-caption"></span> cm of cable.
-
-<figure class="report-figure" id="fig-room" data-article-figure>
-<canvas id="room-map" role="img" aria-label="Inside view of all four windows, with measured routing dimensions, mullions, opening sashes and sockets"></canvas>
-<figcaption><span class="figure-number">Figure 3.</span> Measured interior window layout. S₁ is drawn slightly further to the left for clarity; the labelled distance is the measured distance.</figcaption>
+<figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements-current.svg" alt="Four window frames with measured widths, 2.30 metre outside heights, 2.19 metre clear height and an 11 centimetre frame."></span></button>
+<figcaption><span class="figure-number">Figure 5.</span> Measured widths follow the strand along the interior frames. The outer height is 2.30 m, the clear interior height is 2.19 m, and the 11 cm difference is the frame/mullion. A 5 cm projected post takes 18 cm of strand to traverse around its inset and sides.</figcaption>
 </figure>
 
 Before going further, translate the measured shape into a simplified schematic for the network. The numbered dots are its vertices: the socket positions supplying the clear leads, and the frame junctions, such as corner posts, where it can turn or connect (<a href="#fig-routing" data-figure-ref>Figure 4</a>).
@@ -86,11 +83,13 @@ Before going further, translate the measured shape into a simplified schematic f
 
 Each blue dot marks a physical junction and the adjacent number is its index. The window outlines provide context; not every pair of vertices is joined by a physical edge. The physical graph has <span id="physical-vertices"></span> vertices and <span id="physical-edges"></span> edges. For example, the measured route distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing pair $(i,j)=$ <span id="graph-wrap-pairs"></span> in <a href="#fig-routing" data-figure-ref>Figure 4</a>.
 
-The vertices establish where a route can arrive, end or turn, but the drawing does not show every permitted edge. To build the routing graph, I also need each allowed connection's length. I measure the cable path rather than a straight-line or front-view distance: <a href="#fig-measurement" data-figure-ref>Figure 5</a> adds the measured dimensions and post crossing to this same window layout.
+The vertices establish where a route can arrive, end or turn, but the drawing does not show every permitted edge. To build the routing graph, I also need each allowed connection's length. I measure the cable path rather than a straight-line or front-view distance; <a href="#fig-room" data-figure-ref>Figure 5</a> shows these interior routing distances, with schematic detours for cable wraps and inset crossings.
 
-<figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements.svg" alt="The same four-window frame layout annotated with measured widths, heights and the strand length around a post."></span></button>
-<figcaption><span class="figure-number">Figure 5.</span> Measured dimensions follow the strand along the interior frames. A 5 cm projected post takes 18 cm of strand to traverse around its inset and sides.</figcaption>
+The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 5</a> shows $G_5$ unfolded to the right. S₁, S₂ and S₃ indicate the double electrical sockets. Each post or sash-rail wrap marker represents <span id="post-wrap-caption"></span> cm of cable.
+
+<figure class="report-figure" id="fig-room" data-article-figure>
+<canvas id="room-map" role="img" aria-label="Inside view of all four windows, with measured routing distances, mullions, opening sashes and sockets"></canvas>
+<figcaption><span class="figure-number">Figure 5.</span> Measured interior window layout. S₁ is drawn slightly further to the left for clarity; the labelled distance is the measured distance.</figcaption>
 </figure>
 
 ::: {.callout-note}
@@ -596,37 +595,7 @@ Helga
 
 ## Keep exploring
 
-<div class="reading-cards explore-cards">
-
-  <a class="reading-card" href="tldr.html">
-    <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v18H5zM10 12h12M10 17h9M10 22h6"/></svg>
-    <span class="card-title">Short illustrated introduction</span>
-    <span class="card-copy">See the room, the routing problem and the main ideas without the full equations.</span>
-    <span class="card-link">Read the TL;DR version <span aria-hidden="true">→</span></span>
-  </a>
-
-  <a class="reading-card" href="student-challenge.html">
-    <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6h20v20H6zM10 11h12M10 16h7M10 21h9"/></svg>
-    <span class="card-title">Student challenge</span>
-    <span class="card-copy">Try your own formulation for a fictional room and generic lights.</span>
-    <span class="card-link">Try the unsolved case <span aria-hidden="true">→</span></span>
-  </a>
-
-  <a class="reading-card" href="installation-guide.html">
-    <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 25 12 7l7 18 7-18M9 18h17M12 7v18"/></svg>
-    <span class="card-title">Installation guide for my home</span>
-    <span class="card-copy">Use the route plan and anchor points while hanging the lights.</span>
-    <span class="card-link">See the guide <span aria-hidden="true">→</span></span>
-  </a>
-
-  <a class="reading-card" href="index.html">
-    <svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v18H5zM10 12h12M10 17h9M10 22h6"/></svg>
-    <span class="card-title">Deck the Halls project</span>
-    <span class="card-copy">Return to the project overview, community gallery and source links.</span>
-    <span class="card-link">Explore the project <span aria-hidden="true">→</span></span>
-  </a>
-
-</div>
+<div class="reading-cards explore-cards" aria-label="Project pages"></div>
 
 
 

@@ -51,7 +51,7 @@ def config_from_submission(submission):
     specs={(mm(p["powerLead"]),mm(b["lead"]),mm(b["litLength"])) for p in products.values() for b in p["branches"]}
     if len(specs)!=1:raise ValueError("Mixed branch lengths/lead specifications not supported")
     power,lead,length=specs.pop()
-    return {"communityGraph":submission,"scenarios":configs,"powerLead":power/1000,"branchLead":lead/1000,"branchLength":length/1000}
+    return {**{k:submission[k] for k in ("coverageThresholds","edgeCoverageThresholds","symmetry") if k in submission},"communityGraph":submission,"scenarios":configs,"powerLead":power/1000,"branchLead":lead/1000,"branchLength":length/1000}
 
 def normalise(config,scenario=None):
     room=config["communityGraph"]; raw=room["vertices"]
@@ -147,6 +147,6 @@ def main():
     path=Path(os.environ.get("DECK_RUN_DIR","."))/("twinkly-result-"+sc["id"]+".json")
     if "routes" not in result:print(json.dumps(result));return
     result["benchmark"]["graphInput"]="explicit community graph, fixed published splitters"
-    result["benchmark"]["untranslatedPreferences"]=sorted(set(cfg["communityGraph"].get("routingPreferences",{}))-{"splitterVertices","connectionWeight","repeatedWeight","optionalWeight"})
+    result["benchmark"]["untranslatedPreferences"]=sorted(set(cfg["communityGraph"].get("routingPreferences",{}))-{"splitterVertices","connectionWeight","repeatedWeight","optionalWeight","typeSymmetryGroups","typeSymmetryWeight","windowRanges"})
     path.write_text(json.dumps(render(cfg,sc,result)["scenarios"][0]),encoding="utf-8")
 if __name__=="__main__":main()

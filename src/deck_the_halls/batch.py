@@ -9,6 +9,7 @@ import yaml
 
 from .dashboard import Dashboard, product_scenarios
 from .community_graph import config_from_submission, normalise
+from .coverage import MODEL_VERSION
 
 def discover(root, submissions):
     """Normalise declared community graphs and enumerate their fixed scenarios."""
@@ -40,6 +41,7 @@ def already_run(app, job, args):
     digest=hashlib.sha256(job["yaml"].encode()).hexdigest()
     for record in app.history():
         p=record["parameters"]
+        if p.get("modelVersion") != MODEL_VERSION:continue
         if (p.get("configurationHash"),p.get("room"),p.get("scenario"),p.get("warmupSeconds"),p.get("mipSeconds"),p.get("snapshotSeconds"),p.get("seed"))!=(digest,job["room"],job["scenario"],args.warm*60,args.mip*60,args.snapshots*60,app.seed):continue
         last=app.history(record["id"])["events"]
         if last and last[-1]["stage"]=="complete":return True

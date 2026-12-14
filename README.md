@@ -126,9 +126,9 @@ candidate routes in this mode. The legacy solver is unchanged by default.
 This is an experimental formulation, not yet a replacement for the published
 results. It restricts partial starts to straight edges and final traversals
 to lighting edges, allows repeated traversals, and uses exact union coverage
-and repeat length. It currently uses a stronger outer-first rule and
-equal-length optional-member symmetry rather than the legacy exact interval
-symmetry, and does not yet reproduce congestion, soft wall/type symmetry,
+and repeat length. It uses an outer-first rule based on threshold coverage,
+binary symmetry on explicitly paired optional members, and soft local/wall/type
+symmetry. It does not reproduce legacy exact interval symmetry, congestion,
 or lexicographic focal scoring. It reports a solver gap for its own model,
 not a global certificate for the original continuous problem. A failed
 time-limited solve is not evidence of infeasibility. No published plans or
@@ -281,8 +281,53 @@ four explicit community graphs use measured network shortest-path distances
 and fixed published controller/socket/splitter assignments. The adapter
 does not infer extra edges, optimise product selection, or silently use
 Euclidean reach. The published community preference weights for connections,
-repeat and optional members are applied; advanced room-specific symmetry,
+repeat and optional members are applied; declared window ranges and type symmetry
+groups are used for matching coverage pairs. Other advanced room-specific symmetry,
 window completeness and corner-traversal preferences are not yet translated
 into the direct MILP. All four explicit rooms have passed short feasible
 solution smoke tests using SciPy HiGHS; native highspy and the full-length
 batch remain to be tested. Unknown graph/product inputs fail preflight.
+
+#### Threshold coverage and aesthetic symmetry (direct MILP)
+
+For each lighting edge e (not J0), let d_e be its length in integer mm,
+c_e the unique illuminated length in mm, and x_e a binary coverage indicator.
+The default threshold is strictly more than one-third: T_e = floor(d_e/3)+1.
+The two rows c_e >= T_e x_e and
+c_e <= T_e-1 + (d_e-T_e+1)x_e enforce the exact equivalence.
+A 2190 mm edge qualifies at 731 mm, not 730 mm. Set
+`coverageThresholds: {default: "1/3", J1: "1/3"}` in YAML to override
+the strict fractional threshold by class, or use
+`edgeCoverageThresholds: {"0": "1/2"}` for an edge index (or unique graph
+segment ID). Thresholds must be in [0,1).
+
+Coverage credit is d_e x_e; actual illuminated length is c_e, not the credit.
+Full traversals and partial starts still consume their exact physical cable
+length, and repeat and sash penalties still use actual length. The outer-first
+stage now requires all eligible J1 edges to qualify, rather than every
+millimetre to be lit. Explicit hard optional-member symmetry compares binary
+coverage rather than exact lengths.
+
+For each geometric pair (e,f), delta = |x_e-x_f| is enforced by four linear
+inequalities. Local reflection, wall reflection and translated same-type
+windows generate pairs only where the actual endpoints, length and class match.
+Unmatched edges are not invented. Use `symmetry.edgePairs` with local, global
+or type lists of edge-index/unique-ID pairs for other correspondences.
+The penalty is the category weight times the mean edge length in mm times
+delta, to use the same length scale as the coverage credit. Local, global,
+and type weights are configurable as localWeight, wallWeight, and typeWeight.
+The reported score is 1 minus the fraction of mismatched pairs (null when no
+pairs exist); absence of a pair is not evidence of symmetry.
+
+The restricted candidate MIP and full direct MIP use the same variables,
+thresholds and objective; beam candidate ranking remains approximate. Both
+stages preserve actual and credited lengths, per-edge threshold decisions,
+and symmetry metrics. Archived histories predate this change where their
+model version is absent; the batch resume check will not skip a new-model
+run based on an old-model result. Do not compare the objectives or bounds
+of different model versions directly.
+
+A potential warm-up improvement is restricted dynamic programming (resource
+labels by vertex, used cable, covered-edge mask and first/end feasibility).
+Compare it against the existing reverse beam candidate generation at equal
+warm-up budgets; the full MILP remains the exact joint optimisation stage.

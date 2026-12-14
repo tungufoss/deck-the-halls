@@ -16,6 +16,7 @@ from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import yaml
 from .community_graph import config_from_submission
+from .coverage import MODEL_VERSION
 
 def community_owner(data,path):
     owner=data.get("username") or data.get("owner") or data.get("author") or data.get("githubUsername") or path.stem.split("-",1)[0]
@@ -108,7 +109,7 @@ class Dashboard:
             run=uuid.uuid4().hex
             folder=self.database.parent/"runs"/run;folder.mkdir(parents=True)
             path=folder/"config.yaml";path.write_text(content,encoding="utf-8")
-            params=dict(warmupSeconds=warm,mipSeconds=mip,snapshotSeconds=interval,scenario=scenario,room=room,products=selected["products"],productLabel=selected["label"],socketAssignments=selected["outlets"],seed=self.seed,solver="highs",logicalCPUs=os.cpu_count(),platform=platform.system(),python=platform.python_version(),configurationHash=hashlib.sha256(content.encode()).hexdigest())
+            params=dict(modelVersion=MODEL_VERSION,warmupSeconds=warm,mipSeconds=mip,snapshotSeconds=interval,scenario=scenario,room=room,products=selected["products"],productLabel=selected["label"],socketAssignments=selected["outlets"],seed=self.seed,solver="highs",logicalCPUs=os.cpu_count(),platform=platform.system(),python=platform.python_version(),configurationHash=hashlib.sha256(content.encode()).hexdigest())
             with self.db() as db:
                 previous=db.execute("SELECT configuration,graph FROM runs WHERE coalesce(json_extract(parameters,'$.room'),'Unnamed room')=? ORDER BY created DESC LIMIT 1",(room,)).fetchone()
                 changes={}

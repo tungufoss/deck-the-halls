@@ -11,6 +11,7 @@ import time
 from collections import Counter, defaultdict
 import numpy as np
 from .backends import solve_milp
+from .coverage import MODEL_VERSION, edge_class, threshold_mm, symmetry_pairs
 from scipy.sparse import coo_matrix
 
 
@@ -175,7 +176,7 @@ def solve_network(data):
                             first_arc_terms(by_owner[right][0],-1)),
                     -np.inf,0)
                 controller_order_rows += 1
-    cover={}; lit={}
+    cover={}; lit={}; acceptable={}; thresholds={}
     for i,e in enumerate(edges):
         if e['set']==0: continue
         d=e['d']; counts=full_counts[i]; N=sum(ub[j] for j in counts)
@@ -190,7 +191,12 @@ def solve_network(data):
                 row({m:1,j:-1},0,np.inf)
                 row({m:1,j:-1,z:d},-np.inf,d)
         reward=w['outer'] if e['set']==1 else w['preferred'] if e['preferred'] else w['fixed'] if e['set']==3 else 0
-        y=var(0,d,-(reward+w['repeat'])); cover[i]=y
+        y=var(0,d,-w['repeat']); cover[i]=y
+        T=threshold_mm(e,i,cfg); thresholds[i]=T
+        accepted=var(cost=-reward*d); acceptable[i]=accepted
+        # Integer-mm exact iff: y >= T when accepted; y <= T-1 otherwise.
+        row({y:1,accepted:-T},0,np.inf)
+        row({y:1,accepted:-(d-T+1)},-np.inf,T-1)
         # Exact union = min(d, max suffix + max prefix + d*full).
         z=var(); row({y:1,maxima[0]:-1,maxima[1]:-1,full:-d},-np.inf,0)
         row({y:1,maxima[0]:-1,maxima[1]:-1,full:-d,z:3*d},0,np.inf)
@@ -198,10 +204,10 @@ def solve_network(data):
         g=var(); lit[i]=g
         row({y:1,g:-d},-np.inf,0); row({y:1,g:-1},0,np.inf)
         if sc.get('dedicatedG5Owner') is not None and e['window']==g5 and e['preferred']:
-            row({y:1},d,d)
+            row({accepted:1},1,1)
     # Match preferred faces and corresponding optional edges between equal windows.
     faces=[i for i,e in enumerate(edges) if e['window']==g5 and e['preferred']]
-    if len(faces)==2: row({cover[faces[0]]:1,cover[faces[1]]:-1})
+    if len(faces)==2: row({acceptable[faces[0]]:1,acceptable[faces[1]]:-1})
     windows={v['name']:v for v in cfg['windows']}
     def local(e,name):
         offset=round(windows[name]['x']*1000)
@@ -211,13 +217,26 @@ def solve_network(data):
             right={local(e,b):i for i,e in enumerate(edges) if e['window']==b and e['set']==3}
             for i,e in enumerate(edges):
                 if e['window']==a and e['set']==3 and local(e,a) in right:
-                    row({cover[i]:1,cover[right[local(e,a)]]:-1})
+                    row({acceptable[i]:1,acceptable[right[local(e,a)]]:-1})
+    # Aesthetic symmetry is independent of interchangeable branch labels.
+    excluded=[i for i,e in enumerate(edges) if sc.get('hybrid') and e['window']==g5]
+    pairs, symmetry_weights=symmetry_pairs(edges,cfg,excluded)
+    differences={}
+    for category, entries in pairs.items():
+        for a,b in entries:
+            u,v=acceptable[a],acceptable[b]
+            delta=var(cost=symmetry_weights[category]*(edges[a]['d']+edges[b]['d'])/2,integer=False)
+            differences[category,a,b]=delta
+            row({delta:1,u:-1,v:1},0,np.inf)
+            row({delta:1,u:1,v:-1},0,np.inf)
+            row({delta:1,u:-1,v:-1},-np.inf,0)
+            row({delta:1,u:1,v:1},-np.inf,2)
     outer=[i for i,e in enumerate(edges) if e['set']==1 and not(sc.get('hybrid') and e['window']==g5)]
-    # Strong outer-first preference: optional members only after complete outer frames.
+    # Optional members only after all outer edges meet the coverage threshold.
     post=var()
     for i,e in enumerate(edges):
         if e['set']==3: row({lit[i]:1,post:-1},-np.inf,0)
-    for i in outer: row({cover[i]:1,post:-edges[i]['d']},0,np.inf)
+    for i in outer: row({acceptable[i]:1,post:-1},0,np.inf)
     # The warm-up restricts the *same* direct MILP to candidate walks.
     # Its incumbent is therefore already expressed in the full variable space.
     from scipy.sparse import hstack, vstack
@@ -231,7 +250,7 @@ def solve_network(data):
     def lower_bounds(require_outer):
         lower=lb.copy()
         if require_outer:
-            for i in outer: lower[cover[i]]=edges[i]['d']
+            for i in outer: lower[acceptable[i]]=1
         return lower
 
     def restricted(require_outer, seconds):
@@ -298,13 +317,29 @@ def solve_network(data):
             path=ordered_trail([values[j] for j in x],arcs[a][2],arcs[b][1],arcs)
             routes.append({'owner':owner,'walk':[[*arcs[a],int(values[p[a]])],*[[*arcs[j],edges[arcs[j][0]]['d']] for j in path+[b]]]})
         return routes,[int(values[j]) for j in controllers]
+    def coverage_metrics(solution):
+        values=np.rint(solution).astype(int)
+        totals=defaultdict(lambda:dict(actualMm=0,creditedMm=0,totalMm=0,acceptedEdges=0,edges=0))
+        details=[]
+        for i,y in cover.items():
+            e=edges[i]; actual=int(values[y]); accepted=int(values[acceptable[i]])
+            t=totals[edge_class(e)]
+            t["actualMm"]+=actual; t["creditedMm"]+=accepted*e["d"]; t["totalMm"]+=e["d"]
+            t["acceptedEdges"]+=accepted; t["edges"]+=1
+            details.append(dict(index=i,actualMm=actual,thresholdMm=thresholds[i],accepted=bool(accepted)))
+        symmetry={}
+        for category, entries in pairs.items():
+            n=len(entries); mismatches=sum(int(values[differences[category,a,b]]) for a,b in entries)
+            symmetry[category]=dict(pairs=n,mismatches=mismatches,score=1-mismatches/n if n else None)
+        return dict(modelVersion=MODEL_VERSION,coverageMetrics=dict(totals),edgeCoverage=details,symmetryMetrics=symmetry)
+
     def event(stage, values, outer, bound=None, **metrics):
         path=os.environ.get("DECK_RUN_EVENTS")
         if not path:return
         record={"stage":stage,"requiredOuter":outer,"bound":bound if bound is not None and np.isfinite(bound) else None,**metrics}
         if values is not None and feasible(values,outer):
             routes,positions=extract(values)
-            record.update(routes=routes,controllers=positions,objective=float(np.dot(costs,values)))
+            record.update(routes=routes,controllers=positions,objective=float(np.dot(costs,values)),**coverage_metrics(values))
         with open(path,"a",encoding="utf-8") as stream:
             stream.write(json.dumps(record,allow_nan=False)+"\n")
     
@@ -366,7 +401,7 @@ def solve_network(data):
     chosen=incumbent if retained else candidate
     if chosen is None:
         event('no-incumbent',None,required,seconds=time.monotonic()-start,status=int(res.status),message=res.message)
-        return {'status':int(res.status),'message':res.message,'warmupSeconds':warm_seconds}
+        return {'status':int(res.status),'message':res.message,'warmupSeconds':warm_seconds,'modelVersion':MODEL_VERSION}
     best=float(np.dot(costs,chosen))
     bound=getattr(res,'mip_dual_bound',None)
     bound=float(bound) if bound is not None and np.isfinite(bound) else None
@@ -380,9 +415,9 @@ def solve_network(data):
     warm_record=None
     if warm_values is not None:
         warm_routes,warm_positions=extract(warm_values)
-        warm_record={'routes':warm_routes,'controllers':warm_positions}
+        warm_record={'routes':warm_routes,'controllers':warm_positions,**coverage_metrics(warm_values)}
     return {'routes':routes,'controllers':positions,
-            'benchmark':{'solver':res.solver+' direct arc MILP','solverBackend':data.get('solver','highs'),'randomSeed':int(os.environ.get('SOLVER_RANDOM_SEED','0')),'solverVersion':res.solver_version,'solverInterfaceVersion':res.interface_version,'bestBound':bound,'warmupSeconds':warm_seconds,'warmupObjective':warm_obj,'warmupSolution':warm_record,'warmupFeasible':warm_obj is not None,'fullOuterStageStatus':full_status,'improvement':None if warm_obj is None or (required and incumbent is None) else warm_obj-best,'incumbentSource':'heuristic' if retained else 'direct','warmStartMode':('native MIP start' if solver=='gurobi' or res.interface_version=='highspy' else 'incumbent cutoff (SciPy HiGHS)') if incumbent is not None else 'none','seconds':time.monotonic()-start,'finalGap':gap,
+            'benchmark':{**coverage_metrics(chosen),'solver':res.solver+' direct arc MILP','solverBackend':data.get('solver','highs'),'randomSeed':int(os.environ.get('SOLVER_RANDOM_SEED','0')),'solverVersion':res.solver_version,'solverInterfaceVersion':res.interface_version,'bestBound':bound,'warmupSeconds':warm_seconds,'warmupObjective':warm_obj,'warmupSolution':warm_record,'warmupFeasible':warm_obj is not None,'fullOuterStageStatus':full_status,'improvement':None if warm_obj is None or (required and incumbent is None) else warm_obj-best,'incumbentSource':'heuristic' if retained else 'direct','warmStartMode':('native MIP start' if solver=='gurobi' or res.interface_version=='highspy' else 'incumbent cutoff (SciPy HiGHS)') if incumbent is not None else 'none','seconds':time.monotonic()-start,'finalGap':gap,
                          'nodes':int(res.mip_node_count or 0),'rows':len(rows),'columns':len(costs),'samples':[],
                          'status':'Optimal in direct formulation' if reported_status==0 else 'Time limit (full-coverage stage unresolved)' if unresolved_full and reported_status==1 else 'Time limit (direct formulation)' if reported_status==1 else res.message,
                          'globallyCertified':False,'symmetryBreaking':symmetry_enabled,'branchOrderingRows':branch_order_rows,'controllerOrderingRows':controller_order_rows,'requiredOuter':required,'primaryObjective':best}}

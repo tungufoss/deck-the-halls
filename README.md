@@ -7,7 +7,7 @@ This branch (`docs`) owns the public [Deck the Halls website](https://tungufoss.
 | Branch | Responsibility |
 |---|---|
 | `main` | Python/Node solver, YAML room configuration, tests, cloud experiments and the default-branch GitHub Actions definitions |
-| `docs` | Quarto source, HÍ styling, illustrations, interactive viewers, reader-facing explanations and publication workflow |
+| `docs` | Quarto source, HÍ styling, illustrations, interactive viewers, reader-facing explanations, publication workflow and LaTeX manuscript placeholder |
 | `experiment-history` | Machine-generated SQLite experiment archive and matching graph exports; never hand-edit or merge into the docs branch |
 
 Make reader-facing changes on `docs`. Change model assumptions, data or solver code on `main`. Cloud experiments are independent of prose changes.
@@ -89,7 +89,7 @@ flowchart TD
 
 ## Editorial conventions
 
-Use **short illustrated introduction**, **detailed walkthrough**, and **student challenge** consistently. Describe the results as completed experiment outcomes, but retain the distinction between a feasible incumbent, a certified restricted-master optimum and a globally optimal solution. The formal research manuscript remains a separate work in progress.
+Use **short illustrated introduction**, **detailed walkthrough**, and **student challenge** consistently. Describe the results as completed experiment outcomes, but retain the distinction between a feasible incumbent, a certified restricted-master optimum and a globally optimal solution. The LaTeX file [`paper/main.tex`](paper/main.tex) is a placeholder for the future research manuscript, not a completed or submitted manuscript. It is kept on this branch for now, separately from the published walkthrough.
 
 See [AGENTS.md](AGENTS.md) for maintenance and verification instructions.
 

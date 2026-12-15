@@ -88,8 +88,8 @@ export function renderWindowFigure(config,annotations={}){
       if(i===0||w.name==='G5'){
         const right=w.name==='G5', x=right?r+125:l-125;
         el('line',{x1:X(x),y1:Y(0),x2:X(x),y2:Y(b),stroke:arrow,'stroke-width':1,'marker-start':'url(#measure-arrow)','marker-end':'url(#measure-arrow)'});
-        const tx=x+(right?35:-35);
-        label(tx,b/2,((mode==='exterior'?windowHeight:b)/1000).toFixed(2)+' m',{'font-size':12,fill:arrow,transform:'rotate(-90 '+X(tx)+' '+Y(b/2)+')'});
+        const tx=X(x)+(right?15:-4), cy=Y(b/2);
+        el('text',{x:tx,y:cy,'text-anchor':'middle','font-size':12,fill:arrow,transform:'rotate(-90 '+tx+' '+cy+')'},((mode==='exterior'?windowHeight:b)/1000).toFixed(2)+' m');
       }
     }
     const projected=Math.round((config.postProjection??0)*100),wrap=Math.round((config.postWidth??0)*100);

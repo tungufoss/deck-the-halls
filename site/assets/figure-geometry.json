@@ -55,6 +55,22 @@
   "floorY": 2.19,
   "wallHeight": 2.7,
   "windowExteriorHeight": 2.3,
+  "exteriorLayout": {
+    "leftMargin": 0.8,
+    "windowWidths": [
+      2,
+      2,
+      2,
+      3
+    ],
+    "gaps": [
+      0.45,
+      0.45,
+      0.8,
+      0.09
+    ],
+    "rightMargin": 1.55
+  },
   "wallCornerX": 8.4,
   "wallLeftMargin": 0.8,
   "wallRightMargin": 1.55,

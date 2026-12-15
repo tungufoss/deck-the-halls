@@ -7,6 +7,26 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 export function renderWindowFigure(config,annotations={}){
   if(annotations.symmetry)return renderSymmetryFigure(config.symmetry);
   const mode=annotations.vertices?'vertices':annotations.exterior?'exterior':annotations.room?'room':annotations.decision?'decision':annotations.symmetryExample?'symmetry-example':annotations.measurements?'measurements':annotations.connections?'connections':annotations.priorities?'priorities':annotations.routes?'routes':'base';
+  // The architectural elevation has its own projected dimensions. Keep routing geometry intact.
+  if(mode==='exterior'&&config.exteriorLayout){
+    const layout=config.exteriorLayout, starts=[0];
+    for(let i=0;i<layout.windowWidths.length-1;i++)starts.push(starts[i]+layout.windowWidths[i]+layout.gaps[i]+(i===2?layout.gaps[3]:0));
+    const windows=config.windows.map((w,i)=>{
+      const width=layout.windowWidths[i], ratio=width/w.width;
+      return {...w,x:starts[i],width,post:w.post==null?w.post:w.post*ratio,
+        optionalPosts:w.optionalPosts?.map(p=>p*ratio)};
+    });
+    const old=config.windows, points=[[old[0].x-config.wallLeftMargin,-layout.leftMargin]];
+    old.forEach((w,i)=>points.push([w.x,starts[i]],[w.x+w.width,starts[i]+layout.windowWidths[i]]));
+    points.push([old.at(-1).x+old.at(-1).width+config.wallRightMargin,starts.at(-1)+layout.windowWidths.at(-1)+layout.rightMargin]);
+    const project=x=>{
+      let i=1;while(i<points.length-1&&x>points[i][0])i++;
+      const [a,b]=points[i-1],[c,d]=points[i];return b+(x-a)*(d-b)/(c-a);
+    };
+    config={...config,windows,outlets:config.outlets.map(o=>({...o,x:project(o.x)})),
+      wallLeftMargin:layout.leftMargin,wallRightMargin:layout.rightMargin,
+      wallCornerX:starts[2]+layout.windowWidths[2]+layout.gaps[2]};
+  }
   const graph=globalThis.physicalGraph(config);
   const wallHeight=(config.wallHeight??2.7)*1000, windowHeight=(config.windowExteriorHeight??2.3)*1000;
   const gap=wallHeight-windowHeight, clearHeight=config.floorY*1000, ratio=windowHeight/clearHeight;
@@ -14,7 +34,7 @@ export function renderWindowFigure(config,annotations={}){
   const wallLeft=(first.x-(config.wallLeftMargin??.8))*1000, wallRight=(last.x+last.width+(config.wallRightMargin??1.55))*1000;
   const minX=Math.min(wallLeft,...graph.vertices.map(v=>v.x)), maxX=Math.max(wallRight,...graph.vertices.map(v=>v.x));
   const scale=1000/(maxX-minX), X=x=>35+(x-minX)*scale, W=y=>34+y*scale, Y=y=>W(gap+y*ratio);
-  const height=W(wallHeight)+(['room','exterior','measurements'].includes(mode)?95:57);
+  const height=W(wallHeight)+(mode==='room'?42:mode==='connections'?85:['exterior','measurements'].includes(mode)?95:57);
   const out=[];
   const el=(tag,attrs,body='')=>out.push('<'+tag+' '+Object.entries(attrs).map(([k,v])=>k+'="'+esc(v)+'"').join(' ')+'>'+body+'</'+tag+'>');
   const rect=(x,y,w,h,attrs)=>el('rect',{x:X(x),y:Y(y),width:w*scale,height:h*scale*ratio,...attrs});
@@ -101,7 +121,20 @@ export function renderWindowFigure(config,annotations={}){
       el('text',{x:p.x+side*7,y:p.y+(down?13:-5),'text-anchor':side>0?'start':'end',fill:'#10099f','font-size':11,'font-weight':650,stroke:'#f5f5f5','stroke-width':2.5,'paint-order':'stroke'},String(v.id));
     }
   }
-  if(['measurements','room','exterior'].includes(mode)){
+  if(mode==='connections'){
+    const floor=W(wallHeight),ink='#354052',guide={stroke:'#8050b5','stroke-width':1,'stroke-dasharray':'2 3'};
+    const length=e=>e.length.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:3})+' m';
+    for(const e of graph.edges.filter(e=>e.kind==='window-link')){
+      el('text',{x:X((e.from.x+e.to.x)/2),y:floor-10,'text-anchor':'middle','font-size':11,fill:ink},length(e));
+    }
+    for(const e of graph.edges.filter(e=>e.kind==='socket-link')){
+      const mid=X((e.from.x+e.to.x)/2),left=e.to.x<e.from.x;
+      const tx=mid+(left?-8:8),ty=floor+43;
+      el('line',{x1:mid,y1:floor+4,x2:tx,y2:ty-13,...guide});
+      el('text',{x:tx,y:ty,'text-anchor':left?'end':'start','font-size':11,fill:ink},length(e));
+    }
+  }
+  if(mode==='measurements'){
     const arrow='#10099f';
     for(const [i,w] of config.windows.entries()){
       const l=w.x*1000,r=(w.x+w.width)*1000,b=w.height*1000;
@@ -116,21 +149,77 @@ export function renderWindowFigure(config,annotations={}){
       }
     }
     const projected=Math.round((config.postProjection??0)*100),wrap=Math.round((config.postWidth??0)*100);
-    if(mode==='room')for(const w of config.windows){
-      const corners=openingSashCorners(graph,w.name), posts=w.post!=null?[w.post]:w.optionalPosts??[];
-      if(corners.length){
-        const left=Math.min(...corners.map(v=>v.x)),right=Math.max(...corners.map(v=>v.x));
-        el('text',{x:X((left+right)/2),y:Y(0)-14,'text-anchor':'middle','font-size':9,fill:arrow},Math.round((right-left)/10)+' cm');
+    if(mode!=='exterior')el('text',{x:535,y:height-9,'text-anchor':'middle',fill:'#354052','font-size':13},'Post crossing: '+projected+' cm projected · '+wrap+' cm along the strand');
+  }
+  if(mode==='exterior'){
+    const ink='#10099f', guide={stroke:'#8050b5','stroke-width':0.8,'stroke-dasharray':'2 3'};
+    const arrow={stroke:ink,'stroke-width':1,'marker-start':'url(#measure-arrow)','marker-end':'url(#measure-arrow)'};
+    const top=W(gap), left=wallLeft, right=wallRight, corner=config.wallCornerX*1000;
+    const dim=(a,b,y,value,baseline)=>{
+      const x1=X(a),x2=X(b);
+      el('line',{x1,y1:y,x2,y2:y,...arrow});
+      el('text',{x:(x1+x2)/2,y:baseline,'text-anchor':'middle','font-size':11,fill:ink},value);
+    };
+    dim(left,corner,-12,'8.50 m',0);
+    dim(corner,right,-12,((right-corner)/1000).toFixed(2)+' m',0);
+    const cuts=[left,...config.windows.flatMap(w=>[w.x*1000,(w.x+w.width)*1000]),right];
+    for(const x of [...new Set([...cuts,corner])])el('line',{x1:X(x),y1:-12,x2:X(x),y2:top,...guide});
+    for(let i=0;i<cuts.length-1;i++){
+      let a=cuts[i],b=cuts[i+1];
+      if(a===Math.round((config.windows[2].x+config.windows[2].width)*1000))b=corner;
+      else if(b-a<150)continue;
+      dim(a,b,22,((b-a)/1000).toFixed(2)+' m',35);
+    }
+    const g5=config.windows.at(-1),cx=X(corner),gx=X(g5.x*1000);
+    el('line',{x1:(cx+gx)/2,y1:22,x2:cx-12,y2:53,...guide});
+    el('text',{x:cx-15,y:56,'text-anchor':'end','font-size':10,fill:ink},'0.09 m');
+    for(const [x,rightSide] of [[config.windows[0].x*1000-125,false],[(g5.x+g5.width)*1000+125,true]]){
+      const tx=X(x)+(rightSide?15:-4),cy=Y(clearHeight/2);
+      el('line',{x1:X(x),y1:Y(0),x2:X(x),y2:Y(clearHeight),...arrow});
+      el('text',{x:tx,y:cy,'text-anchor':'middle','font-size':12,fill:ink,transform:'rotate(-90 '+tx+' '+cy+')'},(windowHeight/1000).toFixed(2)+' m');
+    }
+  }
+  if(mode==='room'){
+    const ink='#10099f', frameTop=W(gap), floor=W(wallHeight);
+    const arrow={stroke:ink,'stroke-width':1,'marker-start':'url(#measure-arrow)','marker-end':'url(#measure-arrow)'};
+    const guide={stroke:'#8050b5','stroke-width':0.8,'stroke-dasharray':'2 3'};
+    const text=(x,y,value,anchor='middle')=>el('text',{x,y,'text-anchor':anchor,'font-size':11,fill:ink},value);
+    for(const w of config.windows){
+      const edges=graph.edges.filter(e=>e.window===w.name);
+      const widths=w.name==='G8 left'||w.name==='G5';
+      const heights=w.name==='G8 middle'||w.name==='G5';
+      const mullions=w.name==='G8 right'||w.name==='G5';
+      if(widths||mullions){
+        for(const e of edges.filter(e=>e.from.y===0&&e.to.y===0&&
+          ((widths&&e.kind==='outer rail')||(mullions&&e.kind==='mullion-wrap')))){
+          const wrap=e.kind==='mullion-wrap', y=wrap?49:26;
+          const x1=X(e.from.x),x2=X(e.to.x);
+          for(const x of [x1,x2])el('line',{x1:x,y1:y,x2:x,y2:frameTop,...guide});
+          el('line',{x1,y1:y,x2,y2:y,...arrow});
+          text((x1+x2)/2,y-5,wrap?Math.round(e.length*100)+' cm':e.length.toFixed(2)+' m');
+        }
       }
-      for(const p of posts){
-        const cx=X((w.x+p)*1000),half=(w.postWidth??config.postWidth)*500*scale;
-        for(const y of [Y(0),Y(clearHeight)]){
-          const d=y===Y(0)?5:-5;
-          el('path',{d:'M'+(cx-half)+' '+y+' v'+d+' h'+(2*half)+' v'+(-d),fill:'none',stroke:'#6d6475','stroke-width':1.3,'stroke-dasharray':'3 2'});
+      if(mullions){
+        const right=w.name==='G5',jambX=Math.round((w.x+(right?w.width:0))*1000);
+        const x=X(jambX)+(right?-12:12);
+        for(const e of edges.filter(e=>e.kind==='sash-rail-wrap'&&e.from.x===jambX&&e.to.x===jambX)){
+          const y1=Y(vertexY.get(e.from.id)??e.from.y),y2=Y(vertexY.get(e.to.id)??e.to.y);
+          el('line',{x1:x,y1,x2:x,y2,...arrow});
+          text(x+(right?-5:5),(y1+y2)/2+4,Math.round(e.length*100)+' cm',right?'end':'start');
+        }
+      }
+      if(heights){
+        const right=w.name==='G5',x=right?X((w.x+w.width)*1000)+14:X(w.x*1000)-14;
+        const jambX=Math.round((w.x+(right?w.width:0))*1000);
+        const spans=edges.filter(e=>e.kind==='outer jamb'&&e.from.x===jambX&&e.to.x===jambX);
+        for(const e of spans){
+          const y1=Y(vertexY.get(e.from.id)??e.from.y),y2=Y(vertexY.get(e.to.id)??e.to.y);
+          for(const y of [y1,y2])el('line',{x1:X(jambX),y1:y,x2:x,y2:y,...guide});
+          el('line',{x1:x,y1,x2:x,y2,...arrow});
+          text(x+(right?5:-5),(y1+y2)/2+4,e.length.toFixed(2)+' m',right?'start':'end');
         }
       }
     }
-    if(mode!=='exterior')el('text',{x:535,y:height-9,'text-anchor':'middle',fill:'#354052','font-size':13},'Post crossing: '+projected+' cm projected · '+wrap+' cm along the strand');
   }
   if(mode==='decision'){
     const w=first,mid=(w.x+w.width/2)*1000;
@@ -162,7 +251,7 @@ export function renderWindowFigure(config,annotations={}){
   const items=mode==='connections'?[[palette[0],'Socket connection'],['#87909b','Window connection'],[gray,'Physical frame']]:mode==='priorities'?[[palette[0],{sub:'0',text:'Connections'}],[palette[1],{sub:'1',text:'Outer frame'}],[palette[2],{sub:'2',text:'Moving sash'}],[palette[3],{sub:'3',text:'Fixed internal'}],[palette.preferred,{sub:'3',sup:'′',text:'Preferred'}]]:[];
   items.forEach(([c,t],i)=>{const x=35+i*(1000/items.length);el('line',{x1:x,y1:height-18,x2:x+18,y2:height-18,stroke:c,'stroke-width':3});if(typeof t==='object'){out.push(renderMathLabel({x:x+24,y:height-14,base:'J',sub:t.sub,sup:t.sup??'',size:13,anchor:'start'}));el('text',{x:x+48,y:height-14,fill:'#354052','font-size':13},esc(t.text));}else el('text',{x:x+24,y:height-14,fill:'#354052','font-size':13},esc(t));});
   const title={vertices:'Numbered network vertices',measurements:'Measured window and cable path',connections:'Window and socket connections',priorities:'Lighting priorities',routes:'Lighting routes'}[mode]??'Window geometry';
-  const viewBox=mode==='decision'?(X(first.x*1000)-15)+' 20 '+(first.width*1000*scale+30)+' '+(W(wallHeight)+30):'0 0 1070 '+height;
+  const viewBox=mode==='exterior'?'0 -26 1070 '+(height+26):mode==='decision'?(X(first.x*1000)-15)+' 20 '+(first.width*1000*scale+30)+' '+(W(wallHeight)+30):'0 0 1070 '+height;
   return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+title+'" viewBox="'+viewBox+'" font-family="system-ui,sans-serif"><defs><marker id="measure-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="'+palette[0]+'"/></marker></defs>'+out.join('')+'</svg>\n';
 }
 

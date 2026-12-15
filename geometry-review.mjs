@@ -15,6 +15,7 @@ const figureGeometry={
   outlets:config.outlets,
   floorY:config.floorY,
   wallHeight:config.wallHeight, windowExteriorHeight:config.windowExteriorHeight,
+  exteriorLayout:{leftMargin:0.8,windowWidths:[2,2,2,3],gaps:[0.45,0.45,0.8,0.09],rightMargin:1.55},
   wallCornerX:config.wallCornerX, wallLeftMargin:config.wallLeftMargin, wallRightMargin:config.wallRightMargin,
   cornerX:config.cornerX, postSymmetryGroups:config.postSymmetryGroups, pairedPostWindow:config.pairedPostWindow,
   postWidth:config.postWidth,

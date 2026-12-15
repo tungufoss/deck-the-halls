@@ -71,7 +71,7 @@ The exterior elevation in <a href="#fig-exterior" data-figure-ref>Figure 2</a> s
 </figure>
 
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements-current.svg?v=20261215labels" alt="Four window frames with exterior widths and 2.30 metre heights."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements-current.svg?v=20261215architecture" alt="Four window frames with exterior widths and 2.30 metre heights."></span></button>
 <figcaption><span class="figure-number">Figure 5.</span> Exterior window-frame dimensions from the architectural drawings. The windows start at floor level and are 2.30 m high in a 2.70 m wall. The clear interior height used for routing is 2.19 m. A red crossed box marks an opening sash.</figcaption>
 </figure>
 
@@ -86,23 +86,17 @@ Each blue dot marks a physical junction and the adjacent number is its index. Th
 
 The vertices establish where a route can arrive, end or turn, but the drawing does not show every permitted edge. To build the routing graph, I also need each allowed connection's length. I measure the cable path rather than a straight-line or front-view distance; <a href="#fig-room" data-figure-ref>Figure 5</a> shows these interior routing distances, with schematic detours for cable wraps and inset crossings.
 
-The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 5</a> shows $G_5$ unfolded to the right. $s_1$, $s_2$ and $s_3$ indicate the double electrical sockets. Each post or sash-rail wrap marker represents <span id="post-wrap-caption"></span> cm of cable.
+The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 5</a> shows $G_5$ unfolded to the right. $s_1$, $s_2$ and $s_3$ indicate the double electrical sockets. Dimensions show the lengths of the permitted cable paths.
 
 <figure class="report-figure" id="fig-room" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge interior window layout"><span class="zoomable-content"><img src="assets/geometry-room.svg?v=20261215labels" alt="Interior window layout with measured routing distances and the unfolded wall corner."></span></button>
-<figcaption><span class="figure-number">Figure 5.</span> Measured interior window layout. The dashed vertical line marks the unfolded wall corner.</figcaption>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge interior window layout"><span class="zoomable-content"><img src="assets/geometry-room.svg?v=20261215distances" alt="Interior window layout with measured routing distances and the unfolded wall corner."></span></button>
+<figcaption><span class="figure-number">Figure 5.</span> Measured interior window layout. The dashed vertical line marks the unfolded wall corner. Vertical and horizontal mullions project 5 cm and take 18 cm of cable to pass around their inset and sides. Widths are shown on the left G₈, heights on the middle G₈, and mullion crossings on the right G₈. G₅ shows all three.</figcaption>
 </figure>
-
-::: {.callout-note}
-## Following the cable path
-
-The dimensions follow the inside of the frame. At a recessed post, the strand turns into the inset and around both sides: a 5 cm projection takes 18 cm of cable. The exterior projection gives context, but it is not the routing distance.
-:::
 
 With the vertices and edge lengths set, the next step is to verify the network sources. Each socket must connect to the correct vertex, as shown in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 6</a>.
 
 <figure class="report-figure" id="fig-geometry-connectivity" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg?v=20261215labels" alt="The same four-window frame layout with single-dot sockets and dashed socket and window connections."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg?v=20261215linklengths" alt="The four-window layout with socket and window connections labelled by cable length."></span></button>
 <figcaption><span class="figure-number">Figure 6.</span> Verify the physical window geometry and socket connections before solving.</figcaption>
 </figure>
 

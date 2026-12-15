@@ -43,7 +43,7 @@ export function renderWindowFigure(config,annotations={}){
       rect(Math.min(a.from.x,a.to.x),upper,Math.abs(a.to.x-a.from.x),frameThickness,{fill:gray});
     }
     const notation = windowNotation(w.name);
-    const nameY=mode==='exterior'?W(wallHeight)+42:W(gap)-7;
+    const nameY=W(wallHeight)+15;
     if (notation) out.push(renderMathLabel({x:X((l+r)/2),y:nameY,...notation,size:14}));
     else el('text',{x:X((l+r)/2),y:nameY,'text-anchor':'middle','font-size':14},esc(w.name));
   }
@@ -105,7 +105,7 @@ export function renderWindowFigure(config,annotations={}){
     const arrow='#10099f';
     for(const [i,w] of config.windows.entries()){
       const l=w.x*1000,r=(w.x+w.width)*1000,b=w.height*1000;
-      const y=mode==='exterior'?W(gap)-8:Y(clearHeight+110);
+      const y=mode==='exterior'?W(gap)-8:W(wallHeight)+35;
       el('line',{x1:X(l),y1:y,x2:X(r),y2:y,stroke:arrow,'stroke-width':1,'marker-start':'url(#measure-arrow)','marker-end':'url(#measure-arrow)'});
       el('text',{x:X((l+r)/2),y:y+(mode==='exterior'?-5:15),'text-anchor':'middle','font-size':12,fill:arrow},w.width.toFixed(2)+' m');
       if(i===0||w.name==='G5'){
@@ -120,7 +120,7 @@ export function renderWindowFigure(config,annotations={}){
       const corners=openingSashCorners(graph,w.name), posts=w.post!=null?[w.post]:w.optionalPosts??[];
       if(corners.length){
         const left=Math.min(...corners.map(v=>v.x)),right=Math.max(...corners.map(v=>v.x));
-        el('text',{x:X((left+right)/2),y:Y(0)+14,'text-anchor':'middle','font-size':9,fill:arrow},Math.round((right-left)/10)+' cm');
+        el('text',{x:X((left+right)/2),y:Y(0)-14,'text-anchor':'middle','font-size':9,fill:arrow},Math.round((right-left)/10)+' cm');
       }
       for(const p of posts){
         const cx=X((w.x+p)*1000),half=(w.postWidth??config.postWidth)*500*scale;
@@ -162,7 +162,7 @@ export function renderWindowFigure(config,annotations={}){
   const items=mode==='connections'?[[palette[0],'Socket connection'],['#87909b','Window connection'],[gray,'Physical frame']]:mode==='priorities'?[[palette[0],{sub:'0',text:'Connections'}],[palette[1],{sub:'1',text:'Outer frame'}],[palette[2],{sub:'2',text:'Moving sash'}],[palette[3],{sub:'3',text:'Fixed internal'}],[palette.preferred,{sub:'3',sup:'′',text:'Preferred'}]]:[];
   items.forEach(([c,t],i)=>{const x=35+i*(1000/items.length);el('line',{x1:x,y1:height-18,x2:x+18,y2:height-18,stroke:c,'stroke-width':3});if(typeof t==='object'){out.push(renderMathLabel({x:x+24,y:height-14,base:'J',sub:t.sub,sup:t.sup??'',size:13,anchor:'start'}));el('text',{x:x+48,y:height-14,fill:'#354052','font-size':13},esc(t.text));}else el('text',{x:x+24,y:height-14,fill:'#354052','font-size':13},esc(t));});
   const title={vertices:'Numbered network vertices',measurements:'Measured window and cable path',connections:'Window and socket connections',priorities:'Lighting priorities',routes:'Lighting routes'}[mode]??'Window geometry';
-  const viewBox=mode==='decision'?(X(first.x*1000)-15)+' 20 '+(first.width*1000*scale+30)+' '+(W(wallHeight)-10):'0 0 1070 '+height;
+  const viewBox=mode==='decision'?(X(first.x*1000)-15)+' 20 '+(first.width*1000*scale+30)+' '+(W(wallHeight)+30):'0 0 1070 '+height;
   return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+title+'" viewBox="'+viewBox+'" font-family="system-ui,sans-serif"><defs><marker id="measure-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="'+palette[0]+'"/></marker></defs>'+out.join('')+'</svg>\n';
 }
 

@@ -71,14 +71,14 @@ The exterior elevation in <a href="#fig-exterior" data-figure-ref>Figure 2</a> s
 </figure>
 
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements-current.svg?v=20261215sashcenter" alt="Four window frames with exterior widths and 2.30 metre heights."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements-current.svg?v=20261215labels" alt="Four window frames with exterior widths and 2.30 metre heights."></span></button>
 <figcaption><span class="figure-number">Figure 5.</span> Exterior window-frame dimensions from the architectural drawings. The windows start at floor level and are 2.30 m high in a 2.70 m wall. The clear interior height used for routing is 2.19 m. A red crossed box marks an opening sash.</figcaption>
 </figure>
 
 Before going further, translate the measured shape into a simplified schematic for the network. The numbered dots are its vertices: the socket positions supplying the clear leads, and the frame junctions, such as corner posts, where it can turn or connect (<a href="#fig-routing" data-figure-ref>Figure 4</a>).
 
 <figure class="report-figure" id="fig-routing" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge numbered network vertices"><span class="zoomable-content"><img src="assets/geometry-vertices.svg" alt="The four-window frame layout with numbered physical junctions and socket starting points."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge numbered network vertices"><span class="zoomable-content"><img src="assets/geometry-vertices.svg?v=20261215labels" alt="The four-window frame layout with numbered physical junctions and socket starting points."></span></button>
 <figcaption><span class="figure-number">Figure 4.</span> Numbered physical junctions on the interior window schematic.</figcaption>
 </figure>
 
@@ -89,7 +89,7 @@ The vertices establish where a route can arrive, end or turn, but the drawing do
 The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 5</a> shows $G_5$ unfolded to the right. $s_1$, $s_2$ and $s_3$ indicate the double electrical sockets. Each post or sash-rail wrap marker represents <span id="post-wrap-caption"></span> cm of cable.
 
 <figure class="report-figure" id="fig-room" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge interior window layout"><span class="zoomable-content"><img src="assets/geometry-room.svg" alt="Interior window layout with measured routing distances and the unfolded wall corner."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge interior window layout"><span class="zoomable-content"><img src="assets/geometry-room.svg?v=20261215labels" alt="Interior window layout with measured routing distances and the unfolded wall corner."></span></button>
 <figcaption><span class="figure-number">Figure 5.</span> Measured interior window layout. The dashed vertical line marks the unfolded wall corner.</figcaption>
 </figure>
 
@@ -102,14 +102,14 @@ The dimensions follow the inside of the frame. At a recessed post, the strand tu
 With the vertices and edge lengths set, the next step is to verify the network sources. Each socket must connect to the correct vertex, as shown in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 6</a>.
 
 <figure class="report-figure" id="fig-geometry-connectivity" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg" alt="The same four-window frame layout with single-dot sockets and dashed socket and window connections."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg?v=20261215labels" alt="The same four-window frame layout with single-dot sockets and dashed socket and window connections."></span></button>
 <figcaption><span class="figure-number">Figure 6.</span> Verify the physical window geometry and socket connections before solving.</figcaption>
 </figure>
 
 Once the allowed connections and their sources are correct, mark what each frame edge is for: outer frame, moving sash, other fixed member or preferred face. <a href="#fig-placement" data-figure-ref>Figure 7</a> shows those lighting priorities on the same network.
 
 <figure class="report-figure" id="fig-placement" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the window lighting priorities"><span class="zoomable-content"><img src="assets/geometry-priorities.svg" alt="The same four-window frame layout with outer frame, moving sash, fixed members, preferred edges and dashed connections highlighted."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the window lighting priorities"><span class="zoomable-content"><img src="assets/geometry-priorities.svg?v=20261215labels" alt="The same four-window frame layout with outer frame, moving sash, fixed members, preferred edges and dashed connections highlighted."></span></button>
 <figcaption><span class="figure-number">Figure 7.</span> Verify lighting priorities on the same geometry. Both faces of each mullion are classified independently; the fixed sections above and below the moving sash are orange.</figcaption>
 </figure>
 
@@ -250,7 +250,7 @@ I solve a separate mixed-integer optimisation problem for each configuration. Th
 Let $k$ index controllers, and $b$ index their branches. A Dots 400 has two branches and a Dots 200 has one. Instead of choosing a precomputed complete route, the full model chooses directed traversals for each branch. In <a href="#fig-decision" data-figure-ref>Figure 9</a>, the highlighted and grey dashed edges illustrate which physical members one strand might use.
 
 <figure class="report-figure decision-example" id="fig-decision" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge strand edge selection"><span class="zoomable-content"><img src="assets/geometry-decision.svg" alt="Two illustrative edge decisions on the first window."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge strand edge selection"><span class="zoomable-content"><img src="assets/geometry-decision.svg?v=20261215labels" alt="Two illustrative edge decisions on the first window."></span></button>
 <figcaption><span class="figure-number">Figure 9.</span> Illustration of one strand’s edge selection (not a coverage-threshold decision). Grey dashed edge <span id="decision-edge-0"></span> is unused; dark-blue edge <span id="decision-edge-1"></span> is used. The two decisions are illustrative, not a complete feasible route.</figcaption>
 </figure>
 
@@ -428,9 +428,9 @@ For each scale $s$ with pair set $\mathcal R_s$, I measure symmetry as $1-\sum\d
 
 <figure class="report-figure symmetry-examples" id="fig-symmetry" data-article-figure>
 <strong>(a) Symmetric</strong>
-<img src="assets/geometry-symmetry-valid.svg" alt="Symmetric lighting on the room windows.">
+<img src="assets/geometry-symmetry-valid.svg?v=20261215labels" alt="Symmetric lighting on the room windows.">
 <strong>(b) Asymmetric</strong>
-<img src="assets/geometry-symmetry-invalid.svg" alt="Asymmetric lighting on the room windows.">
+<img src="assets/geometry-symmetry-invalid.svg?v=20261215labels" alt="Asymmetric lighting on the room windows.">
 <figcaption><span class="figure-number">Figure 12.</span> Room-specific illustration of the symmetry preference: dark blue marks the frames, teal the lit mullion faces, and dashed red the deliberately missing counterparts in (b). Panel (a) shows the balanced pattern I prefer; panel (b) is an asymmetric comparison, not a solver result or complete strand route. $G_8^M$ can have its own pattern.</figcaption>
 </figure>
 

@@ -265,7 +265,7 @@ export function renderWindowFigure(config,annotations={}){
   const items=mode==='connections'?[[palette[0],'Socket connection'],['#87909b','Window connection'],[gray,'Physical frame']]:mode==='priorities'?[[palette[0],{sub:'0',text:'Connections'}],[palette[1],{sub:'1',text:'Outer frame'}],[palette[2],{sub:'2',text:'Moving sash'}],[palette[3],{sub:'3',text:'Fixed internal'}],[palette.preferred,{sub:'3',sup:'′',text:'Preferred'}]]:[];
   items.forEach(([c,t],i)=>{const x=35+i*(1000/items.length);el('line',{x1:x,y1:height-18,x2:x+18,y2:height-18,stroke:c,'stroke-width':3});if(typeof t==='object'){out.push(renderMathLabel({x:x+24,y:height-14,base:'J',sub:t.sub,sup:t.sup??'',size:13,anchor:'start'}));el('text',{x:x+48,y:height-14,fill:'#354052','font-size':13},esc(t.text));}else el('text',{x:x+24,y:height-14,fill:'#354052','font-size':13},esc(t));});
   const title={vertices:'Numbered network vertices',measurements:'Measured window and cable path',connections:'Window and socket connections',priorities:'Lighting priorities',routes:'Lighting routes'}[mode]??'Window geometry';
-  const viewBox=mode==='exterior'?'0 -26 1070 '+(height+26):mode==='decision'?(X(first.x*1000)-15)+' 20 '+(first.width*1000*scale+30)+' '+(W(wallHeight)+30):'0 0 1070 '+height;
+  const viewBox=mode==='exterior'?'0 -26 1070 '+(height+26):'0 0 1070 '+height;
   return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+title+'" viewBox="'+viewBox+'" font-family="system-ui,sans-serif"><defs><marker id="measure-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="'+palette[0]+'"/></marker></defs>'+out.join('')+'</svg>\n';
 }
 

@@ -2,6 +2,7 @@ project:
   type: default
   output-dir: _site
   pre-render:
+    - python export_prelim.py
     - node build-community-gallery-data.mjs
     - node ../geometry-review.mjs --config plan.js --snapshot --output assets --figures-only
   resources:

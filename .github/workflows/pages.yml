@@ -11,6 +11,10 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      prelim_run_id:
+        description: Optional preliminary model run ID
+        type: string
+        default: ''
       community_run_id:
         description: Optional experiment run ID (blank = available recent artifacts)
         type: string
@@ -70,6 +74,25 @@ jobs:
             done
           fi
           python site/export_community_runtime.py results/community site/_community-runtime.md
+      - name: Retrieve latest preliminary model artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REQUESTED_PRELIM_RUN: ${{ inputs.prelim_run_id }}
+        run: |
+          set -euo pipefail
+          run_id="$REQUESTED_PRELIM_RUN"
+          if [[ -z "$run_id" ]]; then
+            run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?per_page=100" --jq '[.workflow_runs[] | select(.name == "Prelim model test" and .conclusion == "success")][0].id // empty')
+          fi
+          if [[ -z "$run_id" ]]; then
+            echo "::notice::Using the versioned preliminary artifact"
+            exit 0
+          fi
+          [[ "$run_id" =~ ^[0-9]+$ ]]
+          mkdir -p prelim-download
+          gh run download "$run_id" --name prelim-model-metrics --dir prelim-download
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" > prelim-download/run.json
+          python site/import_prelim.py prelim-download "$GITHUB_REPOSITORY"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -79,6 +102,8 @@ jobs:
       - uses: quarto-dev/quarto-actions/setup@v2
         with:
           version: '1.8.27'
+      - name: Generate preliminary results narrative
+        run: python site/export_prelim.py
       - run: quarto render site
       - uses: actions/configure-pages@v5
       - name: Name the Pages artifact

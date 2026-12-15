@@ -47,19 +47,21 @@ format:
 
 ## Motivation and setup
 
-Christmas is upon us, and every year when I take out my Christmas lights, I find myself trying to remember exactly how I arranged them the year before.
+Christmas lights look like a simple planning problem until I try to put them up. I need to decide which parts of each window to light, where to start and finish each strand, and how to reach the sockets. The available cable has a fixed length, and a route that looks good on paper may be impossible to hang.
 
-In 2024, I decided to replace my traditional, inexpensive Costco Christmas lights. Several bulbs had given up, leaving quite a few bald spots, and I wanted something more reliable. I decided to splurge on a Twinkly setup.
+When I first planned my Twinkly lights, I drew the windows and tried several routes by hand. My pen and paper were a tablet and stylus, but the method was the same. I could sketch a layout that seemed to cover the windows fairly well with two Dots 400 sets.
 
-A 400-LED Dots set was more cost-effective than two 200-LED sets and meant I would not need a multi-socket extension lead. Assuming that each set consisted of one continuous strand, I sketched the windows and possible routes on my reMarkable and worked out that I could get away with two Dots 400 sets.
+Then I opened the boxes. I had assumed each set was one continuous strand. Each controller actually feeds two separate strands, so both must reach the same controller. I had enough cable in total for my sketch, yet the split changed which routes were possible. I ended up with some bald spots.
 
-As illustrated in <a href="#hardware-comparison" data-figure-ref>Figure 1</a>, upon opening the boxes I discovered that I had not had all the information up front. Rather than one continuous strand of 400 LEDs, each controller feeds two separate strands of 200 LEDs. This changes a seemingly straightforward routing problem rather substantially: the two shorter strands must both reach their common controller.
+This year I wanted to see whether I could do better. I decided to treat the living-room decorations as a small operations research case study. I will measure the room, turn possible routes into a network, and build up the model one decision at a time.
 
 <figure class="report-figure hardware-comparison" id="hardware-comparison" data-article-figure style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">
 <div class="hardware-panel"><strong>Expected<br>2000 cm · 400 LEDs</strong><img src="assets/hardware-continuous.svg?v=2" alt="One continuous 400 LED, 2000 cm illuminated strand."></div>
 <div class="hardware-panel"><strong>Reality<br>2 × (1000 cm · 200 LEDs)</strong><img src="assets/hardware-branched.svg?v=2" alt="Two separate 200 LED, 1000 cm branches sharing a controller."></div>
 <figcaption><span class="figure-number">Figure 1.</span> My original assumption versus the actual hardware, per Dots set. Each box contains two 1000 cm LED strands, not one 2000 cm strand; my two boxes contained 4000 cm of LEDs in total. Dashed segments are clear (unlit) leads; multicolor bulbs mark the illuminated cable.</figcaption>
 </figure>
+
+The product specifications helped me estimate the amount of cable. They could not tell me how well a route would fit my room. To answer that, I needed measurements of the windows, the gaps and the socket locations.
 
 ## The room and its constraints
 
@@ -70,15 +72,17 @@ The exterior elevation in <a href="#fig-exterior" data-figure-ref>Figure 2</a> s
 <figcaption><span class="figure-number">Figure 2.</span> Outside elevations from the technical drawings. I use them to mock up the interior layout, but the recessed windows do not follow these projected dimensions along the cable path.</figcaption>
 </figure>
 
+The exterior drawings give me a starting point for the window sizes and spacing. I use them to lay out the walls before measuring the path the cable will actually follow.
+
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements-current.svg?v=20261215cm" alt="Four window frames with exterior widths and 230 cm heights."></span></button>
-<figcaption><span class="figure-number">Figure 5.</span> Exterior window-frame dimensions from the architectural drawings. The windows start at floor level and are 230 cm high in a 270 cm wall. A red crossed box marks an opening sash.</figcaption>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements-current.svg?v=20261215sashshade" alt="Four window frames with exterior widths and 230 cm heights."></span></button>
+<figcaption><span class="figure-number">Figure 5.</span> Exterior window-frame dimensions from the architectural drawings. The windows start at floor level and are 230 cm high in a 270 cm wall. Darker grey marks an opening sash.</figcaption>
 </figure>
 
 Before going further, translate the measured shape into a simplified schematic for the network. The numbered dots are its vertices: the socket positions supplying the clear leads, and the frame junctions, such as corner posts, where it can turn or connect (<a href="#fig-routing" data-figure-ref>Figure 4</a>).
 
 <figure class="report-figure" id="fig-routing" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge numbered network vertices"><span class="zoomable-content"><img src="assets/geometry-vertices.svg?v=20261215labels" alt="The four-window frame layout with numbered physical junctions and socket starting points."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge numbered network vertices"><span class="zoomable-content"><img src="assets/geometry-vertices.svg?v=20261215sashshade" alt="The four-window frame layout with numbered physical junctions and socket starting points."></span></button>
 <figcaption><span class="figure-number">Figure 4.</span> Numbered physical junctions on the interior window schematic.</figcaption>
 </figure>
 
@@ -89,25 +93,38 @@ The vertices establish where a route can arrive, end or turn, but the drawing do
 The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 5</a> shows $G_5$ unfolded to the right. $s_1$, $s_2$ and $s_3$ indicate the double electrical sockets. Dimensions show the lengths of the permitted cable paths.
 
 <figure class="report-figure" id="fig-room" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge interior window layout"><span class="zoomable-content"><img src="assets/geometry-room.svg?v=20261215cm" alt="Interior window layout with measured routing distances and the unfolded wall corner."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge interior window layout"><span class="zoomable-content"><img src="assets/geometry-room.svg?v=20261215sashshade" alt="Interior window layout with measured routing distances and the unfolded wall corner."></span></button>
 <figcaption><span class="figure-number">Figure 5.</span> Measured interior window layout. The wall is unfolded at the corner, shown by the dashed vertical line. Vertical and horizontal mullions project 5 cm and take 18 cm of cable to pass around their inset and sides. Widths are shown on the left G₈, heights on the middle G₈, and mullion crossings on the right G₈. G₅ shows all three.</figcaption>
 </figure>
 
-With the vertices and edge lengths set, the next step is to verify the network sources. Each socket must connect to the correct vertex, as shown in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 6</a>.
+A route also needs a source. I use the closest window vertices on either side of a socket where a neighbouring window exists. The gaps between windows are connections too. <a href="#fig-geometry-connectivity" data-figure-ref>Figure 6</a> lets me check the measured lengths of those links.
 
 <figure class="report-figure" id="fig-geometry-connectivity" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg?v=20261215cm" alt="The four-window layout with socket and window connections labelled by cable length."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg?v=20261215sashshade" alt="The four-window layout with socket and window connections labelled by cable length."></span></button>
 <figcaption><span class="figure-number">Figure 6.</span> Verify the physical window geometry and socket connections before solving.</figcaption>
 </figure>
 
-Once the allowed connections and their sources are correct, mark what each frame edge is for: outer frame, moving sash, other fixed member or preferred face. <a href="#fig-placement" data-figure-ref>Figure 7</a> shows those lighting priorities on the same network.
+The connections tell me where cable can travel. I also need to distinguish the outer frame from moving sashes and fixed internal members. I would like the outer frames lit first, and I want to avoid putting tension on a strand when a sash opens. <a href="#fig-placement" data-figure-ref>Figure 7</a> marks these roles on the same network.
 
 <figure class="report-figure" id="fig-placement" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the window lighting priorities"><span class="zoomable-content"><img src="assets/geometry-priorities.svg?v=20261215vertices" alt="The same four-window frame layout with outer frame, moving sash, fixed members, preferred edges and dashed connections highlighted."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the window lighting priorities"><span class="zoomable-content"><img src="assets/geometry-priorities.svg?v=20261215sashshade" alt="The same four-window frame layout with outer frame, moving sash, fixed members, preferred edges and dashed connections highlighted."></span></button>
 <figcaption><span class="figure-number">Figure 7.</span> Verify lighting priorities on the same geometry. Both faces of each mullion are classified independently; the fixed sections above and below the moving sash are orange. Blue marks the preferred subset $J_3^'$.</figcaption>
 </figure>
 
-Let $J$ be the set of physical frame edges and the connections between them and the sockets. I partition it into four sets according to their role in the lighting layout, as shown in <a href="#fig-placement" data-figure-ref>Figure 7</a>.
+Let $J$ be the set of physical frame edges and the connections between them and the sockets. I partition it into four sets according to their role in the lighting layout. <a href="#table-edge-classes" data-table-ref>Table 1</a> summarises the sets and their priorities. The following paragraphs explain how I use them.
+
+::: {#table-edge-classes .semantic-table .table-1}
+| Set | Description | Priority | Edges |
+|:---|:---|:---|---:|
+| $J_0$ | Cable connections | Ignored | <span id="j0-count"></span> |
+| $J_1$ | Outer frames | First priority | <span id="j1-count"></span> |
+| $J_2$ | Moving sashes | Avoid | <span id="j2-count"></span> |
+| $J_3$ | Fixed internal edges | Optional | <span id="j3-count"></span> |
+| **Total** | | | **<span id="j-total-count"></span>** |
+
+: <span class="table-number">Table 1.</span> Partition of the physical graph edges by lighting priority.
+:::
+
 
 The first lighting set, $J_1$, contains the outer frame (the perimeter rails and jambs), which I want to illuminate first and foremost. The archived geometry defines <span id="j1-g8-count">the number of</span> perimeter edges for each $G_8$ and <span id="j1-g5-count">the number of</span> for $G_5$.
 
@@ -134,17 +151,6 @@ $$ {#eq-partition}
 <div class="figure-lightbox-panel"><button class="figure-lightbox-close" type="button" aria-label="Close enlarged illustration">Close</button><figure><div id="figure-lightbox-visual"></div><figcaption id="figure-lightbox-caption"></figcaption></figure></div>
 </div>
 
-::: {#table-edge-classes .semantic-table .table-1}
-| Set | Description | Priority | Edges |
-|:---|:---|:---|---:|
-| $J_0$ | Cable connections | Ignored | <span id="j0-count"></span> |
-| $J_1$ | Outer frames | First priority | <span id="j1-count"></span> |
-| $J_2$ | Moving sashes | Avoid | <span id="j2-count"></span> |
-| $J_3$ | Fixed internal edges | Optional | <span id="j3-count"></span> |
-| **Total** | | | **<span id="j-total-count"></span>** |
-
-: <span class="table-number">Table 1.</span> Partition of the physical graph edges by lighting priority.
-:::
 
 Each edge in <a href="#table-edge-classes" data-table-ref>Table 1</a> represents a physical section of the window frame or a cable connection. For example, a vertical mullion face can be a single edge, even though a strand may start or finish partway along it.
 
@@ -168,9 +174,21 @@ The intermediate benchmark adds the <span id="preferred-mullion-count"></span> m
 
 I also want to use the existing double sockets $s_1$, $s_2$ and $s_3$, without a multi-socket extension. This limits where I can place the controllers and how far their branches can reach.
 
+## What should the model decide?
+
+For each lighting edge $e$, I want to know whether enough of it is lit to count towards the pattern. I use a binary indicator $x_e$. It is one when more than a third of the edge is illuminated and zero otherwise. The threshold lets me distinguish a visibly lit member from a small piece of cable crossing it.
+
+The actual length lit can still vary. A strand may start partway along an edge, so I also need a variable for the length of its first segment. In practice I prefer to anchor the far end at an inconspicuous corner and work back towards the controller. Small amounts of spare reach can accommodate a slightly different starting position without pulling the cable tight. The model ends each strand at a vertex and allows its first traversal to be partial. <a href="#fig-frame-intervals" data-figure-ref>Figure 10</a> illustrates the distinction between an edge's length and its illuminated portion.
+
+These quantities describe the pattern I want. Next I need to make sure a real strand can produce it.
+
 ## Which additional lights should I compare?
 
-I compare the existing installation with adding one or two Dots 200 sets, or another Dots 400. I also consider a different product family, the Curtain 400, later. I assume that the Dots 200 has the same lead reach as a branch of the Dots 400.
+I wanted to stick with Twinkly. I had bought the Christmas tree lights the year before, and I liked the Dots and their spacing. Based on the strand length I initially assumed, two Dots 400 sets looked capable of covering the windows fairly well.
+
+I am also fascinated by the Twinkly Curtain. It is a little over the top, which fits the Christmas spirit in my household. My partner is less convinced. I wanted to mock it up and see how it might look on $G_5$.
+
+The Curtain also makes an interesting modelling experiment. Its hanging drops change the geometry of the lighting target, so I need to adapt the constraints to represent it. I compare that option with adding one or two Dots 200 sets or another Dots 400. For the comparison, I assume the Dots 200 has the same lead reach as a branch of the Dots 400.
 
 <figure class="product-comparison-figure" id="fig-products" data-article-figure>
 <div class="product-comparison" role="region" aria-label="Compare Twinkly products" tabindex="0">
@@ -190,7 +208,7 @@ For the numerical comparison, I use the following prices listed by BYKO on <span
 
 ## Solving the Christmas light problem
 
-My usual approach is a **heuristic**: a practical rule of thumb for finding a good route. I can improve on that by letting a mathematical model choose a connected route for each strand.
+My sketches were a **heuristic**, a practical way to find a good route. To let the model search for routes, I now connect the decisions to the physical network. Choosing several attractive edges is useful only if the strands can travel between them.
 
 The physical graph $G=(V,E)$ uses the edge classes in @eq-partition. As shown in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 6</a>, a vertex is a junction and an edge is a measured cable path. A socket may be linked to corners on both sides of it. Only connections present in the configuration are available: a missing edge is not a shortcut with zero distance. A physical edge $e=\{i,j\}$ has two possible directions, called **arcs**, $a=(i,j)$ and $\bar a=(j,i)$. Let $A$ be the set of these arcs and $d_e$ the length in millimetres. Working in integer millimetres makes partial starting lengths and the coverage threshold precise.
 
@@ -241,10 +259,12 @@ I solve a separate mixed-integer optimisation problem for each configuration. Th
 
 ## From edges to connected strands
 
-Let $k$ index controllers, and $b$ index their branches. A Dots 400 has two branches and a Dots 200 has one. Instead of choosing a precomputed complete route, the full model chooses directed traversals for each branch. In <a href="#fig-decision" data-figure-ref>Figure 9</a>, the highlighted and grey dashed edges illustrate which physical members one strand might use.
+The first decisions are yes or no. For a given strand, do I use this directed edge? <a href="#fig-decision" data-figure-ref>Figure 9</a> illustrates a used edge in dark blue and an unused edge in grey. A strand may start partway along its first edge, so I also need to choose the length used there.
+
+Let $k$ index controllers and $b$ their branches. A Dots 400 has two branches and a Dots 200 has one. For each branch $(k,b)$ and directed arc $a$, the model chooses whether the arc is first or last and how often to traverse it in between.
 
 <figure class="report-figure decision-example" id="fig-decision" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge strand edge selection"><span class="zoomable-content"><img src="assets/geometry-decision.svg?v=20261215labels" alt="Two illustrative edge decisions on the first window."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge strand edge selection"><span class="zoomable-content"><img src="assets/geometry-decision.svg?v=20261215sashshade" alt="Two illustrative edge decisions on the first window."></span></button>
 <figcaption><span class="figure-number">Figure 9.</span> Illustration of one strand’s edge selection (not a coverage-threshold decision). Grey dashed edge <span id="decision-edge-0"></span> is unused; dark-blue edge <span id="decision-edge-1"></span> is used. The two decisions are illustrative, not a complete feasible route.</figcaption>
 </figure>
 
@@ -388,7 +408,53 @@ $$ {#eq-repeat}
 
 The measure in @eq-repeat is why we retain physical-length accounting as well as the structural coverage decision.
 
-## Symmetry and objective
+## First solve without symmetry
+
+Once a hardware scenario is fixed, I can look for connected routes that use the available strands. I start by asking how many windows can have every outer edge qualify. Within that best count, I reward useful coverage and penalise cable on moving sashes, repeated cable and connections.
+
+### Priorities and hard rules
+
+I prefer a complete window to two half-lit windows. Let $J_1(w)$ be the eligible outer edges of window $w$ and $z_w$ a binary indicator: it equals one if **every** such edge qualifies according to @eq-coverage.
+
+$$
+\begin{aligned}
+z_w &\le x_e && (e\in J_1(w)),\\
+z_w &\ge \sum_{e\in J_1(w)}x_e-|J_1(w)|+1.
+\end{aligned}
+$$ {#eq-window-complete}
+
+Equation @eq-window-complete is a logical AND written with linear constraints. For example, if a window has four outer edges, three qualifying edges are not enough to set its indicator to one. A window assembly may contain several panes; the user defines which edges belong to it. Any area already covered by a fixed Curtain is excluded from the routing decision.
+
+The first objective is to maximise the number of satisfied windows:
+
+$$
+\max\quad Z=\sum_w z_w.
+$$ {#eq-window-priority}
+
+I then fix $Z$ to the best count found by @eq-window-priority and optimise coverage and cable use within that count. The chosen windows can still change as long as their total count remains the same. This is a **lexicographic objective**: an attractive but incomplete pattern never beats a solution with more satisfied windows.
+
+Optional fixed internal members may receive light only when their **own** window qualifies, not when every window in the room qualifies. With $c_e$ the actual illuminated length and $d_e$ its total length:
+
+$$
+c_e\le d_e z_w\qquad(e\in J_3(w)).
+$$ {#eq-optional-gate}
+
+Equation @eq-optional-gate uses actual light rather than threshold credit, so even a short illuminated piece of a mullion is disallowed until its own outer frame qualifies. If the first stage times out, the best count is still useful, but is not claimed to be maximal unless the count bound proves it.
+
+These are aesthetic choices, not universal laws. In particular, the threshold rule is less restrictive than requiring the entire perimeter to be illuminated. The archived historical installation was evaluated using the older full-length rules.
+
+For this first version, let $Q_2$ be cable on moving sashes, $Q_0$ cable on connections, and $R$ redundant LED cable. I use the credited coverage $C_x$ defined above and give the outer frame the greatest reward.
+
+$$
+\max\quad w_1 C_x(J_1)+w_{3'}C_x(J_3^')
++w_3 C_x(J_3\setminus J_3^')-\rho Q_2-\epsilon R-\kappa Q_0.
+$$ {#eq-baseline-objective}
+
+The weights express my preferences among arrangements with the same number of satisfied windows. This is a lexicographic objective, with the window count first and the weighted score second.
+
+The natural baseline switches off aesthetic symmetry penalties and symmetry-specific equalities. This lets me compare coverage before asking for matching patterns. The paired preliminary test below uses the direct arc formulation and its weighted objective; the window-count-first formulation above is still being developed.
+
+## Adding symmetry
 
 ### Three scales of architectural symmetry
 
@@ -422,46 +488,15 @@ For each scale $s$ with pair set $\mathcal R_s$, I measure symmetry as $1-\sum\d
 
 <figure class="report-figure symmetry-examples" id="fig-symmetry" data-article-figure>
 <strong>(a) Symmetric</strong>
-<img src="assets/geometry-symmetry-valid.svg?v=20261215labels" alt="Symmetric lighting on the room windows.">
+<img src="assets/geometry-symmetry-valid.svg?v=20261215sashshade" alt="Symmetric lighting on the room windows.">
 <strong>(b) Asymmetric</strong>
-<img src="assets/geometry-symmetry-invalid.svg?v=20261215labels" alt="Asymmetric lighting on the room windows.">
+<img src="assets/geometry-symmetry-invalid.svg?v=20261215sashshade" alt="Asymmetric lighting on the room windows.">
 <figcaption><span class="figure-number">Figure 12.</span> Room-specific illustration of the symmetry preference: dark blue marks the frames, teal the lit mullion faces, and dashed red the deliberately missing counterparts in (b). Panel (a) shows the balanced pattern I prefer; panel (b) is an asymmetric comparison, not a solver result or complete strand route. $G_8^M$ can have its own pattern.</figcaption>
 </figure>
 
-### Priorities and hard rules
+## The objective with symmetry
 
-I prefer a complete window to two half-lit windows. Let $J_1(w)$ be the eligible outer edges of window $w$ and $z_w$ a binary indicator: it equals one if **every** such edge qualifies according to @eq-coverage.
-
-$$
-\begin{aligned}
-z_w &\le x_e && (e\in J_1(w)),\\
-z_w &\ge \sum_{e\in J_1(w)}x_e-|J_1(w)|+1.
-\end{aligned}
-$$ {#eq-window-complete}
-
-Equation @eq-window-complete is a logical AND written with linear constraints. For example, if a window has four outer edges, three qualifying edges are not enough to set its indicator to one. A window assembly may contain several panes; the user defines which edges belong to it. Any area already covered by a fixed Curtain is excluded from the routing decision.
-
-The first objective is to maximise the number of satisfied windows:
-
-$$
-\max\quad Z=\sum_w z_w.
-$$ {#eq-window-priority}
-
-I then fix $Z$ to the best count found by @eq-window-priority and optimise the individual edge coverage, symmetry and cable overlap using @eq-objective. The chosen windows can still change as long as their total count remains the same. This is a **lexicographic objective**: an attractive but incomplete pattern never beats a solution with more satisfied windows.
-
-Optional fixed internal members may receive light only when their **own** window qualifies, not when every window in the room qualifies. With $c_e$ the actual illuminated length and $d_e$ its total length:
-
-$$
-c_e\le d_e z_w\qquad(e\in J_3(w)).
-$$ {#eq-optional-gate}
-
-Equation @eq-optional-gate uses actual light rather than threshold credit, so even a short illuminated piece of a mullion is disallowed until its own outer frame qualifies. The preferred G5 mullion faces and explicitly paired optional members in the end windows retain their hard binary equality rules where applicable. If the first stage times out, the best count is still useful, but is not claimed to be maximal unless the count bound proves it.
-
-These are aesthetic choices, not universal laws. In particular, the threshold rule is less restrictive than requiring the entire perimeter to be illuminated. The archived historical installation was evaluated using the older full-length rules.
-
-## The aesthetic objective
-
-Once a hardware scenario is fixed, I can reward useful illumination and penalise undesirable cable use. Let $Q_2$ be the total LED cable on moving sashes and $Q_0$ the cable on connections. Let $H_s$ be the sum of mismatches for scale $s$, weighted by the mean lengths of the paired edges.
+An arrangement can cover the frame well and still look unbalanced. I now add a penalty for mismatched lighting at each of the three scales. Where I require preferred mullion faces to match, I also add the corresponding hard equality rules. The window-count priority stays in place. Let $H_s$ be the sum of mismatches for scale $s$, weighted by the mean lengths of the paired edges.
 
 $$
 \begin{aligned}
@@ -502,7 +537,13 @@ Versioned research runs use one GitHub Actions job per room and inventory scenar
 
 
 
+## Paired preliminary test
+
+{{< include _prelim-results.md >}}
+
 ## Preliminary results from the latest archived run
+
+The figures below show the archived hardware scenarios. They use the routes stored in the local archive and are separate from the paired test above.
 
 The alternatives below are taken from the most recent validated standard run in SQLite. The plots and reported physical coverage use that run’s own geometry and routes. If the archive still uses the historical candidate-only solver, these are preliminary comparisons under that earlier formulation; the model explanation above is newer and any interpretation may be out of date. The new objective, threshold indicators and symmetry scores must not be inferred from these earlier results. See <a href="#original" data-figure-ref>the original-assumption figure</a> and the following scenario panels. Each coloured line represents a strand; dashed coloured lines are clear or tucked cable. Dashed grey segments show frame left dark, and dark magenta dashed segments mark multiply lit frame sections.
 

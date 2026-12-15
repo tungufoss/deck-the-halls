@@ -106,7 +106,15 @@ export function renderWindowFigure(config,annotations={}){
     const a={stroke:color,'stroke-width':2.7,'stroke-linecap':'round','data-edge':index,'data-class':preferred?'J3-prime':'J'+e.set};
     if(e.set===0&&!socket)a['stroke-dasharray']='4 3';
     if(socket)a['stroke-dasharray']='4 3';
-    line(displayPoint(e.from),displayPoint(e.to),a);
+    if(mode==='priorities'){
+      // Use the exact same pane-facing endpoints as the numbered vertex figure.
+      const project=v=>{
+        const w=config.windows.find(w=>w.name===v.window);
+        return w?panePoint(v,w):{x:X(v.x),y:Y(v.y)};
+      };
+      const from=project(e.from),to=project(e.to);
+      el('line',{x1:from.x,y1:from.y,x2:to.x,y2:to.y,...a});
+    }else line(displayPoint(e.from),displayPoint(e.to),a);
   }
   for(const [i,s] of config.outlets.entries()){
     const x=s.x*1000,y=config.floorY*1000;
@@ -117,6 +125,10 @@ export function renderWindowFigure(config,annotations={}){
     const socket=socketIds.has(v.id),w=config.windows.find(w=>w.name===v.window);
     const p=w?panePoint(v,w):{x:X(v.x),y:Y(v.y)};
     el('circle',{cx:p.x,cy:p.y,r:socket?4.5:2.8,fill:socket?palette[0]:'#10099f'});
+    if(socket){
+      const side=v.id===graph.vertices.filter(v=>socketIds.has(v.id)).at(-1).id?-1:1;
+      el('text',{x:p.x+side*7,y:p.y-7,'text-anchor':side>0?'start':'end',fill:'#10099f','font-size':11,'font-weight':650},String(v.id));
+    }
     if(!socket&&w){
       const side=paneSide(v,w),b=Math.round(w.height*1000);
       const down=v.y===0?true:v.y===b?false:(vertexY.get(v.id)??v.y)>v.y;

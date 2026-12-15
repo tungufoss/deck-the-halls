@@ -1,7 +1,19 @@
 'use strict';
 const comparedScenarios=plan.scenarios;
 const scenariosForReport=[['a','Original assumption',plan.assumption],...comparedScenarios.map((item,i)=>[String.fromCharCode(98+i),item.id?.startsWith('coverage-')?item.sets+' Dots · '+(item.outerAsymmetryWeight?'symmetry-penalised alternative':'coverage-optimised alternative'):scenarioName(item),item]),[String.fromCharCode(98+comparedScenarios.length),'Dots + Curtain',plan.hybrid]];
-const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=windowNotation(value);};
+const setText=(id,value)=>{
+  const el=document.getElementById(id);if(!el)return;
+  const s=windowNotation(value), pattern=/([Gs])([₀₁₂₃₄₅₆₇₈₉]+)([ᴸᴹᴿ]?)/g;
+  el.replaceChildren();let last=0;
+  for(const m of s.matchAll(pattern)){
+    el.append(document.createTextNode(s.slice(last,m.index)));
+    const base=document.createElement('i'),sub=document.createElement('sub');base.textContent=m[1];
+    sub.textContent=[...m[2]].map(c=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(c)).join('');el.append(base,sub);
+    if(m[3]){const sup=document.createElement('sup');sup.textContent=({ᴸ:'L',ᴹ:'M',ᴿ:'R'})[m[3]];el.append(sup);}
+    last=m.index+m[0].length;
+  }
+  el.append(document.createTextNode(s.slice(last)));
+};
 const metres=formatCoverage;
 const socket=socketId;
 const totalLED=(item,m)=>item.routes.reduce((sum,r)=>sum+r.length+r.spare,0)+m.curtainLED;
@@ -125,9 +137,6 @@ if(graph){
   }
 
 }
-const room=document.getElementById('room-map');
-const drawRoom=()=>drawMap(room,null,{dimensions:true,report:true});
-new ResizeObserver(drawRoom).observe(room);drawRoom();
 for(const [id,options] of [
   ['decision-example-map',{decisionExample:true}],
   ['placement-map',{preferences:true}],

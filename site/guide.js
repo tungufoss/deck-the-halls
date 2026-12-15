@@ -8,7 +8,7 @@ const routeList = document.getElementById('routes');
 const branchPlug = document.getElementById('branch-plug');
 let active = null, activeStep = null, curtainZoom = false, showAnchors = false;
 const format = (value) => Number(value.toFixed(3)).toLocaleString('en', {maximumFractionDigits:3}) + ' m';
-const socketId = (index) => 'S' + String(index+1).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[Number(d)]);
+const socketId = (index) => 's' + String(index+1).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[Number(d)]);
 // Presentation only: keep stable names in the input and route certificates.
 const windowNotation = value => String(value).replace(/\bG8 (left|middle|right)\b/gi,
   (_,side)=>'G₈'+({left:'ᴸ',middle:'ᴹ',right:'ᴿ'}[side.toLowerCase()]))

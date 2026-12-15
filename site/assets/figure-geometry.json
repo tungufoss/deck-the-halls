@@ -53,6 +53,19 @@
     }
   ],
   "floorY": 2.19,
+  "wallHeight": 2.7,
+  "windowExteriorHeight": 2.3,
+  "wallCornerX": 8.4,
+  "wallLeftMargin": 0.8,
+  "wallRightMargin": 1.55,
+  "cornerX": 8.49,
+  "postSymmetryGroups": [
+    [
+      "G8 left",
+      "G8 right"
+    ]
+  ],
+  "pairedPostWindow": "G5",
   "postWidth": 0.18,
   "postProjection": 0.05,
   "frameInset": 0.025,
@@ -74,77 +87,37 @@
   "symmetry": {
     "types": {
       "A": {
-        "width": 118,
+        "width": 70,
         "height": 132,
-        "centerPost": 59,
-        "horizontalRail": 66,
-        "litRails": [
-          73
+        "horizontals": [
+          66
         ],
+        "verticals": [],
+        "litHorizontals": [
+          66
+        ],
+        "litVerticals": [],
         "sash": {
           "x": 12,
-          "y": 12,
-          "width": 40,
-          "height": 46
+          "y": 79,
+          "width": 46,
+          "height": 40
         }
       },
       "B": {
-        "width": 118,
-        "height": 132
-      }
-    },
-    "panels": [
-      {
-        "id": "a",
-        "title": "Local reflection",
-        "center": 159,
-        "axis": 159,
-        "windows": [
-          {
-            "type": "A",
-            "x": 100
-          }
-        ]
-      },
-      {
-        "id": "b",
-        "title": "Wall reflection",
-        "center": 481,
-        "axis": 481,
-        "windows": [
-          {
-            "type": "A",
-            "x": 350
-          },
-          {
-            "type": "A",
-            "x": 494
-          }
-        ]
-      },
-      {
-        "id": "c",
-        "title": "Same-type consistency",
-        "center": 922,
-        "windows": [
-          {
-            "type": "A",
-            "x": 665
-          },
-          {
-            "type": "A",
-            "x": 790
-          },
-          {
-            "type": "B",
-            "x": 915
-          },
-          {
-            "type": "A",
-            "x": 1040
-          }
+        "width": 136,
+        "height": 76,
+        "horizontals": [],
+        "verticals": [
+          45.33,
+          90.67
+        ],
+        "litHorizontals": [],
+        "litVerticals": [
+          45.33,
+          90.67
         ]
       }
-    ]
+    }
   }
 }

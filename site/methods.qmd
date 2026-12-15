@@ -66,13 +66,13 @@ As illustrated in <a href="#hardware-comparison" data-figure-ref>Figure 1</a>, u
 The exterior elevation in <a href="#fig-exterior" data-figure-ref>Figure 2</a> shows my four living-room windows: three G8 windows along one wall and a wider G5 window around the corner. For simplicity, throughout this walkthrough I refer to the left, middle and right G8 windows (as viewed from inside) as $G_8^L$, $G_8^M$ and $G_8^R$, respectively, and to the wider window as $G_5$. The technical drawings are slightly outdated; some opening sashes have been mirrored and changed size since the drawings were filed online.
 
 <figure class="exterior-grid" id="fig-exterior" data-article-figure>
-<img src="assets/exterior-elevations.svg" alt="Exterior view with G₅ on the left and the three G₈ windows on the right, aligned at a common window height.">
+<img src="assets/exterior-elevations.svg" alt="Exterior view with the wide window on the left and three narrow windows on the right, aligned at a common height.">
 <figcaption><span class="figure-number">Figure 2.</span> Outside elevations from the technical drawings. I use them to mock up the interior layout, but the recessed windows do not follow these projected dimensions along the cable path.</figcaption>
 </figure>
 
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements-current.svg?v=20261215sash" alt="Four window frames with exterior widths and 2.30 metre heights."></span></button>
-<figcaption><span class="figure-number">Figure 5.</span> Measured widths follow the strand along the interior frames. The outer height is 2.30 m, the clear interior height is 2.19 m, and the 11 cm difference is the frame/mullion. A 5 cm projected post takes 18 cm of strand to traverse around its inset and sides.</figcaption>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements-current.svg?v=20261215wall" alt="Four window frames with exterior widths and 2.30 metre heights."></span></button>
+<figcaption><span class="figure-number">Figure 5.</span> Exterior window-frame dimensions from the architectural drawings. The windows start at floor level and are 2.30 m high in a 2.70 m wall. The clear interior height used for routing is 2.19 m.</figcaption>
 </figure>
 
 Before going further, translate the measured shape into a simplified schematic for the network. The numbered dots are its vertices: the socket positions supplying the clear leads, and the frame junctions, such as corner posts, where it can turn or connect (<a href="#fig-routing" data-figure-ref>Figure 4</a>).
@@ -86,11 +86,11 @@ Each blue dot marks a physical junction and the adjacent number is its index. Th
 
 The vertices establish where a route can arrive, end or turn, but the drawing does not show every permitted edge. To build the routing graph, I also need each allowed connection's length. I measure the cable path rather than a straight-line or front-view distance; <a href="#fig-room" data-figure-ref>Figure 5</a> shows these interior routing distances, with schematic detours for cable wraps and inset crossings.
 
-The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 5</a> shows $G_5$ unfolded to the right. S₁, S₂ and S₃ indicate the double electrical sockets. Each post or sash-rail wrap marker represents <span id="post-wrap-caption"></span> cm of cable.
+The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 5</a> shows $G_5$ unfolded to the right. $s_1$, $s_2$ and $s_3$ indicate the double electrical sockets. Each post or sash-rail wrap marker represents <span id="post-wrap-caption"></span> cm of cable.
 
 <figure class="report-figure" id="fig-room" data-article-figure>
-<canvas id="room-map" role="img" aria-label="Inside view of all four windows, with measured routing distances, mullions, opening sashes and sockets"></canvas>
-<figcaption><span class="figure-number">Figure 5.</span> Measured interior window layout. S₁ is drawn slightly further to the left for clarity; the labelled distance is the measured distance.</figcaption>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge interior window layout"><span class="zoomable-content"><img src="assets/geometry-room.svg" alt="Interior window layout with measured routing distances and the unfolded wall corner."></span></button>
+<figcaption><span class="figure-number">Figure 5.</span> Measured interior window layout. The dashed vertical line marks the unfolded wall corner.</figcaption>
 </figure>
 
 ::: {.callout-note}
@@ -157,12 +157,12 @@ Each edge in <a href="#table-edge-classes" data-table-ref>Table 1</a> represents
 Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}$; the routing indices are introduced below. Counting each member once, the coverage benchmarks are:
 
 ::: {#table-targets .semantic-table .table-2}
-| Lighting target | Frame length |
-|:---|---:|
-| Baseline: outer frames only, $\sum_{(i,j)\in J_1}d_{ij}$ | <span id="baseline-coverage"></span> |
-| Outer frames and preferred mullions: $\sum_{(i,j)\in J_1\cup J_3'}d_{ij}$ | <span id="preferred-coverage"></span> |
-| Preferred maximum: $\sum_{(i,j)\in J_1\cup J_3}d_{ij}$ | <span id="fixed-frame-max"></span> |
-| Absolute maximum: $\sum_{(i,j)\in J_1\cup J_2\cup J_3}d_{ij}$ | <span id="absolute-max"></span> |
+| Lighting target | Formulation | Frame length |
+|:---|:---:|---:|
+| Baseline: outer frames only | $\sum_{(i,j)\in J_1}d_{ij}$ | <span id="baseline-coverage"></span> |
+| Outer frames and preferred mullions | $\sum_{(i,j)\in J_1\cup J_3'}d_{ij}$ | <span id="preferred-coverage"></span> |
+| Preferred maximum | $\sum_{(i,j)\in J_1\cup J_3}d_{ij}$ | <span id="fixed-frame-max"></span> |
+| Absolute maximum | $\sum_{(i,j)\in J_1\cup J_2\cup J_3}d_{ij}$ | <span id="absolute-max"></span> |
 
 : <span class="table-number">Table 2.</span> Frame-length benchmarks for different lighting targets.
 :::
@@ -172,7 +172,7 @@ From the lighting targets in <a href="#table-targets" data-table-ref>Table 2</a>
 
 The intermediate benchmark adds the <span id="preferred-mullion-count"></span> mullion faces in $J_3'$, each measuring <span id="full-face-height"></span> cm (the preferred fixed-pane faces defined above), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it.
 
-I also want to use the existing double sockets S₁, S₂ and S₃, without a multi-socket extension. This limits where I can place the controllers and how far their branches can reach.
+I also want to use the existing double sockets $s_1$, $s_2$ and $s_3$, without a multi-socket extension. This limits where I can place the controllers and how far their branches can reach.
 
 ## Which additional lights should I compare?
 
@@ -181,7 +181,7 @@ I compare the existing installation with adding one or two Dots 200 sets, or ano
 <figure class="product-comparison-figure" id="fig-products" data-article-figure>
 <div class="product-comparison" role="region" aria-label="Compare Twinkly products" tabindex="0">
 <div><a href="https://twinkly.com/en-eu/products/dots"><img src="assets/dots-400.webp" alt="Twinkly Dots 400 packaging"></a><strong>Twinkly Dots</strong><p>Available in 200- and 400-LED sets.<br><a href="https://twinkly.com/en-eu/products/dots">Product details at Twinkly</a>.</p></div>
-<div><a href="https://twinkly.com/en-eu/products/curtain"><img src="assets/curtain-400.webp" alt="Twinkly Curtain 400 packaging"></a><strong>Twinkly Curtain 400</strong><p>A different lighting effect for G₅.<br> <a href="https://twinkly.com/en-eu/products/curtain">Product details at Twinkly</a>.</p></div>
+<div><a href="https://twinkly.com/en-eu/products/curtain"><img src="assets/curtain-400.webp" alt="Twinkly Curtain 400 packaging"></a><strong>Twinkly Curtain 400</strong><p>A different lighting effect for $G_5$.<br> <a href="https://twinkly.com/en-eu/products/curtain">Product details at Twinkly</a>.</p></div>
 </div>
 <figcaption><span class="figure-number">Figure 8.</span> Twinkly Dots and Curtain products considered for the additional purchase.</figcaption>
 </figure>
@@ -250,7 +250,7 @@ I solve a separate mixed-integer optimisation problem for each configuration. Th
 Let $k$ index controllers, and $b$ index their branches. A Dots 400 has two branches and a Dots 200 has one. Instead of choosing a precomputed complete route, the full model chooses directed traversals for each branch. In <a href="#fig-decision" data-figure-ref>Figure 9</a>, the highlighted and grey dashed edges illustrate which physical members one strand might use.
 
 <figure class="report-figure decision-example" id="fig-decision" data-article-figure>
-<canvas id="decision-example-map" role="img" aria-label="G₈ᴸ: one grey dashed edge is unused and one solid dark-blue edge is used by branch 1 of set 1. Edge labels give the actual vertex indices."></canvas>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge strand edge selection"><span class="zoomable-content"><img src="assets/geometry-decision.svg" alt="Two illustrative edge decisions on the first window."></span></button>
 <figcaption><span class="figure-number">Figure 9.</span> Illustration of one strand’s edge selection (not a coverage-threshold decision). Grey dashed edge <span id="decision-edge-0"></span> is unused; dark-blue edge <span id="decision-edge-1"></span> is used. The two decisions are illustrative, not a complete feasible route.</figcaption>
 </figure>
 
@@ -402,7 +402,7 @@ I distinguish local reflection within a window, global reflection across a wall,
 
 <figure class="report-figure symmetry-examples" id="fig-symmetry-scales" data-article-figure data-figure-group="symmetry">
 <button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the three scales of lighting symmetry"><span class="zoomable-content"><img src="assets/symmetry-scales.svg" alt="One Type A window for local symmetry, two equal-sized Type A windows for wall reflection, and three same-sized Type A windows with one Type B for type consistency. Opening sashes use a square with a cross."></span></button>
-<figcaption>Three scales of lighting symmetry: local reflection within one window, reflection across a wall, and matching treatments across windows of the same type. Every window has the same outer size in the schematic; Type A windows keep the same internal layout, and a crossed square marks an opening sash.</figcaption>
+<figcaption>Three scales of lighting symmetry: local reflection within one window, reflection across a wall, and matching treatments across windows of the same type. Type A is tall and narrow with a lit horizontal rail and an opening sash. Type B is wide with two lit vertical mullions. A crossed square marks an opening sash.</figcaption>
 </figure>
 
 For each scale I define a set of corresponding edge pairs. The code matches equal-length, same-class edges by their actual endpoints under reflection or translation; the configuration can explicitly supply additional pairs. An edge that has no corresponding physical edge is not invented. For a pair $(e,e')$, the mismatch is
@@ -428,10 +428,10 @@ For each scale $s$ with pair set $\mathcal R_s$, I measure symmetry as $1-\sum\d
 
 <figure class="report-figure symmetry-examples" id="fig-symmetry" data-article-figure>
 <strong>(a) Symmetric</strong>
-<canvas id="symmetry-valid-map" role="img" aria-label="Valid symmetry example: G₈ᴸ and G₈ᴿ have matching lit mullions, G₈ᴹ has none, and G₅ has its paired mullions lit"></canvas>
+<img src="assets/geometry-symmetry-valid.svg" alt="Symmetric lighting on the room windows.">
 <strong>(b) Asymmetric</strong>
-<canvas id="symmetry-invalid-map" role="img" aria-label="Invalid symmetry example: one G₈ end has a lit mullion and the other does not, one G₅ mullion is lit without its partner, and the right jamb of G₈ᴸ is missing"></canvas>
-<figcaption><span class="figure-number">Figure 12.</span> Room-specific illustration of the symmetry preference: dark blue marks the frames, teal the lit mullion faces, and dashed red the deliberately missing counterparts in (b). Panel (a) shows the balanced pattern I prefer; panel (b) is an asymmetric comparison, not a solver result or complete strand route. G₈ᴹ can have its own pattern.</figcaption>
+<img src="assets/geometry-symmetry-invalid.svg" alt="Asymmetric lighting on the room windows.">
+<figcaption><span class="figure-number">Figure 12.</span> Room-specific illustration of the symmetry preference: dark blue marks the frames, teal the lit mullion faces, and dashed red the deliberately missing counterparts in (b). Panel (a) shows the balanced pattern I prefer; panel (b) is an asymmetric comparison, not a solver result or complete strand route. $G_8^M$ can have its own pattern.</figcaption>
 </figure>
 
 ### Priorities and hard rules
@@ -523,7 +523,7 @@ The alternatives below are taken from the most recent validated standard run in 
 <caption><span class="table-number">Table 7.</span> Unique, multiply lit and unlit frame lengths by scenario and window group.</caption>
 <thead>
 <tr><th rowspan="2" scope="col">Scenario</th><th colspan="3" scope="colgroup" class="metric-start">Coverage (m / %)</th><th colspan="3" scope="colgroup" class="metric-start">Overlit (m)</th><th colspan="3" scope="colgroup" class="metric-start">Underlit (m)</th></tr>
-<tr><th scope="col" class="metric-start">All</th><th scope="col">G₈</th><th scope="col">G₅</th><th scope="col" class="metric-start">All</th><th scope="col">G₈</th><th scope="col">G₅</th><th scope="col" class="metric-start">All</th><th scope="col">G₈</th><th scope="col">G₅</th></tr>
+<tr><th scope="col" class="metric-start">All</th><th scope="col">$G_8$</th><th scope="col">$G_5$</th><th scope="col" class="metric-start">All</th><th scope="col">$G_8$</th><th scope="col">$G_5$</th><th scope="col" class="metric-start">All</th><th scope="col">$G_8$</th><th scope="col">$G_5$</th></tr>
 </thead>
 <tbody id="light-allocation"></tbody>
 </table>

@@ -18,9 +18,9 @@ format:
 In 2024 I bought Christmas lights expecting one continuous 20-metre strand per set. Instead, each controller fed two shorter branches (<a href="#intro-hardware" data-figure-ref>Figure 1</a>). The same amount of cable gives different possibilities when both branches must reach the same controller.
 
 <figure id="intro-hardware" class="article-figure hardware-comparison" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">
-  <div class="hardware-panel"><strong>Expected<br>20 m · 400 LEDs</strong><img src="assets/hardware-continuous.svg?v=2" alt="One continuous 400 LED, 20 metre illuminated strand."></div>
-  <div class="hardware-panel"><strong>Reality<br>2 × (10 m · 200 LEDs)</strong><img src="assets/hardware-branched.svg?v=2" alt="Two separate 200 LED, 10 metre branches sharing a controller."></div>
-  <figcaption>My original assumption versus the actual hardware, per Dots set. Each box contains two 10 m LED strands, not one 20 m strand; my two boxes contained 40 m of LEDs in total. Dashed segments are clear (unlit) leads; multicolor bulbs mark the illuminated cable.</figcaption>
+  <div class="hardware-panel"><strong>Expected<br>2000 cm · 400 LEDs</strong><img src="assets/hardware-continuous.svg?v=2" alt="One continuous 400 LED, 2000 cm illuminated strand."></div>
+  <div class="hardware-panel"><strong>Reality<br>2 × (1000 cm · 200 LEDs)</strong><img src="assets/hardware-branched.svg?v=2" alt="Two separate 200 LED, 1000 cm branches sharing a controller."></div>
+  <figcaption>My original assumption versus the actual hardware, per Dots set. Each box contains two 1000 cm LED strands, not one 2000 cm strand; my two boxes contained 4000 cm of LEDs in total. Dashed segments are clear (unlit) leads; multicolor bulbs mark the illuminated cable.</figcaption>
 </figure>
 
 ## Draw a network

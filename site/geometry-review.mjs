@@ -3,6 +3,8 @@ import './coverage.js';
 import { renderMathLabel, windowNotation } from './figure-math.mjs';
 import { openingSashCorners, renderOpeningMarker } from './opening-marker-geometry.mjs';
 export const palette = {0:'#8050b5',1:'#23844d',2:'#c83f42',3:'#d47c18',preferred:'#2465af'};
+const layoutCornerGap=config=>(config.windows[3].x-config.wallCornerX);
+const cm=metres=>Number((metres*100).toFixed(3))+' cm';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 export function renderWindowFigure(config,annotations={}){
   if(annotations.symmetry)return renderSymmetryFigure(config.symmetry);
@@ -123,7 +125,7 @@ export function renderWindowFigure(config,annotations={}){
   }
   if(mode==='connections'){
     const floor=W(wallHeight),ink='#354052',guide={stroke:'#8050b5','stroke-width':1,'stroke-dasharray':'2 3'};
-    const length=e=>e.length.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:3})+' m';
+    const length=e=>cm(e.length);
     for(const e of graph.edges.filter(e=>e.kind==='window-link')){
       el('text',{x:X((e.from.x+e.to.x)/2),y:floor-10,'text-anchor':'middle','font-size':11,fill:ink},length(e));
     }
@@ -140,12 +142,12 @@ export function renderWindowFigure(config,annotations={}){
       const l=w.x*1000,r=(w.x+w.width)*1000,b=w.height*1000;
       const y=mode==='exterior'?W(gap)-8:W(wallHeight)+35;
       el('line',{x1:X(l),y1:y,x2:X(r),y2:y,stroke:arrow,'stroke-width':1,'marker-start':'url(#measure-arrow)','marker-end':'url(#measure-arrow)'});
-      el('text',{x:X((l+r)/2),y:y+(mode==='exterior'?-5:15),'text-anchor':'middle','font-size':12,fill:arrow},w.width.toFixed(2)+' m');
+      el('text',{x:X((l+r)/2),y:y+(mode==='exterior'?-5:15),'text-anchor':'middle','font-size':12,fill:arrow},cm(w.width));
       if(i===0||w.name==='G5'){
         const right=w.name==='G5', x=right?r+125:l-125;
         el('line',{x1:X(x),y1:Y(0),x2:X(x),y2:Y(b),stroke:arrow,'stroke-width':1,'marker-start':'url(#measure-arrow)','marker-end':'url(#measure-arrow)'});
         const tx=X(x)+(right?15:-4), cy=Y(b/2);
-        el('text',{x:tx,y:cy,'text-anchor':'middle','font-size':12,fill:arrow,transform:'rotate(-90 '+tx+' '+cy+')'},((mode==='exterior'?windowHeight:b)/1000).toFixed(2)+' m');
+        el('text',{x:tx,y:cy,'text-anchor':'middle','font-size':12,fill:arrow,transform:'rotate(-90 '+tx+' '+cy+')'},cm((mode==='exterior'?windowHeight:b)/1000));
       }
     }
     const projected=Math.round((config.postProjection??0)*100),wrap=Math.round((config.postWidth??0)*100);
@@ -160,23 +162,23 @@ export function renderWindowFigure(config,annotations={}){
       el('line',{x1,y1:y,x2,y2:y,...arrow});
       el('text',{x:(x1+x2)/2,y:baseline,'text-anchor':'middle','font-size':11,fill:ink},value);
     };
-    dim(left,corner,-12,'8.50 m',0);
-    dim(corner,right,-12,((right-corner)/1000).toFixed(2)+' m',0);
+    dim(left,corner,-12,cm((corner-left)/1000),0);
+    dim(corner,right,-12,cm((right-corner)/1000),0);
     const cuts=[left,...config.windows.flatMap(w=>[w.x*1000,(w.x+w.width)*1000]),right];
     for(const x of [...new Set([...cuts,corner])])el('line',{x1:X(x),y1:-12,x2:X(x),y2:top,...guide});
     for(let i=0;i<cuts.length-1;i++){
       let a=cuts[i],b=cuts[i+1];
       if(a===Math.round((config.windows[2].x+config.windows[2].width)*1000))b=corner;
       else if(b-a<150)continue;
-      dim(a,b,22,((b-a)/1000).toFixed(2)+' m',35);
+      dim(a,b,22,cm((b-a)/1000),35);
     }
     const g5=config.windows.at(-1),cx=X(corner),gx=X(g5.x*1000);
     el('line',{x1:(cx+gx)/2,y1:22,x2:cx-12,y2:53,...guide});
-    el('text',{x:cx-15,y:56,'text-anchor':'end','font-size':10,fill:ink},'0.09 m');
+    el('text',{x:cx-15,y:56,'text-anchor':'end','font-size':10,fill:ink},cm(layoutCornerGap(config)));
     for(const [x,rightSide] of [[config.windows[0].x*1000-125,false],[(g5.x+g5.width)*1000+125,true]]){
       const tx=X(x)+(rightSide?15:-4),cy=Y(clearHeight/2);
       el('line',{x1:X(x),y1:Y(0),x2:X(x),y2:Y(clearHeight),...arrow});
-      el('text',{x:tx,y:cy,'text-anchor':'middle','font-size':12,fill:ink,transform:'rotate(-90 '+tx+' '+cy+')'},(windowHeight/1000).toFixed(2)+' m');
+      el('text',{x:tx,y:cy,'text-anchor':'middle','font-size':12,fill:ink,transform:'rotate(-90 '+tx+' '+cy+')'},cm(windowHeight/1000));
     }
   }
   if(mode==='room'){
@@ -196,7 +198,7 @@ export function renderWindowFigure(config,annotations={}){
           const x1=X(e.from.x),x2=X(e.to.x);
           for(const x of [x1,x2])el('line',{x1:x,y1:y,x2:x,y2:frameTop,...guide});
           el('line',{x1,y1:y,x2,y2:y,...arrow});
-          text((x1+x2)/2,y-5,wrap?Math.round(e.length*100)+' cm':e.length.toFixed(2)+' m');
+          text((x1+x2)/2,y-5,wrap?Math.round(e.length*100)+' cm':cm(e.length));
         }
       }
       if(mullions){
@@ -216,7 +218,7 @@ export function renderWindowFigure(config,annotations={}){
           const y1=Y(vertexY.get(e.from.id)??e.from.y),y2=Y(vertexY.get(e.to.id)??e.to.y);
           for(const y of [y1,y2])el('line',{x1:X(jambX),y1:y,x2:x,y2:y,...guide});
           el('line',{x1:x,y1,x2:x,y2,...arrow});
-          text(x+(right?5:-5),(y1+y2)/2+4,e.length.toFixed(2)+' m',right?'start':'end');
+          text(x+(right?5:-5),(y1+y2)/2+4,cm(e.length),right?'start':'end');
         }
       }
     }

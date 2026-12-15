@@ -56,9 +56,9 @@ A 400-LED Dots set was more cost-effective than two 200-LED sets and meant I wou
 As illustrated in <a href="#hardware-comparison" data-figure-ref>Figure 1</a>, upon opening the boxes I discovered that I had not had all the information up front. Rather than one continuous strand of 400 LEDs, each controller feeds two separate strands of 200 LEDs. This changes a seemingly straightforward routing problem rather substantially: the two shorter strands must both reach their common controller.
 
 <figure class="report-figure hardware-comparison" id="hardware-comparison" data-article-figure style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">
-<div class="hardware-panel"><strong>Expected<br>20 m · 400 LEDs</strong><img src="assets/hardware-continuous.svg?v=2" alt="One continuous 400 LED, 20 metre illuminated strand."></div>
-<div class="hardware-panel"><strong>Reality<br>2 × (10 m · 200 LEDs)</strong><img src="assets/hardware-branched.svg?v=2" alt="Two separate 200 LED, 10 metre branches sharing a controller."></div>
-<figcaption><span class="figure-number">Figure 1.</span> My original assumption versus the actual hardware, per Dots set. Each box contains two 10 m LED strands, not one 20 m strand; my two boxes contained 40 m of LEDs in total. Dashed segments are clear (unlit) leads; multicolor bulbs mark the illuminated cable.</figcaption>
+<div class="hardware-panel"><strong>Expected<br>2000 cm · 400 LEDs</strong><img src="assets/hardware-continuous.svg?v=2" alt="One continuous 400 LED, 2000 cm illuminated strand."></div>
+<div class="hardware-panel"><strong>Reality<br>2 × (1000 cm · 200 LEDs)</strong><img src="assets/hardware-branched.svg?v=2" alt="Two separate 200 LED, 1000 cm branches sharing a controller."></div>
+<figcaption><span class="figure-number">Figure 1.</span> My original assumption versus the actual hardware, per Dots set. Each box contains two 1000 cm LED strands, not one 2000 cm strand; my two boxes contained 4000 cm of LEDs in total. Dashed segments are clear (unlit) leads; multicolor bulbs mark the illuminated cable.</figcaption>
 </figure>
 
 ## The room and its constraints
@@ -71,8 +71,8 @@ The exterior elevation in <a href="#fig-exterior" data-figure-ref>Figure 2</a> s
 </figure>
 
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements-current.svg?v=20261215architecture" alt="Four window frames with exterior widths and 2.30 metre heights."></span></button>
-<figcaption><span class="figure-number">Figure 5.</span> Exterior window-frame dimensions from the architectural drawings. The windows start at floor level and are 2.30 m high in a 2.70 m wall. The clear interior height used for routing is 2.19 m. A red crossed box marks an opening sash.</figcaption>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements-current.svg?v=20261215cm" alt="Four window frames with exterior widths and 230 cm heights."></span></button>
+<figcaption><span class="figure-number">Figure 5.</span> Exterior window-frame dimensions from the architectural drawings. The windows start at floor level and are 230 cm high in a 270 cm wall. The clear interior height used for routing is 219 cm. A red crossed box marks an opening sash.</figcaption>
 </figure>
 
 Before going further, translate the measured shape into a simplified schematic for the network. The numbered dots are its vertices: the socket positions supplying the clear leads, and the frame junctions, such as corner posts, where it can turn or connect (<a href="#fig-routing" data-figure-ref>Figure 4</a>).
@@ -89,14 +89,14 @@ The vertices establish where a route can arrive, end or turn, but the drawing do
 The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 5</a> shows $G_5$ unfolded to the right. $s_1$, $s_2$ and $s_3$ indicate the double electrical sockets. Dimensions show the lengths of the permitted cable paths.
 
 <figure class="report-figure" id="fig-room" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge interior window layout"><span class="zoomable-content"><img src="assets/geometry-room.svg?v=20261215distances" alt="Interior window layout with measured routing distances and the unfolded wall corner."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge interior window layout"><span class="zoomable-content"><img src="assets/geometry-room.svg?v=20261215cm" alt="Interior window layout with measured routing distances and the unfolded wall corner."></span></button>
 <figcaption><span class="figure-number">Figure 5.</span> Measured interior window layout. The dashed vertical line marks the unfolded wall corner. Vertical and horizontal mullions project 5 cm and take 18 cm of cable to pass around their inset and sides. Widths are shown on the left G₈, heights on the middle G₈, and mullion crossings on the right G₈. G₅ shows all three.</figcaption>
 </figure>
 
 With the vertices and edge lengths set, the next step is to verify the network sources. Each socket must connect to the correct vertex, as shown in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 6</a>.
 
 <figure class="report-figure" id="fig-geometry-connectivity" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg?v=20261215linklengths" alt="The four-window layout with socket and window connections labelled by cable length."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg?v=20261215cm" alt="The four-window layout with socket and window connections labelled by cable length."></span></button>
 <figcaption><span class="figure-number">Figure 6.</span> Verify the physical window geometry and socket connections before solving.</figcaption>
 </figure>
 
@@ -323,22 +323,22 @@ The relation @eq-leads expresses the lead budgets for this room. The model activ
 
 ## Measuring the frame: length versus a covered edge
 
-A strand may light only part of an edge; several strands may overlap. <a href="#fig-frame-intervals" data-figure-ref>Figure 10</a> shows a simple example: 1.5 m of a 2 m edge is lit, leaving 0.5 m dark.
+A strand may light only part of an edge; several strands may overlap. <a href="#fig-frame-intervals" data-figure-ref>Figure 10</a> shows a simple example: 150 cm of a 200 cm edge is lit, leaving 50 cm dark.
 
 <figure class="report-figure frame-interval-figure" id="fig-frame-intervals" data-article-figure>
-<svg viewBox="0 0 420 148" style="display:block;width:412px;max-width:100%;height:auto" role="img" aria-label="A 2 metre physical edge with a junction at each end is divided at a strand starting position 0.5 metres from the left end. The first 0.5 metre interval is dark and the remaining 1.5 metres are lit. The starting position is not a routing vertex.">
+<svg viewBox="0 0 420 148" style="display:block;width:412px;max-width:100%;height:auto" role="img" aria-label="A 200 cm physical edge with a junction at each end is divided at a strand starting position 50 cm from the left end. The first 50 cm interval is dark and the remaining 150 cm are lit. The starting position is not a routing vertex.">
 <g font-family="system-ui,sans-serif" font-size="14" fill="#303036">
 <text x="25" y="18" font-weight="600">Original edge in E</text>
 <path d="M25 38 H385" stroke="#6d6475" stroke-width="2.5" fill="none"/>
 <circle cx="25" cy="38" r="4.5" fill="#10099f"/><circle cx="385" cy="38" r="4.5" fill="#10099f"/>
-<text x="205" y="59" text-anchor="middle">2 m</text>
+<text x="205" y="59" text-anchor="middle">200 cm</text>
 <text x="25" y="84" font-weight="600">Actual illuminated portion</text>
 <path d="M25 108 H115" stroke="#8c8d9a" stroke-width="3" stroke-dasharray="5 4" fill="none"/>
 <path d="M115 108 H385" stroke="#2dd2c0" stroke-width="4" fill="none"/>
 <circle cx="25" cy="108" r="4.5" fill="#10099f"/><circle cx="385" cy="108" r="4.5" fill="#10099f"/>
 <circle cx="115" cy="108" r="4.5" stroke="#2dd2c0" stroke-width="2" fill="#f5f5f5"/>
-<text x="70" y="130" text-anchor="middle">0.5 m dark</text>
-<text x="250" y="130" text-anchor="middle" fill="#2dd2c0">1.5 m lit</text>
+<text x="70" y="130" text-anchor="middle">50 cm dark</text>
+<text x="250" y="130" text-anchor="middle" fill="#2dd2c0">150 cm lit</text>
 </g>
 </svg>
 <figcaption><span class="figure-number">Figure 10.</span> Measuring the unique illuminated portion of a physical edge. Solid dark-blue dots are physical junctions; the open teal marker is the strand starting position, not a new routing vertex.</figcaption>

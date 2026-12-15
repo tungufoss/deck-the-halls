@@ -31,7 +31,7 @@ format:
           <script defer src="opening-markers.js"></script>
           <script defer src="coverage.js?v=14"></script>
           <script defer src="guide.js?v=14"></script>
-          <script defer src="report.js?v=25"></script>
+          <script defer src="report.js?v=26"></script>
           <script defer src="koenigsberg-lightbox.js?v=2"></script>
 ---
 
@@ -71,8 +71,8 @@ The exterior elevation in <a href="#fig-exterior" data-figure-ref>Figure 2</a> s
 </figure>
 
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements-current.svg?v=20261215wall" alt="Four window frames with exterior widths and 2.30 metre heights."></span></button>
-<figcaption><span class="figure-number">Figure 5.</span> Exterior window-frame dimensions from the architectural drawings. The windows start at floor level and are 2.30 m high in a 2.70 m wall. The clear interior height used for routing is 2.19 m.</figcaption>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements-current.svg?v=20261215sashcenter" alt="Four window frames with exterior widths and 2.30 metre heights."></span></button>
+<figcaption><span class="figure-number">Figure 5.</span> Exterior window-frame dimensions from the architectural drawings. The windows start at floor level and are 2.30 m high in a 2.70 m wall. The clear interior height used for routing is 2.19 m. A red crossed box marks an opening sash.</figcaption>
 </figure>
 
 Before going further, translate the measured shape into a simplified schematic for the network. The numbered dots are its vertices: the socket positions supplying the clear leads, and the frame junctions, such as corner posts, where it can turn or connect (<a href="#fig-routing" data-figure-ref>Figure 4</a>).
@@ -401,8 +401,8 @@ The measure in @eq-repeat is why we retain physical-length accounting as well as
 I distinguish local reflection within a window, global reflection across a wall, and consistency between windows of the same type. They are illustrated in <a href="#fig-symmetry-scales" data-figure-ref>Figure 11</a>.
 
 <figure class="report-figure symmetry-examples" id="fig-symmetry-scales" data-article-figure data-figure-group="symmetry">
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the three scales of lighting symmetry"><span class="zoomable-content"><img src="assets/symmetry-scales.svg" alt="One Type A window for local symmetry, two equal-sized Type A windows for wall reflection, and three same-sized Type A windows with one Type B for type consistency. Opening sashes use a square with a cross."></span></button>
-<figcaption>Three scales of lighting symmetry: local reflection within one window, reflection across a wall, and matching treatments across windows of the same type. Type A is tall and narrow with a lit horizontal rail and an opening sash. Type B is wide with two lit vertical mullions. A crossed square marks an opening sash.</figcaption>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the three scales of lighting symmetry"><span class="zoomable-content"><img src="assets/symmetry-scales.svg" alt="Local reflection with inward or outward lighting beside mullions, three windows mirrored across a wall centre line, and matching lighting for each window type across two walls."></span></button>
+<figcaption>Three scales of lighting symmetry. Local reflection matches lighting on either side of a window’s centre line. Across a wall, the outer windows mirror each other while the middle window can have a different symmetric treatment. Same-type consistency repeats the same lighting on different walls. Type B can be lit along the inner sides of both mullions or the outer sides of both. The dashed pink lines mark reflection axes.</figcaption>
 </figure>
 
 For each scale I define a set of corresponding edge pairs. The code matches equal-length, same-class edges by their actual endpoints under reflection or translation; the configuration can explicitly supply additional pairs. An edge that has no corresponding physical edge is not invented. For a pair $(e,e')$, the mismatch is

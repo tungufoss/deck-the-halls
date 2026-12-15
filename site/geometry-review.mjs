@@ -43,16 +43,34 @@ export function renderWindowFigure(config,annotations={}){
       rect(Math.min(a.from.x,a.to.x),upper,Math.abs(a.to.x-a.from.x),frameThickness,{fill:gray});
     }
     const notation = windowNotation(w.name);
-    if (notation) out.push(renderMathLabel({x:X((l+r)/2),y:W(gap)-7,...notation,size:14}));
-    else label((l+r)/2,-155,w.name);
+    const nameY=mode==='exterior'?W(wallHeight)+42:W(gap)-7;
+    if (notation) out.push(renderMathLabel({x:X((l+r)/2),y:nameY,...notation,size:14}));
+    else el('text',{x:X((l+r)/2),y:nameY,'text-anchor':'middle','font-size':14},esc(w.name));
   }
+  // Project graph vertices onto the visible pane-facing frame edges.
+  const paneSide=(v,w)=>{
+    const l=Math.round(w.x*1000),r=Math.round((w.x+w.width)*1000);
+    if(v.x===l)return 1;
+    if(v.x===r)return -1;
+    for(const post of w.post!=null?[w.post]:w.optionalPosts??[]){
+      const mid=(w.x+post)*1000,half=(w.postWidth??config.postWidth)*500;
+      if(v.x===Math.round(mid-half))return -1;
+      if(v.x===Math.round(mid+half))return 1;
+    }
+    return v.x<(l+r)/2?1:-1;
+  };
+  const panePoint=(v,w)=>{
+    const l=Math.round(w.x*1000),r=Math.round((w.x+w.width)*1000),b=Math.round(w.height*1000);
+    return {x:X(v.x)+(v.x===l?9:v.x===r?-9:0),
+      y:Y(vertexY.get(v.id)??v.y)+(v.y===0?9:v.y===b?-9:0)};
+  };
   const corner=config.wallCornerX??config.cornerX;
   if(Number.isFinite(corner)&&mode!=='decision'){
     const cx=X(corner*1000),cy=W(wallHeight/2);
     el('line',{x1:cx,y1:W(0),x2:cx,y2:W(wallHeight),stroke:'#6d6475','stroke-width':1.4,'stroke-dasharray':'4 4'});
     el('text',{x:cx-8,y:cy,'text-anchor':'middle','font-size':10,fill:'#55545f',transform:'rotate(-90 '+(cx-8)+' '+cy+')'},'Corner');
   }
-  for (const w of config.windows) out.push(renderOpeningMarker(openingSashCorners(graph, w.name), v => ({x:X(v.x), y:Y(v.y)})));
+  for (const w of config.windows) out.push(renderOpeningMarker(openingSashCorners(graph, w.name), v => panePoint(v,w)));
   const displayPoint=v=>({x:v.x,y:vertexY.get(v.id)??v.y});
   const sockets=graph.edges.filter(e=>e.kind==='socket-link').map(e=>e.from.id);
   const socketIds=new Set(sockets);
@@ -74,17 +92,22 @@ export function renderWindowFigure(config,annotations={}){
     out.push(renderMathLabel({x:X(x),y:Y(y+220),base:'s',sub:String(i+1)}));
   }
   if(mode==='vertices')for(const v of graph.vertices){
-    const p=displayPoint(v),socket=socketIds.has(v.id);
-    el('circle',{cx:X(p.x),cy:Y(p.y),r:socket?4.5:2.8,fill:socket?palette[0]:'#10099f'});
-    if(!socket)el('text',{x:X(p.x)+(p.x<minX+(maxX-minX)*.55?7:-7),y:Y(p.y)-5,'text-anchor':p.x<minX+(maxX-minX)*.55?'start':'end',fill:'#10099f','font-size':11,'font-weight':650,stroke:'#f5f5f5','stroke-width':2.5,'paint-order':'stroke'},String(v.id));
+    const socket=socketIds.has(v.id),w=config.windows.find(w=>w.name===v.window);
+    const p=w?panePoint(v,w):{x:X(v.x),y:Y(v.y)};
+    el('circle',{cx:p.x,cy:p.y,r:socket?4.5:2.8,fill:socket?palette[0]:'#10099f'});
+    if(!socket&&w){
+      const side=paneSide(v,w),b=Math.round(w.height*1000);
+      const down=v.y===0?true:v.y===b?false:(vertexY.get(v.id)??v.y)>v.y;
+      el('text',{x:p.x+side*7,y:p.y+(down?13:-5),'text-anchor':side>0?'start':'end',fill:'#10099f','font-size':11,'font-weight':650,stroke:'#f5f5f5','stroke-width':2.5,'paint-order':'stroke'},String(v.id));
+    }
   }
   if(['measurements','room','exterior'].includes(mode)){
     const arrow='#10099f';
     for(const [i,w] of config.windows.entries()){
       const l=w.x*1000,r=(w.x+w.width)*1000,b=w.height*1000;
-      const y=clearHeight+110;
-      el('line',{x1:X(l),y1:Y(y),x2:X(r),y2:Y(y),stroke:arrow,'stroke-width':1,'marker-start':'url(#measure-arrow)','marker-end':'url(#measure-arrow)'});
-      el('text',{x:X((l+r)/2),y:Y(y)+15,'text-anchor':'middle','font-size':12,fill:arrow},w.width.toFixed(2)+' m');
+      const y=mode==='exterior'?W(gap)-8:Y(clearHeight+110);
+      el('line',{x1:X(l),y1:y,x2:X(r),y2:y,stroke:arrow,'stroke-width':1,'marker-start':'url(#measure-arrow)','marker-end':'url(#measure-arrow)'});
+      el('text',{x:X((l+r)/2),y:y+(mode==='exterior'?-5:15),'text-anchor':'middle','font-size':12,fill:arrow},w.width.toFixed(2)+' m');
       if(i===0||w.name==='G5'){
         const right=w.name==='G5', x=right?r+125:l-125;
         el('line',{x1:X(x),y1:Y(0),x2:X(x),y2:Y(b),stroke:arrow,'stroke-width':1,'marker-start':'url(#measure-arrow)','marker-end':'url(#measure-arrow)'});
@@ -144,33 +167,40 @@ export function renderWindowFigure(config,annotations={}){
 }
 
 function renderSymmetryFigure(layout) {
-  const types=layout.types, parts=[];
+  const parts=[];
   const add=(tag,attrs,body='')=>parts.push('<'+tag+' '+Object.entries(attrs).map(([k,v])=>k+'="'+esc(v)+'"').join(' ')+'>'+body+'</'+tag+'>');
-  const text=(x,y,value,attrs={})=>add('text',{x,y,'text-anchor':'middle',fill:'#354052','font-size':14,...attrs},esc(value));
-  const draw=(type,x,scale,axis=false)=>{
-    const g=types[type], y=116-g.height*scale/2, w=g.width*scale, h=g.height*scale;
-    add('rect',{x,y,width:w,height:h,fill:'#f8fafc',stroke:'#b9c0c9','stroke-width':5});
-    for(const p of g.verticals) add('line',{x1:x+p*scale,y1:y,x2:x+p*scale,y2:y+h,stroke:'#b9c0c9','stroke-width':4});
-    for(const p of g.horizontals) add('line',{x1:x,y1:y+p*scale,x2:x+w,y2:y+p*scale,stroke:'#b9c0c9','stroke-width':4});
-    const lit='#2dd2c0';
-    add('rect',{x,y,width:w,height:h,fill:'none',stroke:lit,'stroke-width':3});
-    for(const p of g.litVerticals) add('line',{x1:x+p*scale,y1:y,x2:x+p*scale,y2:y+h,stroke:lit,'stroke-width':3});
-    for(const p of g.litHorizontals) add('line',{x1:x,y1:y+p*scale,x2:x+w,y2:y+p*scale,stroke:lit,'stroke-width':3});
-    if(g.sash){
-      const s=g.sash, l=x+s.x*scale,t=y+s.y*scale,sw=s.width*scale,sh=s.height*scale;
-      add('rect',{x:l,y:t,width:sw,height:sh,fill:'#fbe8ef',stroke:'#d61f69','stroke-width':1.5});
-      add('path',{d:'M'+l+' '+t+' L'+(l+sw)+' '+(t+sh)+' M'+(l+sw)+' '+t+' L'+l+' '+(t+sh),stroke:'#d61f69','stroke-width':1.5});
-    }
-    if(axis)add('line',{x1:x+w/2,y1:y-8,x2:x+w/2,y2:y+h+8,stroke:'#d61f69','stroke-width':1.5,'stroke-dasharray':'4 4'});
-    text(x+w/2,200,'Type '+type);
+  const text=(x,y,t,attrs={})=>add('text',{x,y,'text-anchor':'middle',fill:'#354052','font-size':13,...attrs},esc(t));
+  const line=(x1,y1,x2,y2,attrs)=>add('line',{x1,y1,x2,y2,...attrs});
+  const draw=(type,cx,y,scale,lighting='both')=>{
+    const shape=layout.types[type],w=shape.width*scale,h=shape.height*scale,x=cx-w/2;
+    const wood='#b9c0c9',light='#158f83',offset=layout.lightOffset*scale;
+    add('rect',{x,y,width:w,height:h,fill:'#f8fafc',stroke:wood,'stroke-width':5*scale});
+    const posts=shape.posts.map(f=>x+w*f);
+    for(const px of posts)line(px,y,px,y+h,{stroke:wood,'stroke-width':5*scale});
+    if(shape.rail)line(x,y+h*shape.rail,x+w,y+h*shape.rail,{stroke:wood,'stroke-width':5*scale});
+    const sides=type==='A'?(lighting==='left'?[-1]:lighting==='right'?[1]:[-1,1]):lighting==='inner'?[1,-1]:[-1,1];
+    posts.forEach((px,i)=>{
+      const directions=type==='A'?sides:[sides[i]];
+      for(const d of directions)line(px+d*offset,y+4*scale,px+d*offset,y+h-4*scale,{stroke:light,'stroke-width':2.3*scale,'stroke-linecap':'round'});
+    });
+    text(cx,y+h+17,type);
   };
-  text(200,24,'(a) Local reflection',{'font-size':16,'font-weight':700,fill:'#10099f'});
-  text(600,24,'(b) Reflection across a wall',{'font-size':16,'font-weight':700,fill:'#10099f'});
-  text(1000,24,'(c) Same-type consistency',{'font-size':16,'font-weight':700,fill:'#10099f'});
-  draw('A',72,.85,true);draw('B',180,.85,true);
-  draw('A',428,.65);draw('B',488,.65);draw('B',596,.65);draw('A',697,.65);
-  add('line',{x1:585,y1:43,x2:585,y2:187,stroke:'#d61f69','stroke-width':1.5,'stroke-dasharray':'4 4'});
-  draw('A',828,.65);draw('B',888,.65);draw('A',995,.65);draw('B',1055,.65);
-  for(const x of [400,800])add('line',{x1:x,y1:10,x2:x,y2:218,stroke:'#d8d8e3','stroke-width':1});
-  return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Local reflection, wall reflection and same-type lighting consistency for tall Type A and wide Type B windows" viewBox="0 0 1200 230" font-family="system-ui,sans-serif">'+parts.join('')+'</svg>\n';
+  const axis=(x,top,bottom)=>line(x,top,x,bottom,{stroke:'#b52873','stroke-width':1.5,'stroke-dasharray':'4 4'});
+  const heading=(x,t)=>text(x,24,t,{'font-size':16,'font-weight':700,fill:'#10099f'});
+  heading(200,'(a) Local reflection');
+  heading(600,'(b) Reflection across a wall');
+  heading(1000,'(c) Same-type consistency');
+  draw('A',76,53,.85);axis(76,40,169);
+  draw('B',194,59,.78,'inner');axis(194,43,136);
+  draw('B',322,59,.78,'outer');axis(322,43,136);
+  text(194,158,'Inner sides');text(322,158,'Outer sides');
+  text(200,199,'Pink dashed line: reflection axis',{fill:'#a51d64'});
+  draw('A',482,52,.85,'left');draw('A',600,52,.85,'both');draw('A',718,52,.85,'right');
+  axis(600,39,177);text(600,199,'Wall reflection axis',{fill:'#a51d64'});
+  draw('A',850,52,.76,'left');draw('B',940,62,.65,'inner');
+  draw('A',1050,52,.76,'left');draw('B',1140,62,.65,'inner');
+  line(995,43,995,175,{stroke:'#87909b','stroke-width':1.5,'stroke-dasharray':'2 4'});
+  text(900,199,'Wall 1');text(1095,199,'Wall 2');
+  for(const x of [400,800])line(x,10,x,218,{stroke:'#d8d8e3','stroke-width':1});
+  return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Local reflection, wall reflection and same-type lighting consistency" viewBox="0 0 1200 230" font-family="system-ui,sans-serif">'+parts.join('')+'</svg>\n';
 }

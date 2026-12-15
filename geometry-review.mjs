@@ -24,9 +24,10 @@ const figureGeometry={
   verticalRun:config.verticalRun,
   symmetry:{
     types:{
-      A:{width:70,height:132,horizontals:[66],verticals:[],litHorizontals:[66],litVerticals:[],sash:{x:12,y:79,width:46,height:40}},
-      B:{width:136,height:76,horizontals:[],verticals:[45.33,90.67],litHorizontals:[],litVerticals:[45.33,90.67]}
-    }
+      A:{width:64,height:120,posts:[0.5],rail:0.65},
+      B:{width:100,height:82,posts:[1/3,2/3]}
+    },
+    lightOffset:5
   }
 };
 const geometryFile=path.join(output,'figure-geometry.json');

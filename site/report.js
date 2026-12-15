@@ -81,7 +81,25 @@ for(const [type,windows] of Object.entries(windowsByType)){
   setText('j3-'+type+'-count',values(w=>placementMembers(plan,w).counts[2]));
   setText('j0-'+type+'-wrap-count',values(w=>connections.wraps.filter(e=>e.window===w.name).length));
 }
-setText('socket-link-pairs',connections.links.filter(e=>e.kind==='socket-link').map(e=>socket(e.socket)+' to '+e.windows.join(', ')).join('; '));
+const socketPairs=connections.links.filter(e=>e.kind==='socket-link');
+const pairHost=document.getElementById('socket-link-pairs');
+if(pairHost){
+  const texWindow=name=>{
+    const m=/^G(\d+)(?: (left|middle|right))?$/.exec(name);
+    return m?'G_'+m[1]+(m[2]?'^'+({left:'L',middle:'M',right:'R'})[m[2]]:''):name;
+  };
+  const tex=socketPairs.map(e=>'\\(s_'+(e.socket+1)+'\\) to '+e.windows.map(w=>'\\('+texWindow(w)+'\\)').join(', ')).join('; ');
+  const renderPairs=()=>{
+  if(window.MathJax?.typesetPromise){
+    pairHost.textContent=tex;
+    window.MathJax.typesetPromise([pairHost]).catch(()=>setText('socket-link-pairs',socketPairs.map(e=>socket(e.socket)+' to '+e.windows.join(', ')).join('; ')));
+  }else{
+    setText('socket-link-pairs',socketPairs.map(e=>socket(e.socket)+' to '+e.windows.join(', ')).join('; '));
+  }
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',renderPairs,{once:true});
+  else renderPairs();
+}
 const frameCount=targets.counts.reduce((a,b)=>a+b,0);
 setText('j0-wrap-count',connections.wraps.length);
 setText('j0-window-link-count',connections.links.filter(e=>e.kind==='window-link').length);

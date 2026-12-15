@@ -10,13 +10,16 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 SEED = 487005180
 WARM = 60
-MIP = 300
+MIP = int(os.environ.get("PRELIM_MIP_SECONDS", "300"))
 
 def main():
     output = ROOT / "prelim-metrics"
     output.mkdir(exist_ok=True)
     summaries = []
-    for variant in ("no-symmetry", "with-symmetry"):
+    requested = os.environ.get("PRELIM_VARIANT")
+    if requested and requested not in ("no-symmetry", "with-symmetry"):
+        raise ValueError("Unknown preliminary variant")
+    for variant in ((requested,) if requested else ("no-symmetry", "with-symmetry")):
         config = ROOT / "configs" / f"prelim-{variant}.yaml"
         started = time.monotonic()
         summary = dict(variant=variant, scenario="two Dots 400, sockets 1 and 2",

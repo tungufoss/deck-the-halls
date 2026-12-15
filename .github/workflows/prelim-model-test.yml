@@ -13,9 +13,13 @@ permissions:
   contents: read
 
 jobs:
-  paired-living-room:
+  solve:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [no-symmetry, with-symmetry]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v5
@@ -26,11 +30,47 @@ jobs:
           node-version: '22'
           cache: npm
       - run: pip install -e '.[highs]' && npm ci
-      - name: Run paired preliminary tests
+      - name: Solve
+        continue-on-error: true
+        env:
+          PRELIM_VARIANT: ${{ matrix.variant }}
+          PRELIM_MIP_SECONDS: '21000'
         run: python scripts/run_prelim_model_test.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          name: prelim-part-${{ matrix.variant }}
+          path: prelim-metrics/summary.json
+          if-no-files-found: error
+
+  publish-metrics:
+    needs: solve
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: prelim-part-*
+          path: parts
+      - name: Combine aggregate metrics
+        run: |
+          mkdir -p prelim-metrics
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          rows = [row for p in sorted(Path("parts").rglob("summary.json")) for row in json.loads(p.read_text())]
+          assert {r["variant"] for r in rows} == {"no-symmetry", "with-symmetry"}
+          rows.sort(key=lambda r: r["variant"])
+          Path("prelim-metrics/summary.json").write_text(json.dumps(rows, indent=2) + "\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
           name: prelim-model-metrics
           path: prelim-metrics/summary.json
-          if-no-files-found: warn
+      - name: Update the docs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref docs -f prelim_run_id="$GITHUB_RUN_ID"

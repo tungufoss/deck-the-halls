@@ -1,5 +1,6 @@
 // Shared rendering of the physical graph, with independent connectivity and priority overlays.
 import './coverage.js';
+import { openingSashCorners, renderOpeningMarker } from './opening-marker-geometry.mjs';
 export const palette = {0:'#8050b5',1:'#23844d',2:'#c83f42',3:'#d47c18',preferred:'#2465af'};
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 export function renderWindowFigure(config,annotations={}){
@@ -36,6 +37,7 @@ export function renderWindowFigure(config,annotations={}){
     }
     label((l+r)/2,-155,w.name);
   }
+  for (const w of config.windows) out.push(renderOpeningMarker(openingSashCorners(graph, w.name), v => ({x:X(v.x), y:Y(v.y)})));
   const displayPoint=v=>({x:v.x,y:vertexY.get(v.id)??v.y});
   const sockets=graph.edges.filter(e=>e.kind==='socket-link').map(e=>e.from.id);
   const socketIds=new Set(sockets);
@@ -54,7 +56,7 @@ export function renderWindowFigure(config,annotations={}){
   for(const [i,s] of config.outlets.entries()){
     const x=s.x*1000,y=config.floorY*1000;
     el('circle',{cx:X(x),cy:Y(y),r:4.5,fill:palette[0],stroke:'#fff','stroke-width':1});
-    label(x,y+220,'S'+(i+1));
+    el('text',{x:X(x),y:Y(y+220),'text-anchor':'middle',fill:'#354052','font-size':14,'font-family':'Cambria Math, Georgia, serif','font-style':'italic','data-tex':'s_'+(i+1)},'s<tspan baseline-shift="sub" font-size="70%" font-style="normal">'+(i+1)+'</tspan>');
   }
   if(mode==='vertices')for(const v of graph.vertices){
     const p=displayPoint(v),socket=socketIds.has(v.id);

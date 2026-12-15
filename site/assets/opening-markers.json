@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "supportedTypes": [
+    "opening-sash",
+    "sliding-door",
+    "hinged-door"
+  ],
+  "openings": [
+    {
+      "id": "g8-left-sash",
+      "type": "opening-sash",
+      "vertices": [3, 9, 10, 4]
+    },
+    {
+      "id": "g8-middle-sash",
+      "type": "opening-sash",
+      "vertices": [19, 25, 26, 20]
+    },
+    {
+      "id": "g8-right-sash",
+      "type": "opening-sash",
+      "vertices": [35, 41, 42, 36]
+    },
+    {
+      "id": "g5-sash",
+      "type": "opening-sash",
+      "vertices": [59, 65, 66, 60]
+    }
+  ]
+}

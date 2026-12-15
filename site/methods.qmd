@@ -28,6 +28,7 @@ format:
       - text: |
           <script defer src="plan.js?v=7"></script>
           <script defer src="graph.js?v=4"></script>
+          <script defer src="opening-markers.js"></script>
           <script defer src="coverage.js?v=14"></script>
           <script defer src="guide.js?v=14"></script>
           <script defer src="report.js?v=25"></script>
@@ -70,7 +71,7 @@ The exterior elevation in <a href="#fig-exterior" data-figure-ref>Figure 2</a> s
 </figure>
 
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements-current.svg" alt="Four window frames with measured widths, 2.30 metre outside heights, 2.19 metre clear height and an 11 centimetre frame."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements-current.svg?v=20261215sash" alt="Four window frames with exterior widths and 2.30 metre heights."></span></button>
 <figcaption><span class="figure-number">Figure 5.</span> Measured widths follow the strand along the interior frames. The outer height is 2.30 m, the clear interior height is 2.19 m, and the 11 cm difference is the frame/mullion. A 5 cm projected post takes 18 cm of strand to traverse around its inset and sides.</figcaption>
 </figure>
 

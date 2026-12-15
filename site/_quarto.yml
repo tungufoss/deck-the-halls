@@ -2,11 +2,13 @@ project:
   type: default
   output-dir: _site
   pre-render:
+    - node render-figure-3-labels.mjs
     - node build-community-gallery-data.mjs
     - node ../geometry-review.mjs --config plan.js --snapshot --output assets --figures-only
   resources:
     - plan.js
     - graph.js
+    - opening-markers.js
     - graph.svg
     - coverage.js
     - tldr-results.js

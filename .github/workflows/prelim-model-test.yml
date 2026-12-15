@@ -41,6 +41,7 @@ jobs:
         with:
           name: prelim-part-${{ matrix.variant }}
           path: prelim-metrics/summary.json
+          overwrite: true
           if-no-files-found: error
 
   publish-metrics:
@@ -68,6 +69,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
+          overwrite: true
           name: prelim-model-metrics
           path: prelim-metrics/summary.json
       - name: Update the docs

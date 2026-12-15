@@ -205,22 +205,25 @@ def solve_network(data):
         row({y:1,g:-d},-np.inf,0); row({y:1,g:-1},0,np.inf)
         if sc.get('dedicatedG5Owner') is not None and e['window']==g5 and e['preferred']:
             row({accepted:1},1,1)
-    # Match preferred faces and corresponding optional edges between equal windows.
-    faces=[i for i,e in enumerate(edges) if e['window']==g5 and e['preferred']]
-    if len(faces)==2: row({acceptable[faces[0]]:1,acceptable[faces[1]]:-1})
-    windows={v['name']:v for v in cfg['windows']}
-    def local(e,name):
-        offset=round(windows[name]['x']*1000)
-        return (e['kind'],e['from']['x']-offset,e['from']['y'],e['to']['x']-offset,e['to']['y'])
-    for group in cfg.get('postSymmetryGroups',[]):
-        for a,b in zip(group,group[1:]):
-            right={local(e,b):i for i,e in enumerate(edges) if e['window']==b and e['set']==3}
-            for i,e in enumerate(edges):
-                if e['window']==a and e['set']==3 and local(e,a) in right:
-                    row({acceptable[i]:1,acceptable[right[local(e,a)]]:-1})
+    if cfg.get("aestheticSymmetry", True):
+        # Match preferred faces and corresponding optional edges between equal windows.
+        faces=[i for i,e in enumerate(edges) if e['window']==g5 and e['preferred']]
+        if len(faces)==2: row({acceptable[faces[0]]:1,acceptable[faces[1]]:-1})
+        windows={v['name']:v for v in cfg['windows']}
+        def local(e,name):
+            offset=round(windows[name]['x']*1000)
+            return (e['kind'],e['from']['x']-offset,e['from']['y'],e['to']['x']-offset,e['to']['y'])
+        for group in cfg.get('postSymmetryGroups',[]):
+            for a,b in zip(group,group[1:]):
+                right={local(e,b):i for i,e in enumerate(edges) if e['window']==b and e['set']==3}
+                for i,e in enumerate(edges):
+                    if e['window']==a and e['set']==3 and local(e,a) in right:
+                        row({acceptable[i]:1,acceptable[right[local(e,a)]]:-1})
     # Aesthetic symmetry is independent of interchangeable branch labels.
     excluded=[i for i,e in enumerate(edges) if sc.get('hybrid') and e['window']==g5]
     pairs, symmetry_weights=symmetry_pairs(edges,cfg,excluded)
+    if not cfg.get("aestheticSymmetry", True):
+        pairs={category: [] for category in pairs}
     differences={}
     for category, entries in pairs.items():
         for a,b in entries:

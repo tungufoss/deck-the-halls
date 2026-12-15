@@ -1,0 +1,36 @@
+name: Prelim model test
+on:
+  push:
+    branches: [codex/prelim-model-test]
+    paths:
+      - '.github/workflows/prelim-model-test.yml'
+      - 'configs/prelim-*.yaml'
+      - 'scripts/run_prelim_model_test.py'
+      - 'src/deck_the_halls/network.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  paired-living-room:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: pip install -e '.[highs]' && npm ci
+      - name: Run paired preliminary tests
+        run: python scripts/run_prelim_model_test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prelim-model-metrics
+          path: prelim-metrics/summary.json
+          if-no-files-found: warn

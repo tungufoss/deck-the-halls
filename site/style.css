@@ -801,3 +801,10 @@ body::after{position:absolute;bottom:90px}
 .priority-controls button{border:1px solid #b9bfcb;border-radius:.35rem;background:transparent;color:inherit;padding:.2rem .65rem;cursor:pointer}
 .priority-controls button[aria-pressed="true"]{background:#e8e6ff;border-color:#10099f;color:#10099f}
 .priority-svg{display:block;width:100%;height:auto}
+
+/* Give the description room in the edge-class table. */
+.semantic-table.table-1 table :is(th,td):is(:first-child,:nth-child(3),:last-child){
+  width:1%;
+  white-space:nowrap;
+}
+.semantic-table.table-1 table :is(th,td):nth-child(2){width:auto}

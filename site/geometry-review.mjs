@@ -87,7 +87,7 @@ export function renderWindowFigure(config,annotations={}){
       y:Y(vertexY.get(v.id)??v.y)+(v.y===0?9:v.y===b?-9:0)};
   };
   const corner=config.wallCornerX??config.cornerX;
-  if(Number.isFinite(corner)&&mode!=='decision'){
+  if(Number.isFinite(corner)&&!['decision','vertices'].includes(mode)){
     const cx=X(corner*1000),cy=W(wallHeight/2);
     el('line',{x1:cx,y1:W(0),x2:cx,y2:W(wallHeight),stroke:'#6d6475','stroke-width':1.4,'stroke-dasharray':'4 4'});
     el('text',{x:cx-8,y:cy,'text-anchor':'middle','font-size':10,fill:'#55545f',transform:'rotate(-90 '+(cx-8)+' '+cy+')'},'Corner');
@@ -119,12 +119,16 @@ export function renderWindowFigure(config,annotations={}){
     }else line(displayPoint(e.from),displayPoint(e.to),a);
   }
   for(const [i,s] of config.outlets.entries()){
-    const x=s.x*1000, floor=Y(config.floorY*1000), dotY=Y((config.floorY-(config.socketHeight??0))*1000);
-    const leads=connectionMembers(config).links.filter(e=>e.kind==='socket-link'&&e.socket===i);
-    const dash={stroke:palette[0],'stroke-width':2,'stroke-dasharray':'4 3','stroke-linecap':'round','data-class':'J0'};
-    const ends=leads.map(e=>X(e.to.x));
-    if(ends.length===2)el('line',{x1:Math.min(...ends),y1:floor,x2:Math.max(...ends),y2:floor,...dash});
-    for(const end of ends)el('line',{x1:end,y1:floor,x2:X(x),y2:dotY,...dash});
+    const x=s.x*1000, dotY=Y((config.floorY-(config.socketHeight??0))*1000);
+    if(mode!=='vertices'){
+      const leads=graph.edges.filter(e=>e.kind==='socket-link'&&e.from.x===Math.round(x));
+      const dash={stroke:palette[0],'stroke-width':2,'stroke-dasharray':'4 3','stroke-linecap':'round','data-class':'J0'};
+      for(const e of leads){
+        const w=config.windows.find(w=>w.name===e.to.window);
+        const end=w?panePoint(e.to,w):{x:X(e.to.x),y:Y(e.to.y)};
+        el('line',{x1:X(x),y1:dotY,x2:end.x,y2:end.y,...dash,'data-from':e.from.id,'data-to':e.to.id});
+      }
+    }
     el('circle',{cx:X(x),cy:dotY,r:4.5,fill:palette[0],stroke:'#fff','stroke-width':1});
     out.push(renderMathLabel({x:X(x),y:dotY-8,base:'s',sub:String(i+1)}));
   }
@@ -146,7 +150,7 @@ export function renderWindowFigure(config,annotations={}){
     const floor=W(wallHeight),ink='#354052',guide={stroke:'#8050b5','stroke-width':1,'stroke-dasharray':'2 3'};
     const length=e=>cm(e.length);
     for(const e of graph.edges.filter(e=>e.kind==='window-link')){
-      el('text',{x:X((e.from.x+e.to.x)/2),y:floor-10,'text-anchor':'middle','font-size':11,fill:ink},length(e));
+      el('text',{x:X((e.from.x+e.to.x)/2),y:floor-42,'text-anchor':'middle','font-size':11,fill:ink},length(e));
     }
     for(const e of graph.edges.filter(e=>e.kind==='socket-link')){
       // Keep each leader inside the horizontal span it identifies.

@@ -270,6 +270,21 @@ For the routing experiments, I find it simpler to choose the configurations befo
 
 The two Dots 400 sets I already own do not count towards the additional cost. Each scenario has a fixed price from @eq-cost, which I use when comparing the results.
 
+::: {.callout-note title="Why fix the hardware quantities?"}
+I could make $q_{200}$ and $q_{400}$ decision variables and let the model choose purchases and routes together, subject to the budget. That adds another layer of integer choices to an already difficult routing problem. With a time limit, the solver may stop before proving which combination is best.
+
+HiGHS uses branch-and-bound to explore alternatives and bound their possible objective values. At the cutoff, its incumbent and bound can tell me the remaining optimality gap when both are available. They do not give me a convenient list of every hardware combination still represented in the unexplored search tree. Tracking that detail would require additional work.
+
+The [long preliminary run](https://github.com/tungufoss/deck-the-halls/actions/runs/49666275996) reached its time limits even with fixed hardware. I therefore compare a small set of configurations explicitly and treat the quantities as parameters in each routing solve.
+:::
+
+::: {.callout-tip title="The scenario process"}
+1. **Choose a hardware configuration.** Fix the number of products, controllers and strands.
+2. **Optimise the lighting arrangement.** Find the best aesthetic solution for the available hardware.
+3. **Record the results.** Calculate the additional purchase cost and evaluate the lighting quality.
+4. **Compare the scenarios.** Decide which arrangement offers the most appealing result for its price.
+:::
+
 I solve a separate mixed-integer optimisation problem for each configuration. The objective is to find the best aesthetic arrangement, balancing coverage, symmetry and unnecessary overlap. Once I have a proposed arrangement for each price tag, I can make an informed choice about which one I prefer. I do not have to decide in advance how much an extra metre of illuminated frame is worth to me.
 
 ## From edges to connected strands

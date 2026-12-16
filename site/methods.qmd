@@ -73,55 +73,39 @@ The exterior elevation in <a href="#fig-exterior" data-figure-ref>Figure 2</a> s
 <figcaption><span class="figure-number">Figure 2.</span> Outside elevations from the technical drawings. I use them to mock up the interior layout, but the recessed windows do not follow these projected dimensions along the cable path.</figcaption>
 </figure>
 
-The exterior drawings give me a starting point for the window sizes and spacing. In the interior schematic, $G_5$ is unfolded to the right at the dashed corner line. The labels $s_1$, $s_2$ and $s_3$ indicate the double electrical sockets.
+The exterior drawings give me a starting point for the window sizes and spacing. <a href="#fig-measurement" data-figure-ref>Figure 3</a> shows the exterior frame dimensions. The windows start at floor level, with some wall space above them.
 
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements-current.svg?v=20261216socketvertices" alt="Four window frames with exterior widths and 230 cm heights."></span></button>
-<figcaption><span class="figure-number">Figure 5.</span> Exterior window-frame dimensions from the architectural drawings. The windows start at floor level and are 230 cm high in a 270 cm wall. A grey box with a cross marks an opening sash.</figcaption>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements-current.svg?v=20261216flow" alt="Four window frames with exterior widths and 230 cm heights."></span></button>
+<figcaption><span class="figure-number">Figure 3.</span> Exterior window-frame dimensions from the architectural drawings. The windows start at floor level and are 230 cm high in a 270 cm wall. A grey box with a cross marks an opening sash.</figcaption>
 </figure>
 
-Before going further, translate the measured shape into a simplified schematic for the network. The numbered dots are its vertices: the socket positions supplying the clear leads, and the frame junctions, such as corner posts, where it can turn or connect (<a href="#fig-routing" data-figure-ref>Figure 4</a>).
-
-<figure class="report-figure" id="fig-routing" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge numbered network vertices"><span class="zoomable-content"><img src="assets/geometry-vertices.svg?v=20261216socketvertices" alt="The four-window frame layout with numbered physical junctions and socket starting points."></span></button>
-<figcaption><span class="figure-number">Figure 4.</span> Numbered physical junctions on the interior window schematic.</figcaption>
-</figure>
-
-Each blue dot marks a physical junction and the adjacent number is its index. The window outlines provide context; not every pair of vertices is joined by a physical edge. The physical graph has <span id="physical-vertices"></span> vertices and <span id="physical-edges"></span> edges. For example, the measured route distance $d_{ij}$ is <span id="graph-wrap-length"></span> cm for the mullion-crossing pair $(i,j)=$ <span id="graph-wrap-pairs"></span> in <a href="#fig-routing" data-figure-ref>Figure 4</a>.
-
-The vertices establish where a route can arrive, end or turn, but the drawing does not show every permitted edge. To build the routing graph, I also need each allowed connection's length. I measure the cable path rather than a straight-line or front-view distance; <a href="#fig-room" data-figure-ref>Figure 5</a> shows these interior routing distances, with schematic detours for cable wraps and inset crossings.
-
-The dimensions in <a href="#fig-room" data-figure-ref>Figure 5</a> show the lengths of the permitted cable paths.
+For routing, I measure the path along the interior frame, including the detours around recessed mullions and rails. A front-view distance alone would underestimate the cable needed. <a href="#fig-room" data-figure-ref>Figure 4</a> shows the interior measurements, with $G_5$ unfolded to the right at the dashed corner line.
 
 <figure class="report-figure" id="fig-room" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge interior window layout"><span class="zoomable-content"><img src="assets/geometry-room.svg?v=20261216socketvertices" alt="Interior window layout with measured routing distances and the unfolded wall corner."></span></button>
-<figcaption><span class="figure-number">Figure 5.</span> Measured interior window layout. Vertical and horizontal mullions project 5 cm and take 18 cm of cable to pass around their inset and sides. Widths are shown on the left G₈, heights on the middle G₈, and mullion crossings on the right G₈. G₅ shows all three.</figcaption>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge interior window layout"><span class="zoomable-content"><img src="assets/geometry-room.svg?v=20261216flow" alt="Interior window layout with measured routing distances and the unfolded wall corner."></span></button>
+<figcaption><span class="figure-number">Figure 4.</span> Measured interior window layout. Vertical and horizontal mullions project 5 cm and take 18 cm of cable to pass around their inset and sides. Widths are shown on the left G₈, heights on the middle G₈, and mullion crossings on the right G₈. G₅ shows all three.</figcaption>
 </figure>
 
-A route also needs a source. I use the closest window vertices on either side of a socket where a neighbouring window exists. The gaps between windows are connections too. <a href="#fig-geometry-connectivity" data-figure-ref>Figure 6</a> lets me check the measured lengths of those links.
+The controllers also need access to the existing double sockets. I want to use $s_1$, $s_2$ and $s_3$ without a multi-socket extension, which limits where I can place the controllers and how far their branches can reach. <a href="#fig-geometry-connectivity" data-figure-ref>Figure 5</a> shows the measured connections from each socket to the nearest lower frame corner on either side, where a neighbouring window exists. It also shows the gaps between windows.
 
 <figure class="report-figure" id="fig-geometry-connectivity" data-article-figure>
 <button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg?v=20261216socketvertices" alt="The four-window layout with socket and window connections labelled by cable length."></span></button>
-<figcaption><span class="figure-number">Figure 6.</span> Verify the physical window geometry and socket connections before solving.</figcaption>
+<figcaption><span class="figure-number">Figure 5.</span> Verify the physical window geometry and socket connections before solving.</figcaption>
 </figure>
 
-The connections tell me where cable can travel. I also need to distinguish the outer frame from moving sashes and fixed internal members. I would like the outer frames lit first, and I want to avoid putting tension on a strand when a sash opens. <a href="#fig-placement" data-figure-ref>Figure 7</a> marks these roles on the same network.
+## The room as a network
 
-<figure class="report-figure" id="fig-placement" data-article-figure>
-<div class="priority-controls" role="group" aria-label="Highlight edge sets" hidden>
-<button type="button" data-set="all" aria-pressed="true">All</button>
-<button type="button" data-set="J0" aria-pressed="false">$J_0$</button>
-<button type="button" data-set="J1" aria-pressed="false">$J_1$</button>
-<button type="button" data-set="J2" aria-pressed="false">$J_2$</button>
-<button type="button" data-set="J3" aria-pressed="false">$J_3$</button>
-<button type="button" data-set="J3-prime" aria-pressed="false">$J'_3$</button>
-</div>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the window lighting priorities"><span class="zoomable-content"><img src="assets/geometry-priorities.svg?v=20261216socketvertices" alt="The same four-window frame layout with outer frame, moving sash, fixed members, preferred edges and dashed connections highlighted."></span></button>
-<figcaption><span class="figure-number">Figure 7.</span> Verify lighting priorities on the same geometry. Select the edge sets above to highlight them. Both faces of each mullion are classified independently. The preferred subset $J'_3$ is included in $J_3$ and takes the blue color when selected.</figcaption>
+I now turn the measurements into a network. A **vertex** is a place where a route can start, end or turn. I number the frame junctions and socket positions so I can refer to them in the model. <a href="#fig-routing" data-figure-ref>Figure 6</a> shows the vertices on the window schematic.
+
+<figure class="report-figure" id="fig-routing" data-article-figure>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge numbered network vertices"><span class="zoomable-content"><img src="assets/geometry-vertices.svg?v=20261216socketvertices" alt="The four-window frame layout with numbered physical junctions and socket starting points."></span></button>
+<figcaption><span class="figure-number">Figure 6.</span> Numbered physical junctions on the interior window schematic.</figcaption>
 </figure>
-<script defer src="priority-interactive.js?v=1"></script>
 
-Let $J$ be the set of physical frame edges and the connections between them and the sockets. I partition it into four sets according to their role in the lighting layout. <a href="#table-edge-classes" data-table-ref>Table 1</a> summarises the sets and their priorities. The following paragraphs explain how I use them.
+An **edge** joins two vertices along a permitted cable path. I include the frame sections and connections measured above, with their cable-path lengths. If I have not specified a permitted path between two vertices, there is no edge between them. For example, the mullion crossing $(i,j)=$ <span id="graph-wrap-pairs"></span> takes <span id="graph-wrap-length"></span> cm. The resulting graph has <span id="physical-vertices"></span> vertices and <span id="physical-edges"></span> edges.
+
+Let $J$ be the set of permitted frame edges and cable connections. I partition it into four sets according to their role in the lighting layout. <a href="#table-edge-classes" data-table-ref>Table 1</a> summarises the sets and their priorities. The following paragraphs explain how I use them.
 
 ::: {#table-edge-classes .semantic-table .table-1}
 | Set | Description | Priority | Edges |
@@ -163,6 +147,22 @@ $$ {#eq-partition}
 </div>
 
 
+Now that the edge roles are defined, <a href="#fig-placement" data-figure-ref>Figure 7</a> shows them on the same window layout. Select a set to highlight its edges.
+
+<figure class="report-figure" id="fig-placement" data-article-figure>
+<div class="priority-controls" role="group" aria-label="Highlight edge sets" hidden>
+<button type="button" data-set="all" aria-pressed="true">All</button>
+<button type="button" data-set="J0" aria-pressed="false">$J_0$</button>
+<button type="button" data-set="J1" aria-pressed="false">$J_1$</button>
+<button type="button" data-set="J2" aria-pressed="false">$J_2$</button>
+<button type="button" data-set="J3" aria-pressed="false">$J_3$</button>
+<button type="button" data-set="J3-prime" aria-pressed="false">$J'_3$</button>
+</div>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the window lighting priorities"><span class="zoomable-content"><img src="assets/geometry-priorities.svg?v=20261216socketvertices" alt="The same four-window frame layout with outer frame, moving sash, fixed members, preferred edges and dashed connections highlighted."></span></button>
+<figcaption><span class="figure-number">Figure 7.</span> Verify lighting priorities on the same geometry. Select the edge sets above to highlight them. Both faces of each mullion are classified independently. The preferred subset $J'_3$ is included in $J_3$ and takes the blue color when selected.</figcaption>
+</figure>
+<script defer src="priority-interactive.js?v=1"></script>
+
 Each edge in <a href="#table-edge-classes" data-table-ref>Table 1</a> represents a physical section of the window frame or a cable connection. For example, a vertical mullion face can be a single edge, even though a strand may start or finish partway along it.
 
 Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}$; the routing indices are introduced below. Counting each member once, the coverage benchmarks are:
@@ -183,7 +183,6 @@ From the lighting targets in <a href="#table-targets" data-table-ref>Table 2</a>
 
 The intermediate benchmark adds the <span id="preferred-mullion-count"></span> mullion faces in $J'_3$, each measuring <span id="full-face-height"></span> cm (the preferred fixed-pane faces defined above), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it.
 
-I also want to use the existing double sockets $s_1$, $s_2$ and $s_3$, without a multi-socket extension. This limits where I can place the controllers and how far their branches can reach.
 
 ## What should the model decide?
 
@@ -226,7 +225,7 @@ For the numerical comparison, I use the following prices listed by BYKO on <span
 
 My sketches were a **heuristic**, a practical way to find a good route. To let the model search for routes, I now connect the decisions to the physical network. Choosing several attractive edges is useful only if the strands can travel between them.
 
-The physical graph $G=(V,E)$ uses the edge classes in @eq-partition. As shown in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 6</a>, a vertex is a junction and an edge is a measured cable path. A socket may be linked to corners on both sides of it. Only connections present in the configuration are available: a missing edge is not a shortcut with zero distance. A physical edge $e=\{i,j\}$ has two possible directions, called **arcs**, $a=(i,j)$ and $\bar a=(j,i)$. Let $A$ be the set of these arcs and $d_e$ the edge length measured in centimetres. My tape measurements are approximate. Where I was unsure, I preferred to overestimate the length so I would have some slack and avoid straining the strands.
+The physical graph $G=(V,E)$ uses the edge classes in @eq-partition. As shown in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 5</a>, a vertex is a junction and an edge is a measured cable path. A socket may be linked to corners on both sides of it. Only connections present in the configuration are available: a missing edge is not a shortcut with zero distance. A physical edge $e=\{i,j\}$ has two possible directions, called **arcs**, $a=(i,j)$ and $\bar a=(j,i)$. Let $A$ be the set of these arcs and $d_e$ the edge length measured in centimetres. My tape measurements are approximate. Where I was unsure, I preferred to overestimate the length so I would have some slack and avoid straining the strands.
 
 
 
@@ -363,7 +362,7 @@ $$
 \qquad 0<\xi^0\le1.
 $$ {#eq-fraction}
 
-For instance, <span id="route-walk-example"></span> is a short connected walk around a corner of $G_8^L$ in <a href="#fig-routing" data-figure-ref>Figure 4</a>. The relation @eq-fraction gives the initial portion of a candidate walk; @eq-length enforces the same idea directly in the full model. This keeps the original physical junctions, rather than inventing a grid of possible starting positions.
+For instance, <span id="route-walk-example"></span> is a short connected walk around a corner of $G_8^L$ in <a href="#fig-routing" data-figure-ref>Figure 6</a>. The relation @eq-fraction gives the initial portion of a candidate walk; @eq-length enforces the same idea directly in the full model. This keeps the original physical junctions, rather than inventing a grid of possible starting positions.
 
 Both branches of one controller must share its location. In the unfolded living room, let $s_k$ be the controller position on the floor, $o_k$ its assigned socket, and $(a_{kb},h_{kb})$ the first LED's horizontal position and height above the floor. The clear leads have lengths $L_P$ and $L_B$.
 

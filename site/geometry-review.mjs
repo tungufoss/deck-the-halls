@@ -118,7 +118,7 @@ export function renderWindowFigure(config,annotations={}){
       el('line',{x1:from.x,y1:from.y,x2:to.x,y2:to.y,...a});
     }else line(displayPoint(e.from),displayPoint(e.to),a);
   }
-  for(const [i,s] of config.outlets.entries()){
+  for(const [i,s] of (['exterior','room'].includes(mode)?[]:config.outlets).entries()){
     const x=s.x*1000, dotY=Y((config.floorY-(config.socketHeight??0))*1000);
     if(mode!=='vertices'){
       const leads=graph.edges.filter(e=>e.kind==='socket-link'&&e.from.x===Math.round(x));

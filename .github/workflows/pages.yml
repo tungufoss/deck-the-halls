@@ -34,7 +34,7 @@ jobs:
     outputs:
       artifact_name: ${{ steps.artifact_name.outputs.name }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: docs
       - name: Retrieve experiment archive and matching graph
@@ -93,7 +93,7 @@ jobs:
           gh run download "$run_id" --name prelim-model-metrics --dir prelim-download
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" > prelim-download/run.json
           python site/import_prelim.py prelim-download "$GITHUB_REPOSITORY"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -105,11 +105,11 @@ jobs:
       - name: Generate preliminary results narrative
         run: python site/export_prelim.py
       - run: quarto render site
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - name: Name the Pages artifact
         id: artifact_name
         run: echo "name=github-pages-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site/_site
           name: ${{ steps.artifact_name.outputs.name }}
@@ -127,7 +127,7 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deploy_first
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         with:
           artifact_name: ${{ needs.build.outputs.artifact_name }}
       - name: Wait before retrying deployment
@@ -137,7 +137,7 @@ jobs:
         id: deploy_second
         if: steps.deploy_first.outcome == 'failure'
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         with:
           artifact_name: ${{ needs.build.outputs.artifact_name }}
       - name: Wait before the final attempt
@@ -146,6 +146,6 @@ jobs:
       - name: Final GitHub Pages deployment attempt
         id: deployment
         if: steps.deploy_second.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         with:
           artifact_name: ${{ needs.build.outputs.artifact_name }}

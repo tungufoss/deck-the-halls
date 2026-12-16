@@ -4,13 +4,13 @@
     "scenario": "two Dots 400, sockets 1 and 2",
     "seed": 487005180,
     "warmSeconds": 60,
-    "mipSeconds": 300,
+    "mipSeconds": 21000,
     "status": "Time limit (direct formulation)",
     "solver": "HiGHS direct arc MILP",
     "solverVersion": "1.16.1",
-    "objective": -343915,
-    "bound": -386104.5,
-    "gap": 12.267420728959191,
+    "objective": -343915.0,
+    "bound": -368847.85,
+    "gap": 7.249712865097473,
     "coverage": {
       "J1": {
         "actualMm": 32600,
@@ -62,20 +62,20 @@
     "overlapMetres": 0,
     "requiredOuter": true,
     "feasible": true,
-    "elapsedSeconds": 320.064
+    "elapsedSeconds": 21017.809
   },
   {
     "variant": "with-symmetry",
     "scenario": "two Dots 400, sockets 1 and 2",
     "seed": 487005180,
     "warmSeconds": 60,
-    "mipSeconds": 300,
+    "mipSeconds": 21000,
     "status": "Time limit (direct formulation)",
     "solver": "HiGHS direct arc MILP",
     "solverVersion": "1.16.1",
     "objective": -334432.5,
-    "bound": -385264.0994421446,
-    "gap": 15.199359943230585,
+    "bound": -363176.16365844087,
+    "gap": 8.59475788341171,
     "coverage": {
       "J1": {
         "actualMm": 32650,
@@ -127,6 +127,6 @@
     "overlapMetres": 0,
     "requiredOuter": true,
     "feasible": true,
-    "elapsedSeconds": 310.33
+    "elapsedSeconds": 21011.43
   }
 ]

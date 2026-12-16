@@ -49,16 +49,16 @@ format:
 
 Christmas lights look like a simple planning problem until I try to put them up. I need to decide which parts of each window to light, where to start and finish each strand, and how to reach the sockets. The available cable has a fixed length, and a route that looks good on paper may be impossible to hang.
 
-When I first planned my Twinkly lights, I drew the windows and tried several routes by hand. My pen and paper were a tablet and stylus, but the method was the same. I could sketch a layout that seemed to cover the windows fairly well with two Dots 400 sets.
+When I first planned my Twinkly lights, I drew the windows and tried several routes by hand. My pen and paper were a tablet and stylus, but the method was the same. I could sketch a layout that seemed to cover the windows fairly well with two Twinkly Dots 400 sets.
 
 Then I opened the boxes. I had assumed each set was one continuous strand. Each controller actually feeds two separate strands, so both must reach the same controller. I had enough cable in total for my sketch, yet the split changed which routes were possible. I ended up with some bald spots.
 
 This year I wanted to see whether I could do better. I decided to treat the living-room decorations as a small operations research case study. I will measure the room, turn possible routes into a network, and build up the model one decision at a time.
 
 <figure class="report-figure hardware-comparison" id="hardware-comparison" data-article-figure style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">
-<div class="hardware-panel"><strong>Expected<br>2000 cm · 400 LEDs</strong><img src="assets/hardware-continuous.svg?v=2" alt="One continuous 400 LED, 2000 cm illuminated strand."></div>
-<div class="hardware-panel"><strong>Reality<br>2 × (1000 cm · 200 LEDs)</strong><img src="assets/hardware-branched.svg?v=2" alt="Two separate 200 LED, 1000 cm branches sharing a controller."></div>
-<figcaption><span class="figure-number">Figure 1.</span> My original assumption versus the actual hardware, per Dots set. Each box contains two 1000 cm LED strands, not one 2000 cm strand; my two boxes contained 4000 cm of LEDs in total. Dashed segments are clear (unlit) leads; multicolor bulbs mark the illuminated cable.</figcaption>
+<div class="hardware-panel"><strong>Expected<br>20 m · 400 LEDs</strong><img src="assets/hardware-continuous.svg?v=2" alt="One continuous 400 LED, 20 m illuminated strand."></div>
+<div class="hardware-panel"><strong>Reality<br>2 × (10 m · 200 LEDs)</strong><img src="assets/hardware-branched.svg?v=2" alt="Two separate 200 LED, 10 m branches sharing a controller."></div>
+<figcaption><span class="figure-number">Figure 1.</span> My original assumption versus the actual hardware, per Dots set. Each box contains two 10 m LED strands, not one 20 m strand; my two boxes contained 40 m of LEDs in total. Dashed segments are clear (unlit) leads; multicolor bulbs mark the illuminated cable.</figcaption>
 </figure>
 
 The product specifications helped me estimate the amount of cable. They could not tell me how well a route would fit my room. To answer that, I needed measurements of the windows, the gaps and the socket locations.
@@ -72,17 +72,17 @@ The exterior elevation in <a href="#fig-exterior" data-figure-ref>Figure 2</a> s
 <figcaption><span class="figure-number">Figure 2.</span> Outside elevations from the technical drawings. I use them to mock up the interior layout, but the recessed windows do not follow these projected dimensions along the cable path.</figcaption>
 </figure>
 
-The exterior drawings give me a starting point for the window sizes and spacing. I use them to lay out the walls before measuring the path the cable will actually follow.
+The exterior drawings give me a starting point for the window sizes and spacing. In the interior schematic, $G_5$ is unfolded to the right at the dashed corner line. The labels $s_1$, $s_2$ and $s_3$ indicate the double electrical sockets.
 
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements-current.svg?v=20261215sashshade" alt="Four window frames with exterior widths and 230 cm heights."></span></button>
-<figcaption><span class="figure-number">Figure 5.</span> Exterior window-frame dimensions from the architectural drawings. The windows start at floor level and are 230 cm high in a 270 cm wall. Darker grey marks an opening sash.</figcaption>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements-current.svg?v=20261216crossgrey" alt="Four window frames with exterior widths and 230 cm heights."></span></button>
+<figcaption><span class="figure-number">Figure 5.</span> Exterior window-frame dimensions from the architectural drawings. The windows start at floor level and are 230 cm high in a 270 cm wall. A grey box with a cross marks an opening sash.</figcaption>
 </figure>
 
 Before going further, translate the measured shape into a simplified schematic for the network. The numbered dots are its vertices: the socket positions supplying the clear leads, and the frame junctions, such as corner posts, where it can turn or connect (<a href="#fig-routing" data-figure-ref>Figure 4</a>).
 
 <figure class="report-figure" id="fig-routing" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge numbered network vertices"><span class="zoomable-content"><img src="assets/geometry-vertices.svg?v=20261215sashshade" alt="The four-window frame layout with numbered physical junctions and socket starting points."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge numbered network vertices"><span class="zoomable-content"><img src="assets/geometry-vertices.svg?v=20261216crossgrey" alt="The four-window frame layout with numbered physical junctions and socket starting points."></span></button>
 <figcaption><span class="figure-number">Figure 4.</span> Numbered physical junctions on the interior window schematic.</figcaption>
 </figure>
 
@@ -90,24 +90,24 @@ Each blue dot marks a physical junction and the adjacent number is its index. Th
 
 The vertices establish where a route can arrive, end or turn, but the drawing does not show every permitted edge. To build the routing graph, I also need each allowed connection's length. I measure the cable path rather than a straight-line or front-view distance; <a href="#fig-room" data-figure-ref>Figure 5</a> shows these interior routing distances, with schematic detours for cable wraps and inset crossings.
 
-The measured interior schematic in <a href="#fig-room" data-figure-ref>Figure 5</a> shows $G_5$ unfolded to the right. $s_1$, $s_2$ and $s_3$ indicate the double electrical sockets. Dimensions show the lengths of the permitted cable paths.
+The dimensions in <a href="#fig-room" data-figure-ref>Figure 5</a> show the lengths of the permitted cable paths.
 
 <figure class="report-figure" id="fig-room" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge interior window layout"><span class="zoomable-content"><img src="assets/geometry-room.svg?v=20261215sashshade" alt="Interior window layout with measured routing distances and the unfolded wall corner."></span></button>
-<figcaption><span class="figure-number">Figure 5.</span> Measured interior window layout. The wall is unfolded at the corner, shown by the dashed vertical line. Vertical and horizontal mullions project 5 cm and take 18 cm of cable to pass around their inset and sides. Widths are shown on the left G₈, heights on the middle G₈, and mullion crossings on the right G₈. G₅ shows all three.</figcaption>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge interior window layout"><span class="zoomable-content"><img src="assets/geometry-room.svg?v=20261216crossgrey" alt="Interior window layout with measured routing distances and the unfolded wall corner."></span></button>
+<figcaption><span class="figure-number">Figure 5.</span> Measured interior window layout. Vertical and horizontal mullions project 5 cm and take 18 cm of cable to pass around their inset and sides. Widths are shown on the left G₈, heights on the middle G₈, and mullion crossings on the right G₈. G₅ shows all three.</figcaption>
 </figure>
 
 A route also needs a source. I use the closest window vertices on either side of a socket where a neighbouring window exists. The gaps between windows are connections too. <a href="#fig-geometry-connectivity" data-figure-ref>Figure 6</a> lets me check the measured lengths of those links.
 
 <figure class="report-figure" id="fig-geometry-connectivity" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg?v=20261215sashshade" alt="The four-window layout with socket and window connections labelled by cable length."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg?v=20261216crossgrey" alt="The four-window layout with socket and window connections labelled by cable length."></span></button>
 <figcaption><span class="figure-number">Figure 6.</span> Verify the physical window geometry and socket connections before solving.</figcaption>
 </figure>
 
 The connections tell me where cable can travel. I also need to distinguish the outer frame from moving sashes and fixed internal members. I would like the outer frames lit first, and I want to avoid putting tension on a strand when a sash opens. <a href="#fig-placement" data-figure-ref>Figure 7</a> marks these roles on the same network.
 
 <figure class="report-figure" id="fig-placement" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the window lighting priorities"><span class="zoomable-content"><img src="assets/geometry-priorities.svg?v=20261215sashshade" alt="The same four-window frame layout with outer frame, moving sash, fixed members, preferred edges and dashed connections highlighted."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the window lighting priorities"><span class="zoomable-content"><img src="assets/geometry-priorities.svg?v=20261216crossgrey" alt="The same four-window frame layout with outer frame, moving sash, fixed members, preferred edges and dashed connections highlighted."></span></button>
 <figcaption><span class="figure-number">Figure 7.</span> Verify lighting priorities on the same geometry. Both faces of each mullion are classified independently; the fixed sections above and below the moving sash are orange. Blue marks the preferred subset $J_3^'$.</figcaption>
 </figure>
 
@@ -264,7 +264,7 @@ The first decisions are yes or no. For a given strand, do I use this directed ed
 Let $k$ index controllers and $b$ their branches. A Dots 400 has two branches and a Dots 200 has one. For each branch $(k,b)$ and directed arc $a$, the model chooses whether the arc is first or last and how often to traverse it in between.
 
 <figure class="report-figure decision-example" id="fig-decision" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge strand edge selection"><span class="zoomable-content"><img src="assets/geometry-decision.svg?v=20261215sashshade" alt="Two illustrative edge decisions on the first window."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge strand edge selection"><span class="zoomable-content"><img src="assets/geometry-decision.svg?v=20261216crossgrey" alt="Two illustrative edge decisions on the first window."></span></button>
 <figcaption><span class="figure-number">Figure 9.</span> Illustration of one strand’s edge selection (not a coverage-threshold decision). Grey dashed edge <span id="decision-edge-0"></span> is unused; dark-blue edge <span id="decision-edge-1"></span> is used. The two decisions are illustrative, not a complete feasible route.</figcaption>
 </figure>
 
@@ -488,9 +488,9 @@ For each scale $s$ with pair set $\mathcal R_s$, I measure symmetry as $1-\sum\d
 
 <figure class="report-figure symmetry-examples" id="fig-symmetry" data-article-figure>
 <strong>(a) Symmetric</strong>
-<img src="assets/geometry-symmetry-valid.svg?v=20261215sashshade" alt="Symmetric lighting on the room windows.">
+<img src="assets/geometry-symmetry-valid.svg?v=20261216crossgrey" alt="Symmetric lighting on the room windows.">
 <strong>(b) Asymmetric</strong>
-<img src="assets/geometry-symmetry-invalid.svg?v=20261215sashshade" alt="Asymmetric lighting on the room windows.">
+<img src="assets/geometry-symmetry-invalid.svg?v=20261216crossgrey" alt="Asymmetric lighting on the room windows.">
 <figcaption><span class="figure-number">Figure 12.</span> Room-specific illustration of the symmetry preference: dark blue marks the frames, teal the lit mullion faces, and dashed red the deliberately missing counterparts in (b). Panel (a) shows the balanced pattern I prefer; panel (b) is an asymmetric comparison, not a solver result or complete strand route. $G_8^M$ can have its own pattern.</figcaption>
 </figure>
 

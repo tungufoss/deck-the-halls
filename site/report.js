@@ -101,6 +101,7 @@ if(pairHost){
   else renderPairs();
 }
 const frameCount=targets.counts.reduce((a,b)=>a+b,0);
+setText('j3-preferred-count',physicalGraph(plan).edges.filter(e=>isPreferredMullion(plan,e)).length);
 setText('j0-wrap-count',connections.wraps.length);
 setText('j0-window-link-count',connections.links.filter(e=>e.kind==='window-link').length);
 setText('j0-socket-link-count',connections.links.filter(e=>e.kind==='socket-link').length);

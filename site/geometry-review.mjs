@@ -96,11 +96,13 @@ export function renderWindowFigure(config,annotations={}){
   const displayPoint=v=>({x:v.x,y:vertexY.get(v.id)??v.y});
   const sockets=graph.edges.filter(e=>e.kind==='socket-link').map(e=>e.from.id);
   const socketIds=new Set(sockets);
-  for(const [index,e] of graph.edges.entries()){
+  for(const [index,e] of [...graph.edges.entries()].sort((a,b)=>mode==='priorities'?Number(globalThis.isPreferredMullion(config,a[1]))-Number(globalThis.isPreferredMullion(config,b[1])):0)){
     const socket=e.kind==='socket-link';
+    if(socket)continue; // Draw socket leads consistently below, in every view.
     if(!['connections','priorities','routes'].includes(mode))continue;
     if(mode==='connections'&&e.set!==0)continue;
     if(mode==='connections'&&!socket&&e.kind!=='window-link')continue;
+    if(e.kind==='window-link'&&config.outlets.some(s=>s.x*1000>Math.min(e.from.x,e.to.x)&&s.x*1000<Math.max(e.from.x,e.to.x)))continue;
     const preferred=globalThis.isPreferredMullion(config,e);
     const color=mode==='connections'&&!socket?'#87909b':palette[preferred?'preferred':e.set];
     const a={stroke:color,'stroke-width':2.7,'stroke-linecap':'round','data-edge':index,'data-class':preferred?'J3-prime':'J'+e.set};
@@ -117,14 +119,19 @@ export function renderWindowFigure(config,annotations={}){
     }else line(displayPoint(e.from),displayPoint(e.to),a);
   }
   for(const [i,s] of config.outlets.entries()){
-    const x=s.x*1000,y=config.floorY*1000;
-    el('circle',{cx:X(x),cy:Y(y),r:4.5,fill:palette[0],stroke:'#fff','stroke-width':1});
-    out.push(renderMathLabel({x:X(x),y:Y(y+220),base:'s',sub:String(i+1)}));
+    const x=s.x*1000, floor=Y(config.floorY*1000), dotY=floor+17;
+    const leads=connectionMembers(config).links.filter(e=>e.kind==='socket-link'&&e.socket===i);
+    const dash={stroke:palette[0],'stroke-width':2,'stroke-dasharray':'4 3','stroke-linecap':'round','data-class':'J0'};
+    const ends=leads.map(e=>X(e.to.x));
+    if(ends.length===2)el('line',{x1:Math.min(...ends),y1:floor,x2:Math.max(...ends),y2:floor,...dash});
+    for(const end of ends)el('line',{x1:end,y1:floor,x2:X(x),y2:dotY,...dash});
+    el('circle',{cx:X(x),cy:dotY,r:4.5,fill:palette[0],stroke:'#fff','stroke-width':1});
+    out.push(renderMathLabel({x:X(x),y:dotY+19,base:'s',sub:String(i+1)}));
   }
   if(mode==='vertices')for(const v of graph.vertices){
     const socket=socketIds.has(v.id),w=config.windows.find(w=>w.name===v.window);
-    const p=w?panePoint(v,w):{x:X(v.x),y:Y(v.y)};
-    el('circle',{cx:p.x,cy:p.y,r:socket?4.5:2.8,fill:socket?palette[0]:'#10099f'});
+    const p=w?panePoint(v,w):{x:X(v.x),y:Y(v.y)+(socket?17:0)};
+    if(!socket)el('circle',{cx:p.x,cy:p.y,r:socket?4.5:2.8,fill:socket?palette[0]:'#10099f'});
     if(socket){
       const side=v.id===graph.vertices.filter(v=>socketIds.has(v.id)).at(-1).id?-1:1;
       el('text',{x:p.x+side*7,y:p.y-7,'text-anchor':side>0?'start':'end',fill:'#10099f','font-size':11,'font-weight':650},String(v.id));
@@ -241,8 +248,9 @@ export function renderWindowFigure(config,annotations={}){
     const chosen=[false,true].map(right=>edges.filter(e=>(e.from.x>mid)===right).sort((a,b)=>Math.min(a.from.y,a.to.y)-Math.min(b.from.y,b.to.y))[0]);
     for(const [used,e] of chosen.entries())if(e){
       const color=used?'#10099f':'#8c8d9a';
-      line(displayPoint(e.from),displayPoint(e.to),{stroke:color,'stroke-width':3,...(used?{}:{'stroke-dasharray':'5 4'})});
-      el('text',{x:X(e.from.x)+(used?-7:7),y:Y((e.from.y+e.to.y)/2),'text-anchor':used?'end':'start',fill:color,'font-family':'Cambria Math, Georgia, serif','font-size':10},'('+e.i+', '+e.j+') = '+used);
+      const from=panePoint(e.from,w),to=panePoint(e.to,w);
+      el('line',{x1:from.x,y1:from.y,x2:to.x,y2:to.y,stroke:color,'stroke-width':3,...(used?{}:{'stroke-dasharray':'5 4'})});
+      el('text',{x:from.x+(used?-7:7),y:(from.y+to.y)/2,'text-anchor':used?'end':'start',fill:color,'font-family':'Cambria Math, Georgia, serif','font-size':10},'('+e.i+', '+e.j+') = '+used);
     }
   }
   if(mode==='symmetry-example'){

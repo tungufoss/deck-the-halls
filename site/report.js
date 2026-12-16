@@ -1,6 +1,14 @@
 'use strict';
 const comparedScenarios=plan.scenarios;
-const scenariosForReport=[['a','Original assumption',plan.assumption],...comparedScenarios.map((item,i)=>[String.fromCharCode(98+i),item.id?.startsWith('coverage-')?item.sets+' Dots · '+(item.outerAsymmetryWeight?'symmetry-penalised alternative':'coverage-optimised alternative'):scenarioName(item),item]),[String.fromCharCode(98+comparedScenarios.length),'Dots + Curtain',plan.hybrid]];
+const hardwareLetter=route=>{
+  const c=installedPackageCounts(route), extra=c.dots400-plan.purchaseObjective.ownedDots400;
+  return ({'0:0':'a','1:0':'b','0:1':'c','2:0':'d'})[c.dots200+':'+extra]??'';
+};
+const scenariosForReport=[
+  ['', 'Original assumption', plan.assumption],
+  ...comparedScenarios.map(item=>[hardwareLetter(item),scenarioName(item),item]).sort((a,b)=>a[0].localeCompare(b[0])),
+  ['', 'Dots + Curtain', plan.hybrid]
+];
 const setText=(id,value)=>{
   const el=document.getElementById(id);if(!el)return;
   const s=windowNotation(value), pattern=/([Gs])([₀₁₂₃₄₅₆₇₈₉]+)([ᴸᴹᴿ]?)/g;
@@ -200,7 +208,7 @@ for(const [letter,name,item] of scenariosForReport){
   const m=frameCoverage(plan,item);
   const priorityViolations=mullionPriorityViolations(plan,item,m);
   const figure=document.createElement('figure');figure.className='report-figure scenario-figure';figure.setAttribute('data-article-figure','');figure.id=item.originalAssumption?'original':item.curtain?'hybrid':scenarioKey(item);
-  const title=document.createElement('strong');title.textContent='('+letter+') '+name;figure.append(title);
+  const title=document.createElement('strong');title.textContent=(letter?'('+letter+') ':'')+name;figure.append(title);
   const map=document.createElement('canvas');map.setAttribute('role','img');map.setAttribute('aria-label',name+': '+metres(m.covered)+' metres covered, '+metres(m.dark)+' metres dark and '+metres(m.multiple)+' metres multiply lit');figure.append(map);
   const legend=document.createElement('div');legend.className='strand-legend';
   item.routes.forEach((route,i)=>{
@@ -232,7 +240,7 @@ if(purchase){
   const signed=(n,format)=> (n>0?'+':n<0?'−':'')+format(Math.abs(n));
   const configTable=document.getElementById('scenario-configurations');
   if(configTable)for(const option of alternatives.filter(o=>!o.route.curtain))
-    row('scenario-configurations',[option.label,installedPackageCounts(option.route).dots200,installedPackageCounts(option.route).dots400]);
+    row('scenario-configurations',['('+hardwareLetter(option.route)+')',option.label,installedPackageCounts(option.route).dots200,installedPackageCounts(option.route).dots400]);
   for(const option of alternatives){
     row('purchase-results',[option.label,isk(option.cost),metres(option.covered),
       option.incrementalCost==null?'—':signed(option.incrementalCost,isk),

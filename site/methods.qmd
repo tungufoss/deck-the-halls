@@ -236,40 +236,39 @@ Only permitted arcs enter the optimisation. The model does not need a large arti
 
 ## Hardware configurations as scenarios
 
-The products introduced earlier give me a small set of predefined hardware configurations to compare. At the start of the experiment, I already owned <span id="owned-sets">the initial number of</span> Dots 400 sets. Denote that fixed number by $q_2^0$. For each configuration, I ask the same question: **given these lights, how can I arrange them to look as good as possible?**
-
-Let $q_1$ and $q_2$ denote the total numbers of Dots 200 and Dots 400 sets used, respectively:
+Let $q_{200}$ and $q_{400}$ be the total numbers of Dots 200 and Dots 400 sets used, including the sets I already own. Both are nonnegative integers, so either may be zero.
 
 $$
-q_1,q_2\in\mathbb{Z}_0^+,\qquad \mathbb{Z}_0^+=\{0,1,2,\ldots\},\qquad q_2\geq q_2^0.
+q_{200},q_{400}\in\mathbb{Z}_{\ge 0}.
 $$ {#eq-inventory}
 
-Each row in <a href="#table-hardware" data-table-ref>Table 3</a> defines one Dots-only scenario.
+Write $q_m^{\mathrm{init}}$ for the number of sets of type $m$ I own initially. In my case,
+
+$$
+q_{200}^{\mathrm{init}}=0,\qquad q_{400}^{\mathrm{init}}=2.
+$$
+
+I want to use my existing sets and allow additional purchases of either type. This gives the lower bounds $q_{200}\ge q_{200}^{\mathrm{init}}$ and $q_{400}\ge q_{400}^{\mathrm{init}}$.
+
+If $p_{200}$ and $p_{400}$ are the unit prices, the additional purchase cost is
+
+$$
+P=p_{200}(q_{200}-q_{200}^{\mathrm{init}})+p_{400}(q_{400}-q_{400}^{\mathrm{init}}).
+$$ {#eq-cost}
+
+I could also impose a budget $B$ by requiring $P\le B$. For example, $B=50{,}000$ ISK would limit the additional spend to 50,000 ISK. This is an example of a possible budget constraint.
+
+For the routing experiments, I find it simpler to choose the configurations beforehand. I can use the stock available at my local hardware store and my expected budget to decide which combinations are worth comparing. Each row in <a href="#table-hardware" data-table-ref>Table 3</a> fixes the integer quantities as **parameters**. The routing solver then decides where to place the strands. With these quantities, there are $q_{200}+q_{400}$ controllers and $q_{200}+2q_{400}$ strands to route. I also consider the Curtain separately in [the Curtain section](#sec-curtain).
 
 <div class="report-table semantic-table table-3">
 <table id="table-hardware">
 <caption><span class="table-number">Table 3.</span> Dots-only hardware quantities held fixed in each archived optimisation scenario.</caption>
-<thead><tr><th>Additional purchase</th><th>Total Dots 200 (q₁)</th><th>Total Dots 400 (q₂)</th></tr></thead>
+<thead><tr><th>Scenario</th><th>Additional purchase</th><th>Total Dots 200 ($q_{200}$)</th><th>Total Dots 400 ($q_{400}$)</th></tr></thead>
 <tbody id="scenario-configurations"></tbody>
 </table>
 </div>
 
-The product counts in @eq-inventory are **parameters**, meaning inputs whose values are known before solving the model, rather than decision variables whose values the solver must determine. Once I choose a row, there are $q_1+q_2$ controllers and $q_1+2q_2$ strands to route. I also consider the Curtain as a separate scenario later.
-
-If $p_m$ is the unit price of product $m$, the additional purchase cost for a Dots-only scenario is
-
-$$
-P=p_1q_1+p_2(q_2-q_2^0).
-$$ {#eq-cost}
-
-The Dots 400 sets I already owned do not count towards the additional cost. Since the product quantities are fixed within a scenario, so is its price. There is no need to include price in the routing objective.
-
-The process is therefore:
-
-1. **Choose a hardware configuration.** Fix the number of products, controllers and strands.
-2. **Optimise the lighting arrangement.** Find the best aesthetic solution for the available hardware.
-3. **Record the results.** Calculate the additional purchase cost and evaluate the lighting quality.
-4. **Compare the scenarios.** Decide which arrangement offers the most appealing result for its price.
+The two Dots 400 sets I already own do not count towards the additional cost. Each scenario has a fixed price from @eq-cost, which I use when comparing the results.
 
 I solve a separate mixed-integer optimisation problem for each configuration. The objective is to find the best aesthetic arrangement, balancing coverage, symmetry and unnecessary overlap. Once I have a proposed arrangement for each price tag, I can make an informed choice about which one I prefer. I do not have to decide in advance how much an extra metre of illuminated frame is worth to me.
 
@@ -617,7 +616,7 @@ When comparing two eligible purchase options (those meeting the outer-frame and 
 
 Two additional Dots 200 sets provide the same LED length as one additional Dots 400, but use two controllers rather than one. Their additional routing flexibility must be weighed against the higher price. The set of non-dominated cost–coverage outcomes is known as a *Pareto frontier*. Here I compare only the incumbents found in the experiments, rather than claiming to have established the global Pareto frontier.
 
-## A different product family: the Curtain
+## A different product family: the Curtain {#sec-curtain}
 
 A Curtain 400 changes what I want to illuminate on $G_5$. For this separate scenario, let $q_3\in\mathbb{Z}_0^+$ denote the number of Curtains used, fixed at one. Unlike the Dots, a Curtain lights an area rather than following the frame. I require it to span the entire projected upper frame and satisfy the lead-reach rule. When it does, I treat the $G_5$ outer-frame requirement as satisfied, exclude Dots from its upper rail, side jambs and mullions, and allow optional Dots on its bottom rail. The bottom rail adds physical coverage but is not a first priority. The Curtain uses one of the available socket receptacles.
 

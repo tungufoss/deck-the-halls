@@ -220,13 +220,19 @@ For the numerical comparison, I use the following prices listed by BYKO on <span
 
 My sketches were a **heuristic**, a practical way to find a good route. To let the model search for routes, I now connect the decisions to the physical network. Choosing several attractive edges is useful only if the strands can travel between them.
 
-The physical graph $G=(V,E)$ uses the edge classes in @eq-partition. As shown in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 6</a>, a vertex is a junction and an edge is a measured cable path. A socket may be linked to corners on both sides of it. Only connections present in the configuration are available: a missing edge is not a shortcut with zero distance. A physical edge $e=\{i,j\}$ has two possible directions, called **arcs**, $a=(i,j)$ and $\bar a=(j,i)$. Let $A$ be the set of these arcs and $d_e$ the length in millimetres. Working in integer millimetres makes partial starting lengths and the coverage threshold precise.
+The physical graph $G=(V,E)$ uses the edge classes in @eq-partition. As shown in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 6</a>, a vertex is a junction and an edge is a measured cable path. A socket may be linked to corners on both sides of it. Only connections present in the configuration are available: a missing edge is not a shortcut with zero distance. A physical edge $e=\{i,j\}$ has two possible directions, called **arcs**, $a=(i,j)$ and $\bar a=(j,i)$. Let $A$ be the set of these arcs and $d_e$ the length in millimetres. I report lengths in centimetres throughout the walkthrough.
+
+::: {.callout-note title="Why does the solver use millimetres?"}
+HiGHS can work with continuous lengths or with other units. In this implementation I use integer millimetres to represent partial starting lengths and apply the strict coverage threshold. For example, a 219 cm edge qualifies above 73 cm, so the first qualifying integer-millimetre length is 73.1 cm.
+
+The tape measurements are accurate to roughly centimetres. Rounding to whole centimetres would be reasonable for this application, though it could change decisions near the threshold. It might reduce the number of possible starting positions, but any speed improvement would need testing. The current results use the millimetre formulation.
+:::
 
 ::: {.callout-note title="Hard rules and soft preferences"}
 A **hard constraint** is a rule every feasible installation must follow, such as the length of a strand or its connection to a controller. A **soft preference** gives an undesirable feature a penalty rather than forbidding it entirely. I strongly discourage moving-sash lighting, for example, while still allowing it where necessary.
 :::
 
-Only permitted arcs enter the optimisation. The model does not need a large artificial distance for a missing connection. Some conditional constraints do use a sufficiently large bound, often called **Big-$M$**: for example, a bound on the number of traversals of an arc is $\lfloor L/d_e\rfloor$ for a strand of length $L$. The bound must be valid; unnecessarily large values can weaken the linear relaxation [@hillier2024]. Different constraints can require different bounds.
+Only permitted arcs enter the optimisation. The model does not need a large artificial distance for a missing connection. Some conditional constraints do use a sufficiently large bound, often called **Big-$M$**: for example, a bound on the number of traversals of an arc is $\lfloor L/d_e\rfloor$ for a strand of length $L$. The bound must be valid; unnecessarily large values can weaken the linear relaxation [@belotti2016]. Different constraints can require different bounds.
 
 ## Hardware configurations as scenarios
 

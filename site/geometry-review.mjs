@@ -119,18 +119,18 @@ export function renderWindowFigure(config,annotations={}){
     }else line(displayPoint(e.from),displayPoint(e.to),a);
   }
   for(const [i,s] of config.outlets.entries()){
-    const x=s.x*1000, floor=Y(config.floorY*1000), dotY=floor+17;
+    const x=s.x*1000, floor=Y(config.floorY*1000), dotY=Y((config.floorY-(config.socketHeight??0))*1000);
     const leads=connectionMembers(config).links.filter(e=>e.kind==='socket-link'&&e.socket===i);
     const dash={stroke:palette[0],'stroke-width':2,'stroke-dasharray':'4 3','stroke-linecap':'round','data-class':'J0'};
     const ends=leads.map(e=>X(e.to.x));
     if(ends.length===2)el('line',{x1:Math.min(...ends),y1:floor,x2:Math.max(...ends),y2:floor,...dash});
     for(const end of ends)el('line',{x1:end,y1:floor,x2:X(x),y2:dotY,...dash});
     el('circle',{cx:X(x),cy:dotY,r:4.5,fill:palette[0],stroke:'#fff','stroke-width':1});
-    out.push(renderMathLabel({x:X(x),y:dotY+19,base:'s',sub:String(i+1)}));
+    out.push(renderMathLabel({x:X(x),y:dotY-8,base:'s',sub:String(i+1)}));
   }
   if(mode==='vertices')for(const v of graph.vertices){
     const socket=socketIds.has(v.id),w=config.windows.find(w=>w.name===v.window);
-    const p=w?panePoint(v,w):{x:X(v.x),y:Y(v.y)+(socket?17:0)};
+    const p=w?panePoint(v,w):{x:X(v.x),y:Y(v.y)};
     if(!socket)el('circle',{cx:p.x,cy:p.y,r:socket?4.5:2.8,fill:socket?palette[0]:'#10099f'});
     if(socket){
       const side=v.id===graph.vertices.filter(v=>socketIds.has(v.id)).at(-1).id?-1:1;
@@ -149,10 +149,10 @@ export function renderWindowFigure(config,annotations={}){
       el('text',{x:X((e.from.x+e.to.x)/2),y:floor-10,'text-anchor':'middle','font-size':11,fill:ink},length(e));
     }
     for(const e of graph.edges.filter(e=>e.kind==='socket-link')){
-      const mid=X((e.from.x+e.to.x)/2),left=e.to.x<e.from.x;
-      const tx=mid+(left?-8:8),ty=floor+43;
-      el('line',{x1:mid,y1:floor+4,x2:tx,y2:ty-13,...guide});
-      el('text',{x:tx,y:ty,'text-anchor':left?'end':'start','font-size':11,fill:ink},length(e));
+      // Keep each leader inside the horizontal span it identifies.
+      const mid=X((e.from.x+e.to.x)/2),ty=floor+43;
+      el('line',{x1:mid,y1:(Y(e.from.y)+Y(e.to.y))/2,x2:mid,y2:ty-13,...guide,'data-socket-guide':e.socket});
+      el('text',{x:mid,y:ty,'text-anchor':'middle','font-size':11,fill:ink},length(e));
     }
   }
   if(mode==='measurements'){

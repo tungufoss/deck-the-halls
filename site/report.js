@@ -81,13 +81,30 @@ setText('routing-frame-max',metres(plan.windows.reduce((sum,w)=>sum+routingLengt
 setText('routing-g8-length',metres(routingLength(plan.windows[0]))+' m');
 setText('routing-g5-length',metres(routingLength(plan.windows.find(w=>w.name===plan.curtain.window)))+' m');
 for(const [i,count] of targets.counts.entries())setText('j'+(i+1)+'-count',count);
-const connections=connectionMembers(plan);
-const windowsByType={g8:plan.windows.filter(w=>w.name.startsWith('G8')),g5:plan.windows.filter(w=>w.name===plan.curtain.window)};
+const parameterGeometry=window.geometryParameters;
+const connections=connectionMembers(parameterGeometry);
+const windowsByType={g8:parameterGeometry.windows.filter(w=>w.name.startsWith('G8')),g5:parameterGeometry.windows.filter(w=>w.name==='G5')};
 for(const [type,windows] of Object.entries(windowsByType)){
   const values=fn=>[...new Set(windows.map(fn))].join(' / ');
-  setText('j1-'+type+'-count',values(w=>placementMembers(plan,w).counts[0]));
-  setText('j3-'+type+'-count',values(w=>placementMembers(plan,w).counts[2]));
+  setText('j1-'+type+'-count',values(w=>placementMembers(parameterGeometry,w).counts[0]));
+  setText('j3-'+type+'-count',values(w=>placementMembers(parameterGeometry,w).counts[2]));
   setText('j0-'+type+'-wrap-count',values(w=>connections.wraps.filter(e=>e.window===w.name).length));
+}
+const reflectionHost=document.getElementById('reflection-pairs');
+if(reflectionHost){
+  const w=parameterGeometry.windows.find(w=>w.name==='G8 left');
+  if(w)for(const [axis,title] of [['vertical','Left–right reflection'],['horizontal','Top–bottom reflection']]){
+    const heading=document.createElement('p');heading.textContent=title;reflectionHost.append(heading);
+    const list=document.createElement('ul');
+    const format=edges=>edges.map(([i,j])=>i+'–'+j).join(' + ');
+    for(const group of reflectionPairs(parameterGeometry,w,axis)){
+      const item=document.createElement('li');
+      const partial=group.overlapMm<group.firstMm||group.overlapMm<group.secondMm;
+      item.textContent=format(group.first)+' ↔ '+format(group.second)+(partial?' (partial overlap)':'');
+      list.append(item);
+    }
+    reflectionHost.append(list);
+  }
 }
 const socketPairs=connections.links.filter(e=>e.kind==='socket-link');
 const pairHost=document.getElementById('socket-link-pairs');

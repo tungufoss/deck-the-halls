@@ -8,8 +8,9 @@ format:
 ---
 
 <script defer src="plan.js?v=7"></script>
-<script defer src="coverage.js?v=14"></script>
-<script defer src="guide.js?v=14"></script>
+<script defer src="coverage.js?v=15"></script>
+<script defer src="geometry-parameters.js?v=1"></script>
+<script defer src="guide.js?v=16"></script>
 <script defer src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script defer src="tldr-results.js?v=5"></script>
 <script defer src="koenigsberg-lightbox.js?v=2"></script>

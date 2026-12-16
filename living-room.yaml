@@ -2,6 +2,8 @@ draft: true
 branchLength: 10
 reserve: 0
 floorY: 2.19
+# Socket centre height above the floor, in metres.
+socketHeight: 0.15
 # Display dimensions in metres. Routing uses the clear interior height above.
 wallHeight: 2.7
 windowExteriorHeight: 2.3

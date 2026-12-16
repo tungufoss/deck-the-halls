@@ -3,12 +3,38 @@ import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import './site/coverage.js';
 import {graphSvg} from './graph-svg.mjs';
+import {parse} from 'yaml';
 const read=(f,prefix)=>JSON.parse(readFileSync(f,'utf8').trim().slice(prefix.length,-1));
 const plan=read('site/plan.js','window.twinklyPlan = ');
 const graph=read('site/graph.js','window.twinklyGraph = ');
 const run=arg=>JSON.parse(execFileSync(process.execPath,['solve-continuous.mjs',arg],{encoding:'utf8'}));
 assert.deepEqual(plan.frameSegments,run('--geometry-only'));
-assert.deepEqual(graph,run('--graph-only'));
+// The archived graph retains the geometry used for its run. Check the
+// current YAML separately against the graph the solver would build today.
+const compactGraph=cfg=>{
+  const g=physicalGraph(cfg);
+  return {vertices:g.vertices,edges:g.edges.map(({i,j,length,set,kind,window})=>({i,j,length,set,kind,window}))};
+};
+assert.deepEqual(graph,compactGraph(plan));
+const currentConfig=parse(readFileSync('living-room.yaml','utf8'));
+assert.deepEqual(run('--graph-only'),compactGraph(currentConfig));
+assert.equal(currentConfig.socketHeight,0.15);
+const sample=currentConfig.windows[0];
+const pairKey=g=>[g.first.map(e=>e.join('-')).join('+'),g.second.map(e=>e.join('-')).join('+')].join(':');
+if(sample.name==='G8 left'){
+  const vertical=reflectionPairs(currentConfig,sample,'vertical').map(pairKey);
+  const horizontal=reflectionPairs(currentConfig,sample,'horizontal').map(pairKey);
+  assert.ok(vertical.includes('1-2+3-4+5-6:15-16'));
+  assert.ok(vertical.includes('7-8+9-10+11-12:13-14'));
+  assert.ok(horizontal.includes('1-7:6-12'));
+  assert.ok(horizontal.includes('2-8:5-11'));
+  assert.ok(horizontal.includes('3-9:4-10'));
+  assert.ok(horizontal.includes('13-15:14-16'));
+}
+
+for(const e of physicalGraph(currentConfig).edges.filter(e=>e.kind==='socket-link')){
+  assert.equal(e.from.y,Math.round((currentConfig.floorY-currentConfig.socketHeight)*1000));
+}
 assert.equal(readFileSync('site/graph.svg','utf8'),graphSvg(physicalGraph(plan),plan.windows,plan));
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`);
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);

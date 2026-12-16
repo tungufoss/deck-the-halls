@@ -15,6 +15,7 @@ project:
     - koenigsberg-lightbox.js
     - guide.js
     - report.js
+    - geometry-parameters.js
     - priority-interactive.js
     - style.css
     - footer.html

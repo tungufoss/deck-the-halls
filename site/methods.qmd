@@ -29,9 +29,10 @@ format:
           <script defer src="plan.js?v=7"></script>
           <script defer src="graph.js?v=4"></script>
           <script defer src="opening-markers.js"></script>
-          <script defer src="coverage.js?v=14"></script>
-          <script defer src="guide.js?v=14"></script>
-          <script defer src="report.js?v=26"></script>
+          <script defer src="coverage.js?v=15"></script>
+          <script defer src="guide.js?v=16"></script>
+          <script defer src="geometry-parameters.js?v=1"></script>
+          <script defer src="report.js?v=27"></script>
           <script defer src="koenigsberg-lightbox.js?v=2"></script>
 ---
 
@@ -75,14 +76,14 @@ The exterior elevation in <a href="#fig-exterior" data-figure-ref>Figure 2</a> s
 The exterior drawings give me a starting point for the window sizes and spacing. In the interior schematic, $G_5$ is unfolded to the right at the dashed corner line. The labels $s_1$, $s_2$ and $s_3$ indicate the double electrical sockets.
 
 <figure class="report-figure measurement-figure" id="fig-measurement" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements-current.svg?v=20261216socketsets" alt="Four window frames with exterior widths and 230 cm heights."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge measured window geometry"><span class="zoomable-content"><img src="assets/geometry-measurements-current.svg?v=20261216wallheight" alt="Four window frames with exterior widths and 230 cm heights."></span></button>
 <figcaption><span class="figure-number">Figure 5.</span> Exterior window-frame dimensions from the architectural drawings. The windows start at floor level and are 230 cm high in a 270 cm wall. A grey box with a cross marks an opening sash.</figcaption>
 </figure>
 
 Before going further, translate the measured shape into a simplified schematic for the network. The numbered dots are its vertices: the socket positions supplying the clear leads, and the frame junctions, such as corner posts, where it can turn or connect (<a href="#fig-routing" data-figure-ref>Figure 4</a>).
 
 <figure class="report-figure" id="fig-routing" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge numbered network vertices"><span class="zoomable-content"><img src="assets/geometry-vertices.svg?v=20261216socketsets" alt="The four-window frame layout with numbered physical junctions and socket starting points."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge numbered network vertices"><span class="zoomable-content"><img src="assets/geometry-vertices.svg?v=20261216wallheight" alt="The four-window frame layout with numbered physical junctions and socket starting points."></span></button>
 <figcaption><span class="figure-number">Figure 4.</span> Numbered physical junctions on the interior window schematic.</figcaption>
 </figure>
 
@@ -93,14 +94,14 @@ The vertices establish where a route can arrive, end or turn, but the drawing do
 The dimensions in <a href="#fig-room" data-figure-ref>Figure 5</a> show the lengths of the permitted cable paths.
 
 <figure class="report-figure" id="fig-room" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge interior window layout"><span class="zoomable-content"><img src="assets/geometry-room.svg?v=20261216socketsets" alt="Interior window layout with measured routing distances and the unfolded wall corner."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge interior window layout"><span class="zoomable-content"><img src="assets/geometry-room.svg?v=20261216wallheight" alt="Interior window layout with measured routing distances and the unfolded wall corner."></span></button>
 <figcaption><span class="figure-number">Figure 5.</span> Measured interior window layout. Vertical and horizontal mullions project 5 cm and take 18 cm of cable to pass around their inset and sides. Widths are shown on the left G₈, heights on the middle G₈, and mullion crossings on the right G₈. G₅ shows all three.</figcaption>
 </figure>
 
 A route also needs a source. I use the closest window vertices on either side of a socket where a neighbouring window exists. The gaps between windows are connections too. <a href="#fig-geometry-connectivity" data-figure-ref>Figure 6</a> lets me check the measured lengths of those links.
 
 <figure class="report-figure" id="fig-geometry-connectivity" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg?v=20261216socketsets" alt="The four-window layout with socket and window connections labelled by cable length."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg?v=20261216wallheight" alt="The four-window layout with socket and window connections labelled by cable length."></span></button>
 <figcaption><span class="figure-number">Figure 6.</span> Verify the physical window geometry and socket connections before solving.</figcaption>
 </figure>
 
@@ -115,7 +116,7 @@ The connections tell me where cable can travel. I also need to distinguish the o
 <button type="button" data-set="J3" aria-pressed="false">$J_3$</button>
 <button type="button" data-set="J3-prime" aria-pressed="false">$J_3^{\prime}$</button>
 </div>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the window lighting priorities"><span class="zoomable-content"><img src="assets/geometry-priorities.svg?v=20261216socketsets" alt="The same four-window frame layout with outer frame, moving sash, fixed members, preferred edges and dashed connections highlighted."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the window lighting priorities"><span class="zoomable-content"><img src="assets/geometry-priorities.svg?v=20261216wallheight" alt="The same four-window frame layout with outer frame, moving sash, fixed members, preferred edges and dashed connections highlighted."></span></button>
 <figcaption><span class="figure-number">Figure 7.</span> Verify lighting priorities on the same geometry. Select the edge sets above to highlight them. Both faces of each mullion are classified independently. The preferred subset $J_3^{\prime}$ is included in $J_3$ and takes the blue color when selected.</figcaption>
 </figure>
 <script defer src="priority-interactive.js?v=1"></script>
@@ -136,11 +137,11 @@ Let $J$ be the set of physical frame edges and the connections between them and 
 :::
 
 
-The first lighting set, $J_1$, contains the outer frame (the perimeter rails and jambs), which I want to illuminate first and foremost. The archived geometry defines <span id="j1-g8-count">the number of</span> perimeter edges for each $G_8$ and <span id="j1-g5-count">the number of</span> for $G_5$.
+The first lighting set, $J_1$, contains the outer frame (the perimeter rails and jambs), which I want to illuminate first and foremost. The geometry in my YAML configuration defines <span id="j1-g8-count">the number of</span> perimeter edges for each $G_8$ and <span id="j1-g5-count">the number of</span> for $G_5$.
 
 The second, $J_2$, contains the internal members of the opening sashes, excluding the side along the outer frame. Each of the <span id="sash-count"></span> opening sashes has three such members (two horizontal rails and one vertical jamb). These are the parts I want to keep dark because they are on the moving sashes: opening the windows, particularly in strong winds, could put extra strain on the strands.
 
-The third set, $J_3$, contains the fixed internal frame edges: the mullion faces bordering fixed panes, and the fixed horizontal rails above and below each opening sash. I would like to illuminate these if there is sufficient strand length left, preferably in a symmetric arrangement. The corresponding counts from the archived geometry are <span id="j3-g8-count">calculated below</span> in each $G_8$ and <span id="j3-g5-count">calculated below</span> in $G_5$. Within $J_3$, I define a preferred subset $J_3^'\subseteq J_3$: the full-height mullion face bordering the fixed pane of each $G_8$ window, and the two inward-facing mullion faces bordering the centre pane of $G_5$.
+The third set, $J_3$, contains the fixed internal frame edges: the mullion faces bordering fixed panes, and the fixed horizontal rails above and below each opening sash. I would like to illuminate these if there is sufficient strand length left, preferably in a symmetric arrangement. The corresponding counts from the YAML configuration are <span id="j3-g8-count">calculated below</span> in each $G_8$ and <span id="j3-g5-count">calculated below</span> in $G_5$. Within $J_3$, I define a preferred subset $J'_3\subseteq J_3$: the full-height mullion face bordering the fixed pane of each $G_8$ window, and the two inward-facing mullion faces bordering the centre pane of $G_5$.
 
 Finally, $J_0$ contains cable connections rather than lighting targets:
 
@@ -170,7 +171,7 @@ Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}
 | Lighting target | Formulation | Frame length |
 |:---|:---:|---:|
 | Baseline: outer frames only | $\sum_{(i,j)\in J_1}d_{ij}$ | <span id="baseline-coverage"></span> |
-| Outer frames and preferred mullions | $\sum_{(i,j)\in J_1\cup J_3^'}d_{ij}$ | <span id="preferred-coverage"></span> |
+| Outer frames and preferred mullions | $\sum_{(i,j)\in J_1\cup J'_3}d_{ij}$ | <span id="preferred-coverage"></span> |
 | Preferred maximum | $\sum_{(i,j)\in J_1\cup J_3}d_{ij}$ | <span id="fixed-frame-max"></span> |
 | Absolute maximum | $\sum_{(i,j)\in J_1\cup J_2\cup J_3}d_{ij}$ | <span id="absolute-max"></span> |
 
@@ -180,7 +181,7 @@ Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}
 From the lighting targets in <a href="#table-targets" data-table-ref>Table 2</a>, I can already estimate how many sets I need. Each Dots 400 provides a total LED length $L_{400}$ of <span id="target-set-length"></span>. For a lighting target of length $L$, the theoretical minimum number of sets is $\lceil L/L_{400}\rceil$. Covering just the outer frames requires at least <span id="target-baseline-sets"></span> sets. With that many sets, I have <span id="target-baseline-budget"></span> of LEDs, so I could theoretically come quite close to lighting the preferred mullions as well. But I am already <span id="target-preferred-shortfall"></span> short of that target, even before accounting for crossings and overlaps: the outer frames and preferred mullions together require at least <span id="target-preferred-sets"></span> sets. These are lower bounds, assuming every metre of LED cable contributes to the desired coverage; the actual routes also need crossings and may overlap.
 
 
-The intermediate benchmark adds the <span id="preferred-mullion-count"></span> mullion faces in $J_3^'$, each measuring <span id="full-face-height"></span> cm (the preferred fixed-pane faces defined above), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it.
+The intermediate benchmark adds the <span id="preferred-mullion-count"></span> mullion faces in $J'_3$, each measuring <span id="full-face-height"></span> cm (the preferred fixed-pane faces defined above), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it.
 
 I also want to use the existing double sockets $s_1$, $s_2$ and $s_3$, without a multi-socket extension. This limits where I can place the controllers and how far their branches can reach.
 
@@ -189,6 +190,11 @@ I also want to use the existing double sockets $s_1$, $s_2$ and $s_3$, without a
 For each lighting edge $e$, I want to know whether enough of it is lit to count towards the pattern. I use a binary indicator $x_e$. It is one when more than a third of the edge is illuminated and zero otherwise. The threshold lets me distinguish a visibly lit member from a small piece of cable crossing it.
 
 The actual length lit can still vary. A strand may start partway along an edge, so I also need a variable for the length of its first segment. In practice I prefer to anchor the far end at an inconspicuous corner and work back towards the controller. Small amounts of spare reach can accommodate a slightly different starting position without pulling the cable tight. The model ends each strand at a vertex and allows its first traversal to be partial. <a href="#fig-frame-intervals" data-figure-ref>Figure 10</a> illustrates the distinction between an edge's length and its illuminated portion.
+
+::: {.callout-note title="Why allow a partial edge only at the start?"}
+I could allow a strand to start and finish partway along edges. That would require tracking two partial lengths. For this installation, I prefer to anchor the far end in a corner and work back towards the controller, leaving a little slack. Allowing only a partial start keeps the model simpler.
+:::
+
 
 These quantities describe the pattern I want. Next I need to make sure a real strand can produce it.
 
@@ -220,13 +226,9 @@ For the numerical comparison, I use the following prices listed by BYKO on <span
 
 My sketches were a **heuristic**, a practical way to find a good route. To let the model search for routes, I now connect the decisions to the physical network. Choosing several attractive edges is useful only if the strands can travel between them.
 
-The physical graph $G=(V,E)$ uses the edge classes in @eq-partition. As shown in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 6</a>, a vertex is a junction and an edge is a measured cable path. A socket may be linked to corners on both sides of it. Only connections present in the configuration are available: a missing edge is not a shortcut with zero distance. A physical edge $e=\{i,j\}$ has two possible directions, called **arcs**, $a=(i,j)$ and $\bar a=(j,i)$. Let $A$ be the set of these arcs and $d_e$ the length in millimetres. I report lengths in centimetres throughout the walkthrough.
+The physical graph $G=(V,E)$ uses the edge classes in @eq-partition. As shown in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 6</a>, a vertex is a junction and an edge is a measured cable path. A socket may be linked to corners on both sides of it. Only connections present in the configuration are available: a missing edge is not a shortcut with zero distance. A physical edge $e=\{i,j\}$ has two possible directions, called **arcs**, $a=(i,j)$ and $\bar a=(j,i)$. Let $A$ be the set of these arcs and $d_e$ the edge length measured in centimetres. My tape measurements are approximate. Where I was unsure, I preferred to overestimate the length so I would have some slack and avoid straining the strands.
 
-::: {.callout-note title="Why does the solver use millimetres?"}
-HiGHS can work with continuous lengths or with other units. In this implementation I use integer millimetres to represent partial starting lengths and apply the strict coverage threshold. For example, a 219 cm edge qualifies above 73 cm, so the first qualifying integer-millimetre length is 73.1 cm.
 
-The tape measurements are accurate to roughly centimetres. Rounding to whole centimetres would be reasonable for this application, though it could change decisions near the threshold. It might reduce the number of possible starting positions, but any speed improvement would need testing. The current results use the millimetre formulation.
-:::
 
 ::: {.callout-note title="Hard rules and soft preferences"}
 A **hard constraint** is a rule every feasible installation must follow, such as the length of a strand or its connection to a controller. A **soft preference** gives an undesirable feature a penalty rather than forbidding it entirely. I strongly discourage moving-sash lighting, for example, while still allowing it where necessary.
@@ -291,23 +293,23 @@ I solve a separate mixed-integer optimisation problem for each configuration. Th
 
 The first decisions are yes or no. For a given strand, do I use this directed edge? <a href="#fig-decision" data-figure-ref>Figure 9</a> illustrates a used edge in dark blue and an unused edge in grey. A strand may start partway along its first edge, so I also need to choose the length used there.
 
-Let $k$ index controllers and $b$ their branches. A Dots 400 has two branches and a Dots 200 has one. For each branch $(k,b)$ and directed arc $a$, the model chooses whether the arc is first or last and how often to traverse it in between.
+Let $K$ index the individual Dots products in the chosen scenario. Each product $k\in K$ is a Dots 200 or a Dots 400, with one controller. Let $B_k$ be its set of strands. A Dots 200 has $B_k=\{1\}$ and a Dots 400 has $B_k=\{1,2\}$. Thus $(k,b)$ identifies strand $b$ of product $k$. An arc $a=(i,j)\in A$ is the directed version of physical edge $e=\{i,j\}$. For each arc and strand, the model chooses whether the arc is first or last and how often to traverse it in between.
 
 <figure class="report-figure decision-example" id="fig-decision" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge strand edge selection"><span class="zoomable-content"><img src="assets/geometry-decision.svg?v=20261216socketsets" alt="Two illustrative edge decisions on the first window."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge strand edge selection"><span class="zoomable-content"><img src="assets/geometry-decision.svg?v=20261216wallheight" alt="Two illustrative edge decisions on the first window."></span></button>
 <figcaption><span class="figure-number">Figure 9.</span> Illustration of one strand’s edge selection (not a coverage-threshold decision). Grey dashed edge <span id="decision-edge-0"></span> is unused; dark-blue edge <span id="decision-edge-1"></span> is used. The two decisions are illustrative, not a complete feasible route.</figcaption>
 </figure>
 
-Define the variables in <a href="#table-variables" data-table-ref>Table 4</a> for arc $a$ and branch $(k,b)$.
+The variables in <a href="#table-variables" data-table-ref>Table 4</a> describe how strand $b$ of product $k$ uses arc $a$.
 
 
 ::: {#table-variables .semantic-table}
 | Symbol | Meaning |
 |:--|:--|
-| $f_{a,kb}\in\{0,1\}$ | Is this the first arc? |
-| $p_{a,kb}\in\{0,\ldots,d_e\}$ | Illuminated millimetres on the first arc |
-| $n_{a,kb}\in\mathbb Z_{\ge0}$ | Number of complete intermediate traversals |
-| $t_{a,kb}\in\{0,1\}$ | Is this the last arc (a complete traversal)? |
+| $f_{a,kb}\in\{0,1\}$ | 1 if strand $(k,b)$ starts on arc $a$, 0 otherwise |
+| $p_{a,kb}\in\{0,\ldots,d_e\}$ | Length used on arc $a$ as the first arc of strand $(k,b)$, in millimetres |
+| $n_{a,kb}\in\mathbb Z_{\ge0}$ | Number of complete intermediate traversals of arc $a$ by strand $(k,b)$ |
+| $t_{a,kb}\in\{0,1\}$ | 1 if strand $(k,b)$ ends by fully traversing arc $a$, 0 otherwise |
 
 : Strand decision variables.
 :::
@@ -476,8 +478,8 @@ These are aesthetic choices, not universal laws. In particular, the threshold ru
 For this first version, let $Q_2$ be cable on moving sashes, $Q_0$ cable on connections, and $R$ redundant LED cable. I use the credited coverage $C_x$ defined above and give the outer frame the greatest reward.
 
 $$
-\max\quad w_1 C_x(J_1)+w_{3'}C_x(J_3^')
-+w_3 C_x(J_3\setminus J_3^')-\rho Q_2-\epsilon R-\kappa Q_0.
+\max\quad w_1 C_x(J_1)+w_{3'}C_x(J'_3)
++w_3 C_x(J_3\setminus J'_3)-\rho Q_2-\epsilon R-\kappa Q_0.
 $$ {#eq-baseline-objective}
 
 The weights express my preferences among arrangements with the same number of satisfied windows. This is a lexicographic objective, with the window count first and the weighted score second.
@@ -518,11 +520,18 @@ For each scale $s$ with pair set $\mathcal R_s$, I measure symmetry as $1-\sum\d
 
 <figure class="report-figure symmetry-examples" id="fig-symmetry" data-article-figure>
 <strong>(a) Symmetric</strong>
-<img src="assets/geometry-symmetry-valid.svg?v=20261216socketsets" alt="Symmetric lighting on the room windows.">
+<img src="assets/geometry-symmetry-valid.svg?v=20261216wallheight" alt="Symmetric lighting on the room windows.">
 <strong>(b) Asymmetric</strong>
-<img src="assets/geometry-symmetry-invalid.svg?v=20261216socketsets" alt="Asymmetric lighting on the room windows.">
+<img src="assets/geometry-symmetry-invalid.svg?v=20261216wallheight" alt="Asymmetric lighting on the room windows.">
 <figcaption><span class="figure-number">Figure 12.</span> Room-specific illustration of the symmetry preference: dark blue marks the frames, teal the lit mullion faces, and dashed red the deliberately missing counterparts in (b). Panel (a) shows the balanced pattern I prefer; panel (b) is an asymmetric comparison, not a solver result or complete strand route. $G_8^M$ can have its own pattern.</figcaption>
 </figure>
+
+The YAML also lets me derive reflected edge groups for each window. A long jamb can correspond to several shorter edges on the other side. The groups below show geometric overlaps for $G_8^L$ and help check the model’s symmetry preferences. Cable crossings are excluded, so the grouped lengths need not match exactly.
+
+<details>
+<summary>Inspect the reflected edge groups</summary>
+<div id="reflection-pairs"></div>
+</details>
 
 ## The objective with symmetry
 
@@ -530,8 +539,8 @@ An arrangement can cover the frame well and still look unbalanced. I now add a p
 
 $$
 \begin{aligned}
-\max\quad &w_1 C_x(J_1)+w_{3'}C_x(J_3^')\\
-&+w_3 C_x(J_3\setminus J_3^')\\
+\max\quad &w_1 C_x(J_1)+w_{3'}C_x(J'_3)\\
+&+w_3 C_x(J_3\setminus J'_3)\\
 &-\rho Q_2-\epsilon R-\kappa Q_0-\sum_s\lambda_s H_s.
 \end{aligned}
 $$ {#eq-objective}
@@ -554,6 +563,11 @@ $$ {#eq-objective}
 The model also orders interchangeable branches of a controller by starting-arc index and interchangeable controllers by their position and initial arc when their hardware and restrictions are identical. This is **symmetry breaking in the search**, not a requirement for symmetrical lighting: it avoids considering identical installations under multiple labels.
 
 ## How I solve the model: a warm-up and a fuller search
+
+::: {.callout-note title="Length units in the solver"}
+I measure lengths in centimetres and convert them to integer millimetres for the model equations and the solver. This allows partial starting lengths and strict coverage thresholds to be represented precisely. For example, more than one third of a 219 cm edge means at least 73.1 cm in this implementation. Whole centimetres would also be reasonable given the accuracy of my tape measurements.
+:::
+
 
 A full network model has many combinations of arc traversals. I first use a fast heuristic to generate a diverse pool of connected candidate walks. It works backwards from admissible terminal arcs, with @eq-fraction determining the first partial edge. I then solve a restricted mixed-integer model that can select only these candidate walks, but uses the **same** network variables, objective and constraints as the full model. This is a *matheuristic*: a heuristic guided by a mathematical optimisation model.
 

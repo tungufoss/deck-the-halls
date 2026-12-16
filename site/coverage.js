@@ -187,7 +187,7 @@
       const left=windows.filter(w=>w.x+w.width<=socket.x).at(-1);
       const right=windows.find(w=>w.x>=socket.x);
       for(const w of [left,right].filter(Boolean))links.push({
-        kind:'socket-link',socket:i,windows:[w.name],from:at(socket.x),
+        kind:'socket-link',socket:i,windows:[w.name],from:{x:socket.x*1000,y:y-(plan.socketHeight??0)*1000},
         to:at(w===left?w.x+w.width:w.x)
       });
     }
@@ -252,6 +252,44 @@
     }
     return {vertices,edges};
   }
+  // Reflect physical frame edges about a window centre line. A component
+  // can contain several edges on either side when a rail splits a jamb.
+  function reflectionPairs(plan,window,axis='vertical'){
+    if(!['vertical','horizontal'].includes(axis))throw Error('Unknown reflection axis');
+    const centre=axis==='vertical'?(window.x+window.width/2)*1000:window.height*500;
+    const edges=physicalGraph(plan).edges.filter(e=>e.window===window.name&&e.set!==0);
+    const coord=p=>axis==='vertical'?p.x:p.y;
+    const reflect=p=>axis==='vertical'?{x:Math.round(2*centre-p.x),y:p.y}:{x:p.x,y:Math.round(2*centre-p.y)};
+    const span=(a,b)=>{
+      if(a.x===b.x)return ['v',a.x,Math.min(a.y,b.y),Math.max(a.y,b.y)];
+      if(a.y===b.y)return ['h',a.y,Math.min(a.x,b.x),Math.max(a.x,b.x)];
+      return null;
+    };
+    const left=edges.filter(e=>(coord(e.from)+coord(e.to))/2<centre);
+    const right=edges.filter(e=>(coord(e.from)+coord(e.to))/2>centre);
+    const links=[];
+    for(const a of left)for(const b of right){
+      const u=span(reflect(a.from),reflect(a.to)),v=span(b.from,b.to);
+      if(!u||!v||u[0]!==v[0]||Math.abs(u[1]-v[1])>1)continue;
+      const overlap=Math.min(u[3],v[3])-Math.max(u[2],v[2]);
+      if(overlap>0)links.push({a,b,overlap});
+    }
+    const key=e=>e.i+','+e.j,groups=[];
+    for(const link of links){
+      const keys=new Set([key(link.a),key(link.b)]);
+      const touching=groups.filter(g=>[...keys].some(k=>g.keys.has(k)));
+      const group={keys:new Set(keys),links:[link]};
+      for(const g of touching){for(const k of g.keys)group.keys.add(k);group.links.push(...g.links);groups.splice(groups.indexOf(g),1);}
+      groups.push(group);
+    }
+    const id=e=>[e.i,e.j];
+    return groups.map(g=>{
+      const a=[...new Set(g.links.map(l=>l.a))],b=[...new Set(g.links.map(l=>l.b))];
+      const length=e=>Math.abs(e.from.x-e.to.x)+Math.abs(e.from.y-e.to.y);
+      return {first:a.map(id).sort((u,v)=>u[0]-v[0]),second:b.map(id).sort((u,v)=>u[0]-v[0]),overlapMm:g.links.reduce((n,l)=>n+l.overlap,0),
+        firstMm:a.reduce((n,e)=>n+length(e),0),secondMm:b.reduce((n,e)=>n+length(e),0)};
+    });
+  }
   // One preferred face per mullion: the fixed-pane side for G8,
   // and the two inward-facing sides of the central pane for G5.
   function isPreferredMullion(plan,e){
@@ -301,6 +339,7 @@
   root.coverageTargets=coverageTargets;
   root.mullionPriorityViolations=mullionPriorityViolations;
   root.outerAsymmetry=outerAsymmetry;
+  root.reflectionPairs=reflectionPairs;
   root.frameCoverage=coverage;
   root.coverageByGroup=coverageByGroup;
   root.availableLEDCount=availableLEDCount;

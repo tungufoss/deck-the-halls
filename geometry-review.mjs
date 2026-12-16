@@ -8,12 +8,13 @@ const source=value('--config','living-room.yaml');
 const output=value('--output','geometry-review');
 const sourceConfig=args.includes('--snapshot')?JSON.parse(fs.readFileSync(source,'utf8').replace(/^\s*window\.twinklyPlan\s*=\s*/,'').trim().replace(/;$/,'')):parse(fs.readFileSync(source,'utf8'));
 const display=args.includes('--snapshot')?parse(fs.readFileSync(new URL('./living-room.yaml',import.meta.url),'utf8')):sourceConfig;
-const config={...sourceConfig,wallHeight:display.wallHeight,windowExteriorHeight:display.windowExteriorHeight,wallCornerX:display.wallCornerX,wallLeftMargin:display.wallLeftMargin,wallRightMargin:display.wallRightMargin};
+const config={...sourceConfig,socketHeight:display.socketHeight,wallHeight:display.wallHeight,windowExteriorHeight:display.windowExteriorHeight,wallCornerX:display.wallCornerX,wallLeftMargin:display.wallLeftMargin,wallRightMargin:display.wallRightMargin};
 fs.mkdirSync(output,{recursive:true});
 const figureGeometry={
   windows:config.windows.map(({name,x,width,height,post,optionalPosts,postWidth,openingSide})=>({name,x,width,height,post,optionalPosts,postWidth,openingSide})),
   outlets:config.outlets,
   floorY:config.floorY,
+  socketHeight:config.socketHeight,
   wallHeight:config.wallHeight, windowExteriorHeight:config.windowExteriorHeight,
   exteriorLayout:{leftMargin:0.8,windowWidths:[2,2,2,3],gaps:[0.45,0.45,0.8,0.09],rightMargin:1.55},
   wallCornerX:config.wallCornerX, wallLeftMargin:config.wallLeftMargin, wallRightMargin:config.wallRightMargin,
@@ -33,6 +34,7 @@ const figureGeometry={
 };
 const geometryFile=path.join(output,'figure-geometry.json');
 fs.writeFileSync(geometryFile,JSON.stringify(figureGeometry,null,2)+'\n');
+if(args.includes('--snapshot'))fs.writeFileSync(new URL('./site/geometry-parameters.js',import.meta.url),'// Generated from living-room.yaml during the site build.\nwindow.geometryParameters = '+JSON.stringify({windows:display.windows,outlets:display.outlets,floorY:display.floorY,socketHeight:display.socketHeight,postWidth:display.postWidth,opening:display.opening,verticalRun:display.verticalRun})+';\n');
 const geometry=JSON.parse(fs.readFileSync(geometryFile,'utf8'));
 for(const [annotations,name] of [
   [{exterior:true},'geometry-measurements-current.svg'],

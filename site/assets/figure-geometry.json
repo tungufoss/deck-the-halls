@@ -53,6 +53,7 @@
     }
   ],
   "floorY": 2.19,
+  "socketHeight": 0.15,
   "wallHeight": 2.7,
   "windowExteriorHeight": 2.3,
   "exteriorLayout": {

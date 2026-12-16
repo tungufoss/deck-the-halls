@@ -284,6 +284,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
   const lower = decisionExample ? shownWindows[0].x*1000-120 : curtainZoom ? scenario.curtain.left - 300 : active ? Math.max(allStart-300, Math.min(...pointSet.map((p) => p.x))-400) : allStart-180;
   const upper = decisionExample ? (shownWindows[0].x+shownWindows[0].width)*1000+120 : curtainZoom ? allEnd + 180 : active ? Math.min(allEnd+300, Math.max(...pointSet.map((p) => p.x))+400) : allEnd+180;
   const floor = plan.floorY*1000;
+  const socketHeight=(plan.socketHeight??window.geometryParameters?.socketHeight??0)*1000;
   // Article figures fit the actual drawing; the guide keeps a comfortable,
   // evenly balanced margin around its interactive map.
   const horizontalPadding = minimal ? 12 : report ? (dimensions ? 52 : 26) : Math.min(88, w*.12);
@@ -458,7 +459,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
   }
   plan.outlets.forEach((outlet, i) => {
     if (active && i !== selectedSource) return;
-    const plug = { x: outlet.x * 1000 - (i===0?firstSocketShift/scale:0), y: floor };
+    const plug = { x: outlet.x * 1000 - (i===0?firstSocketShift/scale:0), y: floor-socketHeight };
     const px = x(plug.x), py = y(plug.y);
     const count=outlet.receptacles??1;
     for(let n=0;n<count;n++) {
@@ -572,7 +573,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     g.globalAlpha=alphaStep(-1);
     const controller = scenario.controllers[route.owner];
     const supply = plan.outlets[controller.source].x * 1000;
-    path([{x:supply,y:floor},{x:controller.plug,y:floor},{x:controller.x,y:floor}],minimal?'#6d6475':color,minimal?2.1:1,[3,4]);
+    path([{x:supply,y:floor-socketHeight},{x:supply,y:floor},{x:controller.plug,y:floor},{x:controller.x,y:floor}],minimal?'#6d6475':color,minimal?2.1:1,[3,4]);
     path(route.leadPoints,minimal?'#6d6475':color,minimal?2.4:1.7,[4,4]);
     route.steps.forEach((s,i)=>{
       const points=[s.from,...s.via,s.to];

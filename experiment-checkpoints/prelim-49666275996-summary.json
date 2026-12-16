@@ -1,0 +1,132 @@
+[
+  {
+    "variant": "no-symmetry",
+    "scenario": "two Dots 400, sockets 1 and 2",
+    "seed": 487005180,
+    "warmSeconds": 60,
+    "mipSeconds": 21000,
+    "status": "Time limit (direct formulation)",
+    "solver": "HiGHS direct arc MILP",
+    "solverVersion": "1.16.1",
+    "objective": -343915.0,
+    "bound": -368847.85,
+    "gap": 7.249712865097473,
+    "coverage": {
+      "J1": {
+        "actualMm": 32600,
+        "creditedMm": 33480,
+        "totalMm": 33480,
+        "acceptedEdges": 34,
+        "edges": 34
+      },
+      "J3": {
+        "actualMm": 750,
+        "creditedMm": 650,
+        "totalMm": 14670,
+        "acceptedEdges": 1,
+        "edges": 17
+      },
+      "J2": {
+        "actualMm": 0,
+        "creditedMm": 0,
+        "totalMm": 10400,
+        "acceptedEdges": 0,
+        "edges": 12
+      },
+      "J3preferred": {
+        "actualMm": 750,
+        "creditedMm": 2190,
+        "totalMm": 10950,
+        "acceptedEdges": 1,
+        "edges": 5
+      }
+    },
+    "symmetry": {
+      "local": {
+        "pairs": 0,
+        "mismatches": 0,
+        "score": null
+      },
+      "global": {
+        "pairs": 0,
+        "mismatches": 0,
+        "score": null
+      },
+      "type": {
+        "pairs": 0,
+        "mismatches": 0,
+        "score": null
+      }
+    },
+    "uncoveredMetres": 0.88,
+    "overlapMetres": 0,
+    "requiredOuter": true,
+    "feasible": true,
+    "elapsedSeconds": 21017.809
+  },
+  {
+    "variant": "with-symmetry",
+    "scenario": "two Dots 400, sockets 1 and 2",
+    "seed": 487005180,
+    "warmSeconds": 60,
+    "mipSeconds": 21000,
+    "status": "Time limit (direct formulation)",
+    "solver": "HiGHS direct arc MILP",
+    "solverVersion": "1.16.1",
+    "objective": -334432.5,
+    "bound": -363176.16365844087,
+    "gap": 8.59475788341171,
+    "coverage": {
+      "J1": {
+        "actualMm": 32650,
+        "creditedMm": 33480,
+        "totalMm": 33480,
+        "acceptedEdges": 34,
+        "edges": 34
+      },
+      "J3": {
+        "actualMm": 0,
+        "creditedMm": 0,
+        "totalMm": 14670,
+        "acceptedEdges": 0,
+        "edges": 17
+      },
+      "J2": {
+        "actualMm": 0,
+        "creditedMm": 0,
+        "totalMm": 10400,
+        "acceptedEdges": 0,
+        "edges": 12
+      },
+      "J3preferred": {
+        "actualMm": 0,
+        "creditedMm": 0,
+        "totalMm": 10950,
+        "acceptedEdges": 0,
+        "edges": 5
+      }
+    },
+    "symmetry": {
+      "local": {
+        "pairs": 9,
+        "mismatches": 0,
+        "score": 1
+      },
+      "global": {
+        "pairs": 4,
+        "mismatches": 0,
+        "score": 1
+      },
+      "type": {
+        "pairs": 48,
+        "mismatches": 0,
+        "score": 1
+      }
+    },
+    "uncoveredMetres": 0.8300000000000001,
+    "overlapMetres": 0,
+    "requiredOuter": true,
+    "feasible": true,
+    "elapsedSeconds": 21011.43
+  }
+]

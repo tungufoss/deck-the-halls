@@ -103,3 +103,5 @@ jobs:
             git commit -m "Archive Figure 11 public run $RUN_KEY"
             git push origin HEAD:figure11-history
           fi
+
+# Focused checkpoint syntax fix.

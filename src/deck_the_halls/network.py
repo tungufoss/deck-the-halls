@@ -206,7 +206,7 @@ def solve_network(data):
         if sc.get('dedicatedG5Owner') is not None and e['window']==g5 and e['preferred']:
             row({accepted:1},1,1)
     objective_mode=data.get("objectiveMode","weighted")
-    if objective_mode not in ("weighted","feasible","coverage","outer"):
+    if objective_mode not in ("weighted","feasible","coverage","outer","complete"):
         raise ValueError("Unknown objective mode")
     pairs={}; differences={}
     if objective_mode=="weighted":
@@ -252,13 +252,13 @@ def solve_network(data):
         if objective_mode in ("coverage","outer"):
             for i in cover:
                 if edges[i]["set"]==1: costs[cover[i]]=-1.0
-        if objective_mode=="outer":
-            # One additional fully qualifying window dominates any possible
-            # change in total illuminated frame length.
+        if objective_mode in ("outer","complete"):
+            # In complete mode only the number of qualifying windows matters.
+            # In outer mode the count dominates the length tie-breaker.
             priority=sum(edges[i]["d"] for i in outer)+1
             for name in dict.fromkeys(edges[i]["window"] for i in outer):
                 group=[acceptable[i] for i in outer if edges[i]["window"]==name]
-                z=var(cost=-priority)
+                z=var(cost=-priority if objective_mode=="outer" else -1)
                 for a in group: row({z:1,a:-1},-np.inf,0)
                 row({**{a:1 for a in group},z:-1},-np.inf,len(group)-1)
     base_n=len(costs)
@@ -436,8 +436,17 @@ def solve_network(data):
     if warm_values is not None:
         warm_routes,warm_positions=extract(warm_values)
         warm_record={'routes':warm_routes,'controllers':warm_positions,**coverage_metrics(warm_values)}
+    window_metrics={}
+    if objective_mode=="complete":
+        values=np.rint(chosen).astype(int)
+        windows={name:all(values[acceptable[i]] for i in outer if edges[i]['window']==name)
+                 for name in dict.fromkeys(edges[i]['window'] for i in outer)}
+        count=sum(windows.values())
+        count_bound=min(len(windows),int(np.floor(-bound+1e-6))) if bound is not None else len(windows)
+        window_metrics=dict(windowCoverage=windows,windowCount=count,windowCountBound=count_bound,
+                            windowCountProven=count>=count_bound)
     return {'routes':routes,'controllers':positions,
-            'benchmark':{**coverage_metrics(chosen),'solver':res.solver+' direct arc MILP','solverBackend':data.get('solver','highs'),'randomSeed':int(os.environ.get('SOLVER_RANDOM_SEED','0')),'solverVersion':res.solver_version,'solverInterfaceVersion':res.interface_version,'bestBound':bound,'warmupSeconds':warm_seconds,'warmupObjective':warm_obj,'warmupSolution':warm_record,'warmupFeasible':warm_obj is not None,'fullOuterStageStatus':full_status,'improvement':None if warm_obj is None or (required and incumbent is None) else warm_obj-best,'incumbentSource':'heuristic' if retained else 'direct','warmStartMode':('native MIP start' if solver=='gurobi' or res.interface_version=='highspy' else 'incumbent cutoff (SciPy HiGHS)') if incumbent is not None else 'none','seconds':time.monotonic()-start,'finalGap':gap,
+            'benchmark':{**window_metrics,**coverage_metrics(chosen),'solver':res.solver+' direct arc MILP','solverBackend':data.get('solver','highs'),'randomSeed':int(os.environ.get('SOLVER_RANDOM_SEED','0')),'solverVersion':res.solver_version,'solverInterfaceVersion':res.interface_version,'bestBound':bound,'warmupSeconds':warm_seconds,'warmupObjective':warm_obj,'warmupSolution':warm_record,'warmupFeasible':warm_obj is not None,'fullOuterStageStatus':full_status,'improvement':None if warm_obj is None or (required and incumbent is None) else warm_obj-best,'incumbentSource':'heuristic' if retained else 'direct','warmStartMode':('native MIP start' if solver=='gurobi' or res.interface_version=='highspy' else 'incumbent cutoff (SciPy HiGHS)') if incumbent is not None else 'none','seconds':time.monotonic()-start,'finalGap':gap,
                          'nodes':int(res.mip_node_count or 0),'rows':len(rows),'columns':len(costs),'samples':[],
                          'status':'Optimal in direct formulation' if reported_status==0 else 'Time limit (full-coverage stage unresolved)' if unresolved_full and reported_status==1 else 'Time limit (direct formulation)' if reported_status==1 else res.message,
                          'globallyCertified':False,'symmetryBreaking':symmetry_enabled,'branchOrderingRows':branch_order_rows,'controllerOrderingRows':controller_order_rows,'requiredOuter':required,'primaryObjective':best}}

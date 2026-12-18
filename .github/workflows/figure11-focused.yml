@@ -1,0 +1,105 @@
+name: Figure 11 focused comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/public-figure11-actions]
+    paths:
+      - .github/workflows/figure11-focused.yml
+permissions:
+  contents: read
+concurrency:
+  group: figure11-focused-history
+  cancel-in-progress: false
+jobs:
+  solve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        objective: [coverage, outer]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -e '.[highs]' && npm ci
+      - name: Solve three inventories
+        env:
+          FIGURE11_MODES: ${{ matrix.objective }}
+          FIGURE11_SCENARIOS: DFG
+          FIGURE11_CONFIG: configs/figure11-focused.yaml
+          FIGURE11_HISTORY: ${{ runner.temp }}/public-results/figure11.sqlite
+          FIGURE11_RUN_ID: github-${{ github.run_id }}-${{ github.run_attempt }}
+          HIGHS_THREADS: '2'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          mkdir -p "$RUNNER_TEMP/public-results"
+          python scripts/figure11_compare.py
+      - name: Collect reproducibility files
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/public-results"
+          cp configs/figure11-focused.yaml "$RUNNER_TEMP/public-results/input.yaml"
+          if [ -d .local-figure11 ]; then cp -R .local-figure11 "$RUNNER_TEMP/public-results/routes"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: figure11-${{ matrix.objective }}
+          path: ${{ runner.temp }}/public-results/
+          if-no-files-found: warn
+  archive:
+    needs: solve
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: figure11-*
+          path: ${{ runner.temp }}/snapshots
+      - name: Merge and publish append-only history
+        env:
+          RUN_KEY: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/archive"
+          if git fetch origin refs/heads/figure11-history; then
+            git show FETCH_HEAD:figure11.sqlite > "$RUNNER_TEMP/archive/figure11.sqlite"
+            git switch -C figure11-history FETCH_HEAD
+          else
+            git switch --orphan figure11-history
+          fi
+          python - "$RUNNER_TEMP" "$RUN_KEY" <<'PY'
+          import pathlib, sqlite3, shutil, sys
+          temp=pathlib.Path(sys.argv[1])
+          dest=pathlib.Path("figure11.sqlite")
+          saved=temp/"archive"/"figure11.sqlite"
+          if saved.exists(): shutil.copy2(saved,dest)
+          sources=sorted((temp/"snapshots").glob("*/figure11.sqlite"))
+          if not sources: raise SystemExit("No experiment databases were uploaded")
+          with sqlite3.connect(dest) as db:
+              for source in sources:
+                  with sqlite3.connect(source) as incoming:
+                      schema=incoming.execute("SELECT sql FROM sqlite_master WHERE name='figure11_attempts'").fetchone()[0]
+                      db.execute(schema.replace("CREATE TABLE ","CREATE TABLE IF NOT EXISTS ",1) if "IF NOT EXISTS" not in schema else schema)
+                      rows=incoming.execute("SELECT * FROM figure11_attempts").fetchall()
+                      db.executemany("INSERT OR IGNORE INTO figure11_attempts VALUES (?,?,?,?,?,?,?,?,?,?,?)",rows)
+                  target=pathlib.Path("runs")/sys.argv[2]/source.parent.name
+                  target.mkdir(parents=True,exist_ok=True)
+                  for item in source.parent.iterdir():
+                      if item.name=="figure11.sqlite": continue
+                      if item.is_dir(): shutil.copytree(item,target/item.name,dirs_exist_ok=True)
+                      else: shutil.copy2(item,target/item.name)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add figure11.sqlite runs
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive Figure 11 public run $RUN_KEY"
+            git push origin HEAD:figure11-history
+          fi

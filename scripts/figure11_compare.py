@@ -7,8 +7,8 @@ ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/".local-figure11"
 OUT.mkdir(exist_ok=True)
 HISTORY=Path(os.environ["FIGURE11_HISTORY"])
-BASE=ROOT/"configs/figure11-public.yaml"
-SCENARIOS={"A":[1],"B":[1,1],"C":[2],"D":[2,2],"E":[2,1]}
+BASE=ROOT/os.environ.get("FIGURE11_CONFIG","configs/figure11-public.yaml")
+SCENARIOS={c["id"]:c["branches"] for c in yaml.safe_load(BASE.read_text(encoding="utf-8"))["scenarios"]
 SEED=487005180
 WARM=30
 TIME=270
@@ -28,7 +28,7 @@ def main():
       result_json TEXT, PRIMARY KEY(run_id,scenario,mode))""")
     summary=[]
     for key,branches in SCENARIOS.items():
-      if key not in os.environ.get('FIGURE11_SCENARIOS','ABCDE'): continue
+      if key not in os.environ.get('FIGURE11_SCENARIOS',''.join(SCENARIOS)): continue
       for mode in os.environ.get("FIGURE11_MODES","feasible,coverage,outer").split(","):
         folder=OUT/(key+"-"+mode)
         folder.mkdir(exist_ok=True)

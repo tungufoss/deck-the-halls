@@ -8,7 +8,7 @@ OUT=ROOT/".local-figure11"
 OUT.mkdir(exist_ok=True)
 HISTORY=Path(os.environ["FIGURE11_HISTORY"])
 BASE=ROOT/os.environ.get("FIGURE11_CONFIG","configs/figure11-public.yaml")
-SCENARIOS={c["id"]:c["branches"] for c in yaml.safe_load(BASE.read_text(encoding="utf-8"))["scenarios"]
+SCENARIOS = dict((c["id"], c["branches"]) for c in yaml.safe_load(BASE.read_text(encoding="utf-8"))["scenarios"])
 SEED=487005180
 WARM=30
 TIME=270

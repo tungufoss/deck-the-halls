@@ -105,3 +105,5 @@ jobs:
           fi
 
 # Focused checkpoint syntax fix.
+
+# Retry with corrected scenario mapping.

@@ -102,14 +102,13 @@ export function renderWindowFigure(config,annotations={}){
     if(!['connections','priorities','routes'].includes(mode))continue;
     if(mode==='connections'&&e.set!==0)continue;
     if(mode==='connections'&&!socket&&e.kind!=='window-link')continue;
-    if(e.kind==='window-link'&&config.outlets.some(s=>s.x*1000>Math.min(e.from.x,e.to.x)&&s.x*1000<Math.max(e.from.x,e.to.x)))continue;
     const preferred=globalThis.isPreferredMullion(config,e);
     const color=mode==='connections'&&!socket?'#87909b':palette[preferred?'preferred':e.set];
-    const a={stroke:color,'stroke-width':2.7,'stroke-linecap':'round','data-edge':index,'data-class':preferred?'J3-prime':'J'+e.set};
+    const a={stroke:color,'stroke-width':2.7,'stroke-linecap':'round','data-edge':index,...(['connections','priorities'].includes(mode)?{'data-from':e.from.id,'data-to':e.to.id}:{}),'data-class':preferred?'J3-prime':'J'+e.set};
     if(e.set===0&&!socket)a['stroke-dasharray']='4 3';
     if(socket)a['stroke-dasharray']='4 3';
-    if(mode==='priorities'){
-      // Use the exact same pane-facing endpoints as the numbered vertex figure.
+    if(mode==='priorities'||(mode==='connections'&&e.kind==='window-link')){
+      // Use the same pane-facing endpoints as the numbered vertex figure.
       const project=v=>{
         const w=config.windows.find(w=>w.name===v.window);
         return w?panePoint(v,w):{x:X(v.x),y:Y(v.y)};
@@ -126,7 +125,7 @@ export function renderWindowFigure(config,annotations={}){
       for(const e of leads){
         const w=config.windows.find(w=>w.name===e.to.window);
         const end=w?panePoint(e.to,w):{x:X(e.to.x),y:Y(e.to.y)};
-        el('line',{x1:X(x),y1:dotY,x2:end.x,y2:end.y,...dash,'data-from':e.from.id,'data-to':e.to.id});
+        el('line',{x1:X(x),y1:dotY,x2:end.x,y2:end.y,...dash,'data-from':e.from.id,'data-to':e.to.id,...(['connections','priorities'].includes(mode)?{'marker-end':'url(#socket-arrow)'}:{})});
       }
     }
     el('circle',{cx:X(x),cy:dotY,r:4.5,fill:palette[0],stroke:'#fff','stroke-width':1});
@@ -267,7 +266,11 @@ export function renderWindowFigure(config,annotations={}){
         const lit=valid?group.includes(e.window)||e.window===g5:e.window===group[0]||(e.window===g5&&e===faces[0]);
         if(lit)color='#2dd2c0';else if(!valid&&(e.window===group[1]||e.window===g5)){color='#d61f69';dash=true;}
       }
-      if(color)line(displayPoint(e.from),displayPoint(e.to),{stroke:color,'stroke-width':2.5,...(dash?{'stroke-dasharray':'3 3'}:{})});
+      if(color){
+        const project=v=>{const w=config.windows.find(w=>w.name===v.window);return w?panePoint(v,w):{x:X(v.x),y:Y(v.y)};};
+        const from=project(e.from),to=project(e.to);
+        el('line',{x1:from.x,y1:from.y,x2:to.x,y2:to.y,stroke:color,'stroke-width':2.5,...(dash?{'stroke-dasharray':'3 3'}:{})});
+      }
     }
   }
   if(mode==='routes'&&Array.isArray(annotations.routes))for(const route of annotations.routes){
@@ -278,7 +281,7 @@ export function renderWindowFigure(config,annotations={}){
   items.forEach(([c,t],i)=>{const x=35+i*(1000/items.length);el('line',{x1:x,y1:height-18,x2:x+18,y2:height-18,stroke:c,'stroke-width':3});if(typeof t==='object'){out.push(renderMathLabel({x:x+24,y:height-14,base:'J',sub:t.sub,sup:t.sup??'',size:13,anchor:'start'}));el('text',{x:x+48,y:height-14,fill:'#354052','font-size':13},esc(t.text));}else el('text',{x:x+24,y:height-14,fill:'#354052','font-size':13},esc(t));});
   const title={vertices:'Numbered network vertices',measurements:'Measured window and cable path',connections:'Window and socket connections',priorities:'Lighting priorities',routes:'Lighting routes'}[mode]??'Window geometry';
   const viewBox=mode==='exterior'?'0 -26 1070 '+(height+26):'0 0 1070 '+height;
-  return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+title+'" viewBox="'+viewBox+'" font-family="system-ui,sans-serif"><defs><marker id="measure-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="'+palette[0]+'"/></marker></defs>'+out.join('')+'</svg>\n';
+  return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+title+'" viewBox="'+viewBox+'" font-family="system-ui,sans-serif"><defs>'+( ['connections','priorities'].includes(mode)?'<marker id="socket-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="'+palette[0]+'"/></marker>':'' )+'<marker id="measure-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="'+palette[0]+'"/></marker></defs>'+out.join('')+'</svg>\n';
 }
 
 function renderSymmetryFigure(layout) {

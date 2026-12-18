@@ -14,7 +14,8 @@ const figureGeometry={
   windows:config.windows.map(({name,x,width,height,post,optionalPosts,postWidth,openingSide})=>({name,x,width,height,post,optionalPosts,postWidth,openingSide})),
   outlets:config.outlets,
   floorY:config.floorY,
-  socketHeight:config.socketHeight,
+  // Documentation schematic height above the floor. Custom room reviews retain their YAML height.
+  socketHeight:args.includes('--snapshot')||!args.includes('--config')?0.05:config.socketHeight,
   wallHeight:config.wallHeight, windowExteriorHeight:config.windowExteriorHeight,
   exteriorLayout:{leftMargin:0.8,windowWidths:[2,2,2,3],gaps:[0.45,0.45,0.8,0.09],rightMargin:1.55},
   wallCornerX:config.wallCornerX, wallLeftMargin:config.wallLeftMargin, wallRightMargin:config.wallRightMargin,

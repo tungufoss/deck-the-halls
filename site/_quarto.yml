@@ -13,6 +13,8 @@ project:
     - coverage.js
     - tldr-results.js
     - koenigsberg-lightbox.js
+    - model-disclosures.js
+    - strand-explorer.js
     - guide.js
     - report.js
     - geometry-parameters.js

@@ -32,8 +32,9 @@ format:
           <script defer src="coverage.js?v=15"></script>
           <script defer src="guide.js?v=16"></script>
           <script defer src="geometry-parameters.js?v=1"></script>
-          <script defer src="report.js?v=27"></script>
+          <script defer src="report.js?v=30"></script>
           <script defer src="koenigsberg-lightbox.js?v=2"></script>
+          <script defer src="model-disclosures.js?v=4"></script>
 ---
 
 ::: {.pub-note}
@@ -87,10 +88,10 @@ For routing, I measure the path along the interior frame, including the detours 
 <figcaption><span class="figure-number">Figure 4.</span> Measured interior window layout. Vertical and horizontal mullions project 5 cm and take 18 cm of cable to pass around their inset and sides. Widths are shown on the left G₈, heights on the middle G₈, and mullion crossings on the right G₈. G₅ shows all three.</figcaption>
 </figure>
 
-The controllers also need access to the existing double sockets. I want to use $s_1$, $s_2$ and $s_3$ without a multi-socket extension, which limits where I can place the controllers and how far their branches can reach. <a href="#fig-geometry-connectivity" data-figure-ref>Figure 5</a> shows the measured connections from each socket to the nearest lower frame corner on either side, where a neighbouring window exists. It also shows the gaps between windows.
+The controllers also need access to the existing double sockets. I want to use $s_1$, $s_2$ and $s_3$ without a multi-socket extension, which limits where I can place the controllers and how far their branches can reach. <a href="#fig-geometry-connectivity" data-figure-ref>Figure 5</a> shows the measured connections from each socket to the nearest lower frame corner on either side, where a neighbouring window exists. It also shows direct window-to-window connections, including the gap containing $s_2$.
 
 <figure class="report-figure" id="fig-geometry-connectivity" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg?v=20261216socketvertices" alt="The four-window layout with socket and window connections labelled by cable length."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg?v=20261217height" alt="The four-window layout with socket and window connections labelled by cable length."></span></button>
 <figcaption><span class="figure-number">Figure 5.</span> Verify the physical window geometry and socket connections before solving.</figcaption>
 </figure>
 
@@ -99,7 +100,7 @@ The controllers also need access to the existing double sockets. I want to use $
 I now turn the measurements into a network. A **vertex** is a place where a route can start, end or turn. I number the frame junctions and socket positions so I can refer to them in the model. <a href="#fig-routing" data-figure-ref>Figure 6</a> shows the vertices on the window schematic.
 
 <figure class="report-figure" id="fig-routing" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge numbered network vertices"><span class="zoomable-content"><img src="assets/geometry-vertices.svg?v=20261216socketvertices" alt="The four-window frame layout with numbered physical junctions and socket starting points."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge numbered network vertices"><span class="zoomable-content"><img src="assets/geometry-vertices.svg?v=20261217panefaces" alt="The four-window frame layout with numbered physical junctions and socket starting points."></span></button>
 <figcaption><span class="figure-number">Figure 6.</span> Numbered physical junctions on the interior window schematic.</figcaption>
 </figure>
 
@@ -114,18 +115,18 @@ Let $J$ be the set of permitted frame edges and cable connections. I partition i
 | $J_1$ | Outer frames | First priority | <span id="j1-count"></span> |
 | $J_2$ | Moving sashes | Avoid | <span id="j2-count"></span> |
 | $J_3$ | Fixed internal edges | Optional | <span id="j3-count"></span> |
-| $J'_3\subseteq J_3$ | Preferred internal edges (included in $J_3$) | Preferred | <span id="j3-preferred-count"></span> |
+| $J'_3\subseteq J_3$ | Preferred internal edges | Preferred | <span id="j3-preferred-count"></span> |
 | **Total** | | | **<span id="j-total-count"></span>** |
 
 : <span class="table-number">Table 1.</span> Partition of the physical graph edges by lighting priority. The preferred subset is included in $J_3$ and is counted once in the total.
 :::
 
 
-The first lighting set, $J_1$, contains the outer frame (the perimeter rails and jambs), which I want to illuminate first and foremost. The geometry in my YAML configuration defines <span id="j1-g8-count">the number of</span> perimeter edges for each $G_8$ and <span id="j1-g5-count">the number of</span> for $G_5$.
+The first lighting set, $J_1$, contains the outer frame (the perimeter rails and jambs), which I want to illuminate first and foremost. In this geometry, each $G_8$ has <span id="j1-g8-count">the number of</span> perimeter edges and $G_5$ has <span id="j1-g5-count">the number of</span>.
 
 The second, $J_2$, contains the internal members of the opening sashes, excluding the side along the outer frame. Each of the <span id="sash-count"></span> opening sashes has three such members (two horizontal rails and one vertical jamb). These are the parts I want to keep dark because they are on the moving sashes: opening the windows, particularly in strong winds, could put extra strain on the strands.
 
-The third set, $J_3$, contains the fixed internal frame edges: the mullion faces bordering fixed panes, and the fixed horizontal rails above and below each opening sash. I would like to illuminate these if there is sufficient strand length left, preferably in a symmetric arrangement. The corresponding counts from the YAML configuration are <span id="j3-g8-count">calculated below</span> in each $G_8$ and <span id="j3-g5-count">calculated below</span> in $G_5$. Within $J_3$, I define a preferred subset $J'_3\subseteq J_3$: the full-height mullion face bordering the fixed pane of each $G_8$ window, and the two inward-facing mullion faces bordering the centre pane of $G_5$.
+The third set, $J_3$, contains the fixed internal frame edges: the mullion faces bordering fixed panes, and the fixed horizontal rails above and below each opening sash. I would like to illuminate these if there is sufficient strand length left, preferably in a symmetric arrangement. Each $G_8$ has <span id="j3-g8-count">the corresponding number of</span> fixed internal edges in this geometry, and $G_5$ has <span id="j3-g5-count">the corresponding number</span>. Within $J_3$, I define a preferred subset $J'_3\subseteq J_3$: the full-height mullion face bordering the fixed pane of each $G_8$ window, and the two inward-facing mullion faces bordering the centre pane of $G_5$.
 
 Finally, $J_0$ contains cable connections rather than lighting targets:
 
@@ -134,6 +135,9 @@ Finally, $J_0$ contains cable connections rather than lighting targets:
 - **<span id="j0-socket-link-count"></span> socket-to-window connections:** <span id="socket-link-pairs">with the corresponding connections shown in the interior layout.</span>
 
 These consume cable length when traversed, but are not counted as illuminated or multiply lit frame length.
+
+For a physical edge, each permitted direction is an arc. Write $A(S)$ for the permitted arcs of edges in $S$. I also mark the upward lighting arcs,
+$J_{\mathrm{up}}=\{(i,j)\in A(J\setminus J_0):h_j>h_i\}$, where $h_i$ is the height of vertex $i$. The final leg will avoid these arcs because the cable can slip down from its anchor. Earlier legs may go upwards.
 
 The complete partition is
 
@@ -157,11 +161,12 @@ Now that the edge roles are defined, <a href="#fig-placement" data-figure-ref>Fi
 <button type="button" data-set="J2" aria-pressed="false">$J_2$</button>
 <button type="button" data-set="J3" aria-pressed="false">$J_3$</button>
 <button type="button" data-set="J3-prime" aria-pressed="false">$J'_3$</button>
+<button type="button" data-set="Jup" aria-pressed="false">$J_{\mathrm{up}}$</button>
 </div>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the window lighting priorities"><span class="zoomable-content"><img src="assets/geometry-priorities.svg?v=20261216socketvertices" alt="The same four-window frame layout with outer frame, moving sash, fixed members, preferred edges and dashed connections highlighted."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the window lighting priorities"><span class="zoomable-content"><img src="assets/geometry-priorities.svg?v=20261217height" alt="The same four-window frame layout with outer frame, moving sash, fixed members, preferred edges and dashed connections highlighted."></span></button>
 <figcaption><span class="figure-number">Figure 7.</span> Verify lighting priorities on the same geometry. Select the edge sets above to highlight them. Both faces of each mullion are classified independently. The preferred subset $J'_3$ is included in $J_3$ and takes the blue color when selected.</figcaption>
 </figure>
-<script defer src="priority-interactive.js?v=1"></script>
+<script defer src="priority-interactive.js?v=3"></script>
 
 Each edge in <a href="#table-edge-classes" data-table-ref>Table 1</a> represents a physical section of the window frame or a cable connection. For example, a vertical mullion face can be a single edge, even though a strand may start or finish partway along it.
 
@@ -186,12 +191,12 @@ The intermediate benchmark adds the <span id="preferred-mullion-count"></span> m
 
 ## What should the model decide?
 
-For each lighting edge $e$, I want to know whether enough of it is lit to count towards the pattern. I use a binary indicator $x_e$. It is one when more than a third of the edge is illuminated and zero otherwise. The threshold lets me distinguish a visibly lit member from a small piece of cable crossing it.
+For each lighting edge $e$, I want to know whether enough of it is lit to count towards the pattern. I use a binary indicator $x_e$. It is one when more than a third of the edge is illuminated and zero otherwise. The threshold $\frac{1}{3}$ lets me distinguish a visibly lit member from a small piece of cable crossing it. I can choose a different threshold.
 
-The actual length lit can still vary. A strand may start partway along an edge, so I also need a variable for the length of its first segment. In practice I prefer to anchor the far end at an inconspicuous corner and work back towards the controller. Small amounts of spare reach can accommodate a slightly different starting position without pulling the cable tight. The model ends each strand at a vertex and allows its first traversal to be partial. <a href="#fig-frame-intervals" data-figure-ref>Figure 10</a> illustrates the distinction between an edge's length and its illuminated portion.
+The actual length lit can still vary. A strand may start partway along an edge, so I also need a variable for the length of its first segment. The model ends each strand at a vertex. <a href="#fig-frame-intervals" data-figure-ref>Figure 10</a> illustrates the distinction between an edge's length and its illuminated portion.
 
 ::: {.callout-note title="Why allow a partial edge only at the start?"}
-I could allow a strand to start and finish partway along edges. That would require tracking two partial lengths. For this installation, I prefer to anchor the far end in a corner and work back towards the controller, leaving a little slack. Allowing only a partial start keeps the model simpler.
+I could allow partial edges at both ends. I prefer to anchor the far end in a corner and work back towards the controller, leaving a little slack. Tracking only the partial start keeps the model a little simpler.
 :::
 
 
@@ -215,25 +220,50 @@ The Curtain also makes an interesting modelling experiment. Its hanging drops ch
 
 At my local hardware store, buying one Dots 400 set is <span id="two-200-saving"></span> cheaper than buying two Dots 200 sets, even though both options provide the same number of LEDs. This is why I originally chose the Dots 400, and why I account for product prices rather than simply counting strands.
 
-For the numerical comparison, I use the following prices listed by BYKO on <span id="purchase-price-date"></span>:
+For the numerical comparison, I use the BYKO prices listed on <span id="purchase-price-date"></span>. The table gives nominal specifications. <a href="#hardware-comparison" data-figure-ref>Figure 1</a> shows the Dots 400 cable arrangement.
 
-- Curtain 400: <a id="byko-curtain400">Price</a>
-- Dots 200: <a id="byko-dots200">Price</a>
-- Dots 400: <a id="byko-dots400">Price</a>
+<div class="report-table"><table id="table-product-specs" class="product-specs">
+<caption><span class="table-number">Table 3.</span> Twinkly product prices and nominal lighting specifications.</caption>
+<thead><tr><th>Product</th><th>Price</th><th>LEDs</th><th>LED length or size</th><th>Lead length</th><th>Branches</th></tr></thead>
+<tbody>
+<tr><th>Dots 200</th><td><a id="byko-dots200">Price</a></td><td>200</td><td>1 × 1,000 cm</td><td>250 cm</td><td>1</td></tr>
+<tr><th>Dots 400</th><td><a id="byko-dots400">Price</a></td><td>400</td><td>2 × 1,000 cm</td><td>250 cm, shared</td><td>2</td></tr>
+<tr><th>Curtain 400</th><td><a id="byko-curtain400">Price</a></td><td>400</td><td>300 × 200 cm curtain</td><td>300 cm</td><td>20 hanging drops</td></tr>
+</tbody>
+</table></div>
+
+Length and size specifications are from Twinkly’s [Dots](https://help.twinkly.com/hc/en-gb/articles/18277836139805-what-is-twinkly-dots) and [Curtain](https://help.twinkly.com/hc/en-gb/articles/18277835673373-what-s-twinkly-curtains) specifications. The Curtain drops hang from a common top cable.
 
 ## Solving the Christmas light problem
 
 My sketches were a **heuristic**, a practical way to find a good route. To let the model search for routes, I now connect the decisions to the physical network. Choosing several attractive edges is useful only if the strands can travel between them.
 
-The physical graph $G=(V,E)$ uses the edge classes in @eq-partition. As shown in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 5</a>, a vertex is a junction and an edge is a measured cable path. A socket may be linked to corners on both sides of it. Only connections present in the configuration are available: a missing edge is not a shortcut with zero distance. A physical edge $e=\{i,j\}$ has two possible directions, called **arcs**, $a=(i,j)$ and $\bar a=(j,i)$. Let $A$ be the set of these arcs and $d_e$ the edge length measured in centimetres. My tape measurements are approximate. Where I was unsure, I preferred to overestimate the length so I would have some slack and avoid straining the strands.
+The physical graph $G=(V,E)$ uses the edge classes in @eq-partition. As shown in <a href="#fig-geometry-connectivity" data-figure-ref>Figure 5</a>, a vertex is a junction and an edge is a measured cable path. A socket may be linked to corners on both sides of it. Only connections present in the configuration are available: a missing edge is not a shortcut with zero distance. A physical edge $e=\{i,j\}$ normally has two directions, called **arcs**, $a=(i,j)$ and $\bar a=(j,i)$. Socket connections are an exception. Let $A$ be the set of these arcs and $d_e$ the edge length measured in centimetres. My tape measurements are approximate. Where I was unsure, I preferred to overestimate the length so I would have some slack and avoid straining the strands.
 
 
 
+::: {.callout-note title="Vertices, edges and arcs"}
+
+- A **vertex** $i$ is a junction on the frame.
+- An **edge** $e=\{i,j\}$ is the physical cable path between two vertices. It is undirected, so $\{i,j\}=\{j,i\}$.
+- An **arc** $a=(i,j)$ is a direction along that edge. The reverse arc is $\bar a=(j,i)$. Both use the same length $d_a=d_e$ when both directions are permitted.
+
+For example, travelling from vertex 3 to 4 and back uses one physical edge and two directed arcs. Socket connections only allow travel away from the socket.
+
+:::
 ::: {.callout-note title="Hard rules and soft preferences"}
 A **hard constraint** is a rule every feasible installation must follow, such as the length of a strand or its connection to a controller. A **soft preference** gives an undesirable feature a penalty rather than forbidding it entirely. I strongly discourage moving-sash lighting, for example, while still allowing it where necessary.
 :::
 
-Only permitted arcs enter the optimisation. The model does not need a large artificial distance for a missing connection. Some conditional constraints do use a sufficiently large bound, often called **Big-$M$**: for example, a bound on the number of traversals of an arc is $\lfloor L/d_e\rfloor$ for a strand of length $L$. The bound must be valid; unnecessarily large values can weaken the linear relaxation [@belotti2016]. Different constraints can require different bounds.
+For a distance-matrix view, write $d_{ij}=d_{ji}$ for an ordinary connection. For a socket $s$ and a connected vertex $i$, $d_{si}\ge0$ and $d_{is}=M$. Travel can leave the socket and cannot return to it. Set $d_{ij}=M$ for any other missing arc as well, where $M$ denotes a forbidden connection. For example, $d_{08}$ is the clear lead distance and $d_{80}=M$ in <a href="#fig-decision" data-figure-ref>Figure 9</a>. The implementation includes only permitted arcs, so it does not need to traverse or store these artificial distances.
+
+::: {.callout-note title="What is Big-$M$?"}
+
+A **Big-$M$** bound lets me switch a constraint on or off using a binary variable. I choose a bound large enough to allow every feasible value. For example, a strand of length $L$ can traverse an edge of length $d_e$ at most $\lfloor L/d_e\rfloor$ times.
+
+A needlessly large bound can weaken the solver's linear relaxation [@belotti2016]. Different constraints can use different bounds. The $M$ in the distance matrix above simply marks a forbidden connection.
+
+:::
 
 ## Hardware configurations as scenarios
 
@@ -259,11 +289,11 @@ $$ {#eq-cost}
 
 I could also impose a budget $B$ by requiring $P\le B$. For example, $B=50{,}000$ ISK would limit the additional spend to 50,000 ISK. This is an example of a possible budget constraint.
 
-For the routing experiments, I find it simpler to choose the configurations beforehand. I can use the stock available at my local hardware store and my expected budget to decide which combinations are worth comparing. Each row in <a href="#table-hardware" data-table-ref>Table 3</a> fixes the integer quantities as **parameters**. The routing solver then decides where to place the strands. With these quantities, there are $q_{200}+q_{400}$ controllers and $q_{200}+2q_{400}$ strands to route. I also consider the Curtain separately in [the Curtain section](#sec-curtain).
+For the routing experiments, I find it simpler to choose the configurations beforehand. I can use the stock available at my local hardware store and my expected budget to decide which combinations are worth comparing. Each row in <a href="#table-hardware" data-table-ref>Table 4</a> fixes the integer quantities as **parameters**. The routing solver then decides where to place the strands. With these quantities, there are $q_{200}+q_{400}$ controllers and $q_{200}+2q_{400}$ strands to route. I also consider the Curtain separately in [the Curtain section](#sec-curtain).
 
 <div class="report-table semantic-table table-3">
 <table id="table-hardware">
-<caption><span class="table-number">Table 3.</span> Dots-only hardware quantities held fixed in each archived optimisation scenario.</caption>
+<caption><span class="table-number">Table 4.</span> Dots-only hardware quantities held fixed in each archived optimisation scenario.</caption>
 <thead><tr><th>Scenario</th><th>Additional purchase</th><th>Total Dots 200 ($q_{200}$)</th><th>Total Dots 400 ($q_{400}$)</th></tr></thead>
 <tbody id="scenario-configurations"></tbody>
 </table>
@@ -288,50 +318,100 @@ The [long preliminary run](https://github.com/tungufoss/deck-the-halls/actions/r
 
 I solve a separate mixed-integer optimisation problem for each configuration. The objective is to find the best aesthetic arrangement, balancing coverage, symmetry and unnecessary overlap. Once I have a proposed arrangement for each price tag, I can make an informed choice about which one I prefer. I do not have to decide in advance how much an extra metre of illuminated frame is worth to me.
 
+::: {.callout-tip title="The model at a glance"}
+
+The model connects several decisions. Expand the boxes below for their equations and assumptions.
+
+- [Flow](#model-flow) keeps each strand continuous.
+- [Strand routes](#model-strands) choose paths within each cable budget.
+- [Starting positions](#model-start) and [lead reach](#model-leads) place the first LEDs within reach.
+- [Coverage](#model-length) and [the cutoff](#model-coverage) describe which frame sections count as lit.
+- [Priorities](#model-priorities), [symmetry](#model-symmetry) and the [weighted objective](#model-objective) express the lighting preferences.
+
+:::
+
 ## From edges to connected strands
 
-The first decisions are yes or no. For a given strand, do I use this directed edge? <a href="#fig-decision" data-figure-ref>Figure 9</a> illustrates a used edge in dark blue and an unused edge in grey. A strand may start partway along its first edge, so I also need to choose the length used there.
+For each strand, I need to decide which directed edges it uses and where it starts and ends.
 
-Let $K$ index the individual Dots products in the chosen scenario. Each product $k\in K$ is a Dots 200 or a Dots 400, with one controller. Let $B_k$ be its set of strands. A Dots 200 has $B_k=\{1\}$ and a Dots 400 has $B_k=\{1,2\}$. Thus $(k,b)$ identifies strand $b$ of product $k$. An arc $a=(i,j)\in A$ is the directed version of physical edge $e=\{i,j\}$. For each arc and strand, the model chooses whether the arc is first or last and how often to traverse it in between.
+Let $K$ index the individual Dots products in the chosen scenario. Each product $k\in K$ is a Dots 200 or a Dots 400, with one controller. Let $B_k$ be its set of strands. A Dots 200 has $B_k=\{1\}$ and a Dots 400 has $B_k=\{1,2\}$. Thus $(k,b)$ identifies strand $b$ of product $k$. An arc $a=(i,j)\in A$ is the directed version of physical edge $e=\{i,j\}$. Its length is $d_a=d_e$. The letters $i$ and $j$ identify vertices, while $a$ identifies the directed arc between them. For each arc and strand, the model chooses whether the arc is first or last and how often to traverse it in between.
 
 <figure class="report-figure decision-example" id="fig-decision" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge strand edge selection"><span class="zoomable-content"><img src="assets/geometry-decision.svg?v=20261216socketvertices" alt="Two illustrative edge decisions on the first window."></span></button>
-<figcaption><span class="figure-number">Figure 9.</span> Illustration of one strand’s edge selection (not a coverage-threshold decision). Grey dashed edge <span id="decision-edge-0"></span> is unused; dark-blue edge <span id="decision-edge-1"></span> is used. The two decisions are illustrative, not a complete feasible route.</figcaption>
+<style>
+#strand-explorer.strand-explorer{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.9fr);align-items:start;gap:.75rem 1rem}
+#strand-explorer .strand-diagram{grid-column:1;grid-row:1}
+#strand-explorer .strand-inspector{grid-column:1/-1;grid-row:2;width:100%}
+#strand-explorer .strand-matrix-panel{grid-column:2;grid-row:1;align-self:start}
+#strand-explorer .strand-matrix{font-size:.65rem;table-layout:fixed}
+#strand-explorer .strand-matrix :is(th,td){padding:.08rem}
+#strand-explorer .strand-matrix button{padding:0;line-height:1;min-height:0}
+#strand-explorer .strand-matrix button.in-base{border:2px solid var(--lime, #2dd2c0)}
+#strand-explorer .strand-matrix button[aria-pressed="true"]{background:#edf0f2;border-color:#737b87}
+#strand-explorer .strand-matrix button.in-base[aria-pressed="true"]{background:#e2f3ef;border-color:var(--lime, #2dd2c0)}
+#strand-explorer .strand-matrix :is(th,td){padding:0;line-height:1;height:auto}
+#strand-explorer .strand-matrix{margin:.15rem 0;line-height:1}
+#strand-explorer .strand-matrix mjx-container{margin:0!important}
+#strand-explorer #strand-details{container-type:inline-size}
+#strand-explorer .strand-details-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:1rem;align-items:start}
+#strand-explorer .strand-narrative{padding-top:.15rem}
+#strand-explorer .strand-route-lines{display:grid;gap:.15rem}
+#strand-explorer .strand-route-lines mjx-container{max-width:100%;overflow-x:auto}
+@container (max-width:520px){#strand-explorer .strand-details-layout{grid-template-columns:minmax(0,1fr);gap:.25rem}}
+@media(max-width:580px){#strand-explorer.strand-explorer{grid-template-columns:minmax(0,1fr)} #strand-explorer :is(.strand-diagram,.strand-inspector,.strand-matrix-panel){grid-column:1;grid-row:auto}}
+</style>
+<div id="strand-explorer" class="strand-explorer">
+<div class="strand-diagram" id="strand-diagram"></div>
+<div class="strand-matrix-panel"><div id="strand-matrix"></div><div class="strand-controls"><button type="button" data-strand-all aria-pressed="true">All arcs</button></div></div>
+<div class="strand-inspector"><div id="strand-details" aria-live="polite"></div></div>
+</div>
+<figcaption><span class="figure-number">Figure 9.</span> Two 50 cm by 100 cm windows, 20 cm apart. The colours progress along the illustrated route. Parallel lines show repeated traversals. Select an arc to inspect it; grey arcs are outside the solution.</figcaption>
 </figure>
+<script defer src="strand-explorer.js?v=24"></script>
 
-The variables in <a href="#table-variables" data-table-ref>Table 4</a> describe how strand $b$ of product $k$ uses arc $a$.
+A route chooses a first partial leg, any full intermediate passes, and a final full leg. The details define the variables and cable budget.
 
+<span id="model-strands"></span>
+
+The example uses one hypothetical product ($k=1$) with one strand ($b=1$). The route uses 700 cm of LEDs and a clear lead of at most 100 cm. The lead is excluded from the lighting variables. The first LED leg may be partial, the last is full, and an intermediate arc can be traversed more than once.
+
+The variables in <a href="#table-variables" data-table-ref>Table 5</a> describe how strand \(b\) of product \(k\) uses arc \(a\).
 
 ::: {#table-variables .semantic-table}
 | Symbol | Meaning |
 |:--|:--|
 | $f_{a,kb}\in\{0,1\}$ | 1 if strand $(k,b)$ starts on arc $a$, 0 otherwise |
-| $p_{a,kb}\in\{0,\ldots,d_e\}$ | Length used on arc $a$ as the first arc of strand $(k,b)$, in millimetres |
-| $n_{a,kb}\in\mathbb Z_{\ge0}$ | Number of complete intermediate traversals of arc $a$ by strand $(k,b)$ |
-| $t_{a,kb}\in\{0,1\}$ | 1 if strand $(k,b)$ ends by fully traversing arc $a$, 0 otherwise |
+| $p_{a,kb}\in[0,d_e]$ | Length used on the first arc. Zero if $a$ is not first. |
+| $n_{a,kb}\in\mathbb Z_{\ge0}$ | Number of complete traversals of $a$ between the first and last arcs |
+| $t_{a,kb}\in\{0,1\}$ | 1 if $a$ is the final arc, traversed in full, 0 otherwise |
 
 : Strand decision variables.
 :::
 
-The first and last arc must each be selected once. The first arc may be only partially traversed; if it is selected, its length must be positive.
+::: {.callout-note title="How to read the notation"}
+Here $d_e$ is a measured parameter. The solver chooses $f$, $p$, $n$ and $t$. The length $p$ is continuous. Letters alone do not determine whether a symbol is a variable. I use $x_e$ for the coverage decision and $y_e$ for the number of full traversals. The subscripts identify the edge or arc and, where needed, the strand.
+:::
 
-$$
-\sum_{a\in A}f_{a,kb}=1,\qquad
-\sum_{a\in A}t_{a,kb}=1,\qquad
-f_{a,kb}\le p_{a,kb}\le d_e f_{a,kb}.
-$$ {#eq-start-end}
 
-With @eq-start-end in place, each branch has exactly $L_k$ millimetres of LED cable. The relation @eq-length counts the partial start and all complete traversals, including repeat passes and connection edges.
 
-$$
-\sum_{a\in A}\left[p_{a,kb}+d_e(n_{a,kb}+t_{a,kb})\right]=L_k.
-$$ {#eq-length}
 
-The fraction of the selected first edge is $\xi^0_{a,kb}=p_{a,kb}/d_e$; it lies in $[0,1]$. Intermediate traversals are complete, and may be repeated. The last traversal ends on a lighting edge at a real junction and may not point upwards. The endpoint is chosen by the model, rather than fixed in advance.
 
-### Why the route stays connected
+:::: {#routing-flow .callout-note .model-panel collapse="true" title="How the route stays connected"}
 
-A strand cannot jump between two disconnected parts of a window. At each vertex $v$, let $A^+(v)$ contain arcs leaving it and $A^-(v)$ arcs entering it. The intermediate traversals have to balance, except for the vertex reached by the first arc and the vertex where the final arc starts.
+The strand must travel continuously through the network. The flow equations balance arrivals and departures and rule out disconnected pieces.
+
+<span id="model-flow"></span>
+
+A strand cannot jump between two disconnected parts of a window. At each vertex $v$, $A^+(v)$ contains the arcs leaving it and $A^-(v)$ the arcs entering it. Their sizes are the out-degree and in-degree of the vertex. For a route, I count how often the strand uses those arcs, so repeated traversals matter too.
+
+For each strand $(k,b)$, the clear lead must reach the first LED from an available socket via its controller. The destination of the first LED leg is the source of the intermediate route. Its sink is the vertex where the final leg begins. The model chooses that vertex on a permitted lighting arc. The final leg then ends at a real junction.
+
+The intermediate traversal count $n_{a,kb}$ balances at each vertex. There are three cases.
+
+- At the source, one extra traversal leaves the vertex.
+- At an intermediate vertex, as many traversals enter as leave.
+- At the sink, one extra traversal enters the vertex.
+
+If the source and sink coincide, their contributions cancel. The indicators $f_{a,kb}$ and $t_{a,kb}$ identify the first and final legs, so the same equation handles all three cases.
 
 $$
 \sum_{a\in A^+(v)} n_{a,kb}-
@@ -341,36 +421,95 @@ $$
 \sum_{a\in A^+(v)} t_{a,kb}.
 $$ {#eq-flow}
 
+The first leg must be reachable from an available socket via the controller. The model chooses where the final leg starts and ends.
+
+I allow the final leg on outer frames or fixed internal edges, excluding upward arcs. In symbols, it belongs to $A(J_1\cup J_3)\setminus J_{\mathrm{up}}$. I avoid ending upwards because the strand can slip down from the anchor unless I wrap it. Earlier legs may go upwards. <a href="#fig-decision" data-figure-ref>Figure 9</a> shows traversal counts before this final-leg rule is applied.
+
+The directional counts $n_{(i,j),kb}$ and $n_{(j,i),kb}$ stay separate here because flow depends on which way the strand travels. For coverage I combine them on the physical edge, as shown in @eq-full-count.
+
 Think of @eq-flow like a busy road junction: a cable arriving at a junction must also leave, unless it is the beginning or end of the intermediate route. Balance alone could still leave a disconnected loop. The model therefore sends an auxiliary **connectivity flow** from the destination of the first arc to every active intermediate vertex, using only selected intermediate arcs. A used vertex consumes one unit; an unused arc cannot carry this artificial flow. The connectivity-flow bound is the number of vertices, $|V|$. This rules out detached loops while allowing a connected route to revisit vertices. Once the solver has chosen the traversals, they can be ordered into a continuous Euler trail; this step does not make new optimisation decisions.
 
-::: {.callout-note title="From the bridges of Königsberg to Christmas lights in Garðabær"}
-At first glance, routing the Christmas lights might sound like a travelling salesman problem (TSP). However, the TSP is concerned with visiting **vertices** (such as cities), whereas I want to illuminate **edges** (the window-frame members).
 
-This distinction goes back to two classical mathematical puzzles. In the 1730s, Leonhard Euler investigated whether one could cross all seven bridges of Königsberg (now Kaliningrad) exactly once. He proved that this was impossible, in what is widely regarded as a foundational paper in graph theory [@euler1741]. A walk that traverses every edge of a graph exactly once is now known as an *Eulerian trail*; if it returns to its starting point, it is an *Eulerian circuit*.
+::::
 
-Over a century later, William Rowan Hamilton presented his Icosian game in Dublin in 1857. The challenge was to visit all 20 vertices of a dodecahedron and return to the starting point without revisiting any other vertex [@hamilton1858]. This is a *Hamiltonian cycle*, rather than an Eulerian circuit. Finding a shortest Hamiltonian cycle in a weighted graph is the classical TSP.
+:::: {#routing-budget .callout-note .model-panel collapse="true" title="Strand cable budget"}
 
-My problem is closer to **arc routing**, particularly the Rural Postman Problem, where only certain edges require service and other edges may be used to connect them [@ghiani2015]. Ideally, I would cover every desired frame edge exactly once across all strands. But I have several strands of fixed length, limited socket reach, optional edges and symmetry preferences. I may therefore have to retrace parts of a route or leave some edges unlit. In the following model I use walks, not necessarily trails: a vertex or an edge may be revisited, although I penalise overlapping LEDs.
-:::
+The flow constraints keep the route connected. I next account for the cable used by each leg.
 
-### Partial edges and controller reach
+<span id="model-budget"></span>
 
-The start is determined by the available cable left after all subsequent full traversals. If I install a strand backwards from a recognisable endpoint, the remaining LED length can determine where its first LED lies. For a walk $r=(v_0,\ldots,v_m)$ this is
+The first and last arcs must each be selected once. The first arc may be partial or full. If it is not selected, $p_{a,kb}=0$. If it is selected, its length must be positive. The one-third coverage threshold applies to the separate decision $x_e$; it does not set a minimum for $p_{a,kb}$.
 
 $$
-\xi^0=\frac{L_k-\sum_{j=2}^{m}d_{v_{j-1}v_j}}{d_{v_0v_1}},
+\sum_{a\in A}f_{a,kb}=1,\qquad
+\sum_{a\in A}t_{a,kb}=1,\qquad
+0\le p_{a,kb}\le d_e f_{a,kb}.
+$$ {#eq-start-end}
+
+Each branch has a budget of $L_k$ of LED cable. For a Dots 400 set, $L_k=10\,\mathrm{m}$ per branch. The model deploys the full strand, so the total equals this budget. The relation @eq-length counts the partial start and all complete traversals, including repeat passes and connection edges.
+
+$$
+\sum_{a\in A}\left[p_{a,kb}+d_e(n_{a,kb}+t_{a,kb})\right]=L_k.
+$$ {#eq-length}
+
+The final-arc indicator $t_{a,kb}$ counts the last full traversal only. The first traversal is recorded by $p_{a,kb}$, and intermediate full traversals by $n_{a,kb}$. Coverage later combines all three, counting overlapping lit portions only once.
+
+
+
+
+
+:::
+
+:::: {#routing-reach .callout-note .model-panel collapse="true" title="Partial edges and controller reach"}
+
+Once the later passes are chosen, the remaining cable determines how much of the first edge is lit.
+
+<span id="model-start"></span>
+
+The fraction of the first edge used is $\xi^0_{a,kb}=p_{a,kb}/d_e$, between zero and one. Intermediate traversals use the full edge and may be repeated.
+
+The start is determined by the available cable left after all subsequent full traversals. If I install a strand backwards from a recognisable endpoint, the remaining LED length can determine where its first LED lies. For a walk $r=(v_0,\ldots,v_m)$, the $v_j$ are vertices in visit order. Write $a_j=(v_{j-1},v_j)$ for the arc traversed at step $j$. The starting fraction is
+
+$$
+\xi^0=\frac{L_k-\sum_{j=2}^{m}d_{a_j}}{d_{a_1}},
 \qquad 0<\xi^0\le1.
 $$ {#eq-fraction}
 
 For instance, <span id="route-walk-example"></span> is a short connected walk around a corner of $G_8^L$ in <a href="#fig-routing" data-figure-ref>Figure 6</a>. The relation @eq-fraction gives the initial portion of a candidate walk; @eq-length enforces the same idea directly in the full model. This keeps the original physical junctions, rather than inventing a grid of possible starting positions.
 
-Both branches of one controller must share its location. In the unfolded living room, let $s_k$ be the controller position on the floor, $o_k$ its assigned socket, and $(a_{kb},h_{kb})$ the first LED's horizontal position and height above the floor. The clear leads have lengths $L_P$ and $L_B$.
+
+The hardware in <a href="#hardware-comparison" data-figure-ref>Figure 1</a> has one power lead from the socket to the controller. From the controller, a separate clear lead reaches the first LED of each branch.
+
+<div class="hardware-lead-reminder">
+<a href="#hardware-comparison" aria-label="Return to Figure 1"><img src="assets/hardware-branched.svg?v=2" alt="A socket feeds one controller, which splits into two unlit leads and two illuminated branches."></a>
+<div><strong>From the socket to each branch</strong><p>The two branches share one controller position. The schematic in <a href="#hardware-comparison" data-figure-ref>Figure 1</a> shows the connections. The model also needs the distance each lead must cover in the room.</p></div>
+</div>
+
+Each branch must reach its first LED from the same controller. The details explain the socket and lead distances.
+
+<span id="model-leads"></span>
+
+In the unfolded room, let $s_k$ be the controller position along the floor and $o_k$ the position of its assigned socket projected onto the floor. For branch $b$, let $a_{kb}$ be the horizontal position of its first LED and $h_{kb}$ its height above the floor. Here $a_{kb}$ is a position, distinct from the arc index $a$ used earlier. The power lead has length $L_P$ and each branch lead has length $L_B$.
+
+I assume the branch lead runs along the floor and then up to the first LED. Its required length is therefore the horizontal distance plus the height. For example, 40 cm along the floor and 80 cm upwards need 120 cm of lead. Even with one branch, height matters under this routing assumption. With two branches, both must be reachable from the same controller.
 
 $$
 |s_k-o_k|\le L_P,\qquad |s_k-a_{kb}|+h_{kb}\le L_B.
 $$ {#eq-leads}
 
 The relation @eq-leads expresses the lead budgets for this room. The model activates the starting-position restriction for the selected first arc; other arcs cannot impose an unrelated start position. In community rooms described by explicit graphs, the controller/splitter assignment is fixed and reach is measured along the declared connections, not through a wall or across an omitted edge. The clear leads never count as frame lighting.
+
+::::
+
+::: {.callout-note collapse="true" title="From the bridges of Königsberg to Christmas lights in Garðabær"}
+At first glance, routing the Christmas lights might sound like a travelling salesman problem (TSP). However, the TSP is concerned with visiting **vertices** (such as cities), whereas I want to illuminate **edges** (the window-frame members).
+
+This distinction goes back to two classical mathematical puzzles. In the 1730s, Leonhard Euler investigated whether one could cross all seven bridges of Königsberg (now Kaliningrad) exactly once. He proved that this was impossible, in what is widely regarded as a foundational paper in graph theory [@euler1741]. A walk that traverses every edge of a graph exactly once is now known as an *Eulerian trail*; if it returns to its starting point, it is an *Eulerian circuit*.
+
+Over a century later, William Rowan Hamilton presented his Icosian game in Dublin in 1857. The challenge was to visit all 20 vertices of a dodecahedron and return to the starting point without revisiting any other vertex [@hamilton1858]. This is a *Hamiltonian cycle*, rather than an Eulerian circuit. Finding a shortest Hamiltonian cycle in a weighted graph is the classical TSP.
+
+My problem is closer to **arc routing**, particularly the Rural Postman Problem, where only certain edges require service and other edges may be used to connect them [@ghiani2015]. Ideally, I would cover every desired frame edge exactly once across all strands. But I have several strands of fixed length, limited socket reach, optional edges and symmetry preferences. I may therefore have to retrace parts of a route or leave some edges unlit. A **walk** follows connected edges and may use the same edge more than once. A **trail** is a walk that never repeats an edge, although it may revisit a vertex. I allow walks because a strand may need to go back along a frame member to reach the next one. I penalise the overlapping LEDs when it does.
+:::
 
 ## Measuring the frame: length versus a covered edge
 
@@ -385,44 +524,99 @@ A strand may light only part of an edge; several strands may overlap. <a href="#
 <text x="205" y="59" text-anchor="middle">200 cm</text>
 <text x="25" y="84" font-weight="600">Actual illuminated portion</text>
 <path d="M25 108 H115" stroke="#8c8d9a" stroke-width="3" stroke-dasharray="5 4" fill="none"/>
-<path d="M115 108 H385" stroke="#2dd2c0" stroke-width="4" fill="none"/>
+<circle cx="121" cy="108" r="3" fill="#e53935"/>
+<circle cx="130" cy="108" r="3" fill="#f9a825"/>
+<circle cx="139" cy="108" r="3" fill="#43a047"/>
+<circle cx="148" cy="108" r="3" fill="#1e88e5"/>
+<circle cx="157" cy="108" r="3" fill="#8e24aa"/>
+<circle cx="166" cy="108" r="3" fill="#e53935"/>
+<circle cx="175" cy="108" r="3" fill="#f9a825"/>
+<circle cx="184" cy="108" r="3" fill="#43a047"/>
+<circle cx="193" cy="108" r="3" fill="#1e88e5"/>
+<circle cx="202" cy="108" r="3" fill="#8e24aa"/>
+<circle cx="211" cy="108" r="3" fill="#e53935"/>
+<circle cx="220" cy="108" r="3" fill="#f9a825"/>
+<circle cx="229" cy="108" r="3" fill="#43a047"/>
+<circle cx="238" cy="108" r="3" fill="#1e88e5"/>
+<circle cx="247" cy="108" r="3" fill="#8e24aa"/>
+<circle cx="256" cy="108" r="3" fill="#e53935"/>
+<circle cx="265" cy="108" r="3" fill="#f9a825"/>
+<circle cx="274" cy="108" r="3" fill="#43a047"/>
+<circle cx="283" cy="108" r="3" fill="#1e88e5"/>
+<circle cx="292" cy="108" r="3" fill="#8e24aa"/>
+<circle cx="301" cy="108" r="3" fill="#e53935"/>
+<circle cx="310" cy="108" r="3" fill="#f9a825"/>
+<circle cx="319" cy="108" r="3" fill="#43a047"/>
+<circle cx="328" cy="108" r="3" fill="#1e88e5"/>
+<circle cx="337" cy="108" r="3" fill="#8e24aa"/>
+<circle cx="346" cy="108" r="3" fill="#e53935"/>
+<circle cx="355" cy="108" r="3" fill="#f9a825"/>
+<circle cx="364" cy="108" r="3" fill="#43a047"/>
+<circle cx="373" cy="108" r="3" fill="#1e88e5"/>
+<circle cx="382" cy="108" r="3" fill="#8e24aa"/>
 <circle cx="25" cy="108" r="4.5" fill="#10099f"/><circle cx="385" cy="108" r="4.5" fill="#10099f"/>
 <circle cx="115" cy="108" r="4.5" stroke="#2dd2c0" stroke-width="2" fill="#f5f5f5"/>
 <text x="70" y="130" text-anchor="middle">50 cm dark</text>
-<text x="250" y="130" text-anchor="middle" fill="#2dd2c0">150 cm lit</text>
+<text x="250" y="130" text-anchor="middle" fill="#354052">150 cm lit</text>
 </g>
 </svg>
 <figcaption><span class="figure-number">Figure 10.</span> Measuring the unique illuminated portion of a physical edge. Solid dark-blue dots are physical junctions; the open teal marker is the strand starting position, not a new routing vertex.</figcaption>
 </figure>
 
-For a physical edge $e$ let $y_e$ be the integer number of complete traversals across all branches and both directions, and $c_e$ be the **unique** illuminated length. For an unlit connection ($e\in J_0$) we only measure cable use, not frame coverage.
+I count each part of a frame once, even if several strands cover it. This gives the actual illuminated length.
+
+:::: {#model-length .callout-note .model-panel title="How much of an edge is actually lit" collapse="true"}
+
+To count full traversals on a physical edge, I combine both directions. For $e=\{i,j\}$ with $i<j$, define
 
 $$
-y_e=\sum_{k,b}\sum_{a\in A(e)}(n_{a,kb}+t_{a,kb}).
+y_e=\sum_{k,b}\left(n_{(i,j),kb}+n_{(j,i),kb}
++t_{(i,j),kb}+t_{(j,i),kb}\right).
 $$ {#eq-full-count}
 
-In @eq-full-count, $A(e)$ is the pair of directed arcs of the physical edge. If there is any complete traversal, $c_e=d_e$. Otherwise the longest first traversal from each direction determines the illuminated portions from the two ends. The union is capped at the edge length even if those portions overlap.
+The $n$ terms count intermediate traversals and the $t$ terms count final traversals. The first leg is recorded separately by $p$, even when it uses the whole edge. A forbidden direction contributes zero. A partial first pass contributes to actual coverage separately. For example, an edge used once partially and once in full has $y_e=1$ and is fully lit. The condition $i<j$ counts each edge once and excludes self-loops.
+
+
+For a lighting edge $e$, let $c_e$ be the length that is **actually lit**, counting each part only once. This matters when two strands overlap. An unlit connection ($e\in J_0$) uses cable without adding frame coverage.
+
+There are two ways an edge can be lit. If any strand traverses the whole edge, then $c_e=d_e$, regardless of additional passes. The full-traversal count $y_e$ from @eq-full-count tells us whether this has happened.
+
+Otherwise, strands can light the edge from either end. Let $P_e^+$ and $P_e^-$ be the longest illuminated portions starting from the two respective ends. Shorter portions from the same end are already included. Adding the two lengths gives the unique coverage unless they overlap. In that case, the most we can count is the whole edge.
+
+For example, on a 200 cm edge, 120 cm lit from one end and 100 cm from the other cover 200 cm in total. The remaining 20 cm is overlap.
+
+The formula combines these cases.
 
 $$
 c_e=\min\left(d_e,\ d_e\,\mathbf{1}_{y_e>0}
 +P_e^++P_e^-\right).
 $$ {#eq-union}
 
-Here $P_e^+$ and $P_e^-$ are the maximum first-leg lengths over strands in the respective directions. The implementation represents these maxima and the minimum by linear constraints and auxiliary variables. Thus @eq-union is exact, not just a reward for using an edge.
+The indicator $\mathbf{1}_{y_e>0}$ is 1 when at least one full traversal occurs and 0 otherwise. The $\min$ prevents the result from exceeding $d_e$. The implementation represents the maxima and minimum using linear constraints and auxiliary variables.
 
-For the aesthetic decision, I want a simple yes/no answer rather than demanding every millimetre of an edge be lit. I introduce a binary variable $x_e$ for every lighting edge: **strictly more than one third of its length must be illuminated**. Exactly a third does not qualify. With integer lengths the default threshold is $T_e=\lfloor d_e/3\rfloor+1$; the configuration may override this fraction.
+::::
+
+For comparing patterns I use a configurable cutoff. I start with one third of an edge and also penalise overlapping cable.
+
+:::: {#model-coverage .callout-note .model-panel title="When an edge counts as lit" collapse="true"}
+
+For symmetry, I want a simple yes/no description of each lighting edge. I choose a cutoff $\tau_e$ for the fraction of edge $e$ that must be lit. I use one third as a starting point because that much light should be fairly visible. I can change the cutoff to suit the effect I want.
+
+Let $x_e=1$ when $c_e>\tau_e d_e$, and $x_e=0$ otherwise. With the default $\tau_e=1/3$, an edge qualifies when more than a third is lit. If I want any positive amount of lighting to count for symmetry, I can instead set $\tau_e=0$. The same cutoff is used in the model's coverage decisions.
+
+In the implementation's integer length units, the smallest qualifying length is $T_e=\lfloor\tau_e d_e\rfloor+1$. Thus
 
 $$
 x_e=\begin{cases}1&c_e\ge T_e,\\0&c_e<T_e.\end{cases}
 $$ {#eq-coverage}
 
-Two linear inequalities enforce @eq-coverage in the MILP, whichever value $x_e$ takes:
+Two linear inequalities enforce @eq-coverage in the MILP.
 
 $$
 T_e x_e\le c_e\le T_e-1+(d_e-T_e+1)x_e.
 $$ {#eq-threshold-linear}
 
-Using @eq-threshold-linear, a 2,190 mm member qualifies at 731 mm but not at 730 mm. This does **not** claim 2.19 m is physically lit when only 731 mm is illuminated. The model's credited coverage uses the binary decision; the actual measurement uses the union length.
+For example, with the one-third cutoff, 70 cm of a 200 cm edge qualifies and 60 cm does not. The flag $x_e=1$ records that the edge qualifies for the model's comparison. It does not mean all 200 cm are physically lit. The actual illuminated length remains $c_e$.
 
 For a lighting-edge set $S$, the credited and actual coverage are respectively
 
@@ -431,21 +625,24 @@ C_x(S)=\sum_{e\in S}d_ex_e,\qquad
 C(S)=\sum_{e\in S}c_e.
 $$ {#eq-credit-actual}
 
-Actual dark length is the total physical length minus $C$. Multiply lit length counts any physical portion receiving at least two passes **once**, even if it receives three. Excess cable is a different statistic: each repeated millimetre is counted again. Let $Q_e$ be the LED cable used on edge $e$, including the partial starts. The redundancy measure is
+Actual dark length is the total physical length minus $C$. When strands overlap, the same part of the frame is lit once, but each additional pass uses more LEDs. For example, if two strands cover the same 50 cm, the second contributes 50 cm of overlap. A third strand adds another 50 cm.
 
+Let $Q_e$ be the total LED cable used on edge $e$, including repeated passes. I penalise the overlap $R$, the cable used beyond the unique illuminated length $c_e$.
 $$
 R=\sum_{e\in J\setminus J_0}(Q_e-c_e).
 $$ {#eq-repeat}
 
-The measure in @eq-repeat is why we retain physical-length accounting as well as the structural coverage decision.
+@eq-repeat discourages retracing an edge when the extra lights add no new coverage.
+
+::::
 
 ## First solve without symmetry
 
-Once a hardware scenario is fixed, I can look for connected routes that use the available strands. I start by asking how many windows can have every outer edge qualify. Within that best count, I reward useful coverage and penalise cable on moving sashes, repeated cable and connections.
+With the route, cable budget and lead reach in place, I can look for a feasible arrangement. For a first objective I prefer one complete window to two half-lit windows. I use the coverage cutoff to decide which outer edges qualify. I leave the different lighting priorities and symmetry preferences for the next model.
 
-### Priorities and hard rules
+:::: {#model-priorities .callout-note .model-panel title="The first objective: complete windows" collapse="true"}
 
-I prefer a complete window to two half-lit windows. Let $J_1(w)$ be the eligible outer edges of window $w$ and $z_w$ a binary indicator: it equals one if **every** such edge qualifies according to @eq-coverage.
+Let $J_1(w)$ be the outer edges of window $w$ and $z_w$ a binary indicator. It equals one if every outer edge qualifies under the chosen cutoff.
 
 $$
 \begin{aligned}
@@ -454,15 +651,40 @@ z_w &\ge \sum_{e\in J_1(w)}x_e-|J_1(w)|+1.
 \end{aligned}
 $$ {#eq-window-complete}
 
-Equation @eq-window-complete is a logical AND written with linear constraints. For example, if a window has four outer edges, three qualifying edges are not enough to set its indicator to one. A window assembly may contain several panes; the user defines which edges belong to it. Any area already covered by a fixed Curtain is excluded from the routing decision.
-
-The first objective is to maximise the number of satisfied windows:
+The first objective is
 
 $$
 \max\quad Z=\sum_w z_w.
 $$ {#eq-window-priority}
 
-I then fix $Z$ to the best count found by @eq-window-priority and optimise coverage and cable use within that count. The chosen windows can still change as long as their total count remains the same. This is a **lexicographic objective**: an attractive but incomplete pattern never beats a solution with more satisfied windows.
+These constraints count a window only when all its outer edges qualify. The cutoff can be adjusted, so “complete” here means complete under that rule.
+
+::::
+
+### Reading the first results
+
+The saved two-Dots-400 route provides a first look at the window-count criterion. The table evaluates its outer edges using the one-third cutoff. It comes from the preliminary weighted model, so this is a reference route rather than a separate solve of the base model.
+
+::: {#table-base-reference .semantic-table}
+| Window | Qualifying outer edges | Window qualifies |
+|:--|--:|:--|
+| $G_8^L$ | <span id="base-count-0">—</span> | <span id="base-status-0">—</span> |
+| $G_8^M$ | <span id="base-count-1">—</span> | <span id="base-status-1">—</span> |
+| $G_8^R$ | <span id="base-count-2">—</span> | <span id="base-status-2">—</span> |
+| $G_5$ | <span id="base-count-3">—</span> | <span id="base-status-3">—</span> |
+
+: <span class="table-number">Table.</span> Window coverage in the archived two-set route.
+:::
+
+In this reference route, <span id="base-window-total">the qualifying window count is calculated from the saved route</span>. There are only four windows, so any feasible route qualifying all four reaches the upper bound for this objective. Several arrangements may tie. A separate base-model solve would establish which routes are feasible under its exact constraints.
+
+## Improving the lighting pattern
+
+The base model can leave several equally good arrangements. I now distinguish outer frames, moving sashes and fixed internal edges, and add preferences for symmetry. The same physical routing constraints still apply.
+
+:::: {#model-lighting-preferences .callout-note .model-panel title="Lighting priorities and optional edges" collapse="true"}
+
+I keep the best window count from @eq-window-priority and compare arrangements within that count. The weighted objective below rewards outer frames and preferred fixed faces, while penalising moving-sash lighting, overlap and cable on connections. If the count has not been proved optimal, I use the best count found and report the bound.
 
 Optional fixed internal members may receive light only when their **own** window qualifies, not when every window in the room qualifies. With $c_e$ the actual illuminated length and $d_e$ its total length:
 
@@ -485,6 +707,9 @@ The weights express my preferences among arrangements with the same number of sa
 
 The natural baseline switches off aesthetic symmetry penalties and symmetry-specific equalities. This lets me compare coverage before asking for matching patterns. The paired preliminary test below uses the direct arc formulation and its weighted objective; the window-count-first formulation above is still being developed.
 
+
+::::
+
 ## Adding symmetry
 
 ### Three scales of architectural symmetry
@@ -496,33 +721,41 @@ I distinguish local reflection within a window, global reflection across a wall,
 <figcaption>Three scales of lighting symmetry. Local reflection matches lighting on either side of a window’s centre line. Across a wall, the outer windows mirror each other while the middle window can have a different symmetric treatment. Same-type consistency repeats the same lighting on different walls. Type B can be lit along the inner sides of both mullions or the outer sides of both. The dashed pink lines mark reflection axes.</figcaption>
 </figure>
 
+The model compares corresponding edges within a window, across a wall and across windows of the same type.
+
+:::: {#model-symmetry .callout-note .model-panel title="How matching edges are compared" collapse="true"}
+
+For symmetry, I compare the flags $x_e$ for corresponding edges. Two edges match when both qualify or both fall at or below the chosen cutoff.
+
 For each scale I define a set of corresponding edge pairs. The code matches equal-length, same-class edges by their actual endpoints under reflection or translation; the configuration can explicitly supply additional pairs. An edge that has no corresponding physical edge is not invented. For a pair $(e,e')$, the mismatch is
 
 $$
 \delta_{ee'}=|x_e-x_{e'}|.
 $$ {#eq-symmetry}
 
-The four inequalities $\delta\ge x_e-x_{e'}$, $\delta\ge x_{e'}-x_e$, $\delta\le x_e+x_{e'}$ and $\delta\le2-x_e-x_{e'}$ make @eq-symmetry exact even if the penalty weight is zero. <a href="#table-symmetry" data-table-ref>Table 5</a> illustrates the binary comparison.
+The four inequalities $\delta\ge x_e-x_{e'}$, $\delta\ge x_{e'}-x_e$, $\delta\le x_e+x_{e'}$ and $\delta\le2-x_e-x_{e'}$ make @eq-symmetry exact even if the penalty weight is zero. <a href="#table-symmetry" data-table-ref>Table 6</a> illustrates the binary comparison.
 
 
 ::: {#table-symmetry .semantic-table}
 | Illumination of two corresponding edges | $x_e$ | $x_{e'}$ | Mismatch |
 |:--|:--:|:--:|:--:|
-| Both exceed one third | 1 | 1 | 0 |
-| One exceeds one third; one does not | 1 | 0 | 1 |
-| Neither exceeds one third | 0 | 0 | 0 |
+| Both qualify | 1 | 1 | 0 |
+| One qualifies; one does not | 1 | 0 | 1 |
+| Neither qualifies | 0 | 0 | 0 |
 
 : Interpreting a symmetry mismatch.
 :::
 
 For each scale $s$ with pair set $\mathcal R_s$, I measure symmetry as $1-\sum\delta_{ee'}/|\mathcal R_s|$; when there are no pairs, the score is undefined rather than perfect. This measures **structural symmetry**: two qualifying edges may have different actual illuminated lengths. The penalty favours matching patterns without requiring identical intervals, as <a href="#fig-symmetry" data-figure-ref>Figure 12</a> illustrates.
 
+::::
+
 <figure class="report-figure symmetry-examples" id="fig-symmetry" data-article-figure>
 <strong>(a) Symmetric</strong>
-<img src="assets/geometry-symmetry-valid.svg?v=20261216socketvertices" alt="Symmetric lighting on the room windows.">
+<img src="assets/geometry-symmetry-valid.svg?v=20261217panefaces" alt="Symmetric lighting on the room windows.">
 <strong>(b) Asymmetric</strong>
-<img src="assets/geometry-symmetry-invalid.svg?v=20261216socketvertices" alt="Asymmetric lighting on the room windows.">
-<figcaption><span class="figure-number">Figure 12.</span> Room-specific illustration of the symmetry preference: dark blue marks the frames, teal the lit mullion faces, and dashed red the deliberately missing counterparts in (b). Panel (a) shows the balanced pattern I prefer; panel (b) is an asymmetric comparison, not a solver result or complete strand route. $G_8^M$ can have its own pattern.</figcaption>
+<img src="assets/geometry-symmetry-invalid.svg?v=20261217panefaces" alt="Asymmetric lighting on the room windows.">
+<figcaption><span class="figure-number">Figure 12.</span> Room-specific illustration of the symmetry preference: grey marks the frames, dark blue the lit outer faces, teal the lit mullion faces, and dashed red the deliberately missing counterparts in (b). Panel (a) shows the balanced pattern I prefer; panel (b) is an asymmetric comparison, not a solver result or complete strand route. $G_8^M$ can have its own pattern.</figcaption>
 </figure>
 
 The YAML also lets me derive reflected edge groups for each window. A long jamb can correspond to several shorter edges on the other side. The groups below show geometric overlaps for $G_8^L$ and help check the model’s symmetry preferences. Cable crossings are excluded, so the grouped lengths need not match exactly.
@@ -533,6 +766,10 @@ The YAML also lets me derive reflected edge groups for each window. A long jamb 
 </details>
 
 ## The objective with symmetry
+
+The weighted objective balances useful lighting, moving sashes, overlap, connections and symmetry. Expand the box for the formula and the meaning of each term.
+
+:::: {#model-objective .callout-note .model-panel title="Weighted objective and symmetry penalties" collapse="true"}
 
 An arrangement can cover the frame well and still look unbalanced. I now add a penalty for mismatched lighting at each of the three scales. Where I require preferred mullion faces to match, I also add the corresponding hard equality rules. The window-count priority stays in place. Let $H_s$ be the sum of mismatches for scale $s$, weighted by the mean lengths of the paired edges.
 
@@ -557,9 +794,11 @@ $$ {#eq-objective}
 : Meaning of the weighted objective.
 :::
 
-<a href="#table-objective" data-table-ref>Table 6</a> explains each term. The relation @eq-objective uses lengths in millimetres and adjustable weights. The solver minimises the negative of this expression. Purchase prices are not part of the routing objective: they are compared between scenarios using @eq-cost. Actual metre values in the results below are not the credited length in @eq-credit-actual.
+<a href="#table-objective" data-table-ref>Table 7</a> explains each term. The relation @eq-objective uses measured lengths and adjustable weights. The solver minimises the negative of this expression. Purchase prices are not part of the routing objective: they are compared between scenarios using @eq-cost. Actual metre values in the results below are not the credited length in @eq-credit-actual.
 
 The model also orders interchangeable branches of a controller by starting-arc index and interchangeable controllers by their position and initial arc when their hardware and restrictions are identical. This is **symmetry breaking in the search**, not a requirement for symmetrical lighting: it avoids considering identical installations under multiple labels.
+
+::::
 
 ## How I solve the model: a warm-up and a fuller search
 
@@ -594,11 +833,11 @@ The alternatives below are taken from the most recent validated standard run in 
 
 ## Results at a glance
 
-<a href="#table-coverage" data-table-ref>Table 7</a> reports actual physical frame lengths, not threshold credit. The frame lengths below are calculated from the union of the actual LED-bearing routes. Clear leads, floor crossings and tucked cable cannot inflate frame coverage. Coverage is unique illuminated frame length, including portions with multiple passes. The percentage uses the routing-graph maximum for the corresponding window group. Overlit means two or more LED passes, counted once; underlit means no LED passes.
+<a href="#table-coverage" data-table-ref>Table 8</a> reports actual physical frame lengths, not threshold credit. The frame lengths below are calculated from the union of the actual LED-bearing routes. Clear leads, floor crossings and tucked cable cannot inflate frame coverage. Coverage is unique illuminated frame length, including portions with multiple passes. The percentage uses the routing-graph maximum for the corresponding window group. Overlit means two or more LED passes, counted once; underlit means no LED passes.
 
 <div class="report-table coverage-heatmap">
 <table id="table-coverage" aria-label="Frame coverage by scenario and window group">
-<caption><span class="table-number">Table 7.</span> Unique, multiply lit and unlit frame lengths by scenario and window group.</caption>
+<caption><span class="table-number">Table 8.</span> Unique, multiply lit and unlit frame lengths by scenario and window group.</caption>
 <thead>
 <tr><th rowspan="2" scope="col">Scenario</th><th colspan="3" scope="colgroup" class="metric-start">Coverage (m / %)</th><th colspan="3" scope="colgroup" class="metric-start">Overlit (m)</th><th colspan="3" scope="colgroup" class="metric-start">Underlit (m)</th></tr>
 <tr><th scope="col" class="metric-start">All</th><th scope="col">$G_8$</th><th scope="col">$G_5$</th><th scope="col" class="metric-start">All</th><th scope="col">$G_8$</th><th scope="col">$G_5$</th><th scope="col" class="metric-start">All</th><th scope="col">$G_8$</th><th scope="col">$G_5$</th></tr>
@@ -613,16 +852,16 @@ The colour intensity shows the proportion of the corresponding group's frame len
 
 <div class="report-table">
 <table id="table-led">
-<caption><span class="table-number">Table 8.</span> Allocation of the available LEDs across frame coverage, overlap (including third and subsequent passes), off-frame routes, and spare cable.</caption>
-<thead><tr><th scope="col">Scenario</th><th scope="col">LEDs available (#)</th><th scope="col">LED length available (m)</th><th scope="col">Redundant LED (m)</th><th scope="col">Third+ passes (m)</th><th scope="col">Off-frame LED (m)</th><th scope="col">Spare LED (m)</th></tr></thead>
+<caption><span class="table-number">Table 9.</span> LED cable use by scenario.</caption>
+<thead><tr><th scope="col">Scenario</th><th scope="col">LEDs</th><th scope="col">Length (m)</th><th scope="col">Overlap (m)</th><th scope="col">Off frame (m)</th></tr></thead>
 <tbody id="led-allocation"></tbody>
 </table>
 </div>
 
 <div class="report-table"><table id="table-priority">
-<caption><span class="table-number">Table 9.</span> Outer-frame coverage, symmetry and mullion-priority checks.</caption>
+<caption><span class="table-number">Table 10.</span> Outer-frame coverage, symmetry and mullion-priority checks.</caption>
 <thead><tr><th>Scenario</th><th>Required outer frame dark (m)</th><th>Outer asymmetry (m)</th><th>Mullion priority</th></tr></thead><tbody id="priority-allocation"></tbody></table></div>
-<a href="#table-led" data-table-ref>Table 8</a> accounts for cable use; <a href="#table-priority" data-table-ref>Table 9</a> reports the archived full-length priority and symmetry checks, which are not the new binary thresholds. The LED cable budget is distinct from the frame length: coverage plus redundant LED cable, off-frame LED cable, spare LED cable add up to the available LED length. The third-and-subsequent-pass column is a subset of redundant LED cable, not an additional allocation. Clear power and splitter leads can be bundled, and are not included in the frame-coverage or LED-allocation tables.
+<a href="#table-led" data-table-ref>Table 9</a> accounts for cable use; <a href="#table-priority" data-table-ref>Table 10</a> reports the archived full-length priority and symmetry checks, which are not the new binary thresholds. Overlap counts cable on a frame that is already lit, including any third or later passes. Off-frame length includes cable used for crossings and connections. The displayed runs use all their LED cable. Clear power and splitter leads can be bundled, and are not included in the frame-coverage or LED-allocation tables.
 
 <p id="mixed-result"></p>
 
@@ -654,7 +893,7 @@ A Curtain 400 changes what I want to illuminate on $G_5$. For this separate scen
 
 <p id="curtain-comparison"></p>
 
-The Curtain layout is shown in <a href="#hybrid" data-figure-ref>the Curtain figure</a>. The Curtain drops are reported separately from physical frame coverage. A full-width Curtain receives a frame-equivalent credit for satisfying the $G_5$ outer-frame requirement, not for physically illuminating its perimeter. A Curtain requiring extra reach remains conditional until the lead requirement is resolved.
+The Curtain layout is shown in <a href="#hybrid" data-figure-ref>the Curtain figure</a>. The Curtain drops are reported separately from physical frame coverage. For this scenario, I adapt @eq-window-complete by setting the coverage flag for each outer edge of $G_5$ to one when the full-width Curtain satisfies the reach rule. This gives $G_5$ credit as a satisfied window without claiming that its perimeter is physically lit. The other windows use their usual coverage flags. A Curtain requiring extra reach remains conditional until the lead requirement is resolved.
 
 ## Solver performance
 

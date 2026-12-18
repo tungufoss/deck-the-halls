@@ -109,21 +109,32 @@ if(reflectionHost){
 const socketPairs=connections.links.filter(e=>e.kind==='socket-link');
 const pairHost=document.getElementById('socket-link-pairs');
 if(pairHost){
-  const texWindow=name=>{
+  const slash=String.fromCharCode(92);
+  const appendMath=tex=>{
+    const span=document.createElement('span');
+    span.className='math inline';
+    span.textContent=slash+'('+tex+slash+')';
+    pairHost.append(span);
+  };
+  const appendWindow=name=>{
     const m=/^G(\d+)(?: (left|middle|right))?$/.exec(name);
-    return m?'G_'+m[1]+(m[2]?'^'+({left:'L',middle:'M',right:'R'})[m[2]]:''):name;
+    if(!m){pairHost.append(name);return;}
+    const side={left:'L',middle:'M',right:'R'}[m[2]];
+    appendMath('G_{'+m[1]+'}'+(side?'^{'+side+'}':''));
   };
-  const tex=socketPairs.map(e=>'\\(s_'+(e.socket+1)+'\\) to '+e.windows.map(w=>'\\('+texWindow(w)+'\\)').join(', ')).join('; ');
-  const renderPairs=()=>{
-  if(window.MathJax?.typesetPromise){
-    pairHost.textContent=tex;
-    window.MathJax.typesetPromise([pairHost]).catch(()=>setText('socket-link-pairs',socketPairs.map(e=>socket(e.socket)+' to '+e.windows.join(', ')).join('; ')));
-  }else{
-    setText('socket-link-pairs',socketPairs.map(e=>socket(e.socket)+' to '+e.windows.join(', ')).join('; '));
-  }
+  pairHost.replaceChildren();
+  socketPairs.forEach((e,i)=>{
+    if(i)pairHost.append('; ');
+    appendMath('s_{'+(e.socket+1)+'}');
+    pairHost.append(' to ');
+    e.windows.forEach((w,j)=>{if(j)pairHost.append(', ');appendWindow(w);});
+  });
+  const typesetPairs=()=>{
+    const mj=window.MathJax;
+    if(mj?.typesetPromise)Promise.resolve(mj.startup?.promise).then(()=>mj.typesetPromise([pairHost])).catch(()=>{});
   };
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',renderPairs,{once:true});
-  else renderPairs();
+  if(window.MathJax?.typesetPromise)typesetPairs();
+  else window.addEventListener('load',typesetPairs,{once:true});
 }
 const frameCount=targets.counts.reduce((a,b)=>a+b,0);
 setText('j3-preferred-count',physicalGraph(plan).edges.filter(e=>isPreferredMullion(plan,e)).length);
@@ -221,6 +232,11 @@ function row(id, cells){
     tr.append(cell);});
   document.getElementById(id).append(tr);
 }
+const showSpare=comparedScenarios.some(item=>item.routes.some(r=>r.spare>0));
+if(showSpare){
+  const th=document.createElement('th');th.scope='col';th.textContent='Spare (m)';
+  document.querySelector('#table-led thead tr')?.append(th);
+}
 for(const [letter,name,item] of scenariosForReport){
   const m=frameCoverage(plan,item);
   const priorityViolations=mullionPriorityViolations(plan,item,m);
@@ -246,7 +262,7 @@ for(const [letter,name,item] of scenariosForReport){
   if(item.curtain){setText('curtain-comparison',metres(m.covered)+' m of physical frame covered, with '+metres(m.multiple)+' m multiply lit and '+metres(m.curtainLED)+' m of Curtain drops separately.');continue;}
   coverageRow(name,coverageByGroup(plan,m));
   row('priority-allocation',[name,metres(m.requiredDark),metres(outerAsymmetry(plan,item,m)),priorityViolations.length?'Fails rule':'Meets rule']);
-  row('led-allocation',[name,availableLEDCount(plan,item).toLocaleString('en'),...[totalLED(item,m),m.excess,m.congestion,m.offFrame,m.spare].map(metres)]);
+  row('led-allocation',[name,availableLEDCount(plan,item).toLocaleString('en'),...[totalLED(item,m),m.excess,m.offFrame,...(showSpare?[m.spare]:[])].map(metres)]);
   const b=item.benchmark;row('solve-results',[name,b.columns?.toLocaleString('en')??'Path search',b.rows??'—',b.seconds.toFixed(2)+' s',(b.finalGap>0&&b.finalGap<.01?'<0.01%':b.finalGap.toFixed(2)+'%')+' · '+b.status]);
 }
 // Number every article figure in document order, including dynamically
@@ -277,3 +293,33 @@ if(purchase){
 }
 if(new URLSearchParams(location.search).get('embed')==='true')document.body.classList.add('embed');
 if(window.parent!==window){let height=0;new ResizeObserver(()=>{const n=Math.ceil(document.documentElement.scrollHeight);if(n!==height){height=n;window.parent.postMessage({type:'twinkly:resize',height:n},'*');}}).observe(document.documentElement);}
+
+
+// Evaluate the saved two-Dots-400 route against the simple window-count criterion.
+if (document.getElementById('base-window-total')) {
+  const route=plan.scenarios.find(s=>{
+    const c=installedPackageCounts(s);
+    return c.dots400===2 && c.dots200===0 && !s.curtain;
+  });
+  if (route) {
+    const edges=new Map();
+    for (const segment of frameCoverage(plan,route).segments) {
+      if (segment.set!==1) continue;
+      const edge=edges.get(segment.edge)??{window:segment.window,total:0,lit:0};
+      const length=Math.abs(segment.to.x-segment.from.x)+Math.abs(segment.to.y-segment.from.y);
+      edge.total+=length;
+      if (segment.count>0) edge.lit+=length;
+      edges.set(segment.edge,edge);
+    }
+    let qualified=0;
+    plan.windows.forEach((w,i)=>{
+      const outer=[...edges.values()].filter(e=>e.window===w.name);
+      const count=outer.filter(e=>3*e.lit>e.total).length;
+      const complete=outer.length>0&&count===outer.length;
+      if (complete) qualified++;
+      setText('base-count-'+i,count+' / '+outer.length);
+      setText('base-status-'+i,complete?'Yes':'No');
+    });
+    setText('base-window-total',qualified+' of '+plan.windows.length+' windows qualify');
+  }
+}

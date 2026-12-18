@@ -802,9 +802,138 @@ body::after{position:absolute;bottom:90px}
 .priority-controls button[aria-pressed="true"]{background:#e8e6ff;border-color:#10099f;color:#10099f}
 .priority-svg{display:block;width:100%;height:auto}
 
-/* Give the description room in the edge-class table. */
-.semantic-table.table-1 table :is(th,td):is(:first-child,:nth-child(3),:last-child){
-  width:1%;
-  white-space:nowrap;
+/* Override Pandoc's equal-width columns in the edge-class table. */
+#table-edge-classes table col:nth-child(1){width:11% !important}
+#table-edge-classes table col:nth-child(2){width:59% !important}
+#table-edge-classes table col:nth-child(3){width:20% !important}
+#table-edge-classes table col:nth-child(4){width:10% !important}
+#table-edge-classes :is(th,td):is(:first-child,:nth-child(3),:last-child){white-space:nowrap}
+@media(min-width:800px){
+  #table-edge-classes :is(th,td):nth-child(2){white-space:nowrap}
 }
-.semantic-table.table-1 table :is(th,td):nth-child(2){width:auto}
+
+#table-variables table col:nth-child(1){width:30% !important}
+#table-variables table col:nth-child(2){width:70% !important}
+
+
+.decision-example{max-width:none}
+.strand-explorer{display:flex;flex-direction:column;align-items:center;gap:.55rem;border:1px solid #d4d8e0;padding:.8rem}
+.strand-diagram{width:min(100%,340px)}
+.strand-diagram svg{display:block;width:100%;height:auto}
+.strand-inspector{width:min(100%,480px)}
+.strand-arc{cursor:pointer;outline:none}
+.strand-arc:focus-visible .strand-stroke,.strand-arc:hover .strand-stroke{stroke-width:4}
+.strand-arc[aria-pressed="true"] .strand-stroke{stroke-width:4}
+.strand-controls button,.strand-matrix button{border:1px solid #b9bfcb;border-radius:.3rem;background:transparent;color:inherit;padding:.25rem .55rem;cursor:pointer}
+.strand-controls button[aria-pressed="true"],.strand-matrix button[aria-pressed="true"]{background:#e8e6ff;color:#10099f;border-color:#10099f}
+.strand-matrix,.strand-metrics{border-collapse:collapse;width:100%;font-size:.85rem;margin:.3rem 0 .6rem;text-align:center}
+.strand-matrix :is(th,td),.strand-metrics :is(th,td){padding:.2rem;border:1px solid #d4d8e0;text-align:center}
+.strand-matrix button{width:100%;padding:.15rem;white-space:nowrap}
+.strand-matrix .no-arc{color:#9298a3}
+.strand-matrix-label{margin:.5rem 0 .2rem;font-weight:600}
+#strand-details p{margin:.25rem 0 .5rem}
+#strand-details .strand-metrics{table-layout:auto}
+
+/* Place the arc matrix beside the schematic and the solution below both. */
+.strand-explorer{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.9fr);align-items:center;gap:.75rem 1rem}
+.strand-diagram,.strand-inspector{width:100%}
+.strand-inspector{grid-column:1/-1}
+.strand-matrix button{border:1px solid transparent}
+.strand-matrix button.in-base{border-color:#10099f}
+.strand-matrix button[aria-pressed="true"]{background:#e8e6ff;border-color:#10099f}
+.strand-matrix-panel .strand-controls{margin-top:.25rem}
+@media(max-width:580px){.strand-explorer{grid-template-columns:minmax(0,1fr)}.strand-inspector{grid-column:1}}
+.product-specs { width: 100%; }
+.product-specs th, .product-specs td { padding: .45rem .55rem; vertical-align: top; }
+.product-specs th { white-space: nowrap; }
+.product-specs td:nth-child(2) { white-space: nowrap; }
+@media (max-width: 600px) {
+  .product-specs { font-size: .82rem; }
+  .product-specs th, .product-specs td { padding: .35rem .2rem; white-space: normal; }
+}
+
+.hardware-lead-reminder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:1rem;margin:1rem 0;padding:.75rem;border-left:3px solid var(--lime,#2dd2c0);background:#f5f5f5}
+.hardware-lead-reminder img{display:block;width:100%;height:auto}
+.hardware-lead-reminder p{margin:.25rem 0 0;font-size:.9rem}
+@media(max-width:550px){.hardware-lead-reminder{grid-template-columns:1fr}}
+
+
+/* Model sections */
+div.callout.callout-note.callout-style-default[id^="model-"],
+div.callout.callout-note.callout-style-default[id^="model-"] .callout.callout-note.callout-style-default {
+  border: 1px solid #d1d5db !important;
+  border-left: 1px solid #d1d5db !important;
+  border-radius: 5px;
+  box-shadow: none;
+  color: #171717;
+  --note-accent: #d1d5db;
+}
+div.callout.callout-note.callout-style-default[id^="model-"] > .callout-header,
+div.callout[id^="model-"] .callout.callout-note > .callout-header {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 2.75rem;
+  box-sizing: border-box;
+  border: 0 !important;
+  margin: 0 !important;
+  padding: .5rem .85rem !important;
+  background: #f0f1f3 !important;
+  color: #171717 !important;
+}
+div.callout[id^="model-"] > .callout-header .callout-title-container {
+  color: #171717 !important;
+  margin: 0 !important;
+  align-self: center;
+  line-height: 1.25;
+  font-weight: 700;
+}
+div.callout[id^="model-"] .callout-icon-container,
+div.callout[id^="model-"] .callout-btn-toggle {
+  display: none !important;
+}
+/* One disclosure for the complete routing section. */
+div.callout#routing-details,
+div.callout#routing-details .callout.callout-note {
+  border: 1px solid #d1d5db !important;
+  color: #171717;
+  --note-accent: #d1d5db;
+}
+div.callout#routing-details > .callout-header,
+div.callout#routing-details .callout.callout-note > .callout-header {
+  background: #f0f1f3 !important;
+  color: #171717 !important;
+  border-color: #d1d5db !important;
+}
+div.callout#routing-details > .callout-header .callout-icon-container {
+  display: none !important;
+}
+div.callout#routing-details > .callout-header .callout-title-container {
+  color: #171717 !important;
+  font-weight: 700;
+}
+/* Model panels share one light-grey accordion style. */
+div.callout.model-panel {
+  border: 1px solid #d1d5db !important;
+  color: #171717;
+  --note-accent: #d1d5db;
+}
+div.callout.model-panel > .callout-header {
+  background: #f0f1f3 !important;
+  color: #171717 !important;
+  border: 0 !important;
+  min-height: 2.75rem;
+  align-items: center !important;
+  padding: .5rem .85rem !important;
+  margin: 0 !important;
+}
+div.callout.model-panel > .callout-header .callout-title-container {
+  color: #171717 !important;
+  margin: 0 !important;
+  font-weight: 700;
+}
+div.callout.model-panel > .callout-header .callout-icon-container {
+  display: none !important;
+}
+div.callout.model-panel > .callout-header .callout-btn-toggle {
+  display: inline-block !important;
+}

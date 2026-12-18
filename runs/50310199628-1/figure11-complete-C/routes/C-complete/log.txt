@@ -1,0 +1,3 @@
+Solving C
+  socket 1 owner 1 : 2600 columns from 14827 walks; 514334 expanded
+

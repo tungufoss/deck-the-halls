@@ -1,0 +1,1108 @@
+[
+  {
+    "scenario": "C",
+    "mode": "complete",
+    "status": "Optimal in direct formulation",
+    "elapsed": 6.837,
+    "benchmark": {
+      "windowCoverage": {
+        "G8 left": true,
+        "G8 middle": true,
+        "G8 right": false,
+        "G5": false
+      },
+      "windowCount": 2,
+      "windowCountBound": 2,
+      "windowCountProven": true,
+      "modelVersion": "window-lexicographic-v1",
+      "coverageMetrics": {
+        "J1": {
+          "actualMm": 16340,
+          "creditedMm": 16730,
+          "totalMm": 33480,
+          "acceptedEdges": 17,
+          "edges": 34
+        },
+        "J3": {
+          "actualMm": 0,
+          "creditedMm": 0,
+          "totalMm": 14670,
+          "acceptedEdges": 0,
+          "edges": 17
+        },
+        "J2": {
+          "actualMm": 0,
+          "creditedMm": 0,
+          "totalMm": 10400,
+          "acceptedEdges": 0,
+          "edges": 12
+        },
+        "J3preferred": {
+          "actualMm": 0,
+          "creditedMm": 0,
+          "totalMm": 10950,
+          "acceptedEdges": 0,
+          "edges": 5
+        }
+      },
+      "edgeCoverage": [
+        {
+          "index": 0,
+          "actualMm": 910,
+          "thresholdMm": 304,
+          "accepted": true
+        },
+        {
+          "index": 2,
+          "actualMm": 910,
+          "thresholdMm": 304,
+          "accepted": true
+        },
+        {
+          "index": 3,
+          "actualMm": 910,
+          "thresholdMm": 304,
+          "accepted": true
+        },
+        {
+          "index": 5,
+          "actualMm": 910,
+          "thresholdMm": 304,
+          "accepted": true
+        },
+        {
+          "index": 6,
+          "actualMm": 650,
+          "thresholdMm": 217,
+          "accepted": true
+        },
+        {
+          "index": 8,
+          "actualMm": 470,
+          "thresholdMm": 261,
+          "accepted": true
+        },
+        {
+          "index": 10,
+          "actualMm": 570,
+          "thresholdMm": 217,
+          "accepted": true
+        },
+        {
+          "index": 11,
+          "actualMm": 0,
+          "thresholdMm": 217,
+          "accepted": false
+        },
+        {
+          "index": 13,
+          "actualMm": 0,
+          "thresholdMm": 261,
+          "accepted": false
+        },
+        {
+          "index": 15,
+          "actualMm": 0,
+          "thresholdMm": 217,
+          "accepted": false
+        },
+        {
+          "index": 16,
+          "actualMm": 0,
+          "thresholdMm": 731,
+          "accepted": false
+        },
+        {
+          "index": 17,
+          "actualMm": 2190,
+          "thresholdMm": 731,
+          "accepted": true
+        },
+        {
+          "index": 18,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 19,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 20,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 21,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 22,
+          "actualMm": 910,
+          "thresholdMm": 304,
+          "accepted": true
+        },
+        {
+          "index": 24,
+          "actualMm": 910,
+          "thresholdMm": 304,
+          "accepted": true
+        },
+        {
+          "index": 25,
+          "actualMm": 910,
+          "thresholdMm": 304,
+          "accepted": true
+        },
+        {
+          "index": 27,
+          "actualMm": 910,
+          "thresholdMm": 304,
+          "accepted": true
+        },
+        {
+          "index": 28,
+          "actualMm": 650,
+          "thresholdMm": 217,
+          "accepted": true
+        },
+        {
+          "index": 30,
+          "actualMm": 780,
+          "thresholdMm": 261,
+          "accepted": true
+        },
+        {
+          "index": 32,
+          "actualMm": 650,
+          "thresholdMm": 217,
+          "accepted": true
+        },
+        {
+          "index": 33,
+          "actualMm": 0,
+          "thresholdMm": 217,
+          "accepted": false
+        },
+        {
+          "index": 35,
+          "actualMm": 0,
+          "thresholdMm": 261,
+          "accepted": false
+        },
+        {
+          "index": 37,
+          "actualMm": 0,
+          "thresholdMm": 217,
+          "accepted": false
+        },
+        {
+          "index": 38,
+          "actualMm": 0,
+          "thresholdMm": 731,
+          "accepted": false
+        },
+        {
+          "index": 39,
+          "actualMm": 2190,
+          "thresholdMm": 731,
+          "accepted": true
+        },
+        {
+          "index": 40,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 41,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 42,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 43,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 44,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 46,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 47,
+          "actualMm": 910,
+          "thresholdMm": 304,
+          "accepted": true
+        },
+        {
+          "index": 49,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 50,
+          "actualMm": 0,
+          "thresholdMm": 217,
+          "accepted": false
+        },
+        {
+          "index": 52,
+          "actualMm": 0,
+          "thresholdMm": 261,
+          "accepted": false
+        },
+        {
+          "index": 54,
+          "actualMm": 0,
+          "thresholdMm": 217,
+          "accepted": false
+        },
+        {
+          "index": 55,
+          "actualMm": 0,
+          "thresholdMm": 217,
+          "accepted": false
+        },
+        {
+          "index": 57,
+          "actualMm": 0,
+          "thresholdMm": 261,
+          "accepted": false
+        },
+        {
+          "index": 59,
+          "actualMm": 0,
+          "thresholdMm": 217,
+          "accepted": false
+        },
+        {
+          "index": 60,
+          "actualMm": 0,
+          "thresholdMm": 731,
+          "accepted": false
+        },
+        {
+          "index": 61,
+          "actualMm": 0,
+          "thresholdMm": 731,
+          "accepted": false
+        },
+        {
+          "index": 62,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 63,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 64,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 65,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 66,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 68,
+          "actualMm": 0,
+          "thresholdMm": 307,
+          "accepted": false
+        },
+        {
+          "index": 70,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 71,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 73,
+          "actualMm": 0,
+          "thresholdMm": 307,
+          "accepted": false
+        },
+        {
+          "index": 75,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 76,
+          "actualMm": 0,
+          "thresholdMm": 731,
+          "accepted": false
+        },
+        {
+          "index": 77,
+          "actualMm": 0,
+          "thresholdMm": 731,
+          "accepted": false
+        },
+        {
+          "index": 78,
+          "actualMm": 0,
+          "thresholdMm": 731,
+          "accepted": false
+        },
+        {
+          "index": 79,
+          "actualMm": 0,
+          "thresholdMm": 731,
+          "accepted": false
+        },
+        {
+          "index": 80,
+          "actualMm": 0,
+          "thresholdMm": 217,
+          "accepted": false
+        },
+        {
+          "index": 82,
+          "actualMm": 0,
+          "thresholdMm": 261,
+          "accepted": false
+        },
+        {
+          "index": 84,
+          "actualMm": 0,
+          "thresholdMm": 217,
+          "accepted": false
+        },
+        {
+          "index": 85,
+          "actualMm": 0,
+          "thresholdMm": 217,
+          "accepted": false
+        },
+        {
+          "index": 87,
+          "actualMm": 0,
+          "thresholdMm": 261,
+          "accepted": false
+        },
+        {
+          "index": 89,
+          "actualMm": 0,
+          "thresholdMm": 217,
+          "accepted": false
+        },
+        {
+          "index": 90,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 91,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 92,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        },
+        {
+          "index": 93,
+          "actualMm": 0,
+          "thresholdMm": 304,
+          "accepted": false
+        }
+      ],
+      "symmetryMetrics": {},
+      "solver": "HiGHS direct arc MILP",
+      "solverBackend": "highs",
+      "randomSeed": 487005180,
+      "solverVersion": "1.16.1",
+      "solverInterfaceVersion": "highspy",
+      "bestBound": -2,
+      "warmupSeconds": 4.013117002999996,
+      "warmupObjective": -2,
+      "warmupSolution": {
+        "routes": [
+          {
+            "owner": 0,
+            "walk": [
+              [
+                10,
+                5,
+                6,
+                570
+              ],
+              [
+                3,
+                6,
+                12,
+                910
+              ],
+              [
+                4,
+                12,
+                14,
+                180
+              ],
+              [
+                5,
+                14,
+                16,
+                910
+              ],
+              [
+                94,
+                16,
+                22,
+                800
+              ],
+              [
+                32,
+                22,
+                21,
+                650
+              ],
+              [
+                31,
+                21,
+                20,
+                180
+              ],
+              [
+                30,
+                20,
+                19,
+                780
+              ],
+              [
+                29,
+                19,
+                18,
+                180
+              ],
+              [
+                28,
+                18,
+                17,
+                650
+              ],
+              [
+                22,
+                17,
+                23,
+                910
+              ],
+              [
+                23,
+                23,
+                29,
+                180
+              ],
+              [
+                24,
+                29,
+                31,
+                910
+              ],
+              [
+                39,
+                31,
+                32,
+                2190
+              ]
+            ]
+          },
+          {
+            "owner": 0,
+            "walk": [
+              [
+                8,
+                4,
+                3,
+                470
+              ],
+              [
+                7,
+                3,
+                2,
+                180
+              ],
+              [
+                6,
+                2,
+                1,
+                650
+              ],
+              [
+                0,
+                1,
+                7,
+                910
+              ],
+              [
+                1,
+                7,
+                13,
+                180
+              ],
+              [
+                2,
+                13,
+                15,
+                910
+              ],
+              [
+                17,
+                15,
+                16,
+                2190
+              ],
+              [
+                94,
+                16,
+                22,
+                800
+              ],
+              [
+                25,
+                22,
+                28,
+                910
+              ],
+              [
+                26,
+                28,
+                30,
+                180
+              ],
+              [
+                27,
+                30,
+                32,
+                910
+              ],
+              [
+                95,
+                32,
+                38,
+                800
+              ],
+              [
+                47,
+                38,
+                44,
+                910
+              ]
+            ]
+          }
+        ],
+        "controllers": [
+          -84
+        ],
+        "modelVersion": "window-lexicographic-v1",
+        "coverageMetrics": {
+          "J1": {
+            "actualMm": 16340,
+            "creditedMm": 16730,
+            "totalMm": 33480,
+            "acceptedEdges": 17,
+            "edges": 34
+          },
+          "J3": {
+            "actualMm": 0,
+            "creditedMm": 0,
+            "totalMm": 14670,
+            "acceptedEdges": 0,
+            "edges": 17
+          },
+          "J2": {
+            "actualMm": 0,
+            "creditedMm": 0,
+            "totalMm": 10400,
+            "acceptedEdges": 0,
+            "edges": 12
+          },
+          "J3preferred": {
+            "actualMm": 0,
+            "creditedMm": 0,
+            "totalMm": 10950,
+            "acceptedEdges": 0,
+            "edges": 5
+          }
+        },
+        "edgeCoverage": [
+          {
+            "index": 0,
+            "actualMm": 910,
+            "thresholdMm": 304,
+            "accepted": true
+          },
+          {
+            "index": 2,
+            "actualMm": 910,
+            "thresholdMm": 304,
+            "accepted": true
+          },
+          {
+            "index": 3,
+            "actualMm": 910,
+            "thresholdMm": 304,
+            "accepted": true
+          },
+          {
+            "index": 5,
+            "actualMm": 910,
+            "thresholdMm": 304,
+            "accepted": true
+          },
+          {
+            "index": 6,
+            "actualMm": 650,
+            "thresholdMm": 217,
+            "accepted": true
+          },
+          {
+            "index": 8,
+            "actualMm": 470,
+            "thresholdMm": 261,
+            "accepted": true
+          },
+          {
+            "index": 10,
+            "actualMm": 570,
+            "thresholdMm": 217,
+            "accepted": true
+          },
+          {
+            "index": 11,
+            "actualMm": 0,
+            "thresholdMm": 217,
+            "accepted": false
+          },
+          {
+            "index": 13,
+            "actualMm": 0,
+            "thresholdMm": 261,
+            "accepted": false
+          },
+          {
+            "index": 15,
+            "actualMm": 0,
+            "thresholdMm": 217,
+            "accepted": false
+          },
+          {
+            "index": 16,
+            "actualMm": 0,
+            "thresholdMm": 731,
+            "accepted": false
+          },
+          {
+            "index": 17,
+            "actualMm": 2190,
+            "thresholdMm": 731,
+            "accepted": true
+          },
+          {
+            "index": 18,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 19,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 20,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 21,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 22,
+            "actualMm": 910,
+            "thresholdMm": 304,
+            "accepted": true
+          },
+          {
+            "index": 24,
+            "actualMm": 910,
+            "thresholdMm": 304,
+            "accepted": true
+          },
+          {
+            "index": 25,
+            "actualMm": 910,
+            "thresholdMm": 304,
+            "accepted": true
+          },
+          {
+            "index": 27,
+            "actualMm": 910,
+            "thresholdMm": 304,
+            "accepted": true
+          },
+          {
+            "index": 28,
+            "actualMm": 650,
+            "thresholdMm": 217,
+            "accepted": true
+          },
+          {
+            "index": 30,
+            "actualMm": 780,
+            "thresholdMm": 261,
+            "accepted": true
+          },
+          {
+            "index": 32,
+            "actualMm": 650,
+            "thresholdMm": 217,
+            "accepted": true
+          },
+          {
+            "index": 33,
+            "actualMm": 0,
+            "thresholdMm": 217,
+            "accepted": false
+          },
+          {
+            "index": 35,
+            "actualMm": 0,
+            "thresholdMm": 261,
+            "accepted": false
+          },
+          {
+            "index": 37,
+            "actualMm": 0,
+            "thresholdMm": 217,
+            "accepted": false
+          },
+          {
+            "index": 38,
+            "actualMm": 0,
+            "thresholdMm": 731,
+            "accepted": false
+          },
+          {
+            "index": 39,
+            "actualMm": 2190,
+            "thresholdMm": 731,
+            "accepted": true
+          },
+          {
+            "index": 40,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 41,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 42,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 43,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 44,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 46,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 47,
+            "actualMm": 910,
+            "thresholdMm": 304,
+            "accepted": true
+          },
+          {
+            "index": 49,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 50,
+            "actualMm": 0,
+            "thresholdMm": 217,
+            "accepted": false
+          },
+          {
+            "index": 52,
+            "actualMm": 0,
+            "thresholdMm": 261,
+            "accepted": false
+          },
+          {
+            "index": 54,
+            "actualMm": 0,
+            "thresholdMm": 217,
+            "accepted": false
+          },
+          {
+            "index": 55,
+            "actualMm": 0,
+            "thresholdMm": 217,
+            "accepted": false
+          },
+          {
+            "index": 57,
+            "actualMm": 0,
+            "thresholdMm": 261,
+            "accepted": false
+          },
+          {
+            "index": 59,
+            "actualMm": 0,
+            "thresholdMm": 217,
+            "accepted": false
+          },
+          {
+            "index": 60,
+            "actualMm": 0,
+            "thresholdMm": 731,
+            "accepted": false
+          },
+          {
+            "index": 61,
+            "actualMm": 0,
+            "thresholdMm": 731,
+            "accepted": false
+          },
+          {
+            "index": 62,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 63,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 64,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 65,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 66,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 68,
+            "actualMm": 0,
+            "thresholdMm": 307,
+            "accepted": false
+          },
+          {
+            "index": 70,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 71,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 73,
+            "actualMm": 0,
+            "thresholdMm": 307,
+            "accepted": false
+          },
+          {
+            "index": 75,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 76,
+            "actualMm": 0,
+            "thresholdMm": 731,
+            "accepted": false
+          },
+          {
+            "index": 77,
+            "actualMm": 0,
+            "thresholdMm": 731,
+            "accepted": false
+          },
+          {
+            "index": 78,
+            "actualMm": 0,
+            "thresholdMm": 731,
+            "accepted": false
+          },
+          {
+            "index": 79,
+            "actualMm": 0,
+            "thresholdMm": 731,
+            "accepted": false
+          },
+          {
+            "index": 80,
+            "actualMm": 0,
+            "thresholdMm": 217,
+            "accepted": false
+          },
+          {
+            "index": 82,
+            "actualMm": 0,
+            "thresholdMm": 261,
+            "accepted": false
+          },
+          {
+            "index": 84,
+            "actualMm": 0,
+            "thresholdMm": 217,
+            "accepted": false
+          },
+          {
+            "index": 85,
+            "actualMm": 0,
+            "thresholdMm": 217,
+            "accepted": false
+          },
+          {
+            "index": 87,
+            "actualMm": 0,
+            "thresholdMm": 261,
+            "accepted": false
+          },
+          {
+            "index": 89,
+            "actualMm": 0,
+            "thresholdMm": 217,
+            "accepted": false
+          },
+          {
+            "index": 90,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 91,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 92,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          },
+          {
+            "index": 93,
+            "actualMm": 0,
+            "thresholdMm": 304,
+            "accepted": false
+          }
+        ],
+        "symmetryMetrics": {}
+      },
+      "warmupFeasible": true,
+      "fullOuterStageStatus": null,
+      "improvement": 0,
+      "incumbentSource": "heuristic",
+      "warmStartMode": "native MIP start",
+      "seconds": 2.411703305000003,
+      "finalGap": 0,
+      "nodes": 1,
+      "rows": 5398,
+      "columns": 3057,
+      "samples": [],
+      "status": "Optimal in direct formulation",
+      "globallyCertified": false,
+      "symmetryBreaking": false,
+      "branchOrderingRows": 0,
+      "controllerOrderingRows": 0,
+      "requiredOuter": false,
+      "primaryObjective": -2
+    }
+  }
+]

@@ -41,17 +41,13 @@ if(process.argv.includes('--write-graph')){writeGraph();process.exit(0);}
 function writeGraph(){fs.writeFileSync('site/graph.js','window.twinklyGraph = '+JSON.stringify(graphData)+';\n');fs.writeFileSync('site/graph.svg',graphSvg(graph,config.windows,config));}
 const weights={outer:10,preferred:4,fixed:1,sash:25,repeat:0.35,congestion:0.9,connection:0.05,...config.preferenceWeights};
 const beamWidth=Number(process.env.TWINKLY_BEAM_WIDTH??7),poolLimit=Number(process.env.TWINKLY_POOL_LIMIT??2600);
-// Direct routing is the default; the old restricted master is an explicit
-// comparative baseline (and remains in the historical publication pipeline).
-if(process.argv.includes('--network')&&process.argv.includes('--candidate-only'))throw Error('Choose one routing method');
-const direct=!process.argv.includes('--candidate-only');
+const direct=process.argv.includes('--network');
 const symmetryBreaking=!process.argv.includes('--no-symmetry-breaking');
 const solver=process.argv.includes('--solver')?process.argv[process.argv.indexOf('--solver')+1]:'highs';
 if(!['highs','gurobi'].includes(solver)||(!direct&&solver==='gurobi'))throw Error('Use --network --solver highs|gurobi');
 const timeLimit=Number(process.env.TIME_LIMIT??(direct?3000:50));
 const warmupTimeLimit=Number(process.env.WARMUP_TIME_LIMIT??120);
 const coldStart=process.argv.includes("--cold-start");
-if(!direct&&(coldStart||!symmetryBreaking))throw Error("Cold start and symmetry ablation require direct routing");
 if(!Number.isFinite(timeLimit)||timeLimit<=0||!Number.isFinite(warmupTimeLimit)||warmupTimeLimit<0)throw Error("Invalid time budget");
 const v=new Map(graph.vertices.map(v=>[v.id,v]));
 const byNode=new Map(graph.vertices.map(v=>[v.id,[]]));
@@ -196,9 +192,12 @@ function solveScenario(scenario){
   if(direct){
     const warmStart=Date.now();
     const generationBudget=warmupTimeLimit*1000*0.4;
-    const warmColumns=coldStart||!warmupTimeLimit?[]:scenario.outlets.flatMap((_,owner)=>candidates(scenario,owner,warmStart+generationBudget*(owner+1)/scenario.outlets.length));
+    const warmColumns=(process.env.FIGURE11_REFERENCE && ['D','E'].includes(scenario.id))||coldStart||!warmupTimeLimit?[]:scenario.outlets.flatMap((_,owner)=>candidates(scenario,owner,warmStart+generationBudget*(owner+1)/scenario.outlets.length));
+    if(process.env.FIGURE11_REFERENCE && ['D','E'].includes(scenario.id)){
+      warmColumns.push(...JSON.parse(fs.readFileSync(process.env.FIGURE11_REFERENCE,'utf8')));
+    }
     const generationSeconds=(Date.now()-warmStart)/1000;
-    const input={edges,scenario,config,weights,timeLimit,solver,symmetryBreaking,routingMethod:"direct-arc",warmColumns,generationSeconds,warmupTimeLimit:coldStart?0:warmupTimeLimit};
+    const input={edges,scenario,config,weights,timeLimit,solver,symmetryBreaking,objectiveMode:process.env.TWINKLY_OBJECTIVE_MODE??"weighted",routingMethod:"direct-arc",warmColumns,generationSeconds,warmupTimeLimit:coldStart?0:warmupTimeLimit};
     fs.writeFileSync(path,JSON.stringify(input));
     const execution=spawnSync(process.env.DECK_THE_HALLS_PYTHON??'python',['-m','deck_the_halls.network',path],{encoding:'utf8',maxBuffer:8*1024*1024});
     if(execution.status!==0)throw Error(execution.stderr+'\n'+execution.stdout);

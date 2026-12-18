@@ -81,6 +81,8 @@ def native_highs(hp,costs,integrality,lower,upper,matrix,row_lower,row_upper,tim
     h=hp.Highs()
     h.setOptionValue("output_flag",False)
     h.setOptionValue("random_seed",seed)
+    if os.environ.get("HIGHS_THREADS"):
+        h.setOptionValue("threads",int(os.environ["HIGHS_THREADS"]))
     h.setOptionValue("time_limit",float(time_limit))
     h.setOptionValue("mip_rel_gap",0.0)
     h.setOptionValue("mip_abs_gap",0.0)

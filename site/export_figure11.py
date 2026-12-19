@@ -51,11 +51,11 @@ with sqlite3.connect(f"file:{args.history.resolve().as_posix()}?mode=ro", uri=Tr
         for mode in result["simple"]:
             for letter in "ABCDE":
                 row = db.execute("""
-                    SELECT commit_sha, elapsed, status, result_json FROM figure11_attempts
+                    SELECT commit_sha, elapsed, status, result_json, warm_seconds, time_seconds FROM figure11_attempts
                     WHERE run_id=? AND scenario=? AND mode=?
                 """, (simple_run[0], letter, mode)).fetchone()
-                sha, elapsed, status, raw = row
-                entry = {"run": simple_run[0], "commit": sha, "elapsed": elapsed, "status": status}
+                sha, elapsed, status, raw, warm_seconds, time_seconds = row
+                entry = {"run": simple_run[0], "commit": sha, "elapsed": elapsed, "status": status, "budgetSeconds": warm_seconds + time_seconds}
                 if raw:
                     route = json.loads(raw)
                     keys = ("solver", "solverVersion", "warmupSeconds", "seconds", "finalGap", "bestBound", "status", "globallyCertified")

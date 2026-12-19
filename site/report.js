@@ -368,12 +368,12 @@ if (document.getElementById('base-window-total')) {
   const host = document.getElementById('scenario-window-figures');
   if (!host) return;
   const ns = 'http://www.w3.org/2000/svg';
-  const graph = physicalGraph(plan);
+  const graph = physicalGraph({...plan,socketHeight:window.geometryParameters?.socketHeight??0.05});
   const nodes = new Map(graph.vertices.map(v => [v.id, v]));
   const resultResponse=await fetch('data/figure11-results.json?v=2');
   if(!resultResponse.ok)throw Error('HiGHS comparison results unavailable');
   const results=await resultResponse.json();
-  const response = await fetch('assets/geometry-priorities.svg?v=20261218labels');
+  const response = await fetch('assets/geometry-priorities.svg?v=20261219socket');
   if (!response.ok) throw Error('Window drawing unavailable');
   const source = new DOMParser().parseFromString(await response.text(), 'image/svg+xml');
   if (source.querySelector('parsererror')) throw Error('Invalid window drawing');
@@ -381,6 +381,9 @@ if (document.getElementById('base-window-total')) {
   const letters=['A','C','B','D','E'];
   const labels={A:'1 × Dots 200',C:'1 × Dots 400',B:'2 × Dots 200',D:'2 × Dots 400',E:'1 × Dots 400 + 1 × Dots 200'};
   if(simpleHost&&results.simple){
+    const budget=document.getElementById('simple-budget');
+    const seconds=results.simple.coverage.A?.budgetSeconds;
+    if(budget && Number.isFinite(seconds)) budget.textContent=(seconds/60)+' minutes';
     const panels=[...simpleHost.querySelectorAll('.simple-panel')];
     const tabs=document.createElement('div');tabs.className='scenario-tabs';
     tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Simple inventory objectives');
@@ -671,9 +674,13 @@ if (document.getElementById('base-window-total')) {
         const status=document.createElement('strong');
         status.className=yes?'coverage-yes':'coverage-no';
         status.textContent=yes?'Yes':'No';
-        cell.replaceChildren(document.createTextNode(n+' / '+edges.size+' · '),status);
+        if(prefix.startsWith('simple-'))cell.textContent=String(n);
+        else cell.replaceChildren(document.createTextNode(n+' / '+edges.size+' · '),status);
       }
     });
+    const coverageMetres=tableRoot.querySelector('[id="'+prefix+'-coverage-m-'+letter+'"]');
+    if(coverageMetres)coverageMetres.textContent=(segments.filter(s=>s.set===1&&s.count>0)
+      .reduce((sum,s)=>sum+Math.abs(s.to.x-s.from.x)+Math.abs(s.to.y-s.from.y),0)/1000).toFixed(2);
     const total=tableRoot.querySelector('[id="'+prefix+'-total-'+letter+'"]');
     if(total)total.textContent=qualified+' / '+plan.windows.length;
   }

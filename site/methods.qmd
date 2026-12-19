@@ -26,13 +26,13 @@ format:
         href: https://github.com/tungufoss/deck-the-halls
     include-in-header:
       - text: |
-          <script defer src="plan.js?v=7"></script>
+          <script defer src="plan.js?v=8"></script>
           <script defer src="graph.js?v=4"></script>
           <script defer src="opening-markers.js"></script>
           <script defer src="coverage.js?v=15"></script>
           <script defer src="guide.js?v=22"></script>
-          <script defer src="geometry-parameters.js?v=1"></script>
-          <script defer src="report.js?v=46"></script>
+          <script defer src="geometry-parameters.js?v=2"></script>
+          <script defer src="report.js?v=48"></script>
           <script defer src="model-disclosures.js?v=4"></script>
 ---
 
@@ -103,7 +103,7 @@ For routing, I measure the path along the interior frame, including the detours 
 The controllers also need access to the existing double sockets. I want to use $s_1$, $s_2$ and $s_3$ without a multi-socket extension, which limits where I can place the controllers and how far their branches can reach. <a href="#fig-geometry-connectivity" data-figure-ref>Figure 5</a> shows the measured connections from each socket to the nearest lower frame corner on either side, where a neighbouring window exists. It also shows direct window-to-window connections, including the gap containing $s_2$.
 
 <figure class="report-figure" id="fig-geometry-connectivity" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg?v=20261218labels" alt="The four-window layout with socket and window connections labelled by cable length."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg?v=20261219socket" alt="The four-window layout with socket and window connections labelled by cable length."></span></button>
 <figcaption><span class="figure-number">Figure 5.</span> Verify the physical window geometry and socket connections before solving.</figcaption>
 </figure>
 
@@ -112,7 +112,7 @@ The controllers also need access to the existing double sockets. I want to use $
 I now turn the measurements into a network. A **vertex** is a place where a route can start, end or turn. I number the frame junctions and socket positions so I can refer to them in the model. <a href="#fig-routing" data-figure-ref>Figure 6</a> shows the vertices on the window schematic.
 
 <figure class="report-figure" id="fig-routing" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge numbered network vertices"><span class="zoomable-content"><img src="assets/geometry-vertices.svg?v=20261218labels" alt="The four-window frame layout with numbered physical junctions and socket starting points."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge numbered network vertices"><span class="zoomable-content"><img src="assets/geometry-vertices.svg?v=20261219socket" alt="The four-window frame layout with numbered physical junctions and socket starting points."></span></button>
 <figcaption><span class="figure-number">Figure 6.</span> Numbered physical junctions on the interior window schematic.</figcaption>
 </figure>
 
@@ -175,7 +175,7 @@ Now that the edge roles are defined, <a href="#fig-placement" data-figure-ref>Fi
 <button type="button" data-set="J3-prime" aria-pressed="false">$J'_3$</button>
 <button type="button" data-set="Jup" aria-pressed="false">$J_{\mathrm{up}}$</button>
 </div>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the window lighting priorities"><span class="zoomable-content"><img src="assets/geometry-priorities.svg?v=20261218labels" alt="The same four-window frame layout with outer frame, moving sash, fixed members, preferred edges and dashed connections highlighted."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the window lighting priorities"><span class="zoomable-content"><img src="assets/geometry-priorities.svg?v=20261219socket" alt="The same four-window frame layout with outer frame, moving sash, fixed members, preferred edges and dashed connections highlighted."></span></button>
 <figcaption><span class="figure-number">Figure 7.</span> Verify lighting priorities on the same geometry. Select the edge sets above to highlight them. Both faces of each mullion are classified independently. The preferred subset $J'_3$ is included in $J_3$ and takes the blue color when selected.</figcaption>
 </figure>
 <script defer src="priority-interactive.js?v=3"></script>
@@ -691,9 +691,9 @@ I first compare one and two sets of each type and one of each. The first tab max
 <figcaption><span class="figure-number">Figure.</span> Maximum outer-frame coverage for the five simple inventories. Hover to see the strands.</figcaption>
 </figure>
 <div class="report-table semantic-table"><table id="tbl-simple-a" data-table-group="simple-windows" data-table-panel="a">
-<caption><span class="table-number">Table.</span> Window qualification for maximum outer-frame coverage. Entries give qualifying outer edges and whether the window qualifies.</caption>
-<thead><tr><th scope="col" rowspan="2">Inventory</th><th scope="colgroup" colspan="4">Window outer edges qualifying</th><th scope="col" rowspan="2">Windows</th></tr><tr><th scope="col">$G_8^L$</th><th scope="col">$G_8^M$</th><th scope="col">$G_8^R$</th><th scope="col">$G_5$</th></tr></thead>
-<tbody><tr><th scope="row">1 × Dots 200</th><td id="simple-a-coverage-A-0">—</td><td id="simple-a-coverage-A-1">—</td><td id="simple-a-coverage-A-2">—</td><td id="simple-a-coverage-A-3">—</td><td id="simple-a-total-A">—</td></tr><tr><th scope="row">1 × Dots 400</th><td id="simple-a-coverage-C-0">—</td><td id="simple-a-coverage-C-1">—</td><td id="simple-a-coverage-C-2">—</td><td id="simple-a-coverage-C-3">—</td><td id="simple-a-total-C">—</td></tr><tr><th scope="row">2 × Dots 200</th><td id="simple-a-coverage-B-0">—</td><td id="simple-a-coverage-B-1">—</td><td id="simple-a-coverage-B-2">—</td><td id="simple-a-coverage-B-3">—</td><td id="simple-a-total-B">—</td></tr><tr><th scope="row">2 × Dots 400</th><td id="simple-a-coverage-D-0">—</td><td id="simple-a-coverage-D-1">—</td><td id="simple-a-coverage-D-2">—</td><td id="simple-a-coverage-D-3">—</td><td id="simple-a-total-D">—</td></tr><tr><th scope="row">1 × Dots 400 + 1 × Dots 200</th><td id="simple-a-coverage-E-0">—</td><td id="simple-a-coverage-E-1">—</td><td id="simple-a-coverage-E-2">—</td><td id="simple-a-coverage-E-3">—</td><td id="simple-a-total-E">—</td></tr></tbody></table></div>
+<caption><span class="table-number">Table.</span> Window qualification for maximum outer-frame coverage. Entries count qualifying outer edges; the header gives the number of edges in each window. The coverage column gives unique illuminated outer-frame length in metres.</caption>
+<thead><tr><th scope="col" rowspan="2">Inventory</th><th scope="colgroup" colspan="4">Window outer edges qualifying</th><th scope="col" rowspan="2">Windows</th><th scope="col" rowspan="2">Outer coverage (m)</th></tr><tr><th scope="col">$G_8^L$ (8)</th><th scope="col">$G_8^M$ (8)</th><th scope="col">$G_8^R$ (8)</th><th scope="col">$G_5$ (10)</th></tr></thead>
+<tbody><tr><th scope="row">1 × Dots 200</th><td id="simple-a-coverage-A-0">—</td><td id="simple-a-coverage-A-1">—</td><td id="simple-a-coverage-A-2">—</td><td id="simple-a-coverage-A-3">—</td><td id="simple-a-total-A">—</td><td id="simple-a-coverage-m-A">—</td></tr><tr><th scope="row">1 × Dots 400</th><td id="simple-a-coverage-C-0">—</td><td id="simple-a-coverage-C-1">—</td><td id="simple-a-coverage-C-2">—</td><td id="simple-a-coverage-C-3">—</td><td id="simple-a-total-C">—</td><td id="simple-a-coverage-m-C">—</td></tr><tr><th scope="row">2 × Dots 200</th><td id="simple-a-coverage-B-0">—</td><td id="simple-a-coverage-B-1">—</td><td id="simple-a-coverage-B-2">—</td><td id="simple-a-coverage-B-3">—</td><td id="simple-a-total-B">—</td><td id="simple-a-coverage-m-B">—</td></tr><tr><th scope="row">2 × Dots 400</th><td id="simple-a-coverage-D-0">—</td><td id="simple-a-coverage-D-1">—</td><td id="simple-a-coverage-D-2">—</td><td id="simple-a-coverage-D-3">—</td><td id="simple-a-total-D">—</td><td id="simple-a-coverage-m-D">—</td></tr><tr><th scope="row">1 × Dots 400 + 1 × Dots 200</th><td id="simple-a-coverage-E-0">—</td><td id="simple-a-coverage-E-1">—</td><td id="simple-a-coverage-E-2">—</td><td id="simple-a-coverage-E-3">—</td><td id="simple-a-total-E">—</td><td id="simple-a-coverage-m-E">—</td></tr></tbody></table></div>
 </div>
 <div class="simple-panel">
 <figure class="report-figure" id="fig-simple-b" data-article-figure data-figure-group="simple-windows" data-figure-panel="b">
@@ -701,9 +701,9 @@ I first compare one and two sets of each type and one of each. The first tab max
 <figcaption><span class="figure-number">Figure.</span> Complete windows first, with coverage to break ties for the five simple inventories. Hover to see the strands.</figcaption>
 </figure>
 <div class="report-table semantic-table"><table id="tbl-simple-b" data-table-group="simple-windows" data-table-panel="b">
-<caption><span class="table-number">Table.</span> Window qualification for complete windows first, with coverage to break ties. Entries give qualifying outer edges and whether the window qualifies.</caption>
-<thead><tr><th scope="col" rowspan="2">Inventory</th><th scope="colgroup" colspan="4">Window outer edges qualifying</th><th scope="col" rowspan="2">Windows</th></tr><tr><th scope="col">$G_8^L$</th><th scope="col">$G_8^M$</th><th scope="col">$G_8^R$</th><th scope="col">$G_5$</th></tr></thead>
-<tbody><tr><th scope="row">1 × Dots 200</th><td id="simple-b-coverage-A-0">—</td><td id="simple-b-coverage-A-1">—</td><td id="simple-b-coverage-A-2">—</td><td id="simple-b-coverage-A-3">—</td><td id="simple-b-total-A">—</td></tr><tr><th scope="row">1 × Dots 400</th><td id="simple-b-coverage-C-0">—</td><td id="simple-b-coverage-C-1">—</td><td id="simple-b-coverage-C-2">—</td><td id="simple-b-coverage-C-3">—</td><td id="simple-b-total-C">—</td></tr><tr><th scope="row">2 × Dots 200</th><td id="simple-b-coverage-B-0">—</td><td id="simple-b-coverage-B-1">—</td><td id="simple-b-coverage-B-2">—</td><td id="simple-b-coverage-B-3">—</td><td id="simple-b-total-B">—</td></tr><tr><th scope="row">2 × Dots 400</th><td id="simple-b-coverage-D-0">—</td><td id="simple-b-coverage-D-1">—</td><td id="simple-b-coverage-D-2">—</td><td id="simple-b-coverage-D-3">—</td><td id="simple-b-total-D">—</td></tr><tr><th scope="row">1 × Dots 400 + 1 × Dots 200</th><td id="simple-b-coverage-E-0">—</td><td id="simple-b-coverage-E-1">—</td><td id="simple-b-coverage-E-2">—</td><td id="simple-b-coverage-E-3">—</td><td id="simple-b-total-E">—</td></tr></tbody></table></div>
+<caption><span class="table-number">Table.</span> Window qualification for complete windows first, with coverage to break ties. Entries count qualifying outer edges; the header gives the number of edges in each window. The coverage column gives unique illuminated outer-frame length in metres.</caption>
+<thead><tr><th scope="col" rowspan="2">Inventory</th><th scope="colgroup" colspan="4">Window outer edges qualifying</th><th scope="col" rowspan="2">Windows</th><th scope="col" rowspan="2">Outer coverage (m)</th></tr><tr><th scope="col">$G_8^L$ (8)</th><th scope="col">$G_8^M$ (8)</th><th scope="col">$G_8^R$ (8)</th><th scope="col">$G_5$ (10)</th></tr></thead>
+<tbody><tr><th scope="row">1 × Dots 200</th><td id="simple-b-coverage-A-0">—</td><td id="simple-b-coverage-A-1">—</td><td id="simple-b-coverage-A-2">—</td><td id="simple-b-coverage-A-3">—</td><td id="simple-b-total-A">—</td><td id="simple-b-coverage-m-A">—</td></tr><tr><th scope="row">1 × Dots 400</th><td id="simple-b-coverage-C-0">—</td><td id="simple-b-coverage-C-1">—</td><td id="simple-b-coverage-C-2">—</td><td id="simple-b-coverage-C-3">—</td><td id="simple-b-total-C">—</td><td id="simple-b-coverage-m-C">—</td></tr><tr><th scope="row">2 × Dots 200</th><td id="simple-b-coverage-B-0">—</td><td id="simple-b-coverage-B-1">—</td><td id="simple-b-coverage-B-2">—</td><td id="simple-b-coverage-B-3">—</td><td id="simple-b-total-B">—</td><td id="simple-b-coverage-m-B">—</td></tr><tr><th scope="row">2 × Dots 400</th><td id="simple-b-coverage-D-0">—</td><td id="simple-b-coverage-D-1">—</td><td id="simple-b-coverage-D-2">—</td><td id="simple-b-coverage-D-3">—</td><td id="simple-b-total-D">—</td><td id="simple-b-coverage-m-D">—</td></tr><tr><th scope="row">1 × Dots 400 + 1 × Dots 200</th><td id="simple-b-coverage-E-0">—</td><td id="simple-b-coverage-E-1">—</td><td id="simple-b-coverage-E-2">—</td><td id="simple-b-coverage-E-3">—</td><td id="simple-b-total-E">—</td><td id="simple-b-coverage-m-E">—</td></tr></tbody></table></div>
 </div>
 </div>
 
@@ -736,7 +736,7 @@ I compare the two Dots 400 sets I own with adding a third Dots 400 or one Dots 2
 
 </div>
 
-The routes and timings come from the <a id="focused-run-link" href="https://github.com/tungufoss/deck-the-halls/actions/runs/50305897455">public comparison run</a>. The public comparison gives HiGHS 10 minutes per scenario and objective, including up to 30 seconds of warm-up. Time-limited results remain unproven.
+The routes and timings come from the <a id="focused-run-link" href="https://github.com/tungufoss/deck-the-halls/actions/runs/50305897455">public comparison run</a>. The public comparison gives HiGHS <span id="simple-budget">a fixed time limit</span> per scenario and objective, including up to 30 seconds of warm-up. Time-limited results remain unproven.
 
 <p id="first-results-interpretation"></p>
 

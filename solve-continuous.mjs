@@ -155,7 +155,7 @@ function anchor(p,window,other,reason){
   const w=config.windows.find(w=>w.name===window);
   return {...p,window,horizontal:p.y===other.y,corner:cornerAnchors.some(a=>a.x===p.x&&a.y===p.y&&a.window===window),offset:w?(p.x-mm(w.x))/1000:0,height:(floor-p.y)/1000,reasons:[reason]};
 }
-function routeOutput(c,controller,scenario,branch){
+function routeOutput(c,controller,scenario,branch,leadInfo){
   const steps=c.walk.map(([i,u,v,d])=>trimmedStep(edges[i],u,v,d));
   const start=steps[0].from,end=steps.at(-1).to;
   const startWindow=steps[0].window||steps.find(s=>s.window)?.window||'';
@@ -168,7 +168,7 @@ function routeOutput(c,controller,scenario,branch){
   const posts=c.walk.filter(([i])=>edges[i].preferred).map(([i])=>edges[i].window+(edges[i].window===g5?' '+edges[i].label.toLowerCase():''));
   const length=steps.reduce((a,s)=>a+s.length,0);
   return {id:String.fromCharCode(65+c.owner)+(scenario.branches[c.owner]===1?'':'_'+branch),owner:c.owner,outlet:config.outlets[controller.source].name,posts,length,spare:0,anchors,
-    lead:(Math.abs(start.x-controller.x)+Math.max(0,floor-start.y))/1000,leadPoints:[point(controller.x,floor),point(start.x,floor),start],steps,
+    lead:leadInfo?leadInfo.lengthMm/1000:(Math.abs(start.x-controller.x)+Math.max(0,floor-start.y))/1000,leadPoints:leadInfo?.points??[point(controller.x,floor),point(start.x,floor),start],steps,
     initialFraction:c.walk[0][3]/edges[c.walk[0][0]].d};
 }
 function curtainLayout(){
@@ -223,9 +223,13 @@ function solveScenario(scenario){
 function renderResult(result,scenario,columns){
   scenario={...scenario,branches:scenario.branches??Array(scenario.sets).fill(2)};
   if(!result.selected&&!result.routes)throw Error('No feasible incumbent: '+JSON.stringify(result));
-  const controllers=scenario.outlets.map((source,owner)=>({source,x:result.controllers[owner],plug:mm(config.outlets[source].x),extension:0}));
+  const controllers=scenario.outlets.map((source,owner)=>{
+    const info=result.leadMetrics?.[owner];
+    return {source,x:result.controllers[owner],plug:mm(config.outlets[source].x),extension:0,
+      ...(info?{powerLeadPoints:info.powerPoints,powerLeadSlack:info.powerSlackMm/1000}:{})};
+  });
   const indexes=Array(scenario.sets).fill(0);
-  const routes=(result.routes??result.selected.map(i=>columns[i])).sort((a,b)=>a.owner-b.owner||((a.lo??0)-(b.lo??0))).map(c=>routeOutput(c,controllers[c.owner],scenario,++indexes[c.owner]));
+  const routes=(result.routes??result.selected.map(i=>columns[i])).sort((a,b)=>a.owner-b.owner||((a.lo??0)-(b.lo??0))).map(c=>routeOutput(c,controllers[c.owner],scenario,++indexes[c.owner],result.leadMetrics?.[c.owner]?.branches[indexes[c.owner]-1]));
   const curtain=scenario.hybrid?curtainLayout():undefined;
   const item={sets:scenario.sets,id:scenario.id,branches:scenario.branches,originalAssumption:scenario.originalAssumption,dedicatedG5Owner:scenario.dedicatedG5Owner,mode:'continuous-start',routingMethod:direct?'direct-arc':'candidate-pool',controllers,routes,curtain,benchmark:result.benchmark,outerAsymmetryWeight:config.outerAsymmetryWeight};
   const m=frameCoverage({...config,frameSegments},item);

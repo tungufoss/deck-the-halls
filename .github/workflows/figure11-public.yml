@@ -2,7 +2,7 @@ name: Figure 11 public comparison
 on:
   workflow_dispatch:
   push:
-    branches: [codex/public-figure11-actions]
+    branches: [main]
     paths:
       - .github/workflows/figure11-public.yml
 permissions:
@@ -13,13 +13,14 @@ concurrency:
 jobs:
   solve:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         objective: [coverage, outer]
+        scenario: [A, B, C, D, E]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -27,10 +28,10 @@ jobs:
         with:
           node-version: '22'
       - run: pip install -e '.[highs]' && npm ci
-      - name: Solve five inventories
+      - name: Solve one inventory
         env:
           FIGURE11_MODES: ${{ matrix.objective }}
-          FIGURE11_SCENARIOS: ABCDE
+          FIGURE11_SCENARIOS: ${{ matrix.scenario }}
           FIGURE11_HISTORY: ${{ runner.temp }}/public-results/figure11.sqlite
           FIGURE11_RUN_ID: github-${{ github.run_id }}-${{ github.run_attempt }}
           HIGHS_THREADS: '2'
@@ -47,7 +48,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: figure11-${{ matrix.objective }}
+          name: figure11-${{ matrix.objective }}-${{ matrix.scenario }}
           path: ${{ runner.temp }}/public-results/
           if-no-files-found: warn
   archive:
@@ -57,7 +58,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: actions/download-artifact@v4
         with:
           pattern: figure11-*

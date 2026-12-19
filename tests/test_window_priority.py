@@ -5,6 +5,7 @@ from test_symmetry import instance
 class WindowPriorityTests(unittest.TestCase):
     def test_count_priority_over_edge_length(self):
         d=instance([1],[0])
+        d['objectiveMode']='complete'
         # The first edge is its own window; the second part is a long
         # incomplete window. Count must take priority over credit.
         d['edges'][0]['window']='A'
@@ -19,6 +20,7 @@ class WindowPriorityTests(unittest.TestCase):
 
     def test_optional_gate_is_local(self):
         d=instance([1],[0])
+        d['objectiveMode']='complete'
         d['edges'][0]['window']='A'
         d['edges'][1].update(window='A',set=3)
         # Add a physically disconnected outer edge in B. A can still
@@ -31,4 +33,4 @@ class WindowPriorityTests(unittest.TestCase):
         self.assertTrue(r['windowCountProven'])
         self.assertTrue(r['windowCoverage']['A'])
         self.assertFalse(r['windowCoverage']['B'])
-        self.assertGreater(r['coverageMetrics']['J3']['actualMm'],0)
+        # The complete-window objective leaves optional lighting unpriced.

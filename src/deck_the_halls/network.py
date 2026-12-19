@@ -11,6 +11,7 @@ import time
 from collections import Counter, defaultdict
 import numpy as np
 from .backends import solve_milp
+from .lead_flow import LeadFlow
 from .coverage import MODEL_VERSION, edge_class, threshold_mm, symmetry_pairs
 from scipy.sparse import coo_matrix
 
@@ -86,17 +87,22 @@ def solve_network(data):
             for i,c in part.items(): r[i]+=c
         return r
     def allowed(e,o):
-        if e.get('leadOnly'):return False
+        if e.get('leadOnly') or e.get('kind')=='socket-link':return False
         if sc.get('hybrid') and e['window']==g5 and not (e['label']=='Bottom rail' or (e['kind']=='mullion-wrap' and e['from']['y']==floor)):
             return False
         d=sc.get('dedicatedG5Owner')
         return d is None or (e['window']==g5)==(o==d)
-    controllers=[]; branches=[]; first_lengths=defaultdict(list); full_counts=defaultdict(list)
+    controllers=[]; branches=[]; lead_models=[]; first_lengths=defaultdict(list); full_counts=defaultdict(list)
     if any(n>cfg['outlets'][s].get('receptacles',1) for s,n in Counter(sc['outlets']).items()):
         raise ValueError("socket capacity exceeded")
     for o,source in enumerate(sc['outlets']):
         socket=round(cfg['outlets'][source]['x']*1000)
-        c=var(sc['splitters'][o],sc['splitters'][o]) if explicit is not None else var(socket-power,socket+power); controllers.append(c)
+        if explicit is not None:
+            c=var(sc['splitters'][o],sc['splitters'][o]); lead_models.append(None)
+        else:
+            lead_model=LeadFlow(edges,vertices,socket,floor,power,var,row,combine)
+            lead_models.append(lead_model); c=lead_model.coordinate
+        controllers.append(c)
         for _ in range(sc['branches'][o]):
             x=[]; f=[]; p=[]; t=[]; q=[]; roots={}; active={}
             M=len(vertices)
@@ -109,10 +115,11 @@ def solve_network(data):
                 straight=abs(A['x']-B['x'])+abs(A['y']-B['y'])==d
                 intervals=reachable_intervals(o,u,v,d) if explicit is not None else []
                 if explicit is not None and not straight:intervals=[(d,d) for lo,hi in intervals if lo<=d<=hi]
-                f.append(var(0,int(ok and (bool(intervals) if explicit is not None else straight))))
+                f.append(var(0,int(ok and e['set']!=0 and (bool(intervals) if explicit is not None else straight))))
                 p.append(var(0,d,cost,integer=False))  # Length is implied by the strand budget.
                 t.append(var(0,int(ok and B['y']>=A['y'] and e['set']!=0),cost*d))
                 q.append(var(0,M if ok else 0,integer=False))
+                # The clear lead reaches the entry vertex, then follows the first edge to the LED start.
                 row({p[a]:1,f[a]:-d},-np.inf,0)
                 row({p[a]:1,f[a]:-1},0,np.inf)
                 row({q[a]:1,x[a]:-M},-np.inf,0)
@@ -123,15 +130,10 @@ def solve_network(data):
                     row(combine({j:1 for j in selectors},{f[a]:-1}))
                     row(combine({p[a]:1},{j:-lo for j,(lo,hi) in zip(selectors,intervals)}),0,np.inf)
                     row(combine({p[a]:1},{j:-hi for j,(lo,hi) in zip(selectors,intervals)}),-np.inf,0)
-                else:
-                    # Native room's continuous floor splitter geometry.
-                    dx=(A['x']-B['x'])/d; dy=(A['y']-B['y'])/d
-                    big=abs(socket-B['x'])+power+floor+2*d+lead
-                    for sign in (-1,1):
-                        row({c:-sign,p[a]:sign*dx-dy,f[a]:big},-np.inf,
-                            lead-floor+B['y']-sign*B['x']+big)
                 first_lengths[a].append(p[a])
                 full_counts[i].extend([x[a],t[a]])
+            if explicit is None:
+                lead_model.branch(arcs,edges,f,p,[ub[j] for j in f],lead)
             row({i:1 for i in f},1,1); row({i:1 for i in t},1,1)
             row(combine({x[a]:edges[i]['d'] for a,(i,_,_) in enumerate(arcs)},
                         {t[a]:edges[i]['d'] for a,(i,_,_) in enumerate(arcs)}, {i:1 for i in p}),L,L)
@@ -147,6 +149,8 @@ def solve_network(data):
                 row(combine({roots[v]:1},{f[a]:-M for a in incoming[v]}),-np.inf,0)
                 row(combine({roots[v]:1,active[v]:-1},{q[a]:1 for a in incoming[v]},{q[a]:-1 for a in outgoing[v]}))
             branches.append((o,x,f,p,t))
+        if explicit is None:
+            lead_model.penalise_splitter_slack(float(cfg.get("splitterSlackPenalty", 0.001)))
     # Branch IDs are arbitrary within a controller. Controller IDs are
     # arbitrary only within a class with identical socket/hardware/eligibility.
     # These rows select representatives of label permutations, not aesthetic
@@ -451,6 +455,7 @@ def solve_network(data):
         window_metrics=dict(windowCoverage=windows,windowCount=count,windowCountBound=count_bound,
                             windowCountProven=count>=count_bound)
     return {'routes':routes,'controllers':positions,
+            'leadMetrics':[m.describe(chosen) if m is not None else None for m in lead_models],
             'benchmark':{**window_metrics,**coverage_metrics(chosen),'solver':res.solver+' direct arc MILP','solverBackend':data.get('solver','highs'),'randomSeed':int(os.environ.get('SOLVER_RANDOM_SEED','0')),'solverVersion':res.solver_version,'solverInterfaceVersion':res.interface_version,'bestBound':bound,'warmupSeconds':warm_seconds,'warmupObjective':warm_obj,'warmupSolution':warm_record,'warmupFeasible':warm_obj is not None,'fullOuterStageStatus':full_status,'improvement':None if warm_obj is None or (required and incumbent is None) else warm_obj-best,'incumbentSource':'heuristic' if retained else 'direct','warmStartMode':('native MIP start' if solver=='gurobi' or res.interface_version=='highspy' else 'incumbent cutoff (SciPy HiGHS)') if incumbent is not None else 'none','seconds':time.monotonic()-start,'finalGap':gap,
                          'nodes':int(res.mip_node_count or 0),'rows':len(rows),'columns':len(costs),'samples':[],
                          'status':'Optimal in direct formulation' if reported_status==0 else 'Time limit (full-coverage stage unresolved)' if unresolved_full and reported_status==1 else 'Time limit (direct formulation)' if reported_status==1 else res.message,

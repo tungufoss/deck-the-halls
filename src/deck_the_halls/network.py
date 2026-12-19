@@ -261,6 +261,11 @@ def solve_network(data):
                 z=var(cost=-priority if objective_mode=="outer" else -1)
                 for a in group: row({z:1,a:-1},-np.inf,0)
                 row({**{a:1 for a in group},z:-1},-np.inf,len(group)-1)
+                # An unselected window cannot receive even a partial
+                # LED traversal. Connections (J0) remain available.
+                for i,e in enumerate(edges):
+                    if e['window']==name and i in cover:
+                        row({cover[i]:1,z:-e['d']},-np.inf,0)
     base_n=len(costs)
     rr=[];cc=[];vv=[]
     for r,terms in enumerate(rows):

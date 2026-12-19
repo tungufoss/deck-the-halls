@@ -6,7 +6,7 @@ author:
     orcid: 0000-0002-2780-3546
     affiliation: University of Iceland
 date: 2026-12-07
-date-modified: 2026-12-14
+date-modified: 2026-12-18
 date-format: "D MMMM YYYY"
 categories: [Operations research, Christmas]
 lang: en
@@ -30,10 +30,9 @@ format:
           <script defer src="graph.js?v=4"></script>
           <script defer src="opening-markers.js"></script>
           <script defer src="coverage.js?v=15"></script>
-          <script defer src="guide.js?v=16"></script>
+          <script defer src="guide.js?v=22"></script>
           <script defer src="geometry-parameters.js?v=1"></script>
-          <script defer src="report.js?v=30"></script>
-          <script defer src="koenigsberg-lightbox.js?v=2"></script>
+          <script defer src="report.js?v=46"></script>
           <script defer src="model-disclosures.js?v=4"></script>
 ---
 
@@ -47,21 +46,34 @@ format:
 
 <p class="run-pill" id="experiment-provenance">Validated archive run 49093746554-1-standard · 2026-12-13</p>
 
+## TL;DR — how I build the model {#sec-model-roadmap}
+
+A Christmas-light layout is a small example of a useful modelling habit. Start with a workable set of rules, inspect what the model produces, and refine what it tries to achieve.
+
+1. **Make it feasible.** Measure the room and describe the allowed connections, sockets, controller reach and strand lengths. Every route must obey these rules.
+2. **Start with one simple goal.** Maximise illuminated outer-frame length. Looking at the result tells me whether spreading lights across windows is actually what I want.
+3. **Refine the objective.** Prefer complete outer windows, then reward attractive fixed edges and symmetry and discourage overlap or lighting moving sashes. Each addition answers something I noticed in an earlier solution.
+4. **Try other rooms.** The community rooms use the same basic feasibility rules with their own geometry and hardware. I can adjust preferences, then check the earlier rooms again for regressions. Solver time limits can affect the quality of the solutions found, so I also compare bounds and gaps where available.
+
+The long walkthrough below explains these steps and the choices behind them.
+
 ## Motivation and setup
 
 Christmas lights look like a simple planning problem until I try to put them up. I need to decide which parts of each window to light, where to start and finish each strand, and how to reach the sockets. The available cable has a fixed length, and a route that looks good on paper may be impossible to hang.
 
 When I first planned my Twinkly lights, I drew the windows and tried several routes by hand. My pen and paper were a tablet and stylus, but the method was the same. I could sketch a layout that seemed to cover the windows fairly well with two Twinkly Dots 400 sets.
 
-Then I opened the boxes. I had assumed each set was one continuous strand. Each controller actually feeds two separate strands, so both must reach the same controller. I had enough cable in total for my sketch, yet the split changed which routes were possible. I ended up with some bald spots.
-
-This year I wanted to see whether I could do better. I decided to treat the living-room decorations as a small operations research case study. I will measure the room, turn possible routes into a network, and build up the model one decision at a time.
-
 <figure class="report-figure hardware-comparison" id="hardware-comparison" data-article-figure style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">
 <div class="hardware-panel"><strong>Expected<br>20 m · 400 LEDs</strong><img src="assets/hardware-continuous.svg?v=2" alt="One continuous 400 LED, 20 m illuminated strand."></div>
 <div class="hardware-panel"><strong>Reality<br>2 × (10 m · 200 LEDs)</strong><img src="assets/hardware-branched.svg?v=2" alt="Two separate 200 LED, 10 m branches sharing a controller."></div>
 <figcaption><span class="figure-number">Figure 1.</span> My original assumption versus the actual hardware, per Dots set. Each box contains two 10 m LED strands, not one 20 m strand; my two boxes contained 40 m of LEDs in total. Dashed segments are clear (unlit) leads; multicolor bulbs mark the illuminated cable.</figcaption>
 </figure>
+
+Then I opened the boxes. As <a href="#hardware-comparison" data-figure-ref>Figure 1</a> shows, each controller feeds two separate strands, so both must reach the same controller. I had enough cable in total for my sketch, yet the split changed which routes were possible. I ended up with some bald spots (more on this in <a href="#fig-assumption-routes" data-figure-ref>Figure</a>).
+
+
+
+This year I wanted to see whether I could do better. I decided to treat the living-room decorations as a small operations research case study. I will measure the room, turn possible routes into a network, and build up the model one decision at a time.
 
 The product specifications helped me estimate the amount of cable. They could not tell me how well a route would fit my room. To answer that, I needed measurements of the windows, the gaps and the socket locations.
 
@@ -91,7 +103,7 @@ For routing, I measure the path along the interior frame, including the detours 
 The controllers also need access to the existing double sockets. I want to use $s_1$, $s_2$ and $s_3$ without a multi-socket extension, which limits where I can place the controllers and how far their branches can reach. <a href="#fig-geometry-connectivity" data-figure-ref>Figure 5</a> shows the measured connections from each socket to the nearest lower frame corner on either side, where a neighbouring window exists. It also shows direct window-to-window connections, including the gap containing $s_2$.
 
 <figure class="report-figure" id="fig-geometry-connectivity" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg?v=20261217height" alt="The four-window layout with socket and window connections labelled by cable length."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge socket and window connections"><span class="zoomable-content"><img src="assets/geometry-connectivity.svg?v=20261218labels" alt="The four-window layout with socket and window connections labelled by cable length."></span></button>
 <figcaption><span class="figure-number">Figure 5.</span> Verify the physical window geometry and socket connections before solving.</figcaption>
 </figure>
 
@@ -100,7 +112,7 @@ The controllers also need access to the existing double sockets. I want to use $
 I now turn the measurements into a network. A **vertex** is a place where a route can start, end or turn. I number the frame junctions and socket positions so I can refer to them in the model. <a href="#fig-routing" data-figure-ref>Figure 6</a> shows the vertices on the window schematic.
 
 <figure class="report-figure" id="fig-routing" data-article-figure>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge numbered network vertices"><span class="zoomable-content"><img src="assets/geometry-vertices.svg?v=20261217panefaces" alt="The four-window frame layout with numbered physical junctions and socket starting points."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge numbered network vertices"><span class="zoomable-content"><img src="assets/geometry-vertices.svg?v=20261218labels" alt="The four-window frame layout with numbered physical junctions and socket starting points."></span></button>
 <figcaption><span class="figure-number">Figure 6.</span> Numbered physical junctions on the interior window schematic.</figcaption>
 </figure>
 
@@ -163,7 +175,7 @@ Now that the edge roles are defined, <a href="#fig-placement" data-figure-ref>Fi
 <button type="button" data-set="J3-prime" aria-pressed="false">$J'_3$</button>
 <button type="button" data-set="Jup" aria-pressed="false">$J_{\mathrm{up}}$</button>
 </div>
-<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the window lighting priorities"><span class="zoomable-content"><img src="assets/geometry-priorities.svg?v=20261217height" alt="The same four-window frame layout with outer frame, moving sash, fixed members, preferred edges and dashed connections highlighted."></span></button>
+<button class="zoomable-figure report-figure-zoom" type="button" aria-label="Enlarge the window lighting priorities"><span class="zoomable-content"><img src="assets/geometry-priorities.svg?v=20261218labels" alt="The same four-window frame layout with outer frame, moving sash, fixed members, preferred edges and dashed connections highlighted."></span></button>
 <figcaption><span class="figure-number">Figure 7.</span> Verify lighting priorities on the same geometry. Select the edge sets above to highlight them. Both faces of each mullion are classified independently. The preferred subset $J'_3$ is included in $J_3$ and takes the blue color when selected.</figcaption>
 </figure>
 <script defer src="priority-interactive.js?v=3"></script>
@@ -183,11 +195,11 @@ Write each frame member as an endpoint pair $(i,j)$ with measured length $d_{ij}
 : <span class="table-number">Table 2.</span> Frame-length benchmarks for different lighting targets.
 :::
 
-From the lighting targets in <a href="#table-targets" data-table-ref>Table 2</a>, I can already estimate how many sets I need. Each Dots 400 provides a total LED length $L_{400}$ of <span id="target-set-length"></span>. For a lighting target of length $L$, the theoretical minimum number of sets is $\lceil L/L_{400}\rceil$. Covering just the outer frames requires at least <span id="target-baseline-sets"></span> sets. With that many sets, I have <span id="target-baseline-budget"></span> of LEDs, so I could theoretically come quite close to lighting the preferred mullions as well. But I am already <span id="target-preferred-shortfall"></span> short of that target, even before accounting for crossings and overlaps: the outer frames and preferred mullions together require at least <span id="target-preferred-sets"></span> sets. These are lower bounds, assuming every metre of LED cable contributes to the desired coverage; the actual routes also need crossings and may overlap.
+A quick length comparison with <a href="#table-targets" data-table-ref>Table 2</a> gives me a starting point. One Dots 200 provides 10 m of LEDs and one Dots 400 provides 20 m. Two Dots 200 sets give 20 m, while two Dots 400 sets give 40 m. Even one of each gives only 30 m.
 
+The outer frames alone need <span data-value="baseline-coverage"></span>. Among these simple options, two Dots 400 sets are the first to reach that length. They could also cover much of the preferred mullions in <a href="#fig-placement" data-figure-ref>Figure 7</a>. Together the frames and preferred mullions need <span data-value="preferred-coverage"></span>, leaving a shortfall of <span id="target-preferred-shortfall"></span> with two sets. Crossings and overlap can increase the cable needed.
 
-The intermediate benchmark adds the <span id="preferred-mullion-count"></span> mullion faces in $J'_3$, each measuring <span id="full-face-height"></span> cm (the preferred fixed-pane faces defined above), or <span id="full-face-total"></span> m in total. The absolute maximum includes the moving sash members. I am not aiming for this coverage. The preferred maximum excludes $J_2$. Neither benchmark includes crossing cables or guarantees that a particular set of strands can attain it.
-
+The preferred maximum is <span data-value="fixed-frame-max"></span>. These are preliminary length estimates. The routes will tell me which windows can qualify and where the lights can actually go.
 
 ## What should the model decide?
 
@@ -255,6 +267,13 @@ For example, travelling from vertex 3 to 4 and back uses one physical edge and t
 A **hard constraint** is a rule every feasible installation must follow, such as the length of a strand or its connection to a controller. A **soft preference** gives an undesirable feature a penalty rather than forbidding it entirely. I strongly discourage moving-sash lighting, for example, while still allowing it where necessary.
 :::
 
+Let $S=\{s_1,s_2,s_3\}$ be the socket vertices and define
+$J_{\mathrm{source}}=\{(s,i)\in A:s\in S\}$, the arcs leaving sockets.
+There are four such arcs. The socket $s_1$ connects to vertex 6,
+$s_2$ to vertices 32 and 38, and $s_3$ to vertex 68. No arc enters a
+socket. The clear lead follows these arcs and the other permitted connections
+until the first LED. Any unused lead can stay near the socket. The first lit
+segment may begin partway along a lighting edge and ends at its vertex.
 For a distance-matrix view, write $d_{ij}=d_{ji}$ for an ordinary connection. For a socket $s$ and a connected vertex $i$, $d_{si}\ge0$ and $d_{is}=M$. Travel can leave the socket and cannot return to it. Set $d_{ij}=M$ for any other missing arc as well, where $M$ denotes a forbidden connection. For example, $d_{08}$ is the clear lead distance and $d_{80}=M$ in <a href="#fig-decision" data-figure-ref>Figure 9</a>. The implementation includes only permitted arcs, so it does not need to traverse or store these artificial distances.
 
 ::: {.callout-note title="What is Big-$M$?"}
@@ -289,17 +308,9 @@ $$ {#eq-cost}
 
 I could also impose a budget $B$ by requiring $P\le B$. For example, $B=50{,}000$ ISK would limit the additional spend to 50,000 ISK. This is an example of a possible budget constraint.
 
-For the routing experiments, I find it simpler to choose the configurations beforehand. I can use the stock available at my local hardware store and my expected budget to decide which combinations are worth comparing. Each row in <a href="#table-hardware" data-table-ref>Table 4</a> fixes the integer quantities as **parameters**. The routing solver then decides where to place the strands. With these quantities, there are $q_{200}+q_{400}$ controllers and $q_{200}+2q_{400}$ strands to route. I also consider the Curtain separately in [the Curtain section](#sec-curtain).
+For the routing experiments, I choose the hardware configuration beforehand. Stock and budget can guide that choice. Once the quantities are fixed, there are $q_{200}+q_{400}$ controllers and $q_{200}+2q_{400}$ strands to route. The Curtain has its own geometry and is considered separately in [the Curtain section](#sec-curtain).
 
-<div class="report-table semantic-table table-3">
-<table id="table-hardware">
-<caption><span class="table-number">Table 4.</span> Dots-only hardware quantities held fixed in each archived optimisation scenario.</caption>
-<thead><tr><th>Scenario</th><th>Additional purchase</th><th>Total Dots 200 ($q_{200}$)</th><th>Total Dots 400 ($q_{400}$)</th></tr></thead>
-<tbody id="scenario-configurations"></tbody>
-</table>
-</div>
-
-The two Dots 400 sets I already own do not count towards the additional cost. Each scenario has a fixed price from @eq-cost, which I use when comparing the results.
+The two Dots 400 sets I already own do not count towards the additional cost. I compare the cost of any extra sets with the lighting they provide.
 
 ::: {.callout-note title="Why fix the hardware quantities?"}
 I could make $q_{200}$ and $q_{400}$ decision variables and let the model choose purchases and routes together, subject to the budget. That adds another layer of integer choices to an already difficult routing problem. With a time limit, the solver may stop before proving which combination is best.
@@ -388,12 +399,10 @@ The variables in <a href="#table-variables" data-table-ref>Table 5</a> describe 
 :::
 
 ::: {.callout-note title="How to read the notation"}
-Here $d_e$ is a measured parameter. The solver chooses $f$, $p$, $n$ and $t$. The length $p$ is continuous. Letters alone do not determine whether a symbol is a variable. I use $x_e$ for the coverage decision and $y_e$ for the number of full traversals. The subscripts identify the edge or arc and, where needed, the strand.
+A common convention is to use $x$, $y$ and $z$ for decision variables and letters near the beginning of the alphabet for parameters. Often $z$ denotes the objective value and $z^*$ its optimum.
+
+This model needs more symbols, so I also use letters that suggest their meaning, such as $d_e$ for the measured distance of edge $e$. The solver chooses $f_{a,kb}$, $p_{a,kb}$, $n_{a,kb}$ and $t_{a,kb}$. Here $a$ is a directed arc, $k$ identifies the product and $b$ its branch. The length $p_{a,kb}$ is continuous. The variables $x_e$ and $y_e$ describe coverage and full traversals of the physical edge.
 :::
-
-
-
-
 
 :::: {#routing-flow .callout-note .model-panel collapse="true" title="How the route stays connected"}
 
@@ -423,7 +432,7 @@ $$ {#eq-flow}
 
 The first leg must be reachable from an available socket via the controller. The model chooses where the final leg starts and ends.
 
-I allow the final leg on outer frames or fixed internal edges, excluding upward arcs. In symbols, it belongs to $A(J_1\cup J_3)\setminus J_{\mathrm{up}}$. I avoid ending upwards because the strand can slip down from the anchor unless I wrap it. Earlier legs may go upwards. <a href="#fig-decision" data-figure-ref>Figure 9</a> shows traversal counts before this final-leg rule is applied.
+The final arc $a$ must belong to $A(J\setminus J_0)\setminus J_{\mathrm{up}}$. It can therefore use a lighting edge in either direction except upwards. I avoid ending upwards because the strand can slip down from the anchor unless I wrap it. Earlier legs may go upwards. <a href="#fig-decision" data-figure-ref>Figure 9</a> shows traversal counts before this final-leg rule is applied.
 
 The directional counts $n_{(i,j),kb}$ and $n_{(j,i),kb}$ stay separate here because flow depends on which way the strand travels. For coverage I combine them on the physical edge, as shown in @eq-full-count.
 
@@ -489,16 +498,19 @@ Each branch must reach its first LED from the same controller. The details expla
 
 <span id="model-leads"></span>
 
-In the unfolded room, let $s_k$ be the controller position along the floor and $o_k$ the position of its assigned socket projected onto the floor. For branch $b$, let $a_{kb}$ be the horizontal position of its first LED and $h_{kb}$ its height above the floor. Here $a_{kb}$ is a position, distinct from the arc index $a$ used earlier. The power lead has length $L_P$ and each branch lead has length $L_B$.
+For a split set, I choose one controller position on the floor. The shared lead reaches it from the socket, and each branch lead continues from that position to its first LED. Each lead follows permitted connections through the room. The first LED can lie partway along its first edge. For a single branch, the two lengths can be added to give one clear-lead length, with 0 cm for the second part.
 
-I assume the branch lead runs along the floor and then up to the first LED. Its required length is therefore the horizontal distance plus the height. For example, 40 cm along the floor and 80 cm upwards need 120 cm of lead. Even with one branch, height matters under this routing assumption. With two branches, both must be reachable from the same controller.
+Let $\ell^P_k$ be the power-lead length used and $\ell^B_{kb}$ the branch-lead length used. The available lengths are $L_P$ and $L_B$. I track the unused lengths as slack, $\sigma^P_k$ and $\sigma^B_{kb}$.
 
 $$
-|s_k-o_k|\le L_P,\qquad |s_k-a_{kb}|+h_{kb}\le L_B.
+\ell^P_k+\sigma^P_k=L_P,\qquad
+\ell^B_{kb}+\sigma^B_{kb}=L_B,\qquad
+\sigma^P_k,\sigma^B_{kb}\ge 0.
 $$ {#eq-leads}
 
-The relation @eq-leads expresses the lead budgets for this room. The model activates the starting-position restriction for the selected first arc; other arcs cannot impose an unrelated start position. In community rooms described by explicit graphs, the controller/splitter assignment is fixed and reach is measured along the declared connections, not through a wall or across an omitted edge. The clear leads never count as frame lighting.
+A lead can have spare cable near the socket or the splitter. With two branches, I prefer at least one to reach the splitter without extra cable there. I therefore subtract a small penalty proportional to $\min_b \sigma^B_{kb}$ for each two-branch controller. The other branch may still have slack, and unused power lead can remain at the socket. This is a small preference within the objective, so it does not make an otherwise feasible layout illegal.
 
+Community rooms follow the same feasibility principles with their own declared connections and controller locations. Clear leads never count as frame lighting. The updated lead routes through the network vertices are being validated. The archived results below may still use the earlier reach calculation.
 ::::
 
 ::: {.callout-note collapse="true" title="From the bridges of Königsberg to Christmas lights in Garðabær"}
@@ -636,13 +648,17 @@ $$ {#eq-repeat}
 
 ::::
 
-## First solve without symmetry
+## First results: coverage and complete windows
 
-With the route, cable budget and lead reach in place, I can look for a feasible arrangement. For a first objective I prefer one complete window to two half-lit windows. I use the coverage cutoff to decide which outer edges qualify. I leave the different lighting priorities and symmetry preferences for the next model.
 
-:::: {#model-priorities .callout-note .model-panel title="The first objective: complete windows" collapse="true"}
 
-Let $J_1(w)$ be the outer edges of window $w$ and $z_w$ a binary indicator. It equals one if every outer edge qualifies under the chosen cutoff.
+I first maximise unique illuminated outer-frame length, using @eq-maximum-coverage. The equations here show the lighting part of the objective.
+
+$$
+\max\quad C(J_1)= \sum_{e\in J_1} c_e.
+$$ {#eq-maximum-coverage}
+
+Length alone can spread the lights across several windows. I also try giving complete outer frames priority. Let $z_w$ be 1 when every outer edge of window $w$ exceeds the chosen cutoff. The constraints in @eq-window-complete define it.
 
 $$
 \begin{aligned}
@@ -651,36 +667,100 @@ z_w &\ge \sum_{e\in J_1(w)}x_e-|J_1(w)|+1.
 \end{aligned}
 $$ {#eq-window-complete}
 
-The first objective is
+I choose $W > \sum_{e\in J_1} d_e$, so one additional complete window outweighs any gain in outer-frame coverage. @eq-window-priority maximises the number of complete windows first and uses coverage to break ties.
 
 $$
-\max\quad Z=\sum_w z_w.
+\max\quad W\sum_w z_w+C(J_1).
 $$ {#eq-window-priority}
 
-These constraints count a window only when all its outer edges qualify. The cutoff can be adjusted, so “complete” here means complete under that rule.
+The first priority is the number of complete windows. Once that count is fixed, I can improve the route with the remaining cable. In the complete-window model, LED lighting is allowed only on windows whose outer edges all qualify. Connections remain available to reach them.
 
-::::
+Several of my windows have the same shape, so the model may find several equally good choices. I prefer the set that needs the shortest clear lead from the sockets to the first LEDs. This leaves more slack to position the controllers and strands. Both branches of a split set must still reach their shared controller.
 
-### Reading the first results
+Once I have chosen the windows, I can focus the next solve on their lighting patterns. I keep the connections needed to reach them and remove lighting decisions for the other windows. The remaining cable can then be used to improve the arrangement on the selected frames.
 
-The saved two-Dots-400 route provides a first look at the window-count criterion. The table evaluates its outer edges using the one-third cutoff. It comes from the preliminary weighted model, so this is a reference route rather than a separate solve of the base model.
 
-::: {#table-base-reference .semantic-table}
-| Window | Qualifying outer edges | Window qualifies |
-|:--|--:|:--|
-| $G_8^L$ | <span id="base-count-0">—</span> | <span id="base-status-0">—</span> |
-| $G_8^M$ | <span id="base-count-1">—</span> | <span id="base-status-1">—</span> |
-| $G_8^R$ | <span id="base-count-2">—</span> | <span id="base-status-2">—</span> |
-| $G_5$ | <span id="base-count-3">—</span> | <span id="base-status-3">—</span> |
+### Five simple inventories
 
-: <span class="table-number">Table.</span> Window coverage in the archived two-set route.
-:::
+I first compare one and two sets of each type and one of each. The first tab maximises illuminated outer-frame length. The second favours complete windows, using coverage to break ties. A window qualifies when every outer edge exceeds the cutoff.
 
-In this reference route, <span id="base-window-total">the qualifying window count is calculated from the saved route</span>. There are only four windows, so any feasible route qualifying all four reaches the upper bound for this objective. Several arrangements may tie. A separate base-model solve would establish which routes are feasible under its exact constraints.
+<div id="simple-window-figures">
+<div class="simple-panel">
+<figure class="report-figure" id="fig-simple-a" data-article-figure data-figure-group="simple-windows" data-figure-panel="a">
+<div class="scenario-window-content">Loading window treatments...</div>
+<figcaption><span class="figure-number">Figure.</span> Maximum outer-frame coverage for the five simple inventories. Hover to see the strands.</figcaption>
+</figure>
+<div class="report-table semantic-table"><table id="tbl-simple-a" data-table-group="simple-windows" data-table-panel="a">
+<caption><span class="table-number">Table.</span> Window qualification for maximum outer-frame coverage. Entries give qualifying outer edges and whether the window qualifies.</caption>
+<thead><tr><th scope="col" rowspan="2">Inventory</th><th scope="colgroup" colspan="4">Window outer edges qualifying</th><th scope="col" rowspan="2">Windows</th></tr><tr><th scope="col">$G_8^L$</th><th scope="col">$G_8^M$</th><th scope="col">$G_8^R$</th><th scope="col">$G_5$</th></tr></thead>
+<tbody><tr><th scope="row">1 × Dots 200</th><td id="simple-a-coverage-A-0">—</td><td id="simple-a-coverage-A-1">—</td><td id="simple-a-coverage-A-2">—</td><td id="simple-a-coverage-A-3">—</td><td id="simple-a-total-A">—</td></tr><tr><th scope="row">1 × Dots 400</th><td id="simple-a-coverage-C-0">—</td><td id="simple-a-coverage-C-1">—</td><td id="simple-a-coverage-C-2">—</td><td id="simple-a-coverage-C-3">—</td><td id="simple-a-total-C">—</td></tr><tr><th scope="row">2 × Dots 200</th><td id="simple-a-coverage-B-0">—</td><td id="simple-a-coverage-B-1">—</td><td id="simple-a-coverage-B-2">—</td><td id="simple-a-coverage-B-3">—</td><td id="simple-a-total-B">—</td></tr><tr><th scope="row">2 × Dots 400</th><td id="simple-a-coverage-D-0">—</td><td id="simple-a-coverage-D-1">—</td><td id="simple-a-coverage-D-2">—</td><td id="simple-a-coverage-D-3">—</td><td id="simple-a-total-D">—</td></tr><tr><th scope="row">1 × Dots 400 + 1 × Dots 200</th><td id="simple-a-coverage-E-0">—</td><td id="simple-a-coverage-E-1">—</td><td id="simple-a-coverage-E-2">—</td><td id="simple-a-coverage-E-3">—</td><td id="simple-a-total-E">—</td></tr></tbody></table></div>
+</div>
+<div class="simple-panel">
+<figure class="report-figure" id="fig-simple-b" data-article-figure data-figure-group="simple-windows" data-figure-panel="b">
+<div class="scenario-window-content">Loading window treatments...</div>
+<figcaption><span class="figure-number">Figure.</span> Complete windows first, with coverage to break ties for the five simple inventories. Hover to see the strands.</figcaption>
+</figure>
+<div class="report-table semantic-table"><table id="tbl-simple-b" data-table-group="simple-windows" data-table-panel="b">
+<caption><span class="table-number">Table.</span> Window qualification for complete windows first, with coverage to break ties. Entries give qualifying outer edges and whether the window qualifies.</caption>
+<thead><tr><th scope="col" rowspan="2">Inventory</th><th scope="colgroup" colspan="4">Window outer edges qualifying</th><th scope="col" rowspan="2">Windows</th></tr><tr><th scope="col">$G_8^L$</th><th scope="col">$G_8^M$</th><th scope="col">$G_8^R$</th><th scope="col">$G_5$</th></tr></thead>
+<tbody><tr><th scope="row">1 × Dots 200</th><td id="simple-b-coverage-A-0">—</td><td id="simple-b-coverage-A-1">—</td><td id="simple-b-coverage-A-2">—</td><td id="simple-b-coverage-A-3">—</td><td id="simple-b-total-A">—</td></tr><tr><th scope="row">1 × Dots 400</th><td id="simple-b-coverage-C-0">—</td><td id="simple-b-coverage-C-1">—</td><td id="simple-b-coverage-C-2">—</td><td id="simple-b-coverage-C-3">—</td><td id="simple-b-total-C">—</td></tr><tr><th scope="row">2 × Dots 200</th><td id="simple-b-coverage-B-0">—</td><td id="simple-b-coverage-B-1">—</td><td id="simple-b-coverage-B-2">—</td><td id="simple-b-coverage-B-3">—</td><td id="simple-b-total-B">—</td></tr><tr><th scope="row">2 × Dots 400</th><td id="simple-b-coverage-D-0">—</td><td id="simple-b-coverage-D-1">—</td><td id="simple-b-coverage-D-2">—</td><td id="simple-b-coverage-D-3">—</td><td id="simple-b-total-D">—</td></tr><tr><th scope="row">1 × Dots 400 + 1 × Dots 200</th><td id="simple-b-coverage-E-0">—</td><td id="simple-b-coverage-E-1">—</td><td id="simple-b-coverage-E-2">—</td><td id="simple-b-coverage-E-3">—</td><td id="simple-b-total-E">—</td></tr></tbody></table></div>
+</div>
+</div>
+
+<p id="simple-interpretation"></p>
+
+## Extending the comparison: additional sets
+
+I compare the two Dots 400 sets I own with adding a third Dots 400 or one Dots 200. The same routing constraints and objectives apply.
+
+<div id="scenario-window-figures">
+<figure class="report-figure" id="fig-scenario-windows" data-article-figure>
+<div class="scenario-window-content">Loading window treatments…</div>
+<figcaption><span class="figure-number">Figure.</span> Window treatments for the three selected inventories. Hover to distinguish strands and clear connections.</figcaption>
+</figure>
+
+<div class="report-table semantic-table">
+<table id="tbl-scenario-windows">
+<caption><span class="table-number">Table 6.</span> Window qualification by scenario. Each entry gives the number of qualifying outer edges and whether the window qualifies ($\tau_e=1/3$).</caption>
+<thead>
+<tr><th scope="col" rowspan="2">Scenario</th><th scope="colgroup" colspan="4">Window outer edges qualifying</th><th scope="col" rowspan="2">Windows</th></tr>
+<tr><th scope="col">$G_8^L$</th><th scope="col">$G_8^M$</th><th scope="col">$G_8^R$</th><th scope="col">$G_5$</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">2 × Dots 400</th><td id="scenario-coverage-D-0">—</td><td id="scenario-coverage-D-1">—</td><td id="scenario-coverage-D-2">—</td><td id="scenario-coverage-D-3">—</td><td id="scenario-total-D">—</td></tr>
+<tr><th scope="row">3 × Dots 400</th><td id="scenario-coverage-F-0">—</td><td id="scenario-coverage-F-1">—</td><td id="scenario-coverage-F-2">—</td><td id="scenario-coverage-F-3">—</td><td id="scenario-total-F">—</td></tr>
+<tr><th scope="row">2 × Dots 400 + 1 × Dots 200</th><td id="scenario-coverage-G-0">—</td><td id="scenario-coverage-G-1">—</td><td id="scenario-coverage-G-2">—</td><td id="scenario-coverage-G-3">—</td><td id="scenario-total-G">—</td></tr>
+</tbody>
+</table>
+</div>
+
+</div>
+
+The routes and timings come from the <a id="focused-run-link" href="https://github.com/tungufoss/deck-the-halls/actions/runs/50305897455">public comparison run</a>. The public comparison gives HiGHS 10 minutes per scenario and objective, including up to 30 seconds of warm-up. Time-limited results remain unproven.
+
+<p id="first-results-interpretation"></p>
+
+An outer edge can qualify even when only part of it is lit, including when it is the strand’s first edge. It needs more than $\tau_e d_e$ of unique illumination. With $\tau_e=1/3$, every outer edge must be more than one third lit for the window to count.
+
+
+The count also gives me a way to simplify the next search. I can choose a set of qualifying windows and focus the lighting preferences on those windows, while keeping the connections needed to reach them. Windows of the same type share a shape, but their positions and socket access can differ. I can compare placements before fixing the set. Once I have a candidate set, I can refine the objective to favour a more attractive arrangement.
+
+<details class="route-comparison">
+<summary>What the continuous-strand assumption changes</summary>
+<p>Remember the single strand I imagined in <a href="#hardware-comparison" data-figure-ref>Figure 1</a>? The first route below uses that assumption. The second uses the two separate branches per controller. Hover or focus a drawing to highlight the strands and their direction of travel.</p>
+<figure id="fig-assumption-routes" data-article-figure>
+<div class="route-comparison-grid">
+<div><strong>Assumed continuous strands</strong><canvas id="comparison-assumed" tabindex="0" role="img" aria-label="Hypothetical routes using continuous strands"></canvas></div>
+<div><strong>Actual split strands</strong><canvas id="comparison-split" tabindex="0" role="img" aria-label="Routes using separate branches sharing controllers"></canvas></div>
+</div>
+<figcaption><span class="figure-number">Figure.</span> The same room with continuous strands assumed and with split strands sharing controllers. Hover or focus the figure to see the strands and direction arrows. Overlapping passes appear darker. The continuous-strand route is hypothetical.</figcaption>
+</figure>
+</details>
+
 
 ## Improving the lighting pattern
 
-The base model can leave several equally good arrangements. I now distinguish outer frames, moving sashes and fixed internal edges, and add preferences for symmetry. The same physical routing constraints still apply.
+The first objective can leave several equally good arrangements. I now refine the preferences for outer frames, moving sashes and fixed internal edges, then consider symmetry. The physical routing constraints stay the same. I can apply the same progression to other rooms and check that each change still gives sensible results on the earlier examples.
 
 :::: {#model-lighting-preferences .callout-note .model-panel title="Lighting priorities and optional edges" collapse="true"}
 
@@ -751,11 +831,12 @@ For each scale $s$ with pair set $\mathcal R_s$, I measure symmetry as $1-\sum\d
 ::::
 
 <figure class="report-figure symmetry-examples" id="fig-symmetry" data-article-figure>
+<label class="festive-toggle"><input type="checkbox" data-festive-toggle checked> Festive bulbs</label>
 <strong>(a) Symmetric</strong>
-<img src="assets/geometry-symmetry-valid.svg?v=20261217panefaces" alt="Symmetric lighting on the room windows.">
+<canvas data-symmetry-example="valid" role="img" aria-label="Symmetric lighting on the room windows."></canvas>
 <strong>(b) Asymmetric</strong>
-<img src="assets/geometry-symmetry-invalid.svg?v=20261217panefaces" alt="Asymmetric lighting on the room windows.">
-<figcaption><span class="figure-number">Figure 12.</span> Room-specific illustration of the symmetry preference: grey marks the frames, dark blue the lit outer faces, teal the lit mullion faces, and dashed red the deliberately missing counterparts in (b). Panel (a) shows the balanced pattern I prefer; panel (b) is an asymmetric comparison, not a solver result or complete strand route. $G_8^M$ can have its own pattern.</figcaption>
+<canvas data-symmetry-example="invalid" role="img" aria-label="Asymmetric lighting on the room windows."></canvas>
+<figcaption><span class="figure-number">Figure 12.</span> Room-specific illustration of the symmetry preference. Grey marks the frames and multicolour bulbs mark lit faces. Hover or focus to reveal the strand colour. Dashed red marks deliberately missing counterparts in (b). Panel (a) shows the balanced pattern I prefer; panel (b) is an asymmetric comparison, not a solver result or complete strand route. $G_8^M$ can have its own pattern.</figcaption>
 </figure>
 
 The YAML also lets me derive reflected edge groups for each window. A long jamb can correspond to several shorter edges on the other side. The groups below show geometric overlaps for $G_8^L$ and help check the model’s symmetry preferences. Cable crossings are excluded, so the grouped lengths need not match exactly.
@@ -815,7 +896,7 @@ The solver is open-source [HiGHS](https://highs.dev/). With native HiGHS the inc
 
 An **incumbent** is the best feasible installation found so far. A valid **bound** tells us how good the theoretical optimum could be. For the first objective the count bound is an upper bound on satisfied windows. An aesthetic bound from a fixed count is only conditional on that count; the solver can establish lexicographic optimality only when both priorities are proven. If time runs out, I report the best feasible solution, runtime, bound and gap if known, along with whether the warm-up was retained. These are model-specific claims, not proof of physical or aesthetic perfection. A gap from the old candidate-only model certifies only its restricted pool.
 
-Versioned research runs use one GitHub Actions job per room and inventory scenario. See the [community runtime results](community-runtime.html) for the available artifact metrics. The [local dashboard](package.html#running-locally) displays the warm-up and subsequent feasible snapshots, and stores runs in an append-only SQLite history. It is optional; the same model can run from the command line. A separate research experiment is investigating dynamic programming for candidate generation. It is not yet the default. Exact interval symmetry, congestion-specific penalties and focal-area tie-breaking remain possible extensions, not implemented terms of @eq-objective.
+For each change to the objective, I want to check the earlier rooms again alongside the new ones. This helps catch regressions in feasibility or in the lighting measures I already cared about. Different geometry and solver time limits can change the results even with the same model rules. Versioned research runs use one GitHub Actions job per room and inventory scenario. See the [community runtime results](community-runtime.html) for the available artifact metrics. The [local dashboard](package.html#running-locally) displays the warm-up and subsequent feasible snapshots, and stores runs in an append-only SQLite history. It is optional; the same model can run from the command line. A separate research experiment is investigating dynamic programming for candidate generation. It is not yet the default. Exact interval symmetry, congestion-specific penalties and focal-area tie-breaking remain possible extensions, not implemented terms of @eq-objective.
 
 
 

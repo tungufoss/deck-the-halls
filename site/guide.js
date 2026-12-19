@@ -269,7 +269,34 @@ function decisionExampleEdges(plan) {
     .sort((a,b)=>Math.min(a.from.y,a.to.y)-Math.min(b.from.y,b.to.y))[0]);
 }
 
-function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=false, showAnchors=false, dimensions=false, report=false, preferences=false, symmetryExample=null, decisionExample=false, minimal=false, showCornerLabel=false, showRoomFeatures=false, showWindowNames=true}={}) {
+// Follow the physical graph from the socket to the first LED position.
+function comparisonLead(plan, scenario, route) {
+  const graph=physicalGraph(plan), controller=scenario.controllers[route.owner];
+  const socket=69+controller.source, first=route.steps[0], target=graph.edges[first.edge];
+  if(!target)return route.leadPoints;
+  const dist=new Map([[socket,0]]),prev=new Map(),pending=new Set(graph.vertices.map(v=>v.id));
+  while(pending.size){
+    let u=null,best=Infinity;
+    for(const v of pending)if((dist.get(v)??Infinity)<best){u=v;best=dist.get(v);}
+    if(u===null)break;
+    pending.delete(u);
+    graph.edges.forEach(e=>{
+      const v=e.i===u?e.j:e.j===u&&e.kind!=='socket-link'?e.i:null;
+      if(v===null||!pending.has(v))return;
+      const d=best+e.length*1000;
+      if(d<(dist.get(v)??Infinity)){dist.set(v,d);prev.set(v,u);}
+    });
+  }
+  const a=target.from,b=target.to;
+  const da=Math.hypot(first.from.x-a.x,first.from.y-a.y),db=Math.hypot(first.from.x-b.x,first.from.y-b.y);
+  let v=(dist.get(target.i)??Infinity)+da<=(dist.get(target.j)??Infinity)+db?target.i:target.j;
+  const nodes=new Map(graph.vertices.map(n=>[n.id,n])),path=[first.from];
+  while(v!==socket&&prev.has(v)){path.unshift(nodes.get(v));v=prev.get(v);}
+  const origin=nodes.get(socket);
+  if(origin)path.unshift({...origin,y:plan.floorY*1000-(plan.socketHeight??0)*1000});
+  return path;
+}
+function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=false, showAnchors=false, dimensions=false, report=false, preferences=false, symmetryExample=null, decisionExample=false, minimal=false, showCornerLabel=false, showRoomFeatures=false, showWindowNames=true, showRouteArrows=false, bulbRoutes=false, routeOpacity=1}={}) {
   const w = canvas.clientWidth;
   if (!w) return;
   const dpr = window.devicePixelRatio || 1;
@@ -317,6 +344,19 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
     g.beginPath(); g.arc(x(p.x),y(p.y),size,0,Math.PI*2);
     g.fillStyle=color; g.fill();
     if (ring) {g.strokeStyle=ring;g.lineWidth=2;g.stroke();}
+  };
+  const paintStrand=(points,color,festive,phase=0)=>{
+    if(!festive){path(points,color,2.8,[],'round');return;}
+    path(points,'#9297a0',1.7,[]);
+    const oldAlpha=g.globalAlpha;g.globalAlpha=1;
+    const bulbs=['#e63d38','#f39a24','#46a34c','#2689d3','#a345b2'];
+    let n=phase;
+    for(let j=1;j<points.length;j++){
+      const a=points[j-1],b=points[j],length=Math.hypot(x(b.x)-x(a.x),y(b.y)-y(a.y));
+      const count=Math.max(1,Math.round(length/6));
+      for(let k=0;k<count;k++){const t=(k+.5)/count;dot({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t},1.8,bulbs[n++%bulbs.length]);}
+    }
+    g.globalAlpha=oldAlpha;
   };
   const label = (s, px, py, color, size = 12, align = 'center') => {
     if(minimal) return;
@@ -437,7 +477,25 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
       }
     }
     if (showWindowNames && !minimal && x((l+r)/2) > 30 && x((l+r)/2) < w-30) {
-      label(windowNotation(f.name),x((l+r)/2),y(0)-(dimensions?27:12),'#262626',14);
+      const match=/^G(\d+)(?: (left|middle|right))?$/i.exec(f.name);
+      const cx=x((l+r)/2),cy=y(0)-(dimensions?27:12);
+      if(match){
+        // Draw the same subscript and superscript notation used in the text.
+        const side=({left:'L',middle:'M',right:'R'})[match[2]?.toLowerCase()];
+        g.save();
+        const main='G',sub=match[1];
+        g.font='italic 14px Georgia, serif';
+        const mw=g.measureText(main).width;
+        g.font='10px Georgia, serif';
+        const sw=g.measureText(sub).width;
+        const supw=side?g.measureText(side).width:0;
+        const left=cx-(mw+Math.max(sw,supw))/2;
+        g.fillStyle='#262626';g.textAlign='left';
+        g.font='italic 14px Georgia, serif';g.fillText(main,left,cy);
+        g.font='10px Georgia, serif';g.fillText(sub,left+mw,cy+3);
+        if(side){g.font='italic 10px Georgia, serif';g.fillText(side,left+mw,cy-6);}
+        g.restore();
+      } else label(windowNotation(f.name),cx,cy,'#262626',14);
     }
   }
   // Base geometry: wall corner and sockets belong beneath all lighting overlays.
@@ -467,7 +525,19 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
       const mark={x:plug.x+shift/scale,y:plug.y};
       dot(mark,4,active?colors[scenario.routes.indexOf(active)]:'#10099f','#ffffff');
     }
-    label(socketId(i),px,py-10,'#10099f',11);
+    if (!minimal) {
+      // Set the socket index below its marker, using the same serif notation
+      // and subscript placement as the window labels.
+      g.save();
+      const sub=String(i+1);
+      g.fillStyle='#262626';g.textAlign='left';
+      g.font='italic 14px Georgia, serif';const sw=g.measureText('s').width;
+      g.font='10px Georgia, serif';const iw=g.measureText(sub).width;
+      const left=px-(sw+iw)/2, baseline=py+15;
+      g.font='italic 14px Georgia, serif';g.fillText('s',left,baseline);
+      g.font='10px Georgia, serif';g.fillText(sub,left+sw,baseline+3);
+      g.restore();
+    }
   });
   }
   if(showRoomFeatures) {
@@ -501,12 +571,14 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
         const valid=symmetryExample==='valid';
         if(seg.kind==='frame') {
           const missing=!valid && seg.window===group[0] && seg.label==='Right jamb';
-          path([seg.from,seg.to],missing?'#d61f69':'#10099f',2.4,missing?[3,3]:[],'butt');
+          if(missing)path([seg.from,seg.to],'#d61f69',2.4,[3,3],'butt');
+          else {g.globalAlpha=bulbRoutes?1:.55;paintStrand([seg.from,seg.to],colors[0],bulbRoutes);g.globalAlpha=1;}
         } else if(fixedFace) {
           const lit=valid?(group.includes(seg.window)||seg.window===g5):
             (seg.window===group[0]||(seg.window===g5 && seg.label==='Left post'));
           if(lit || !valid && (seg.window===group[1] || seg.window===g5))
-            path([seg.from,seg.to],lit?'#10099f':'#d61f69',2.4,lit?[]:[3,3],'butt');
+            if(lit){g.globalAlpha=bulbRoutes?1:.55;paintStrand([seg.from,seg.to],colors[0],bulbRoutes);g.globalAlpha=1;}
+            else path([seg.from,seg.to],'#d61f69',2.4,[3,3],'butt');
         }
       }
     }
@@ -569,15 +641,25 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
 
   for (const route of active ? [active] : scenario?.routes ?? []) {
     const color=colors[scenario.routes.indexOf(route)];
-    const alphaStep=(i)=>activeStep===null || activeStep===i ? 1 : .25;
+    const alphaStep=(i)=>(showRouteArrows ? .5 : routeOpacity)*(activeStep===null || activeStep===i ? 1 : .25);
     g.globalAlpha=alphaStep(-1);
     const controller = scenario.controllers[route.owner];
     const supply = plan.outlets[controller.source].x * 1000;
-    path([{x:supply,y:floor-socketHeight},{x:supply,y:floor},{x:controller.plug,y:floor},{x:controller.x,y:floor}],minimal?'#6d6475':color,minimal?2.1:1,[3,4]);
-    path(route.leadPoints,minimal?'#6d6475':color,minimal?2.4:1.7,[4,4]);
+    if(bulbRoutes||showRouteArrows) {
+      path(comparisonLead(plan,scenario,route),bulbRoutes?'#9297a0':color,1.7,[4,3]);
+    } else {
+      path([{x:supply,y:floor-socketHeight},{x:supply,y:floor},{x:controller.plug,y:floor},{x:controller.x,y:floor}],minimal?'#6d6475':color,minimal?2.1:1,[3,4]);
+      path(route.leadPoints,minimal?'#6d6475':color,minimal?2.4:1.7,[4,4]);
+    }
     route.steps.forEach((s,i)=>{
       const points=[s.from,...s.via,s.to];
       g.globalAlpha=alphaStep(i);
+      if(bulbRoutes) {
+        const lit=!s.connection&&!s.tucked&&Boolean(s.window);
+        if(lit)paintStrand(points,color,true,i);
+        else path(points,'#9297a0',1.3,[3,3]);
+        return;
+      }
       if(s.tucked) {
         const sign=s.from.y<floor/2?-1:1;
         const d=7/scale*sign;
@@ -600,7 +682,7 @@ function drawMap(canvas, scenario, {active=null, activeStep=null, curtainZoom=fa
         const d=8/scale;
         path([s.from,{x:s.from.x,y:floor+d},{x:s.to.x,y:floor+d},s.to],color,activeStep===i?5:3,[],'butt');
       } else path(points,color,activeStep===i ? 5 : 3,[],'butt');
-      if (active) {
+      if (active || showRouteArrows) {
         points.slice(1).forEach((point, j) => arrow(points[j], point, color));
       }
     });

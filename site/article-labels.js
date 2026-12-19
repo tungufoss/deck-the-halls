@@ -40,23 +40,29 @@ document.querySelectorAll('a[data-figure-ref], a[data-figure-group-ref]').forEac
 
 const tables = [...document.querySelectorAll('main table')].filter(table => table.querySelector('caption'));
 const tableNumbers = new Map();
-tables.forEach((table, index) => {
+let tableCounter = 0;
+const tableGroups = new Map();
+tables.forEach(table => {
+  const group = table.dataset.tableGroup;
+  if (group && !tableGroups.has(group)) tableGroups.set(group, ++tableCounter);
+  const number = group ? tableGroups.get(group) : ++tableCounter;
+  const panel = table.dataset.tablePanel || '';
   const caption = table.querySelector('caption');
   const label = caption.querySelector('.table-number') ?? document.createElement('span');
   label.className = 'table-number';
-  label.textContent = `Table ${index + 1}.`;
+  label.textContent = 'Table ' + number + panel + '.';
   if (!label.parentElement) caption.prepend(label, document.createTextNode(' '));
-  if (!table.id) table.id = labelSlug(caption.textContent.replace(/^Table\s+\d+\.\s*/, ''), 'tbl');
-  tableNumbers.set(table.id, index + 1);
+  if (!table.id) table.id = labelSlug(caption.textContent.replace(/^Table\s+\d+[a-z]?\.\s*/, ''), 'tbl');
+  tableNumbers.set(table.id, String(number) + panel);
   const wrapper = table.closest('.semantic-table[id]');
-  if (wrapper) tableNumbers.set(wrapper.id, index + 1);
+  if (wrapper) tableNumbers.set(wrapper.id, String(number) + panel);
 });
 
 document.querySelectorAll('a[data-table-ref]').forEach(link => {
   const target = link.getAttribute('href');
   if (!target?.startsWith('#')) return;
   const number = tableNumbers.get(target.slice(1));
-  if (number) link.textContent = `Table ${number}`;
+  if (number) link.textContent = 'Table ' + number;
 });
 }
 

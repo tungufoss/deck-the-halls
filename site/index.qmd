@@ -4,7 +4,7 @@ subtitle: "A little operations research for a recurring Christmas tradition"
 author:
   - name: Helga Ingimundardóttir
     affiliation: University of Iceland
-date: last-modified
+date: 2026-12-18
 date-format: "D MMMM YYYY"
 categories: [Operations research, Christmas]
 lang: en

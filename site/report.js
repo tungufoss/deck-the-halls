@@ -1,8 +1,8 @@
 'use strict';
 const comparedScenarios=plan.scenarios;
 const hardwareLetter=route=>{
-  const c=installedPackageCounts(route), extra=c.dots400-plan.purchaseObjective.ownedDots400;
-  return ({'0:0':'a','1:0':'b','0:1':'c','2:0':'d'})[c.dots200+':'+extra]??'';
+  const c=installedPackageCounts(route);
+  return ({'1:0':'A','2:0':'B','0:1':'C','0:2':'D'})[c.dots200+':'+c.dots400]??'';
 };
 const scenariosForReport=[
   ['', 'Original assumption', plan.assumption],
@@ -10,7 +10,9 @@ const scenariosForReport=[
   ['', 'Dots + Curtain', plan.hybrid]
 ];
 const setText=(id,value)=>{
-  const el=document.getElementById(id);if(!el)return;
+  const el=document.getElementById(id);
+  document.querySelectorAll('[data-value="'+id+'"]').forEach(node=>node.textContent=value);
+  if(!el)return;
   const s=windowNotation(value), pattern=/([Gs])([₀₁₂₃₄₅₆₇₈₉]+)([ᴸᴹᴿ]?)/g;
   el.replaceChildren();let last=0;
   for(const m of s.matchAll(pattern)){
@@ -203,6 +205,21 @@ for(const [id,options] of [
   const draw=()=>drawMap(canvas,null,{report:true,...options});
   new ResizeObserver(draw).observe(canvas);draw();
 }
+function bindSymmetryFigure(root){
+  const canvases=[...root.querySelectorAll('canvas[data-symmetry-example]')];
+  if(!canvases.length)return;
+  let highlighted=false;
+  const toggle=root.querySelector("[data-festive-toggle]");
+  const draw=()=>canvases.forEach(canvas=>drawMap(canvas,null,{report:true,symmetryExample:canvas.dataset.symmetryExample,bulbRoutes:(toggle?.checked??true)&&!highlighted}));
+  toggle?.addEventListener("change",draw);
+  const observer=new ResizeObserver(draw);canvases.forEach(c=>observer.observe(c));
+  root.addEventListener('pointerenter',()=>{highlighted=true;draw();});
+  root.addEventListener('pointerleave',()=>{highlighted=false;draw();});
+  root.addEventListener('focusin',()=>{highlighted=true;draw();});
+  root.addEventListener('focusout',e=>{if(!root.contains(e.relatedTarget)){highlighted=false;draw();}});
+  draw();
+}
+document.querySelectorAll('figure').forEach(figure=>{if(figure.querySelector('canvas[data-symmetry-example]'))bindSymmetryFigure(figure);});
 function coverageRow(name,groups){
   const tr=document.createElement('tr');
   const label=document.createElement('th');label.scope='row';label.textContent=name;tr.append(label);
@@ -273,7 +290,7 @@ if(purchase){
   const signed=(n,format)=> (n>0?'+':n<0?'−':'')+format(Math.abs(n));
   const configTable=document.getElementById('scenario-configurations');
   if(configTable)for(const option of alternatives.filter(o=>!o.route.curtain))
-    row('scenario-configurations',['('+hardwareLetter(option.route)+')',option.label,installedPackageCounts(option.route).dots200,installedPackageCounts(option.route).dots400]);
+    row('scenario-configurations',[hardwareLetter(option.route)?'('+hardwareLetter(option.route)+')':'—',option.label,installedPackageCounts(option.route).dots200,installedPackageCounts(option.route).dots400]);
   for(const option of alternatives){
     row('purchase-results',[option.label,isk(option.cost),metres(option.covered),
       option.incrementalCost==null?'—':signed(option.incrementalCost,isk),
@@ -317,9 +334,377 @@ if (document.getElementById('base-window-total')) {
       const count=outer.filter(e=>3*e.lit>e.total).length;
       const complete=outer.length>0&&count===outer.length;
       if (complete) qualified++;
+      const svg=document.getElementById('base-window-svg-'+i);
+      if(svg && outer.length){
+        const segments=frameCoverage(plan,route).segments.filter(v=>v.set===1 && v.window===w.name);
+        const points=segments.flatMap(v=>[v.from,v.to]);
+        const xs=points.map(v=>v.x),ys=points.map(v=>v.y);
+        const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+        const scale=Math.min(96/(x1-x0),68/(y1-y0));
+        const dx=(110-(x1-x0)*scale)/2,dy=(88-(y1-y0)*scale)/2;
+        const ns='http://www.w3.org/2000/svg';
+        svg.replaceChildren();
+        for(const v of segments){
+          const line=document.createElementNS(ns,'line');
+          for(const [key,value] of Object.entries({
+            x1:dx+(v.from.x-x0)*scale,y1:dy+(v.from.y-y0)*scale,
+            x2:dx+(v.to.x-x0)*scale,y2:dy+(v.to.y-y0)*scale,
+            stroke:v.count>0?'#168f82':'#a7adb5','stroke-width':4,'stroke-linecap':'round'
+          }))line.setAttribute(key,String(value));
+          svg.append(line);
+        }
+        svg.setAttribute('aria-label',w.name+': '+count+' of '+outer.length+' outer edges qualify');
+      }
       setText('base-count-'+i,count+' / '+outer.length);
+      setText('base-table-count-'+i,count+' / '+outer.length);
       setText('base-status-'+i,complete?'Yes':'No');
     });
     setText('base-window-total',qualified+' of '+plan.windows.length+' windows qualify');
   }
+}
+
+// Show scenario routes on the same measured drawing used in Figure 7.
+(async () => {
+  const host = document.getElementById('scenario-window-figures');
+  if (!host) return;
+  const ns = 'http://www.w3.org/2000/svg';
+  const graph = physicalGraph(plan);
+  const nodes = new Map(graph.vertices.map(v => [v.id, v]));
+  const resultResponse=await fetch('data/figure11-results.json?v=2');
+  if(!resultResponse.ok)throw Error('HiGHS comparison results unavailable');
+  const results=await resultResponse.json();
+  const response = await fetch('assets/geometry-priorities.svg?v=20261218labels');
+  if (!response.ok) throw Error('Window drawing unavailable');
+  const source = new DOMParser().parseFromString(await response.text(), 'image/svg+xml');
+  if (source.querySelector('parsererror')) throw Error('Invalid window drawing');
+  const simpleHost=document.getElementById('simple-window-figures');
+  const letters=['A','C','B','D','E'];
+  const labels={A:'1 × Dots 200',C:'1 × Dots 400',B:'2 × Dots 200',D:'2 × Dots 400',E:'1 × Dots 400 + 1 × Dots 200'};
+  if(simpleHost&&results.simple){
+    const panels=[...simpleHost.querySelectorAll('.simple-panel')];
+    const tabs=document.createElement('div');tabs.className='scenario-tabs';
+    tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Simple inventory objectives');
+    const buttons=['Max coverage','Target complete windows'].map((name,i)=>{
+      const button=document.createElement('button');button.type='button';button.id='simple-tab-'+i;
+      button.setAttribute('role','tab');button.setAttribute('aria-controls','simple-panel-'+i);button.textContent=name;
+      button.addEventListener('click',()=>selectSimple(i));
+      button.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+        e.preventDefault();selectSimple(1-i);buttons[1-i].focus();
+      }});tabs.append(button);return button;
+    });
+    function selectSimple(i){buttons.forEach((b,j)=>{b.setAttribute('aria-selected',String(i===j));b.tabIndex=i===j?0:-1;panels[j].hidden=i!==j;});}
+    simpleHost.prepend(tabs);
+    panels.forEach((panel,i)=>{
+      const mode=['coverage','outer'][i],records=results.simple[mode];
+      panel.id='simple-panel-'+i;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',buttons[i].id);
+      const routes=new Map(letters.filter(k=>records[k]?.result).map(k=>[k,records[k].result]));
+      panel.querySelector('.scenario-window-content').replaceChildren(renderRoutes(routes,mode,panel.querySelector('table'),letters,'simple-'+['a','b'][i],labels,records));
+      const run=records.D?.run?.match(/^github-(\d+)-/);
+      if(run){const link=document.createElement('a');link.href='https://github.com/tungufoss/deck-the-halls/actions/runs/'+run[1];link.textContent=' Public run record.';panel.querySelector('figcaption').append(link);}
+    });
+    selectSimple(0);
+    const summary=document.getElementById('simple-interpretation');
+    if(summary)summary.textContent='The first tab measures outer-frame length. The second allows lighting only on windows whose outer edges all qualify, then uses length to break ties. Time-limited runs may leave the best count unproven.';
+  }
+  const figure=document.getElementById('fig-scenario-windows');
+  const table=document.getElementById('tbl-scenario-windows');
+  const tableWrap=table.closest('.report-table');
+  const extraFigure=figure.cloneNode(true),extraTable=tableWrap.cloneNode(true);
+  extraFigure.id='fig-scenario-window-priority';
+  figure.dataset.figureGroup='focused-windows';figure.dataset.figurePanel='a';
+  extraFigure.dataset.figureGroup='focused-windows';extraFigure.dataset.figurePanel='b';
+  extraTable.querySelectorAll('[id]').forEach(el=>el.id=el.id.replace('scenario-','scenario-outer-').replace('tbl-scenario-','tbl-scenario-outer-'));
+  const details=document.createElement('details');details.className='focused-priority-details';
+  const summary=document.createElement('summary');summary.textContent='Compare the complete-window target';
+  details.append(summary,extraFigure,extraTable);host.append(details);
+  for(const [mode,fig,tab,prefix] of [['coverage',figure,table,'scenario'],['outer',extraFigure,extraTable.querySelector('table'),'scenario-outer']]){
+    const routes=new Map(['D','F','G'].filter(k=>results[mode][k]?.result).map(k=>[k,results[mode][k].result]));
+    fig.querySelector('.scenario-window-content').replaceChildren(renderRoutes(routes,mode,tab,['D','F','G'],prefix,undefined,results[mode]));
+  }
+  if(typeof labelArticle==='function')labelArticle();
+  const interpretation=document.getElementById('first-results-interpretation');
+  if(interpretation){
+    const records=['D','F','G'].map(k=>results.coverage[k]?.result);
+    if(records.every(Boolean)){
+      const metrics=records.map(r=>{
+        const segments=frameCoverage(plan,r).segments.filter(s=>s.set===1);
+        const length=s=>Math.abs(s.to.x-s.from.x)+Math.abs(s.to.y-s.from.y);
+        const lit=segments.reduce((n,s)=>n+(s.count?length(s):0),0)/1000;
+        const windows=plan.windows.filter(w=>{
+          const edges=new Map();
+          for(const s of segments.filter(s=>s.window===w.name)){
+            const e=edges.get(s.edge)??[0,0];e[0]+=length(s);if(s.count)e[1]+=length(s);edges.set(s.edge,e);
+          }
+          return edges.size&&[...edges.values()].every(([total,lit])=>3*lit>total);
+        }).length;
+        return {lit,windows};
+      });
+      const limited=records[0].benchmark.status.startsWith('Time limit')?' The two-set search reached its time limit, so its best route remains unproven.':'';
+      interpretation.textContent='In the max-coverage run, two Dots 400 sets lit '+metres(metrics[0].lit)+' m of outer frame and '+metrics[0].windows+' of '+plan.windows.length+' windows qualified. Three Dots 400 sets lit '+metres(metrics[1].lit)+' m. Adding a Dots 200 to the two sets gave '+metres(metrics[2].lit)+' m.'+limited;
+    }
+  }
+  const runLink=document.getElementById('focused-run-link');
+  const run=results.coverage.D?.run?.match(/^github-(\d+)-/);
+  if(runLink&&run)runLink.href='https://github.com/tungufoss/deck-the-halls/actions/runs/'+run[1];
+  function renderRoutes(routes,mode,tableRoot,letters=['D','F','G'],prefix='scenario',labels={D:'2 × Dots 400',F:'3 × Dots 400',G:'2 × Dots 400 + 1 × Dots 200'},records=results[mode]){
+  const rows = document.createDocumentFragment();
+  const span = (a,b) => a.x === b.x
+    ? [true, Math.min(a.y,b.y), Math.max(a.y,b.y)]
+    : [false, Math.min(a.x,b.x), Math.max(a.x,b.x)];
+  for (const letter of letters) {
+    const route = routes.get(letter);
+    if (!route) {
+      const missing=document.createElement('p');
+      missing.textContent=letter+': '+(records[letter]?.status??'No result');
+      rows.append(missing);
+      tableRoot.querySelectorAll('[id^="'+prefix+'-coverage-'+letter+'-"], [id="'+prefix+'-total-'+letter+'"]').forEach(c=>c.textContent='—');
+      continue;
+    }
+    const segments = frameCoverage(plan, route).segments;
+    const svg = document.importNode(source.documentElement, true);
+    if(prefix.startsWith('simple-'))svg.querySelectorAll('[data-tex^="s_"]').forEach(label=>label.remove());
+    // The priority legend and strokes are replaced by the route's coverage.
+    svg.querySelectorAll('line[data-class], [data-legend]').forEach(e => e.remove());
+    const box = svg.viewBox.baseVal;
+    svg.setAttribute('viewBox', [box.x,box.y,box.width,box.height-55].join(' '));
+    svg.removeAttribute('id');
+    svg.setAttribute('aria-label', 'Window lighting for scenario ' + letter);
+    const original=[...source.querySelectorAll('line[data-class]')];
+    const overlays=document.createElementNS(ns,'g');
+    const byEdge=new Map(original.filter(l=>l.hasAttribute('data-edge'))
+      .map(l=>[Number(l.getAttribute('data-edge')),l]));
+    for(const line of original){
+      if(line.getAttribute('data-class')==='J0')continue;
+      const base=document.importNode(line,true);
+      base.setAttribute('stroke','#a7adb5');
+      base.removeAttribute('stroke-dasharray');
+      overlays.append(base);
+    }
+    const xAnchors=[],yAnchors=[];
+    for(const line of original)for(const end of ['1','2']){
+      const id=Number(line.getAttribute(end==='1'?'data-from':'data-to'));
+      const v=nodes.get(id),w=plan.windows.find(w=>w.name===v?.window);
+      if(!v||!w)continue;
+      const l=Math.round(w.x*1000),r=Math.round((w.x+w.width)*1000),b=Math.round(w.height*1000);
+      xAnchors.push([v.x,Number(line.getAttribute('x'+end))-(v.x===l?9:v.x===r?-9:0)]);
+      if(v.y===0||v.y===b)yAnchors.push([v.y,Number(line.getAttribute('y'+end))-(v.y===0?9:-9)]);
+    }
+    const fit=anchors=>{
+      const [a,ay]=anchors[0],[b,by]=anchors.find(([x])=>x!==a);
+      return v=>ay+(v-a)*(by-ay)/(b-a);
+    };
+    const X=fit(xAnchors),Y=fit(yAnchors);
+    function path(points,color,dashed){
+      if(points.length<2)return;
+      const p=document.createElementNS(ns,'path');
+      p.setAttribute('d',points.map((v,i)=>(i?'L':'M')+X(v.x)+' '+Y(v.y)).join(' '));
+      p.setAttribute('fill','none');p.setAttribute('stroke',color);
+      p.setAttribute('stroke-width',dashed?'1.3':'3.4');
+      p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');
+      if(dashed)p.setAttribute('stroke-dasharray','4 3');
+      overlays.append(p);
+    }
+    const users=new Map();
+    route.routes.forEach((strand,i)=>{
+      for(const step of strand.steps){
+        if(!users.has(step.edge))users.set(step.edge,new Set());
+        users.get(step.edge).add(i);
+      }
+    });
+    const routeStart=overlays.childNodes.length;
+    // Split clear leads at shared portions so common controller cables are visible once.
+    const leadSegments=[];
+    route.routes.forEach((strand,index)=>{
+      const controller=route.controllers[strand.owner],socketId=69+controller.source;
+      if(strand.leadPoints && controller.powerLeadPoints){
+        const points=[...controller.powerLeadPoints,...strand.leadPoints.slice(1)];
+        path(points,'#9297a0',true);
+        overlays.lastChild.setAttribute('data-clear-lead','true');
+        return;
+      }
+      const first=strand.steps[0];if(!first)return;
+      const target=graph.edges[first.edge];if(!target)return;
+      const dist=new Map(),prev=new Map(),pending=new Set(nodes.keys());
+      for(const link of original.filter(l=>Number(l.getAttribute("data-from"))===socketId)){
+        const v=Number(link.getAttribute("data-to"));
+        const edge=graph.edges.find(e=>e.i===socketId&&e.j===v);
+        if(edge){dist.set(v,edge.length*1000);prev.set(v,{link});}
+      }
+      while(pending.size){
+        let u=null,best=Infinity;
+        for(const v of pending)if((dist.get(v)??Infinity)<best){u=v;best=dist.get(v);}
+        if(u===null)break;pending.delete(u);
+        graph.edges.forEach((e,i)=>{
+          if(!byEdge.has(i)||e.i>=69||e.j>=69) return;
+          const v=e.i===u?e.j:e.j===u?e.i:null;
+          if(v===null||!pending.has(v))return;
+          const d=best+e.length*1000;
+          if(d<(dist.get(v)??Infinity)){dist.set(v,d);prev.set(v,{u,edge:i});}
+        });
+      }
+      const da=Math.hypot(first.from.x-target.from.x,first.from.y-target.from.y);
+      const db=Math.hypot(first.from.x-target.to.x,first.from.y-target.to.y);
+      // Reach the partial start from the opposite endpoint of its edge.
+      let v=Math.hypot(first.to.x-target.from.x,first.to.y-target.from.y)<0.001?target.j:target.i;
+      if(!dist.has(v))return;
+      const endpoint=v,steps=[];
+      while(prev.has(v)&&!prev.get(v).link){const p=prev.get(v);steps.unshift({line:byEdge.get(p.edge),from:p.u});v=p.u;}
+      const add=(line,from,fraction=1)=>{
+        if(!line||fraction<=0)return;
+        const reverse=Number(line.getAttribute("data-from"))!==from;
+        const a={x:+line.getAttribute(reverse?"x2":"x1"),y:+line.getAttribute(reverse?"y2":"y1")};
+        const b={x:+line.getAttribute(reverse?"x1":"x2"),y:+line.getAttribute(reverse?"y1":"y2")};
+        const q={x:a.x+(b.x-a.x)*fraction,y:a.y+(b.y-a.y)*fraction};
+        if(Math.hypot(q.x-a.x,q.y-a.y)>0.001)leadSegments.push({a,b:q,index});
+      };
+      add(prev.get(v)?.link,socketId);
+      for(const step of steps)add(step.line,step.from);
+      const length=Math.hypot(target.from.x-target.to.x,target.from.y-target.to.y)||1;
+      add(byEdge.get(first.edge),endpoint,(endpoint===target.i?da:db)/length);
+    });
+    const cross=(a,b)=>a.x*b.y-a.y*b.x;
+    const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y});
+    const pieces=new Map();
+    for(const segment of leadSegments){
+      const {a,b,index}=segment,d=sub(b,a),den=d.x*d.x+d.y*d.y;
+      const project=p=>((p.x-a.x)*d.x+(p.y-a.y)*d.y)/den;
+      const cuts=[0,1];
+      for(const other of leadSegments){
+        if(Math.abs(cross(d,sub(other.a,a)))>0.001*Math.sqrt(den)||Math.abs(cross(d,sub(other.b,a)))>0.001*Math.sqrt(den))continue;
+        for(const p of [other.a,other.b]){const t=project(p);if(t>0.000001&&t<0.999999)cuts.push(t);}
+      }
+      cuts.sort((x,y)=>x-y);
+      for(let i=1;i<cuts.length;i++){
+        if(cuts[i]-cuts[i-1]<0.000001)continue;
+        const at=t=>({x:a.x+t*d.x,y:a.y+t*d.y}),p=at(cuts[i-1]),q=at(cuts[i]);
+        const key=[p,q].map(v=>Math.round(v.x*1000)+","+Math.round(v.y*1000)).sort().join("|");
+        if(!pieces.has(key))pieces.set(key,{p,q,owners:new Set()});
+        pieces.get(key).owners.add(index);
+      }
+    }
+    for(const {p,q,owners} of pieces.values()){
+      const lead=document.createElementNS(ns,"path");
+      lead.setAttribute("d","M"+p.x+" "+p.y+" L"+q.x+" "+q.y);
+      const color=owners.size>1?"#555b65":colors[[...owners][0]%colors.length];
+      for(const [key,value] of Object.entries({fill:"none",stroke:color,"stroke-width":1.3,"stroke-dasharray":"4 3","stroke-linecap":"round","data-clear-lead":"true"}))lead.setAttribute(key,value);
+      overlays.append(lead);
+    }
+    route.routes.forEach((strand,index)=>{
+      const color=colors[index%colors.length];
+      for(const step of strand.steps){
+        const line=byEdge.get(step.edge),edge=graph.edges[step.edge];
+        if(edge && (edge.i>=69 || edge.j>=69))continue;
+        if(!line||!edge){
+          path([step.from,...step.via,step.to],color,false);
+          continue;
+        }
+        const a=edge.from,b=edge.to,dx=b.x-a.x,dy=b.y-a.y,den=dx*dx+dy*dy;
+        if(!den)continue;
+        const t=p=>((p.x-a.x)*dx+(p.y-a.y)*dy)/den;
+        const forward=Number(line.getAttribute('data-from'))===edge.i;
+        const x1=Number(line.getAttribute(forward?'x1':'x2')),y1=Number(line.getAttribute(forward?'y1':'y2'));
+        const x2=Number(line.getAttribute(forward?'x2':'x1')),y2=Number(line.getAttribute(forward?'y2':'y1'));
+        const dx2=x2-x1,dy2=y2-y1,len=Math.hypot(dx2,dy2)||1;
+        const owners=[...users.get(step.edge)].sort((a,b)=>a-b);
+        const shift=(owners.indexOf(index)-(owners.length-1)/2)*1.8;
+        const ox=-dy2/len*shift,oy=dx2/len*shift;
+        const p=document.createElementNS(ns,'line');
+        const start=t(step.from),end=t(step.to);
+        for(const [k,v] of Object.entries({
+          x1:x1+dx2*start+ox,y1:y1+dy2*start+oy,
+          x2:x1+dx2*end+ox,y2:y1+dy2*end+oy,
+          stroke:color,'stroke-width':3.4,'stroke-linecap':'round'
+        }))p.setAttribute(k,v);
+        overlays.append(p);
+      }
+    });
+    // Keep the shared geometry visible while switching between bulbs and strand paths.
+    const strandLayer=document.createElementNS(ns,'g'),bulbLayer=document.createElementNS(ns,'g');
+    strandLayer.setAttribute('class','scenario-strands');bulbLayer.setAttribute('class','scenario-bulbs');
+    const palette=['#e63d38','#f39a24','#46a34c','#2689d3','#a345b2'];
+    let bulbIndex=0;
+    for(const element of [...overlays.childNodes].slice(routeStart)){
+      strandLayer.append(element);
+      if(element.hasAttribute('data-clear-lead')){
+        const lead=element.cloneNode(true);lead.setAttribute('stroke','#9297a0');lead.removeAttribute('stroke-dasharray');bulbLayer.append(lead);continue;
+      }
+      if(element.localName!=='line')continue;
+      const wire=element.cloneNode(true);wire.setAttribute('stroke','#9297a0');wire.setAttribute('stroke-width','1.3');bulbLayer.append(wire);
+      const x1=+element.getAttribute('x1'),y1=+element.getAttribute('y1'),x2=+element.getAttribute('x2'),y2=+element.getAttribute('y2');
+      const count=Math.max(1,Math.floor(Math.hypot(x2-x1,y2-y1)/7));
+      for(let j=0;j<count;j++){
+        const t=(j+.5)/count,bulb=document.createElementNS(ns,'circle');
+        for(const [key,value] of Object.entries({cx:x1+(x2-x1)*t,cy:y1+(y2-y1)*t,r:2.2,fill:palette[bulbIndex++%palette.length]}))bulb.setAttribute(key,value);
+        bulbLayer.append(bulb);
+      }
+    }
+    overlays.append(bulbLayer,strandLayer);svg.append(overlays);
+
+    const row=document.createElement('div');
+    row.className='scenario-window-row';
+    const heading=document.createElement('div');heading.className='scenario-window-heading';
+    const label=document.createElement('strong');
+    label.textContent=labels[letter];
+    const bench=route.benchmark;
+    const timing=document.createElement('small');
+    const status=bench.status.startsWith('Optimal')?'Optimal':bench.status.startsWith('Time limit')?'Time out':bench.status;
+    timing.textContent='HiGHS · '+(bench.warmupSeconds+bench.seconds).toFixed(2)+' s · '+status;
+    const zoom=document.createElement('button');zoom.type='button';zoom.className='zoomable-figure report-figure-zoom';zoom.setAttribute('aria-label','Enlarge '+label.textContent+' window treatment');
+    const visual=document.createElement('span');visual.className='zoomable-content';visual.append(svg);zoom.append(visual);zoom.dataset.zoomCaption=label.textContent+' window treatment';heading.append(label,timing);row.append(heading,zoom);
+    rows.append(row);
+    let qualified=0;
+    plan.windows.forEach((w,i)=>{
+      const edges=new Map();
+      for (const seg of segments.filter(s=>s.set===1&&s.window===w.name)) {
+        const length=Math.abs(seg.to.x-seg.from.x)+Math.abs(seg.to.y-seg.from.y);
+        const edge=edges.get(seg.edge)??{total:0,lit:0};
+        edge.total+=length; if(seg.count)edge.lit+=length;
+        edges.set(seg.edge,edge);
+      }
+      const n=[...edges.values()].filter(e=>3*e.lit>e.total).length;
+      const yes=edges.size>0&&n===edges.size;
+      if(yes)qualified++;
+      const cell=tableRoot.querySelector('[id="'+prefix+'-coverage-'+letter+'-'+i+'"]');
+      if(cell){
+          cell.classList.add("inventory-coverage");
+          cell.style.setProperty("--coverage-share",edges.size?n/edges.size:0);
+        const status=document.createElement('strong');
+        status.className=yes?'coverage-yes':'coverage-no';
+        status.textContent=yes?'Yes':'No';
+        cell.replaceChildren(document.createTextNode(n+' / '+edges.size+' · '),status);
+      }
+    });
+    const total=tableRoot.querySelector('[id="'+prefix+'-total-'+letter+'"]');
+    if(total)total.textContent=qualified+' / '+plan.windows.length;
+  }
+  return rows;
+  }
+})().catch(error=>{
+  const host=document.getElementById('scenario-window-figures');
+  if(host)host.textContent='The window drawings could not be loaded.';
+  console.error(error);
+});
+
+
+// Hover or focus the comparison to distinguish individual strands.
+const comparison=document.querySelector('.route-comparison');
+if(comparison){
+  const maps=[
+    ['comparison-assumed',plan.assumption],
+    ['comparison-split',plan.scenarios.find(s=>{
+      const c=installedPackageCounts(s);
+      return c.dots200===0&&c.dots400===2&&!s.curtain;
+    })]
+  ].map(([id,route])=>[document.getElementById(id),route]).filter(([c,r])=>c&&r);
+  let hovered=false,focused=false;
+  const draw=()=>maps.forEach(([canvas,route])=>{
+    if(canvas.clientWidth)drawMap(canvas,route,{report:true,showRouteArrows:hovered||focused,bulbRoutes:!(hovered||focused),routeOpacity:.5});
+  });
+  maps.forEach(([canvas])=>new ResizeObserver(draw).observe(canvas));
+  comparison.addEventListener('pointerenter',()=>{hovered=true;draw();});
+  comparison.addEventListener('pointerleave',()=>{hovered=false;draw();});
+  comparison.addEventListener('focusin',()=>{focused=true;draw();});
+  comparison.addEventListener('focusout',e=>{if(!comparison.contains(e.relatedTarget)){focused=false;draw();}});
+  comparison.addEventListener('toggle',draw);
+  draw();
 }

@@ -2,13 +2,10 @@ name: Publish Twinkly article and installation guide
 on:
   push:
     branches: [docs]
-    paths:
-      - 'site/**'
-      - '.github/workflows/pages.yml'
   workflow_run:
-    workflows: [Run lighting experiments]
+    workflows: [Run lighting experiments, Figure 11 focused comparison, Figure 11 complete windows only, Figure 11 public comparison]
     types: [completed]
-    branches: [main]
+    branches: [main, codex/public-figure11-actions]
   workflow_dispatch:
     inputs:
       prelim_run_id:
@@ -26,10 +23,41 @@ permissions:
   id-token: write
 concurrency:
   group: github-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.check.outputs.publish }}
+    steps:
+      - name: Check whether the experiment commit is new
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT: ${{ github.event_name }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
+        run: |
+          set -euo pipefail
+          publish=true
+          if [[ "$EVENT" == workflow_run ]]; then
+            publish=false
+            if [[ "$CONCLUSION" == success && "$RUN_ATTEMPT" == 1 ]]; then
+              workflow=experiments.yml
+              if [[ "$WORKFLOW_NAME" == "Figure 11 focused comparison" ]]; then workflow=figure11-focused.yml; fi
+              if [[ "$WORKFLOW_NAME" == "Figure 11 complete windows only" ]]; then workflow=figure11-complete.yml; fi
+              if [[ "$WORKFLOW_NAME" == "Figure 11 public comparison" ]]; then workflow=figure11-public.yml; fi
+              prior=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$HEAD_SHA&status=success&per_page=100" --jq ".workflow_runs[] | select(.id < $RUN_ID) | .id")
+              if [[ -z "$prior" ]]; then publish=true; fi
+            fi
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
   build:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    needs: gate
+    if: needs.gate.outputs.publish == 'true'
     runs-on: ubuntu-latest
     outputs:
       artifact_name: ${{ steps.artifact_name.outputs.name }}
@@ -53,6 +81,14 @@ jobs:
           else
             gh run download "${run_id%%-*}" --name experiment-standard --dir snapshot
             cp snapshot/site/graph.js snapshot/site/graph.svg site/
+          fi
+      - name: Retrieve focused Figure 11 results
+        run: |
+          if git fetch origin figure11-history; then
+            git show FETCH_HEAD:figure11.sqlite > "$RUNNER_TEMP/figure11.sqlite"
+            python site/export_figure11.py "$RUNNER_TEMP/figure11.sqlite"
+          else
+            echo "::notice::Using the checked-in Figure 11 comparison"
           fi
       - name: Retrieve available versioned community runtime artifacts
         env:
@@ -93,6 +129,16 @@ jobs:
           gh run download "$run_id" --name prelim-model-metrics --dir prelim-download
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" > prelim-download/run.json
           python site/import_prelim.py prelim-download "$GITHUB_REPOSITORY"
+      - name: Stamp publication date from source commits
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          sha=$(python -c 'import json,pathlib; s=pathlib.Path("site/plan.js").read_text(); print(json.loads(s.split("=",1)[1].strip().rstrip(";"))["experimentProvenance"]["commitSha"])')
+          [[ "$sha" =~ ^[0-9a-fA-F]{40}$ ]]
+          commit_date=$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha" --jq '.commit.committer.date')
+          docs_date=$(git show -s --format=%cI HEAD)
+          python site/stamp_publication_date.py "$docs_date" "$commit_date"
       - uses: actions/setup-node@v7
         with:
           node-version: '22'

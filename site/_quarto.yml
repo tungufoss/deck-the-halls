@@ -7,6 +7,7 @@ project:
     - node ../geometry-review.mjs --config plan.js --snapshot --output assets --figures-only
   resources:
     - plan.js
+    - data/figure11-results.json
     - graph.js
     - opening-markers.js
     - graph.svg
@@ -48,6 +49,7 @@ format:
       - text: |
           <link rel="icon" type="image/svg+xml" href="img/hi/favicon.svg">
           <script defer src="room-annotations.js?v=1"></script>
-          <script defer src="article-labels.js?v=4"></script>
+          <script defer src="article-labels.js?v=5"></script>
+          <script defer src="koenigsberg-lightbox.js?v=3"></script>
 website:
   title: Deck the Halls

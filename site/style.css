@@ -937,3 +937,95 @@ div.callout.model-panel > .callout-header .callout-icon-container {
 div.callout.model-panel > .callout-header .callout-btn-toggle {
   display: inline-block !important;
 }
+.base-window-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem;text-align:center}
+.base-window-tile{min-width:0;padding:.3rem;background:#f0f1f3;border-radius:4px;display:flex;flex-direction:column;align-items:center}
+.base-window-tile svg{display:block;width:100%;max-width:110px;height:auto}
+.base-window-tile small{font-size:.72rem;color:#444}
+.base-window-tile>span{font-weight:700}
+@media(max-width:480px){.base-window-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.scenario-window-row{margin:.6rem 0 1rem}.scenario-window-row svg{display:block;width:100%;height:auto}.scenario-window-row strong{display:block;font-size:.9rem}
+
+.scenario-strand-key{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font-size:.8rem}.scenario-strand-key span{display:inline-flex;align-items:center;gap:.35rem}.scenario-strand-key i{display:inline-block;width:1.1rem;height:.2rem;border-radius:2px}
+
+.route-comparison { margin: 1.2rem 0; border: 1px solid #d5d5dc; border-radius: 5px; padding: .65rem .9rem; }
+.route-comparison summary { cursor: pointer; color: #171717; font-weight: 650; }
+.route-comparison-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; }
+.route-comparison-grid canvas { display:block; width:100%; }
+@media(max-width:650px){ .route-comparison-grid { grid-template-columns:1fr; } }
+
+.scenario-tabs { display:flex; flex-wrap:wrap; gap:.35rem; border-bottom:1px solid #c9cbd1; }
+.scenario-tabs button { border:1px solid #c9cbd1; border-bottom:0; border-radius:5px 5px 0 0; padding:.45rem .8rem; background:#f2f2f4; color:#222; cursor:pointer; }
+.scenario-tabs button[aria-selected="true"] { background:#fff; color:#10099f; font-weight:650; box-shadow:inset 0 3px #168f82; }
+.scenario-tab-note { font-size:.88rem; margin:.7rem 0; }
+
+.coverage-yes { color:#19733c; font-weight:700; }
+.coverage-no { color:#b3262e; font-weight:600; }
+
+/* Figure 12 has one border around the comparison. */
+.route-comparison-grid canvas { border-left:0; background:transparent; }
+
+/* Comparison tabs share one frame, including the figure and table. */
+#scenario-window-figures {
+  margin:2rem 0 1.5rem;
+}
+#scenario-window-figures .scenario-tabs {
+  border:0;
+  padding-left:.75rem;
+  position:relative;
+  z-index:1;
+}
+#scenario-window-figures [role="tabpanel"] {
+  border:1px solid #10099f;
+  border-radius:6px;
+  padding:1rem;
+  background:transparent;
+}
+#scenario-window-figures .scenario-tabs button[aria-selected="true"] {
+  background:#10099f;
+  color:white;
+  box-shadow:none;
+  border-color:#10099f;
+}
+#scenario-window-figures figure {
+  border:0;
+  background:transparent;
+  padding:0;
+  margin:1rem 0;
+}
+#scenario-window-figures [role="tabpanel"] > .report-table {
+  margin-bottom:0;
+}
+
+#scenario-window-figures .report-table tbody tr:last-child > * { border-bottom:1px solid #d9d9e2; }
+
+.click-to-zoom{cursor:zoom-in}.click-to-zoom:focus-visible{outline:2px solid #10099f;outline-offset:3px}.figure-lightbox-visual svg,.figure-lightbox #figure-lightbox-visual svg{display:block;width:100%;height:auto;max-height:78vh}
+
+.festive-toggle{display:flex;align-items:center;gap:.4rem;font-size:.9rem;margin-bottom:.5rem;cursor:pointer}.festive-toggle input{accent-color:#10099f}.symmetry-examples canvas,.figure-lightbox canvas{display:block;width:100%}
+
+/* The five drawings switch together when any drawing is hovered or focused. */
+#simple-window-figures { margin:2rem 0 1.5rem; }
+#simple-window-figures .scenario-tabs { border:0; padding-left:.75rem; }
+#simple-window-figures .simple-panel { border:1px solid #10099f; border-radius:6px; padding:1rem; }
+#simple-window-figures .scenario-tabs button[aria-selected="true"] { background:#10099f; color:white; box-shadow:none; border-color:#10099f; }
+#simple-window-figures .report-figure { border:0; background:transparent; padding:0; margin:1rem 0; }
+.scenario-strands { display:none; }
+#simple-window-figures .simple-panel:has(figure:hover) .scenario-strands,
+#simple-window-figures .simple-panel:has(.report-figure-zoom:focus-visible) .scenario-strands,
+#scenario-window-figures .report-figure:hover .scenario-strands,
+#scenario-window-figures .report-figure:focus-within .scenario-strands { display:inline; }
+#simple-window-figures .simple-panel:has(figure:hover) .scenario-bulbs,
+#simple-window-figures .simple-panel:has(.report-figure-zoom:focus-visible) .scenario-bulbs,
+#scenario-window-figures .report-figure:hover .scenario-bulbs,
+#scenario-window-figures .report-figure:focus-within .scenario-bulbs { display:none; }
+.focused-priority-details { margin:1rem 0; }
+.focused-priority-details > summary { cursor:pointer; color:#10099f; font-weight:650; }
+
+.figure-lightbox:has(svg:hover) .scenario-strands { display:inline; }
+.figure-lightbox:has(svg:hover) .scenario-bulbs { display:none; }
+
+/* Inventory cells shade by the share of qualifying outer edges. */
+.inventory-coverage { background:rgba(32,145,92,calc(var(--coverage-share, 0) * .48)); }
+
+.scenario-window-heading{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.25rem}
+.scenario-window-heading small{font-weight:400;text-align:right;margin-left:auto}

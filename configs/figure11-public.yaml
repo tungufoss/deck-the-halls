@@ -2,6 +2,7 @@ draft: true
 branchLength: 10
 reserve: 0
 floorY: 2.19
+socketHeight: 0.05
 postWidth: 0.18
 postProjection: 0.05
 frameInset: 0.025

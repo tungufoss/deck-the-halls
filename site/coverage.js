@@ -161,7 +161,7 @@
       const left=windows.filter(w=>w.x+w.width<=socket.x).at(-1);
       const right=windows.find(w=>w.x>=socket.x);
       for(const w of [left,right].filter(Boolean))links.push({
-        kind:'socket-link',socket:i,windows:[w.name],from:at(socket.x),
+        kind:'socket-link',socket:i,windows:[w.name],from:{x:socket.x*1000,y:y-(plan.socketHeight??0)*1000},
         to:at(w===left?w.x+w.width:w.x)
       });
     }

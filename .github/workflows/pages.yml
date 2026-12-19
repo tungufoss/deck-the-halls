@@ -2,15 +2,16 @@ name: Publish Twinkly article and installation guide
 on:
   push:
     branches: [docs]
-    paths:
-      - 'site/**'
-      - '.github/workflows/pages.yml'
   workflow_run:
-    workflows: [Run lighting experiments]
+    workflows: [Run lighting experiments, Figure 11 focused comparison, Figure 11 complete windows only, Figure 11 public comparison]
     types: [completed]
-    branches: [main]
+    branches: [main, codex/public-figure11-actions]
   workflow_dispatch:
     inputs:
+      prelim_run_id:
+        description: Optional preliminary model run ID
+        type: string
+        default: ''
       community_run_id:
         description: Optional experiment run ID (blank = available recent artifacts)
         type: string
@@ -22,16 +23,46 @@ permissions:
   id-token: write
 concurrency:
   group: github-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
-  publish:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+  gate:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      publish: ${{ steps.check.outputs.publish }}
     steps:
-      - uses: actions/checkout@v6
+      - name: Check whether the experiment commit is new
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT: ${{ github.event_name }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
+        run: |
+          set -euo pipefail
+          publish=true
+          if [[ "$EVENT" == workflow_run ]]; then
+            publish=false
+            if [[ "$CONCLUSION" == success && "$RUN_ATTEMPT" == 1 ]]; then
+              workflow=experiments.yml
+              if [[ "$WORKFLOW_NAME" == "Figure 11 focused comparison" ]]; then workflow=figure11-focused.yml; fi
+              if [[ "$WORKFLOW_NAME" == "Figure 11 complete windows only" ]]; then workflow=figure11-complete.yml; fi
+              if [[ "$WORKFLOW_NAME" == "Figure 11 public comparison" ]]; then workflow=figure11-public.yml; fi
+              prior=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$HEAD_SHA&status=success&per_page=100" --jq ".workflow_runs[] | select(.id < $RUN_ID) | .id")
+              if [[ -z "$prior" ]]; then publish=true; fi
+            fi
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+  build:
+    needs: gate
+    if: needs.gate.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      artifact_name: ${{ steps.artifact_name.outputs.name }}
+    steps:
+      - uses: actions/checkout@v7
         with:
           ref: docs
       - name: Retrieve experiment archive and matching graph
@@ -50,6 +81,14 @@ jobs:
           else
             gh run download "${run_id%%-*}" --name experiment-standard --dir snapshot
             cp snapshot/site/graph.js snapshot/site/graph.svg site/
+          fi
+      - name: Retrieve focused Figure 11 results
+        run: |
+          if git fetch origin figure11-history; then
+            git show FETCH_HEAD:figure11.sqlite > "$RUNNER_TEMP/figure11.sqlite"
+            python site/export_figure11.py "$RUNNER_TEMP/figure11.sqlite"
+          else
+            echo "::notice::Using the checked-in Figure 11 comparison"
           fi
       - name: Retrieve available versioned community runtime artifacts
         env:
@@ -71,7 +110,36 @@ jobs:
             done
           fi
           python site/export_community_runtime.py results/community site/_community-runtime.md
-      - uses: actions/setup-node@v4
+      - name: Retrieve latest preliminary model artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REQUESTED_PRELIM_RUN: ${{ inputs.prelim_run_id }}
+        run: |
+          set -euo pipefail
+          run_id="$REQUESTED_PRELIM_RUN"
+          if [[ -z "$run_id" ]]; then
+            run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?per_page=100" --jq '[.workflow_runs[] | select(.name == "Prelim model test" and .conclusion == "success")][0].id // empty')
+          fi
+          if [[ -z "$run_id" ]]; then
+            echo "::notice::Using the versioned preliminary artifact"
+            exit 0
+          fi
+          [[ "$run_id" =~ ^[0-9]+$ ]]
+          mkdir -p prelim-download
+          gh run download "$run_id" --name prelim-model-metrics --dir prelim-download
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" > prelim-download/run.json
+          python site/import_prelim.py prelim-download "$GITHUB_REPOSITORY"
+      - name: Stamp publication date from source commits
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          sha=$(python -c 'import json,pathlib; s=pathlib.Path("site/plan.js").read_text(); print(json.loads(s.split("=",1)[1].strip().rstrip(";"))["experimentProvenance"]["commitSha"])')
+          [[ "$sha" =~ ^[0-9a-fA-F]{40}$ ]]
+          commit_date=$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha" --jq '.commit.committer.date')
+          docs_date=$(git show -s --format=%cI HEAD)
+          python site/stamp_publication_date.py "$docs_date" "$commit_date"
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -80,13 +148,50 @@ jobs:
       - uses: quarto-dev/quarto-actions/setup@v2
         with:
           version: '1.8.27'
+      - name: Generate preliminary results narrative
+        run: python site/export_prelim.py
       - run: quarto render site
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/configure-pages@v6
+      - name: Name the Pages artifact
+        id: artifact_name
+        run: echo "name=github-pages-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site/_site
-          name: github-pages-${{ github.run_attempt }}
-      - uses: actions/deploy-pages@v4
-        id: deployment
+          name: ${{ steps.artifact_name.outputs.name }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy_first.outputs.page_url || steps.deploy_second.outputs.page_url || steps.deployment.outputs.page_url }}
+    steps:
+      # Artifact metadata can take a short time to appear after upload.
+      - name: Wait for artifact metadata
+        run: sleep 15
+      - name: Deploy to GitHub Pages
+        id: deploy_first
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
         with:
-          artifact_name: github-pages-${{ github.run_attempt }}
+          artifact_name: ${{ needs.build.outputs.artifact_name }}
+      - name: Wait before retrying deployment
+        if: steps.deploy_first.outcome == 'failure'
+        run: sleep 15
+      - name: Retry GitHub Pages deployment
+        id: deploy_second
+        if: steps.deploy_first.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact_name }}
+      - name: Wait before the final attempt
+        if: steps.deploy_second.outcome == 'failure'
+        run: sleep 30
+      - name: Final GitHub Pages deployment attempt
+        id: deployment
+        if: steps.deploy_second.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact_name }}

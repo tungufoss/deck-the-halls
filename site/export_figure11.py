@@ -63,6 +63,21 @@ with sqlite3.connect(f"file:{args.history.resolve().as_posix()}?mode=ro", uri=Tr
                     entry["result"] = route
                 result["simple"][mode][letter] = entry
 
+    # Small checkpoint summaries keep the full solutions in the SQLite archive.
+    if simple_run and db.execute("SELECT 1 FROM sqlite_master WHERE name='figure11_checkpoints'").fetchone():
+        checkpoints = {}
+        for scenario, mode, minute, elapsed, status, found, objective, bound, gap, raw in db.execute("""
+            SELECT scenario, mode, minute, elapsed, status, found_seconds, objective, bound, gap, result_json
+            FROM figure11_checkpoints WHERE run_id=? ORDER BY mode, scenario, minute
+        """, (simple_run[0],)):
+            payload = json.loads(raw) if raw else {}
+            checkpoints.setdefault(mode, {}).setdefault(scenario, {})[str(minute)] = {
+                "elapsed": elapsed, "status": status, "foundSeconds": found,
+                "objective": objective, "bound": bound, "gap": gap,
+                "coverageM": payload.get("coverageM"), "completeWindows": payload.get("completeWindows")}
+        if checkpoints:
+            result["simpleCheckpoints"] = checkpoints
+
     # The preliminary comparison maximises the window count alone.
     preliminary_run = db.execute("""
         SELECT run_id FROM figure11_attempts WHERE mode='complete'

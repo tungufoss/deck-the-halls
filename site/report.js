@@ -406,6 +406,32 @@ if (document.getElementById('base-window-total')) {
       if(run){const link=document.createElement('a');link.href='https://github.com/tungufoss/deck-the-halls/actions/runs/'+run[1];link.textContent=' Public run record.';panel.querySelector('figcaption').append(link);}
     });
     selectSimple(0);
+    const progress=document.getElementById('simple-checkpoints');
+    if(progress&&results.simpleCheckpoints){
+      const body=progress.querySelector('#simple-checkpoint-rows');
+      const minutes=[5,10,15,30,45,60];
+      for(const letter of letters)for(const mode of ['coverage','outer']){
+        const checkpoints=results.simpleCheckpoints[mode]?.[letter];if(!checkpoints)continue;
+        const row=document.createElement('tr');
+        const name=document.createElement('th');name.scope='row';name.textContent=labels[letter];row.append(name);
+        const objective=document.createElement('td');objective.textContent=mode==='coverage'?'Max coverage':'Complete windows';row.append(objective);
+        for(const minute of minutes){
+          const c=checkpoints[minute],cell=document.createElement('td');
+          cell.textContent=c&&Number.isFinite(c.coverageM)?c.coverageM.toFixed(2)+' m · '+c.completeWindows+'/4':'—';
+          if(c)cell.title=c.status+(Number.isFinite(c.gap)?' · gap '+c.gap.toFixed(2)+'%':'');
+          row.append(cell);
+        }
+        body.append(row);
+      }
+      const final=results.simpleCheckpoints.coverage?.D?.[60];
+      const note=progress.querySelector('#simple-checkpoint-summary');
+      if(Number.isFinite(final?.foundSeconds)){
+        const at30=results.simpleCheckpoints.coverage.D[30];
+        const unchanged=Number.isFinite(at30?.objective)&&Number.isFinite(final.objective)&&Math.abs(at30.objective-final.objective)<1e-5;
+        note.textContent='For 2 × Dots 400 under max coverage, the final reported objective was first observed at '+(final.foundSeconds/60).toFixed(1)+' minutes. '+(unchanged?'The objective did not improve between 30 and 60 minutes. ':'')+'The final status was '+final.status+'.';
+      }
+      progress.hidden=false;
+    }
     const summary=document.getElementById('simple-interpretation');
     if(summary)summary.textContent='The first tab measures outer-frame length. The second allows lighting only on windows whose outer edges all qualify, then uses length to break ties. Time-limited runs may leave the best count unproven.';
   }
@@ -679,8 +705,11 @@ if (document.getElementById('base-window-total')) {
       }
     });
     const coverageMetres=tableRoot.querySelector('[id="'+prefix+'-coverage-m-'+letter+'"]');
-    if(coverageMetres)coverageMetres.textContent=(segments.filter(s=>s.set===1&&s.count>0)
-      .reduce((sum,s)=>sum+Math.abs(s.to.x-s.from.x)+Math.abs(s.to.y-s.from.y),0)/1000).toFixed(2);
+    const coveredMetres=segments.filter(s=>s.set===1&&s.count>0)
+      .reduce((sum,s)=>sum+Math.abs(s.to.x-s.from.x)+Math.abs(s.to.y-s.from.y),0)/1000;
+    if(coverageMetres)coverageMetres.textContent=coveredMetres.toFixed(2);
+    const utilisation=tableRoot.querySelector('[id="'+prefix+'-utilisation-'+letter+'"]');
+    if(utilisation&&route.totalLightLength>0)utilisation.textContent=(100*coveredMetres/route.totalLightLength).toFixed(1);
     const total=tableRoot.querySelector('[id="'+prefix+'-total-'+letter+'"]');
     if(total)total.textContent=qualified+' / '+plan.windows.length;
   }

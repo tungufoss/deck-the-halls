@@ -11,7 +11,7 @@ BASE=ROOT/os.environ.get("FIGURE11_CONFIG","configs/figure11-public.yaml")
 SCENARIOS = dict((c["id"], c["branches"]) for c in yaml.safe_load(BASE.read_text(encoding="utf-8"))["scenarios"])
 SEED=487005180
 WARM=30
-TIME=570
+TIME=1770
 
 def main():
     source=BASE

@@ -13,7 +13,7 @@ concurrency:
 jobs:
   solve:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 80
     strategy:
       fail-fast: false
       matrix:
@@ -89,6 +89,10 @@ jobs:
                       db.execute(schema.replace("CREATE TABLE ","CREATE TABLE IF NOT EXISTS ",1) if "IF NOT EXISTS" not in schema else schema)
                       rows=incoming.execute("SELECT * FROM figure11_attempts").fetchall()
                       db.executemany("INSERT OR IGNORE INTO figure11_attempts VALUES (?,?,?,?,?,?,?,?,?,?,?)",rows)
+                      if incoming.execute("SELECT 1 FROM sqlite_master WHERE name='figure11_checkpoints'").fetchone():
+                          schema=incoming.execute("SELECT sql FROM sqlite_master WHERE name='figure11_checkpoints'").fetchone()[0]
+                          db.execute(schema.replace("CREATE TABLE ","CREATE TABLE IF NOT EXISTS ",1) if "IF NOT EXISTS" not in schema else schema)
+                          db.executemany("INSERT OR IGNORE INTO figure11_checkpoints VALUES (?,?,?,?,?,?,?,?,?,?,?)",incoming.execute("SELECT * FROM figure11_checkpoints").fetchall())
                   target=pathlib.Path("runs")/sys.argv[2]/source.parent.name
                   target.mkdir(parents=True,exist_ok=True)
                   for item in source.parent.iterdir():

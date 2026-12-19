@@ -2,6 +2,7 @@
 import json, os, sqlite3, subprocess, sys, time
 from pathlib import Path
 import yaml
+from figure11_checkpoints import save_checkpoints
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/".local-figure11"
@@ -10,8 +11,8 @@ HISTORY=Path(os.environ["FIGURE11_HISTORY"])
 BASE=ROOT/os.environ.get("FIGURE11_CONFIG","configs/figure11-public.yaml")
 SCENARIOS = dict((c["id"], c["branches"]) for c in yaml.safe_load(BASE.read_text(encoding="utf-8"))["scenarios"])
 SEED=487005180
-WARM=30
-TIME=1770
+WARM=int(os.environ.get("FIGURE11_WARM_SECONDS","30"))
+TIME=int(os.environ.get("FIGURE11_SEARCH_SECONDS","3570"))
 
 def main():
     source=BASE
@@ -26,6 +27,10 @@ def main():
       run_id TEXT, scenario TEXT, mode TEXT, commit_sha TEXT, seed INTEGER,
       warm_seconds REAL, time_seconds REAL, elapsed REAL, status TEXT, input_yaml TEXT,
       result_json TEXT, PRIMARY KEY(run_id,scenario,mode))""")
+    db.execute("""CREATE TABLE IF NOT EXISTS figure11_checkpoints (
+      run_id TEXT, scenario TEXT, mode TEXT, minute INTEGER, elapsed REAL,
+      status TEXT, found_seconds REAL, objective REAL, bound REAL, gap REAL,
+      result_json TEXT, PRIMARY KEY(run_id,scenario,mode,minute))""")
     summary=[]
     for key,branches in SCENARIOS.items():
       if key not in os.environ.get('FIGURE11_SCENARIOS',''.join(SCENARIOS)): continue
@@ -39,6 +44,10 @@ def main():
              "WARMUP_TIME_LIMIT":str(WARM),"TIME_LIMIT":str(TIME),"TWINKLY_OBJECTIVE_MODE":mode,"HIGHS_THREADS":os.environ.get("HIGHS_THREADS","2")}
         env.pop("FIGURE11_REFERENCE",None)
         if key in ("D","E") and mode in references: env["FIGURE11_REFERENCE"]=str(references[mode])
+        journal=folder/"events.jsonl"
+        if journal.exists(): journal.unlink()
+        env["DECK_RUN_EVENTS"]=str(journal)
+        started_wall=time.time()
         started=time.monotonic()
         try:
           proc=subprocess.run(["node","solve-continuous.mjs","--config",str(source),
@@ -50,6 +59,9 @@ def main():
           (folder/"log.txt").write_text(proc.stdout+"\n"+proc.stderr,encoding="utf-8")
         except subprocess.TimeoutExpired:
           elapsed=time.monotonic()-started;result=None;status="process timeout"
+        finished_wall=time.time()
+        save_checkpoints(db,run_id,key,mode,journal,started_wall,finished_wall,result,status,graph["edges"])
+        if result and journal.exists(): journal.unlink()
         if key=="B" and result:
           columns=[]
           for route in result["routes"]:

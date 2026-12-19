@@ -365,7 +365,7 @@ def solve_network(data):
     def event(stage, values, outer, bound=None, **metrics):
         path=os.environ.get("DECK_RUN_EVENTS")
         if not path:return
-        record={"stage":stage,"requiredOuter":outer,"bound":bound if bound is not None and np.isfinite(bound) else None,**metrics}
+        record={"timestamp":time.time(),"stage":stage,"requiredOuter":outer,"bound":bound if bound is not None and np.isfinite(bound) else None,**metrics}
         if values is not None and feasible(values,outer):
             routes,positions=extract(values)
             record.update(routes=routes,controllers=positions,objective=float(np.dot(costs,values)),**coverage_metrics(values))

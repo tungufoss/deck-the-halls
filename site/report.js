@@ -370,7 +370,7 @@ if (document.getElementById('base-window-total')) {
   const ns = 'http://www.w3.org/2000/svg';
   const graph = physicalGraph({...plan,socketHeight:window.geometryParameters?.socketHeight??0.05});
   const nodes = new Map(graph.vertices.map(v => [v.id, v]));
-  const resultResponse=await fetch('data/figure11-results.json?v=2');
+  const resultResponse=await fetch('data/figure11-results.json?v=2',{cache:'no-store'});
   if(!resultResponse.ok)throw Error('HiGHS comparison results unavailable');
   const results=await resultResponse.json();
   const response = await fetch('assets/geometry-priorities.svg?v=20261219socket');
@@ -405,6 +405,16 @@ if (document.getElementById('base-window-total')) {
       const run=records.D?.run?.match(/^github-(\d+)-/);
       if(run){const link=document.createElement('a');link.href='https://github.com/tungufoss/deck-the-halls/actions/runs/'+run[1];link.textContent=' Public run record.';panel.querySelector('figcaption').append(link);}
     });
+    for(const panel of panels){
+      const wrapper=panel.querySelector('.report-table');
+      const legend=document.createElement('div');legend.className='metric-legend';
+      for(const [kind,label] of [['window','Window edges: fraction qualifying'],['windows','Windows: fraction qualifying'],['coverage','Coverage: fraction of outer frame'],['utilisation','Utilisation: fraction of LEDs']]){
+        const key=document.createElement('span');key.className='metric-legend-key '+kind;
+        key.textContent=label;const scale=document.createElement('i');scale.setAttribute('aria-hidden','true');
+        key.append(' ',scale,' 0–100%');legend.append(key);
+      }
+      wrapper.after(legend);
+    }
     selectSimple(0);
     const progress=document.getElementById('simple-checkpoints');
     if(progress&&results.simpleCheckpoints){
@@ -720,7 +730,7 @@ if (document.getElementById('base-window-total')) {
       if(yes)qualified++;
       const cell=tableRoot.querySelector('[id="'+prefix+'-coverage-'+letter+'-'+i+'"]');
       if(cell){
-          cell.classList.add("inventory-coverage");
+          cell.classList.add(prefix.startsWith('simple-')?'window-metric':'inventory-coverage');
           cell.style.setProperty("--coverage-share",edges.size?n/edges.size:0);
         const status=document.createElement('strong');
         status.className=yes?'coverage-yes':'coverage-no';
@@ -733,10 +743,19 @@ if (document.getElementById('base-window-total')) {
     const coveredMetres=segments.filter(s=>s.set===1&&s.count>0)
       .reduce((sum,s)=>sum+Math.abs(s.to.x-s.from.x)+Math.abs(s.to.y-s.from.y),0)/1000;
     if(coverageMetres)coverageMetres.textContent=coveredMetres.toFixed(2);
-    const utilisation=tableRoot.querySelector('[id="'+prefix+'-utilisation-'+letter+'"]');
-    if(utilisation&&route.totalLightLength>0)utilisation.textContent=(100*coveredMetres/route.totalLightLength).toFixed(1);
     const total=tableRoot.querySelector('[id="'+prefix+'-total-'+letter+'"]');
     if(total)total.textContent=qualified+' / '+plan.windows.length;
+    const utilisation=tableRoot.querySelector('[id="'+prefix+'-utilisation-'+letter+'"]');
+    if(utilisation&&route.totalLightLength>0)utilisation.textContent=(100*coveredMetres/route.totalLightLength).toFixed(1);
+    if(prefix.startsWith('simple-')){
+      const totalOuter=segments.filter(s=>s.set===1).reduce((n,s)=>n+Math.abs(s.to.x-s.from.x)+Math.abs(s.to.y-s.from.y),0)/1000;
+      const shade=(cell,share,kind='window-metric')=>{if(!cell)return;cell.classList.add(kind);cell.style.setProperty('--coverage-share',Math.max(0,Math.min(1,share)));};
+      const row=coverageMetres?.closest('tr');
+      shade(row?.querySelector('th'),totalOuter?coveredMetres/totalOuter:0,'inventory-metric');
+      shade(total,qualified/plan.windows.length,'windows-metric');
+      shade(coverageMetres,totalOuter?coveredMetres/totalOuter:0,'coverage-metric');
+      shade(utilisation,route.totalLightLength?coveredMetres/route.totalLightLength:0,'utilisation-metric');
+    }
   }
   return rows;
   }

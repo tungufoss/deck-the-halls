@@ -1029,3 +1029,39 @@ div.callout.model-panel > .callout-header .callout-btn-toggle {
 
 .scenario-window-heading{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.25rem}
 .scenario-window-heading small{font-weight:400;text-align:right;margin-left:auto}
+
+/* Equal window columns and separate scales for the inventory and metrics. */
+#simple-window-figures table { table-layout:fixed; width:100%; min-width:640px; }
+#simple-window-figures .inventory-col { width:25%; }
+#simple-window-figures .window-col { width:7%; }
+#simple-window-figures .windows-col { width:12%; }
+#simple-window-figures .coverage-col { width:17%; }
+#simple-window-figures .utilisation-col { width:18%; }
+#simple-window-figures thead tr:nth-child(2) th { white-space:nowrap; text-align:center; }
+#simple-window-figures tbody td { text-align:center; }
+#simple-window-figures .window-metric { background:rgba(56,91,190,calc(var(--coverage-share, 0) * .42)); }
+#simple-window-figures .inventory-metric { background:rgba(32,145,92,calc(var(--coverage-share, 0) * .42)); }
+.metric-legend { display:flex; flex-wrap:wrap; gap:.4rem 1.2rem; font-size:.78rem; margin:.35rem 0 1rem; }
+.metric-legend-key { display:inline-flex; align-items:center; gap:.35rem; }
+.metric-legend-key i { display:inline-block; width:3.5rem; height:.65rem; border:1px solid #aaa; }
+.metric-legend-key.inventory i { background:linear-gradient(90deg,transparent,rgba(32,145,92,.42)); }
+.metric-legend-key.window i { background:linear-gradient(90deg,transparent,rgba(56,91,190,.42)); }
+
+/* Separators align the grouped window columns and the three summary metrics. */
+#simple-window-figures .simple-panel .report-table th,
+#simple-window-figures .simple-panel .report-table td { padding:.45rem .22rem; }
+#simple-window-figures .simple-panel .report-table th:first-child { min-width:0; }
+#simple-window-figures .simple-panel .report-table tbody td:nth-child(2),
+#simple-window-figures .simple-panel .report-table tbody td:nth-child(6),
+#simple-window-figures .simple-panel .report-table tbody td:nth-child(7),
+#simple-window-figures .simple-panel .report-table tbody td:nth-child(8),
+#simple-window-figures .simple-panel .report-table thead tr:first-child th:not(:first-child),
+#simple-window-figures .simple-panel .report-table thead tr:nth-child(2) th:first-child {
+  border-left:1px solid #a8a8b6;
+}
+#simple-window-figures .windows-metric { background:rgba(45,180,157,calc(var(--coverage-share, 0) * .42)); }
+#simple-window-figures .coverage-metric { background:rgba(56,91,190,calc(var(--coverage-share, 0) * .42)); }
+#simple-window-figures .utilisation-metric { background:rgba(149,90,187,calc(var(--coverage-share, 0) * .42)); }
+.metric-legend-key.windows i { background:linear-gradient(90deg,transparent,rgba(45,180,157,.42)); }
+.metric-legend-key.coverage i { background:linear-gradient(90deg,transparent,rgba(56,91,190,.42)); }
+.metric-legend-key.utilisation i { background:linear-gradient(90deg,transparent,rgba(149,90,187,.42)); }

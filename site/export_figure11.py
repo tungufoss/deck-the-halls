@@ -63,6 +63,29 @@ with sqlite3.connect(f"file:{args.history.resolve().as_posix()}?mode=ro", uri=Tr
                     entry["result"] = route
                 result["simple"][mode][letter] = entry
 
+    # Use the same corrected geometry and time budget for the extended comparison.
+    extended_run = db.execute("""
+        SELECT run_id FROM figure11_attempts WHERE scenario IN ('F','G')
+          AND mode IN ('coverage','outer') AND time_seconds=3570 AND result_json IS NOT NULL
+        GROUP BY run_id HAVING COUNT(*)=4 ORDER BY MAX(rowid) DESC LIMIT 1
+    """).fetchone()
+    if simple_run:
+        for mode in ('coverage','outer'):
+            result[mode]['D'] = result['simple'][mode]['D']
+            if extended_run:
+                for letter in 'FG':
+                    row=db.execute("""SELECT commit_sha,elapsed,status,result_json,warm_seconds,time_seconds
+                        FROM figure11_attempts WHERE run_id=? AND scenario=? AND mode=?""",
+                        (extended_run[0],letter,mode)).fetchone()
+                    sha,elapsed,status,raw,warm,seconds=row
+                    entry={"run":extended_run[0],"commit":sha,"elapsed":elapsed,"status":status,"budgetSeconds":warm+seconds}
+                    if raw:
+                        route=json.loads(raw)
+                        keys=("solver","solverVersion","warmupSeconds","seconds","finalGap","bestBound","status","globallyCertified")
+                        route['benchmark']={k:route['benchmark'][k] for k in keys if k in route['benchmark']}
+                        entry['result']=route
+                    result[mode][letter]=entry
+
     # Small checkpoint summaries keep the full solutions in the SQLite archive.
     if simple_run and db.execute("SELECT 1 FROM sqlite_master WHERE name='figure11_checkpoints'").fetchone():
         checkpoints = {}

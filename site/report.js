@@ -547,8 +547,33 @@ if (document.getElementById('base-window-total')) {
       const controller=route.controllers[strand.owner],socketId=69+controller.source;
       if(strand.leadPoints && controller.powerLeadPoints){
         const points=[...controller.powerLeadPoints,...strand.leadPoints.slice(1)];
-        path(points,'#9297a0',true);
-        overlays.lastChild.setAttribute('data-clear-lead','true');
+        for(let n=1;n<points.length;n++){
+          const a=points[n-1],b=points[n];
+          if(Math.hypot(b.x-a.x,b.y-a.y)<0.001)continue;
+          // Project each lead leg onto the very same SVG edge as the LEDs.
+          // Socket links have vertex IDs but no data-edge attribute.
+          let projected=false;
+          for(const [edgeIndex,edge] of graph.edges.entries()){
+            const u=edge.from,v=edge.to,dx=v.x-u.x,dy=v.y-u.y,den=dx*dx+dy*dy;
+            if(!den)continue;
+            const parameter=p=>((p.x-u.x)*dx+(p.y-u.y)*dy)/den;
+            const onEdge=(p,t)=>t>=-0.000001&&t<=1.000001&&
+              Math.hypot(p.x-u.x-t*dx,p.y-u.y-t*dy)<0.1;
+            const ta=parameter(a),tb=parameter(b);
+            if(!onEdge(a,ta)||!onEdge(b,tb))continue;
+            const line=byEdge.get(edgeIndex)??original.find(l=>
+              (Number(l.getAttribute('data-from'))===edge.i&&Number(l.getAttribute('data-to'))===edge.j)||
+              (Number(l.getAttribute('data-from'))===edge.j&&Number(l.getAttribute('data-to'))===edge.i));
+            if(!line)continue;
+            const forward=Number(line.getAttribute('data-from'))===edge.i;
+            const x1=Number(line.getAttribute(forward?'x1':'x2')),y1=Number(line.getAttribute(forward?'y1':'y2'));
+            const x2=Number(line.getAttribute(forward?'x2':'x1')),y2=Number(line.getAttribute(forward?'y2':'y1'));
+            const at=t=>({x:x1+t*(x2-x1),y:y1+t*(y2-y1)});
+            leadSegments.push({a:at(ta),b:at(tb),index});
+            projected=true;break;
+          }
+          if(!projected)console.warn('Unmapped clear-lead leg',a,b);
+        }
         return;
       }
       const first=strand.steps[0];if(!first)return;

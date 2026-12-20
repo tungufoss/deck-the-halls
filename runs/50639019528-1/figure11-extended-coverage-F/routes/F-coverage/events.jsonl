@@ -1,0 +1,3 @@
+{"timestamp": 1797777789.6889112, "stage": "warmup", "requiredOuter": false, "bound": null, "seconds": 2.0524032949999995}
+{"timestamp": 1797777789.6891296, "stage": "mip-stage", "requiredOuter": false, "bound": null}
+{"timestamp": 1797777789.806212, "stage": "no-incumbent", "requiredOuter": false, "bound": null, "seconds": 0.11707407400000136, "status": 2, "message": "Infeasible"}

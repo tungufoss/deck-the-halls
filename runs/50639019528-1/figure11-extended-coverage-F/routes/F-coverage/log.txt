@@ -1,0 +1,18 @@
+Solving F
+  socket 1 owner 1 : 2600 columns from 14650 walks; 507374 expanded
+  socket 2 owner 2 : 2600 columns from 29655 walks; 507374 expanded
+  socket 3 owner 3 : 2600 columns from 10305 walks; 507374 expanded
+
+file:///home/runner/work/deck-the-halls/deck-the-halls/solve-continuous.mjs:225
+  if(!result.selected&&!result.routes)throw Error('No feasible incumbent: '+JSON.stringify(result));
+                                            ^
+
+Error: No feasible incumbent: {"status":2,"message":"Infeasible","warmupSeconds":2.0524032949999995,"modelVersion":"window-lexicographic-v1"}
+    at renderResult (file:///home/runner/work/deck-the-halls/deck-the-halls/solve-continuous.mjs:225:45)
+    at solveScenario (file:///home/runner/work/deck-the-halls/deck-the-halls/solve-continuous.mjs:219:14)
+    at file:///home/runner/work/deck-the-halls/deck-the-halls/solve-continuous.mjs:257:3
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.24.0

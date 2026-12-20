@@ -211,7 +211,6 @@
     const ys = [...vertices.values()].map(v => v.y);
     const minY = Math.min(...ys), maxY = Math.max(...ys);
     const passes = choice.layout.passes || [];
-    const roomAnnotations = window.getRoomAnnotations?.(submission,{showWindowNames:false}) || [];
     const slidingDoors = (submission.labels || []).filter(item => /^(sliding door|sliding glass door)$/i.test(item.text));
     svg.setAttribute('viewBox', '0 0 760 200');
     svg.replaceChildren();
@@ -226,19 +225,11 @@
       const p1 = map(a), p2 = map(b);
       svg.append(svgElement('line', {x1:p1.x,y1:p1.y,x2:p2.x,y2:p2.y,stroke:'#8c8d9a','stroke-width':4,'stroke-linecap':'square'}));
     }
-    for (const annotation of roomAnnotations.filter(item => item.type==='corner')) {
-      const top = map({x:annotation.x,y:minY});
-      const bottom = map({x:annotation.x,y:maxY});
-      svg.append(svgElement('line', {x1:top.x,y1:top.y-12,x2:bottom.x,y2:bottom.y+12,stroke:'#6d6475','stroke-width':1.5,'stroke-dasharray':'4 4'}));
-      const label = svgElement('text', {x:bottom.x+6,y:bottom.y+24,'fill':'#55545f','font-size':10,'font-family':'system-ui,sans-serif','text-anchor':'start'});
-      label.textContent = annotation.text;
-      svg.append(label);
-    }
     const strandColors = new Map();
     const strandLeadsDrawn = new Set();
     for (const pass of passes) {
       const segment = segments.get(pass.segment);
-      if (!segment || segment.target === 'connection') continue;
+      if (!segment) continue;
       const a = vertices.get(segment.from), b = vertices.get(segment.to);
       if (!a || !b) continue;
       if (!strandColors.has(pass.strand)) strandColors.set(pass.strand, colors[strandColors.size % colors.length]);
@@ -273,28 +264,16 @@
       if (doorBottom) continue;
       const p1 = map({x:a.x+(b.x-a.x)*pass.start,y:a.y+(b.y-a.y)*pass.start});
       const p2 = map({x:a.x+(b.x-a.x)*pass.end,y:a.y+(b.y-a.y)*pass.end});
-      const internalVertical = Math.abs(a.x-b.x)<.001 && (submission.paneFaces || []).some(([left,right]) => a.x>left+.001 && a.x<right-.001);
-      const internalHorizontal = Math.abs(a.y-b.y)<.001 && a.y>minY+.001 && a.y<maxY-.001;
-      const offsets = Math.abs(a.x-b.x)<.001 ? [[-4,0],[4,0]] : Math.abs(a.y-b.y)<.001 ? [[0,-4],[0,4]] : [[0,0]];
+      // Connections carry the strand between fixed faces, including above doors.
+      // They are excluded from coverage accounting but remain visible in the route.
+      if (segment.target === 'connection') {
+        svg.append(svgElement('line', {x1:p1.x,y1:p1.y,x2:p2.x,y2:p2.y,stroke:strandColors.get(pass.strand),'stroke-width':1.5,'stroke-dasharray':'3 2','stroke-linecap':'round'}));
+        continue;
+      }
+      const peers = [...new Set(passes.filter(p => p.segment === pass.segment).map(p => p.strand))];
+      const offset = (peers.indexOf(pass.strand) - (peers.length - 1) / 2) * 3;
+      const offsets = Math.abs(a.x-b.x)<.001 ? [[offset,0]] : Math.abs(a.y-b.y)<.001 ? [[0,offset]] : [[0,0]];
       for (const [dx,dy] of offsets) svg.append(svgElement('line', {x1:p1.x+dx,y1:p1.y+dy,x2:p2.x+dx,y2:p2.y+dy,stroke:strandColors.get(pass.strand),'stroke-width':2.5,'stroke-linecap':'round'}));
-    }
-    for (const annotation of roomAnnotations.filter(item=>item.type==='door')) {
-      const point=map(annotation);
-      const label=svgElement('text',{x:point.x,y:point.y,fill:'#55545f','font-size':10,'font-family':'system-ui,sans-serif','text-anchor':'middle'});
-      label.textContent=annotation.text;
-      svg.append(label);
-    }
-    for (const annotation of roomAnnotations.filter(item=>item.type==='opening-sash')) {
-      const topLeft=map({x:annotation.left,y:annotation.top}),bottomRight=map({x:annotation.right,y:annotation.bottom});
-      const marker=svgElement('rect',{x:topLeft.x,y:topLeft.y,width:bottomRight.x-topLeft.x,height:bottomRight.y-topLeft.y,fill:'none',stroke:'#d61f69','stroke-width':1.6});
-      svg.append(marker);
-      const center=map(annotation);
-      svg.append(svgElement('path',{d:`M${center.x-3} ${center.y-3}l6 6m0-6l-6 6`,fill:'none',stroke:'#d61f69','stroke-width':1.5}));
-      const label=svgElement('text',{x:center.x,y:center.y+13,fill:'#d61f69','font-size':8,'font-family':'system-ui,sans-serif','text-anchor':'middle'});
-      const firstLine=svgElement('tspan',{x:center.x,dy:-3}); firstLine.textContent='Opening';
-      const secondLine=svgElement('tspan',{x:center.x,dy:10}); secondLine.textContent='sash';
-      label.append(firstLine,secondLine);
-      svg.append(label);
     }
     for (const outlet of submission.outlets || []) {
       const vertex = vertices.get(outlet.vertex);

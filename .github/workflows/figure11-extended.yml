@@ -24,10 +24,16 @@ jobs:
         with:
           node-version: '22'
       - run: pip install -e '.[highs]' && npm ci
+      - name: Prepare matched baseline warm starts
+        run: |
+          git fetch origin figure11-history
+          git show FETCH_HEAD:figure11.sqlite > "$RUNNER_TEMP/seed.sqlite"
+          FIGURE11_SEED_HISTORY="$RUNNER_TEMP/seed.sqlite" FIGURE11_REFERENCE_DIR="$RUNNER_TEMP/seed" python scripts/figure11_extended_seed.py
       - name: Solve one inventory
         env:
           FIGURE11_MODES: ${{ matrix.objective }}
           FIGURE11_SCENARIOS: ${{ matrix.scenario }}
+          FIGURE11_REFERENCE_DIR: ${{ runner.temp }}/seed
           FIGURE11_CONFIG: configs/figure11-extended.yaml
           FIGURE11_HISTORY: ${{ runner.temp }}/public-results/figure11.sqlite
           FIGURE11_RUN_ID: github-${{ github.run_id }}-${{ github.run_attempt }}

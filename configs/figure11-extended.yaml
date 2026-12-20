@@ -97,13 +97,13 @@ scenarios:
   - id: F
     sets: 3
     branches: [2, 2, 2]
-    outlets: [0, 1, 2]
+    outlets: [0, 1, 1]
     mode: standard
     requireOuter: false
   - id: G
     sets: 3
     branches: [2, 2, 1]
-    outlets: [0, 1, 2]
+    outlets: [0, 1, 1]
     mode: standard
     requireOuter: false
 purchasePrices:

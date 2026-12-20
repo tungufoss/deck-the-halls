@@ -192,8 +192,8 @@ function solveScenario(scenario){
   if(direct){
     const warmStart=Date.now();
     const generationBudget=warmupTimeLimit*1000*0.4;
-    const warmColumns=(process.env.FIGURE11_REFERENCE && ['D','E'].includes(scenario.id))||coldStart||!warmupTimeLimit?[]:scenario.outlets.flatMap((_,owner)=>candidates(scenario,owner,warmStart+generationBudget*(owner+1)/scenario.outlets.length));
-    if(process.env.FIGURE11_REFERENCE && ['D','E'].includes(scenario.id)){
+    const warmColumns=(process.env.FIGURE11_REFERENCE && ['D','E','F','G'].includes(scenario.id))||coldStart||!warmupTimeLimit?[]:scenario.outlets.flatMap((_,owner)=>candidates(scenario,owner,warmStart+generationBudget*(owner+1)/scenario.outlets.length));
+    if(process.env.FIGURE11_REFERENCE && ['D','E','F','G'].includes(scenario.id)){
       warmColumns.push(...JSON.parse(fs.readFileSync(process.env.FIGURE11_REFERENCE,'utf8')));
     }
     const generationSeconds=(Date.now()-warmStart)/1000;

@@ -44,6 +44,9 @@ def main():
              "WARMUP_TIME_LIMIT":str(WARM),"TIME_LIMIT":str(TIME),"TWINKLY_OBJECTIVE_MODE":mode,"HIGHS_THREADS":os.environ.get("HIGHS_THREADS","2")}
         env.pop("FIGURE11_REFERENCE",None)
         if key in ("D","E") and mode in references: env["FIGURE11_REFERENCE"]=str(references[mode])
+        if key in ("F","G") and os.environ.get("FIGURE11_REFERENCE_DIR"):
+          ref=Path(os.environ["FIGURE11_REFERENCE_DIR"])/(key+"-"+mode+".json")
+          if ref.exists(): env["FIGURE11_REFERENCE"]=str(ref)
         journal=folder/"events.jsonl"
         if journal.exists(): journal.unlink()
         env["DECK_RUN_EVENTS"]=str(journal)

@@ -364,7 +364,7 @@ if (document.getElementById('base-window-total')) {
 // Show scenario routes on the same measured drawing used in Figure 7.
 (async () => {
   const host = document.getElementById('scenario-window-figures');
-  if (!host) return;
+  if (!host && !document.getElementById('figure12-comparison')) return;
   const ns = 'http://www.w3.org/2000/svg';
   const graph = physicalGraph({...plan,socketHeight:window.geometryParameters?.socketHeight??0.05});
   const nodes = new Map(graph.vertices.map(v => [v.id, v]));
@@ -375,6 +375,7 @@ if (document.getElementById('base-window-total')) {
   if (!response.ok) throw Error('Window drawing unavailable');
   const source = new DOMParser().parseFromString(await response.text(), 'image/svg+xml');
   if (source.querySelector('parsererror')) throw Error('Invalid window drawing');
+  const renderContext={plan,graph,nodes,source};
   const simpleHost=document.getElementById('simple-window-figures');
   const letters=['A','C','B','D','E'];
   const labels={A:'1 × Dots 200',C:'1 × Dots 400',B:'2 × Dots 200',D:'2 × Dots 400',E:'1 × Dots 400 + 1 × Dots 200'};
@@ -443,6 +444,7 @@ if (document.getElementById('base-window-total')) {
     const summary=document.getElementById('simple-interpretation');
     if(summary)summary.textContent='The first tab measures outer-frame length. The second allows lighting only on windows whose outer edges all qualify, then uses length to break ties. Time-limited runs may leave the best count unproven.';
   }
+  if(host){
   const figure=document.getElementById('fig-scenario-windows');
   const table=document.getElementById('tbl-scenario-windows');
   const tableWrap=table.closest('.report-table');
@@ -483,7 +485,9 @@ if (document.getElementById('base-window-total')) {
   const runLink=document.getElementById('focused-run-link');
   const run=results.coverage.D?.run?.match(/^github-(\d+)-/);
   if(runLink&&run)runLink.href='https://github.com/tungufoss/deck-the-halls/actions/runs/'+run[1];
-  function renderRoutes(routes,mode,tableRoot,letters=['D','F','G'],prefix='scenario',labels={D:'2 × Dots 400',F:'3 × Dots 400',G:'2 × Dots 400 + 1 × Dots 200'},records=results[mode]){
+  }
+  function renderRoutes(routes,mode,tableRoot,letters=['D','F','G'],prefix='scenario',labels={D:'2 × Dots 400',F:'3 × Dots 400',G:'2 × Dots 400 + 1 × Dots 200'},records=results[mode],context=renderContext){
+  const {plan,graph,nodes,source,threshold=1/3}=context;
   const rows = document.createDocumentFragment();
   const span = (a,b) => a.x === b.x
     ? [true, Math.min(a.y,b.y), Math.max(a.y,b.y)]
@@ -723,7 +727,7 @@ if (document.getElementById('base-window-total')) {
         edge.total+=length; if(seg.count)edge.lit+=length;
         edges.set(seg.edge,edge);
       }
-      const n=[...edges.values()].filter(e=>3*e.lit>e.total).length;
+      const n=[...edges.values()].filter(e=>e.lit>threshold*e.total).length;
       const yes=edges.size>0&&n===edges.size;
       if(yes)qualified++;
       const cell=tableRoot.querySelector('[id="'+prefix+'-coverage-'+letter+'-'+i+'"]');
@@ -755,6 +759,69 @@ if (document.getElementById('base-window-total')) {
     }
   }
   return rows;
+  }
+
+  const priorityHost=document.getElementById('figure12-comparison');
+  if(priorityHost){
+    try{
+      const [geometryResponse,dataResponse]=await Promise.all([
+        fetch('data/figure12-geometry.json'),fetch('data/figure12-results.json',{cache:'no-store'})
+      ]);
+      if(!geometryResponse.ok||!dataResponse.ok)throw Error('Figure 12 archive unavailable');
+      const geometry=await geometryResponse.json(),data=await dataResponse.json();
+      const nextSource=source.cloneNode(true);
+      const newNodes=new Map(geometry.graph.vertices.map(v=>[v.id,v]));
+      const sockets=[...nextSource.querySelectorAll('line[data-from]')].filter(l=>Number(l.getAttribute('data-from'))>=69);
+      const first=sockets.find(l=>l.getAttribute('data-from')==='69');
+      const last=sockets.find(l=>l.getAttribute('data-from')==='71');
+      const scale=(+last.getAttribute('x1')-+first.getAttribute('x1'))/((plan.outlets[2].x-plan.outlets[0].x)*1000);
+      for(let i=0;i<3;i++){
+        const links=sockets.filter(l=>+l.getAttribute('data-from')===69+i);
+        const x=+links[0].getAttribute('x1'),y=+links[0].getAttribute('y1');
+        const v=newNodes.get(69+i),dx=(v.x-plan.outlets[i].x*1000)*scale,dy=(v.y-plan.floorY*1000)*scale;
+        const circle=[...nextSource.querySelectorAll('circle')].find(c=>Math.abs(+c.getAttribute('cx')-x)<.01&&Math.abs(+c.getAttribute('cy')-y)<.01);
+        for(const link of links){link.setAttribute('x1',x+dx);link.setAttribute('y1',y+dy);}
+        if(circle){circle.setAttribute('cx',x+dx);circle.setAttribute('cy',y+dy);}
+        const label=nextSource.querySelector('[data-tex="s_'+(i+1)+'"]');
+        if(label)label.setAttribute('transform','translate('+dx+' '+dy+')');
+      }
+      const context={plan:geometry.plan,graph:geometry.graph,nodes:newNodes,source:nextSource,threshold:1/5};
+      const tabs=document.createElement('div');tabs.className='scenario-tabs';tabs.setAttribute('role','tablist');
+      tabs.setAttribute('aria-label','Figure 12 lighting objectives');
+      const panels=[];
+      const buttons=[['coverage','Max outer coverage'],['priorities','Lighting priorities']].map(([mode,label],i)=>{
+        const button=document.createElement('button');button.type='button';button.id='figure12-tab-'+i;
+        button.textContent=label;button.setAttribute('role','tab');button.setAttribute('aria-controls','figure12-panel-'+i);
+        const panel=document.createElement('div');panel.id='figure12-panel-'+i;panel.setAttribute('role','tabpanel');
+        panel.setAttribute('aria-labelledby',button.id);panels.push(panel);
+        button.addEventListener('click',()=>select(i));tabs.append(button);
+        const records=data[mode]??{};
+        const routes=new Map(['D','F','G'].filter(k=>records[k]?.result).map(k=>[k,records[k].result]));
+        panel.append(renderRoutes(routes,mode,document.createElement('div'),['D','F','G'],'priority12',
+          {D:'2 × Dots 400',F:'3 × Dots 400',G:'2 × Dots 400 + 1 × Dots 200'},records,context));
+        return button;
+      });
+      function select(i){panels.forEach((p,j)=>p.hidden=j!==i);buttons.forEach((b,j)=>{b.setAttribute('aria-selected',String(j===i));b.tabIndex=j===i?0:-1;});}
+      tabs.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+        e.preventDefault();const i=buttons.indexOf(document.activeElement),j=(i+1)%2;select(j);buttons[j].focus();
+      }});
+      priorityHost.replaceChildren(tabs,...panels);select(0);
+      const interpretation=document.getElementById('figure12-interpretation');
+      const metric=(mode,scenario,group)=>((data[mode]?.[scenario]?.result?.benchmark?.coverageMetrics?.[group]?.actualMm??0)/1000).toFixed(2);
+      if(interpretation)interpretation.textContent='For two Dots 400, the outer-only route lights '+metric('coverage','D','J1')+' m of outer frame. With priorities, it lights '+metric('priorities','D','J1')+' m of outer frame and '+metric('priorities','D','J3preferred')+' m of preferred internal edges. All three priority searches reached their time limits, so these arrangements remain unproven.';
+      const provenance=document.getElementById('figure12-provenance');
+      if(provenance){provenance.replaceChildren();
+        for(const [mode,label] of [['coverage','Outer coverage run'],['priorities','Lighting priorities run']]){
+          const id=data[mode]?.D?.run?.match(/^github-(\d+)-/);
+          if(id){const link=document.createElement('a');link.href='https://github.com/tungufoss/deck-the-halls/actions/runs/'+id[1];link.textContent=label;provenance.append(link,' · ');}
+        }
+        const retry=data.priorities?.F?.run;
+        if(retry && retry!==data.priorities?.D?.run){
+          const link=document.createElement('a');link.href='https://github.com/tungufoss/deck-the-halls/actions/runs/'+retry.match(/^github-(\d+)-/)[1];link.textContent='Three-set warm-start retry';provenance.append(link,' · ');
+        }
+        provenance.append('Time-limited routes are the best found in each search.');
+      }
+    }catch(error){priorityHost.textContent='The Figure 12 results could not be loaded.';console.error(error);}
   }
 })().catch(error=>{
   const host=document.getElementById('scenario-window-figures');

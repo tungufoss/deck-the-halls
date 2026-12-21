@@ -8,6 +8,8 @@ project:
   resources:
     - plan.js
     - data/figure11-results.json
+    - data/figure12-geometry.json
+    - data/figure12-results.json
     - graph.js
     - opening-markers.js
     - graph.svg

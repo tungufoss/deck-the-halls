@@ -6,7 +6,7 @@ author:
     orcid: 0000-0002-2780-3546
     affiliation: University of Iceland
 date: 2026-12-07
-date-modified: 2026-12-18
+date-modified: 2026-12-21
 date-format: "D MMMM YYYY"
 categories: [Operations research, Christmas]
 lang: en
@@ -32,7 +32,7 @@ format:
           <script defer src="coverage.js?v=15"></script>
           <script defer src="guide.js?v=22"></script>
           <script defer src="geometry-parameters.js?v=2"></script>
-          <script defer src="report.js?v=48"></script>
+          <script defer src="report.js?v=49"></script>
           <script defer src="model-disclosures.js?v=4"></script>
 ---
 
@@ -467,7 +467,7 @@ The final-arc indicator $t_{a,kb}$ counts the last full traversal only. The firs
 
 
 
-:::
+::::
 
 :::: {#routing-reach .callout-note .model-panel collapse="true" title="Partial edges and controller reach"}
 
@@ -719,41 +719,18 @@ For the updated comparison, I add a strand-ordering constraint for each Dots 400
 
 ## Extending the comparison: additional sets
 
-I compare the two Dots 400 sets I own with adding a third Dots 400 or one Dots 200. The same routing constraints and objectives apply.
+The two Dots 400 sets are the arrangement I sketched on my tablet a couple of years ago. The model gives me a way to explore that starting point systematically. I compare the two sets I already own with adding either a Dots 400 or a Dots 200.
 
-<div id="scenario-window-figures">
-<figure class="report-figure" id="fig-scenario-windows" data-article-figure>
-<div class="scenario-window-content">Loading window treatments…</div>
-<figcaption><span class="figure-number">Figure.</span> Window treatments for the three selected inventories. Hover to distinguish strands and clear connections.</figcaption>
+I first keep the outer-frame coverage objective. It can use the remaining cable on repeated passes without gaining any additional coverage. Then I add a small reward for fixed internal edges, with a higher reward for the preferred faces in $J_3'$. Moving sashes in $J_2$ receive a very small reward and connections in $J_0$ receive none. Outer frames in $J_1$ retain the highest weight. I weight uniquely lit length by 10 for $J_1$, 4 for $J_3'$, 1 for the remaining $J_3$ edges and 0.05 for $J_2$. I subtract 0.35 times the repeated lighting length. Here an edge qualifies when more than 20% of it is lit. The two tabs use the same routing constraints and a 30-minute budget per inventory.
+
+<figure class="report-figure" id="fig-priority-comparison" data-article-figure>
+<div id="figure12-comparison" aria-label="Lighting objective comparison">Loading the comparison…</div>
+<figcaption><span class="figure-number">Figure.</span> Window treatments for the three inventories, before and after adding preferences for fixed internal edges and moving sashes. Hover or focus a drawing to see individual strands.</figcaption>
 </figure>
 
-<div class="report-table semantic-table">
-<table id="tbl-scenario-windows">
-<caption><span class="table-number">Table 6.</span> Window qualification by scenario. Each entry gives the number of qualifying outer edges and whether the window qualifies ($\tau_e=1/3$).</caption>
-<thead>
-<tr><th scope="col" rowspan="2">Scenario</th><th scope="colgroup" colspan="4">Window outer edges qualifying</th><th scope="col" rowspan="2">Windows</th></tr>
-<tr><th scope="col">$G_8^L$</th><th scope="col">$G_8^M$</th><th scope="col">$G_8^R$</th><th scope="col">$G_5$</th></tr>
-</thead>
-<tbody>
-<tr><th scope="row">2 × Dots 400</th><td id="scenario-coverage-D-0">—</td><td id="scenario-coverage-D-1">—</td><td id="scenario-coverage-D-2">—</td><td id="scenario-coverage-D-3">—</td><td id="scenario-total-D">—</td></tr>
-<tr><th scope="row">3 × Dots 400</th><td id="scenario-coverage-F-0">—</td><td id="scenario-coverage-F-1">—</td><td id="scenario-coverage-F-2">—</td><td id="scenario-coverage-F-3">—</td><td id="scenario-total-F">—</td></tr>
-<tr><th scope="row">2 × Dots 400 + 1 × Dots 200</th><td id="scenario-coverage-G-0">—</td><td id="scenario-coverage-G-1">—</td><td id="scenario-coverage-G-2">—</td><td id="scenario-coverage-G-3">—</td><td id="scenario-total-G">—</td></tr>
-</tbody>
-</table>
-</div>
+<p id="figure12-interpretation"></p>
 
-</div>
-
-The two-set baseline below uses the same result as the simple-inventory comparison. The <a id="focused-run-link" href="https://github.com/tungufoss/deck-the-halls/actions/runs/50516514460">baseline run</a> allowed one hour per objective. The additional inventories currently show earlier archived results and are being rerun with the corrected lead model in the <a id="extended-run-link" href="https://github.com/tungufoss/deck-the-halls/actions/runs/50639587936">extended run</a>. Time-limited results remain unproven.
-
-The <a href="https://github.com/tungufoss/deck-the-halls/actions/runs/50305897455">earlier 300-second result</a> showed four qualifying windows and 32.65 m of outer coverage. That model placed sockets at floor level and allowed a continuous floor connection to the first LED. The corrected model places sockets 5 cm above the floor and requires the leads to follow permitted vertex connections. The one-hour baseline found three qualifying windows and 32.56 m. The earlier route therefore cannot establish four-window feasibility under the corrected constraints. A longer search alone cannot resolve a change in the model.
-
-<p id="first-results-interpretation"></p>
-
-An outer edge can qualify even when only part of it is lit, including when it is the strand’s first edge. It needs more than $\tau_e d_e$ of unique illumination. With $\tau_e=1/3$, every outer edge must be more than one third lit for the window to count.
-
-
-The count also gives me a way to simplify the next search. I can choose a set of qualifying windows and focus the lighting preferences on those windows, while keeping the connections needed to reach them. Windows of the same type share a shape, but their positions and socket access can differ. I can compare placements before fixing the set. Once I have a candidate set, I can refine the objective to favour a more attractive arrangement.
+<p id="figure12-provenance"></p>
 
 <details class="route-comparison">
 <summary>What the continuous-strand assumption changes</summary>
@@ -766,7 +743,6 @@ The count also gives me a way to simplify the next search. I can choose a set of
 <figcaption><span class="figure-number">Figure.</span> The same room with continuous strands assumed and with split strands sharing controllers. Hover or focus the figure to see the strands and direction arrows. Overlapping passes appear darker. The continuous-strand route is hypothetical.</figcaption>
 </figure>
 </details>
-
 
 ## Improving the lighting pattern
 

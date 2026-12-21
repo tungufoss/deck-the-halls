@@ -1033,10 +1033,10 @@ div.callout.model-panel > .callout-header .callout-btn-toggle {
 /* Equal window columns and separate scales for the inventory and metrics. */
 #simple-window-figures table { table-layout:fixed; width:100%; min-width:640px; }
 #simple-window-figures .inventory-col { width:25%; }
-#simple-window-figures .window-col { width:7%; }
+#simple-window-figures .window-col { width:8.5%; }
 #simple-window-figures .windows-col { width:12%; }
-#simple-window-figures .coverage-col { width:17%; }
-#simple-window-figures .utilisation-col { width:18%; }
+#simple-window-figures .coverage-col { width:14%; }
+#simple-window-figures .utilisation-col { width:15%; }
 #simple-window-figures thead tr:nth-child(2) th { white-space:nowrap; text-align:center; }
 #simple-window-figures tbody td { text-align:center; }
 #simple-window-figures .window-metric { background:rgba(56,91,190,calc(var(--coverage-share, 0) * .42)); }

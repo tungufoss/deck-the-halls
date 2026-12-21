@@ -749,7 +749,6 @@ if (document.getElementById('base-window-total')) {
       const totalOuter=segments.filter(s=>s.set===1).reduce((n,s)=>n+Math.abs(s.to.x-s.from.x)+Math.abs(s.to.y-s.from.y),0)/1000;
       const shade=(cell,share,kind='window-metric')=>{if(!cell)return;cell.classList.add(kind);cell.style.setProperty('--coverage-share',Math.max(0,Math.min(1,share)));};
       const row=coverageMetres?.closest('tr');
-      shade(row?.querySelector('th'),totalOuter?coveredMetres/totalOuter:0,'inventory-metric');
       shade(total,qualified/plan.windows.length,'windows-metric');
       shade(coverageMetres,totalOuter?coveredMetres/totalOuter:0,'coverage-metric');
       shade(utilisation,route.totalLightLength?coveredMetres/route.totalLightLength:0,'utilisation-metric');

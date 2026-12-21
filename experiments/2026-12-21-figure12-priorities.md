@@ -13,3 +13,7 @@ No aesthetic symmetry constraints or penalties are applied.
 
 Each outcome, including timeouts and failures, is appended to the public
 Figure 11/12 SQLite history with input and checkpoints. See issue #32.
+
+The first Figure 12 tab runs the matching outer-length-only objective under
+the same settings and budget. It has no repeat or internal-edge reward.
+See .github/workflows/figure12-baseline.yml.

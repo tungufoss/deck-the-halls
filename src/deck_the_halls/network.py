@@ -194,7 +194,7 @@ def solve_network(data):
             for j,z in zip(ps,selectors):
                 row({m:1,j:-1},0,np.inf)
                 row({m:1,j:-1,z:d},-np.inf,d)
-        reward=w['outer'] if e['set']==1 else w['preferred'] if e['preferred'] else w['fixed'] if e['set']==3 else 0
+        reward=w['outer'] if e['set']==1 else w['preferred'] if e['preferred'] else w['fixed'] if e['set']==3 else w.get('sashReward',0) if e['set']==2 and objective_mode=='priorities' else 0
         y=var(0,d,-w['repeat']); cover[i]=y
         T=threshold_mm(e,i,cfg); thresholds[i]=T
         accepted=var(cost=-reward*d); acceptable[i]=accepted
@@ -210,7 +210,7 @@ def solve_network(data):
         if sc.get('dedicatedG5Owner') is not None and e['window']==g5 and e['preferred']:
             row({accepted:1},1,1)
     objective_mode=data.get("objectiveMode","weighted")
-    if objective_mode not in ("weighted","feasible","coverage","outer","complete"):
+    if objective_mode not in ("weighted","priorities","feasible","coverage","outer","complete"):
         raise ValueError("Unknown objective mode")
     pairs={}; differences={}
     if objective_mode=="weighted":
@@ -251,7 +251,7 @@ def solve_network(data):
     # Its incumbent is therefore already expressed in the full variable space.
     from scipy.sparse import hstack, vstack
     from types import SimpleNamespace
-    if objective_mode!="weighted":
+    if objective_mode not in ("weighted","priorities"):
         costs[:]=[0.0]*len(costs)
         if objective_mode in ("coverage","outer"):
             for i in cover:

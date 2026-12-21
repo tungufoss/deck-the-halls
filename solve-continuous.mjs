@@ -53,7 +53,7 @@ const v=new Map(graph.vertices.map(v=>[v.id,v]));
 const byNode=new Map(graph.vertices.map(v=>[v.id,[]]));
 for(const e of edges){byNode.get(e.i).push({e,u:e.j});byNode.get(e.j).push({e,u:e.i});}
 const edgeBit=e=>1n<<BigInt(e.index);
-const uniqueWeight=e=>e.set===1?weights.outer:e.set===3?(e.preferred?weights.preferred:weights.fixed):0;
+const uniqueWeight=e=>e.set===1?weights.outer:e.set===3?(e.preferred?weights.preferred:weights.fixed):e.set===2?(weights.sashReward??0):0;
 function pathPoints(e,reverse){
   let path=[point(e.from.x,e.from.y),point(e.to.x,e.to.y)];
   if(e.kind==='sash-rail-wrap'){

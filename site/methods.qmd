@@ -839,8 +839,8 @@ For each scale $s$ with pair set $\mathcal R_s$, I measure symmetry as $1-\sum\d
 
 ::::
 
-<figure class="report-figure symmetry-examples" id="fig-symmetry" data-article-figure>
-<label class="festive-toggle"><input type="checkbox" data-festive-toggle checked> Festive bulbs</label>
+<figure class="report-figure symmetry-examples" id="fig-symmetry" data-article-figure tabindex="0" aria-label="Symmetry examples, focus to reveal strand colours">
+
 <strong>(a) Symmetric</strong>
 <canvas data-symmetry-example="valid" role="img" aria-label="Symmetric lighting on the room windows."></canvas>
 <strong>(b) Asymmetric</strong>

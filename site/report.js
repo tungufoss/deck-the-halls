@@ -208,15 +208,13 @@ for(const [id,options] of [
 function bindSymmetryFigure(root){
   const canvases=[...root.querySelectorAll('canvas[data-symmetry-example]')];
   if(!canvases.length)return;
-  let highlighted=false;
-  const toggle=root.querySelector("[data-festive-toggle]");
-  const draw=()=>canvases.forEach(canvas=>drawMap(canvas,null,{report:true,symmetryExample:canvas.dataset.symmetryExample,bulbRoutes:(toggle?.checked??true)&&!highlighted}));
-  toggle?.addEventListener("change",draw);
+  let hovered=false,focused=false;
+  const draw=()=>canvases.forEach(canvas=>drawMap(canvas,null,{report:true,symmetryExample:canvas.dataset.symmetryExample,bulbRoutes:!(hovered||focused)}));
   const observer=new ResizeObserver(draw);canvases.forEach(c=>observer.observe(c));
-  root.addEventListener('pointerenter',()=>{highlighted=true;draw();});
-  root.addEventListener('pointerleave',()=>{highlighted=false;draw();});
-  root.addEventListener('focusin',()=>{highlighted=true;draw();});
-  root.addEventListener('focusout',e=>{if(!root.contains(e.relatedTarget)){highlighted=false;draw();}});
+  root.addEventListener('pointerenter',()=>{hovered=true;draw();});
+  root.addEventListener('pointerleave',()=>{hovered=false;draw();});
+  root.addEventListener('focusin',()=>{focused=true;draw();});
+  root.addEventListener('focusout',e=>{if(!root.contains(e.relatedTarget)){focused=false;draw();}});
   draw();
 }
 document.querySelectorAll('figure').forEach(figure=>{if(figure.querySelector('canvas[data-symmetry-example]'))bindSymmetryFigure(figure);});

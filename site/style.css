@@ -1001,7 +1001,7 @@ div.callout.model-panel > .callout-header .callout-btn-toggle {
 
 .click-to-zoom{cursor:zoom-in}.click-to-zoom:focus-visible{outline:2px solid #10099f;outline-offset:3px}.figure-lightbox-visual svg,.figure-lightbox #figure-lightbox-visual svg{display:block;width:100%;height:auto;max-height:78vh}
 
-.festive-toggle{display:flex;align-items:center;gap:.4rem;font-size:.9rem;margin-bottom:.5rem;cursor:pointer}.festive-toggle input{accent-color:#10099f}.symmetry-examples canvas,.figure-lightbox canvas{display:block;width:100%}
+.symmetry-examples canvas,.figure-lightbox canvas{display:block;width:100%}
 
 /* The five drawings switch together when any drawing is hovered or focused. */
 #simple-window-figures { margin:2rem 0 1.5rem; }

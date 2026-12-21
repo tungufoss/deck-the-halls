@@ -5,7 +5,7 @@
   "scripts": {
     "solve": "node solve-continuous.mjs",
     "check": "node solve-continuous.mjs --validate-only",
-    "test": "node test-coverage.mjs"
+    "test": "node test-socket-geometry.mjs && node test-coverage.mjs"
   },
   "dependencies": {
     "yaml": "^2.8.1"

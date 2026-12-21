@@ -222,7 +222,9 @@
     // Socket and inter-window links use the same measured configuration.
     for(const e of connectionMembers(plan).links){
       const a=point(e.from.x,e.from.y),b=point(e.to.x,e.to.y);
-      add(a,b,0,'',e.kind);
+      const length=e.kind==='socket-link'&&plan.socketDistanceMetric==='euclidean'
+        ?Math.hypot(b.x-a.x,b.y-a.y)/1000:undefined;
+      add(a,b,0,'',e.kind,length);
     }
     return {vertices,edges};
   }

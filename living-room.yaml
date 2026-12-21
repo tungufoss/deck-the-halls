@@ -2,6 +2,8 @@ draft: true
 branchLength: 10
 reserve: 0
 floorY: 2.19
+socketHeight: 0.15
+socketDistanceMetric: euclidean
 postWidth: 0.18
 postProjection: 0.05
 frameInset: 0.025
@@ -80,13 +82,13 @@ windows:
     centerPaneExtra: 0.02
 outlets:
   - name: Left of the blue G8
-    x: -0.225
+    x: -0.167705
     receptacles: 2
   - name: Between middle and right G8
-    x: 5.14
+    x: 5.2
     receptacles: 2
   - name: Right of G5
-    x: 12.5
+    x: 12.487552
     receptacles: 2
 powerLead: 0.9
 branchLead: 1.4

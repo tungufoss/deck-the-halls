@@ -6,7 +6,7 @@ import {graphSvg} from './graph-svg.mjs';
 const read=(f,prefix)=>JSON.parse(readFileSync(f,'utf8').trim().slice(prefix.length,-1));
 const plan=read('site/plan.js','window.twinklyPlan = ');
 const graph=read('site/graph.js','window.twinklyGraph = ');
-const run=arg=>JSON.parse(execFileSync(process.execPath,['solve-continuous.mjs',arg],{encoding:'utf8'}));
+const run=arg=>JSON.parse(execFileSync(process.execPath,['solve-continuous.mjs','--config','configs/legacy-report.yaml',arg],{encoding:'utf8'}));
 assert.deepEqual(plan.frameSegments,run('--geometry-only'));
 assert.deepEqual(graph,run('--graph-only'));
 assert.equal(readFileSync('site/graph.svg','utf8'),graphSvg(physicalGraph(plan),plan.windows,plan));

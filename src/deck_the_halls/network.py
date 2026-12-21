@@ -196,9 +196,9 @@ def solve_network(data):
                 row({m:1,j:-1},0,np.inf)
                 row({m:1,j:-1,z:d},-np.inf,d)
         reward=w['outer'] if e['set']==1 else w['preferred'] if e['preferred'] else w['fixed'] if e['set']==3 else w.get('sashReward',0) if e['set']==2 and objective_mode=='priorities' else 0
-        y=var(0,d,-w['repeat']); cover[i]=y
+        y=var(0,d,-w['repeat']-(reward if objective_mode=='priorities' else 0)); cover[i]=y
         T=threshold_mm(e,i,cfg); thresholds[i]=T
-        accepted=var(cost=-reward*d); acceptable[i]=accepted
+        accepted=var(cost=0 if objective_mode=='priorities' else -reward*d); acceptable[i]=accepted
         # Integer-mm exact iff: y >= T when accepted; y <= T-1 otherwise.
         row({y:1,accepted:-T},0,np.inf)
         row({y:1,accepted:-(d-T+1)},-np.inf,T-1)

@@ -180,6 +180,7 @@ def solve_network(data):
                             first_arc_terms(by_owner[right][0],-1)),
                     -np.inf,0)
                 controller_order_rows += 1
+    objective_mode=data.get("objectiveMode","weighted")
     cover={}; lit={}; acceptable={}; thresholds={}
     for i,e in enumerate(edges):
         if e['set']==0: continue
@@ -209,7 +210,7 @@ def solve_network(data):
         row({y:1,g:-d},-np.inf,0); row({y:1,g:-1},0,np.inf)
         if sc.get('dedicatedG5Owner') is not None and e['window']==g5 and e['preferred']:
             row({accepted:1},1,1)
-    objective_mode=data.get("objectiveMode","weighted")
+
     if objective_mode not in ("weighted","priorities","feasible","coverage","outer","complete"):
         raise ValueError("Unknown objective mode")
     pairs={}; differences={}

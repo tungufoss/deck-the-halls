@@ -54,7 +54,7 @@ def main():
         started=time.monotonic()
         try:
           proc=subprocess.run(["node","solve-continuous.mjs","--config",str(source),
-            "--network","--solver","highs","--no-symmetry-breaking","--scenario-only",key],
+            "--network","--solver","highs",*([] if os.environ.get("FIGURE11_SYMMETRY_BREAKING","0")=="1" else ["--no-symmetry-breaking"]),"--scenario-only",key],
             cwd=ROOT,env=env,capture_output=True,text=True,timeout=WARM+TIME+120)
           elapsed=time.monotonic()-started
           result=json.loads(result_file.read_text()) if proc.returncode==0 and result_file.exists() else None

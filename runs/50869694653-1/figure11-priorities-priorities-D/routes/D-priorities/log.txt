@@ -1,0 +1,4 @@
+Solving D
+  socket 1 owner 1 : 2600 columns from 14925 walks; 507729 expanded
+  socket 2 owner 2 : 2600 columns from 29227 walks; 507729 expanded
+

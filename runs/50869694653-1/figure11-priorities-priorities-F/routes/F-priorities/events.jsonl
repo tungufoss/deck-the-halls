@@ -1,0 +1,3 @@
+{"timestamp": 1797877826.9781754, "stage": "warmup", "requiredOuter": false, "bound": null, "seconds": 30.230025869000002}
+{"timestamp": 1797877826.9784067, "stage": "mip-stage", "requiredOuter": false, "bound": null}
+{"timestamp": 1797879597.336776, "stage": "no-incumbent", "requiredOuter": false, "bound": null, "seconds": 1770.358362589, "status": 1, "message": "Time limit reached"}

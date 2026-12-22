@@ -34,7 +34,7 @@ with sqlite3.connect(f"file:{args.history.resolve().as_posix()}?mode=ro", uri=Tr
             entry = {"run": run_id, "commit": sha, "elapsed": elapsed, "status": status}
             if raw:
                 route = json.loads(raw)
-                keys = ("solver", "solverVersion", "warmupSeconds", "seconds", "finalGap", "bestBound", "status", "globallyCertified")
+                keys = ("solver", "solverVersion", "warmupSeconds", "seconds", "finalGap", "bestBound", "status", "globallyCertified", "symmetryBreaking", "branchOrderingRows", "controllerOrderingRows")
                 route["benchmark"] = {key: route["benchmark"][key] for key in keys if key in route["benchmark"]}
                 entry["result"] = route
             result[mode][letter] = entry
@@ -58,7 +58,7 @@ with sqlite3.connect(f"file:{args.history.resolve().as_posix()}?mode=ro", uri=Tr
                 entry = {"run": simple_run[0], "commit": sha, "elapsed": elapsed, "status": status, "budgetSeconds": warm_seconds + time_seconds}
                 if raw:
                     route = json.loads(raw)
-                    keys = ("solver", "solverVersion", "warmupSeconds", "seconds", "finalGap", "bestBound", "status", "globallyCertified")
+                    keys = ("solver", "solverVersion", "warmupSeconds", "seconds", "finalGap", "bestBound", "status", "globallyCertified", "symmetryBreaking", "branchOrderingRows", "controllerOrderingRows")
                     route["benchmark"] = {key: route["benchmark"][key] for key in keys if key in route["benchmark"]}
                     entry["result"] = route
                 result["simple"][mode][letter] = entry
@@ -81,7 +81,7 @@ with sqlite3.connect(f"file:{args.history.resolve().as_posix()}?mode=ro", uri=Tr
                     entry={"run":extended_run[0],"commit":sha,"elapsed":elapsed,"status":status,"budgetSeconds":warm+seconds}
                     if raw:
                         route=json.loads(raw)
-                        keys=("solver","solverVersion","warmupSeconds","seconds","finalGap","bestBound","status","globallyCertified")
+                        keys=("solver","solverVersion","warmupSeconds","seconds","finalGap","bestBound","status","globallyCertified", "symmetryBreaking", "branchOrderingRows", "controllerOrderingRows")
                         route['benchmark']={k:route['benchmark'][k] for k in keys if k in route['benchmark']}
                         entry['result']=route
                     result[mode][letter]=entry

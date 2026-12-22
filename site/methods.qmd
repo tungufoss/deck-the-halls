@@ -32,7 +32,7 @@ format:
           <script defer src="coverage.js?v=15"></script>
           <script defer src="guide.js?v=22"></script>
           <script defer src="geometry-parameters.js?v=2"></script>
-          <script defer src="report.js?v=51"></script>
+          <script defer src="report.js?v=52"></script>
           <script defer src="model-disclosures.js?v=4"></script>
 ---
 
@@ -684,7 +684,7 @@ Once I have chosen the windows, I can focus the next solve on their lighting pat
 
 I first compare one and two sets of each type and one of each. The first tab maximises illuminated outer-frame length. The second favours complete windows, using coverage to break ties. A window qualifies when every outer edge exceeds the cutoff.
 
-The next comparison uses a strand-ordering constraint for each Dots 400 controller. Its two strands are interchangeable, so I order their starting arcs to avoid searching the same arrangement again with the strand labels swapped. The lighting objective stays unchanged.
+This comparison uses a strand-ordering constraint for each Dots 400 controller. Its two strands are interchangeable, so I order their starting arcs to avoid searching the same arrangement again with the strand labels swapped. The lighting objective stays unchanged.
 <div id="simple-window-figures">
 <div class="simple-panel">
 <figure class="report-figure" id="fig-simple-a" data-article-figure data-figure-group="simple-windows" data-figure-panel="a"><div class="scenario-window-content">Loading window treatments...</div><figcaption><span class="figure-number">Figure.</span> Maximum outer-frame coverage for the five simple inventories. Hover to see the strands.</figcaption></figure>

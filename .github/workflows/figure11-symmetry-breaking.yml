@@ -1,10 +1,6 @@
 name: Figure 11 symmetry-breaking comparison
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - .github/workflows/figure11-public.yml
 permissions:
   contents: read
 concurrency:

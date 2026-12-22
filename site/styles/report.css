@@ -110,3 +110,14 @@ div.callout.callout-note:not(.callout-titled) .callout-icon::before {
 .report-table td.status-good{background:#e1f2e6}
 .report-table td.status-bad{background:#f9e3e1}
 .report-table td.status-neutral{background:#fff0df}
+
+/* Centre inventory names above drawings while keeping solver details at the right. */
+.scenario-window-heading{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:baseline;gap:.5rem}
+.scenario-inventory-label{grid-column:2;text-align:center;font-weight:400}
+.scenario-window-heading small{grid-column:3;justify-self:end;margin-left:0;text-align:right;font-weight:400}
+@media(max-width:650px){.scenario-window-heading{grid-template-columns:1fr}.scenario-inventory-label,.scenario-window-heading small{grid-column:1;justify-self:center;text-align:center}}
+
+.search-progress{margin:1rem 0;color:var(--bs-body-color)}
+.search-progress summary{cursor:pointer;font-weight:600;color:#10099f}
+.search-progress img{display:block;width:100%;height:auto}
+#tbl-simple-a tbody th,#tbl-simple-b tbody th{font-weight:400}

@@ -27,7 +27,7 @@ with sqlite3.connect(f"file:{args.history.resolve().as_posix()}?mode=ro", uri=Tr
             commit, status, raw = row
             route = json.loads(raw)
             keys = ("solver", "solverVersion", "warmupSeconds", "seconds", "finalGap",
-                    "bestBound", "status", "globallyCertified", "coverageMetrics", "incumbentSource")
+                    "bestBound", "status", "globallyCertified", "coverageMetrics", "incumbentSource", "primaryObjective")
             route["benchmark"] = {k: route["benchmark"][k] for k in keys if k in route["benchmark"]}
             result[mode][scenario] = {"run": selected_run, "commit": commit, "status": status, "result": route}
 args.output.write_text(json.dumps(result, separators=(",", ":")), encoding="utf-8")

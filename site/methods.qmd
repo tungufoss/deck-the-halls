@@ -32,7 +32,7 @@ format:
           <script defer src="coverage.js?v=15"></script>
           <script defer src="guide.js?v=22"></script>
           <script defer src="geometry-parameters.js?v=2"></script>
-          <script defer src="report.js?v=49"></script>
+          <script defer src="report.js?v=51"></script>
           <script defer src="model-disclosures.js?v=4"></script>
 ---
 
@@ -684,38 +684,36 @@ Once I have chosen the windows, I can focus the next solve on their lighting pat
 
 I first compare one and two sets of each type and one of each. The first tab maximises illuminated outer-frame length. The second favours complete windows, using coverage to break ties. A window qualifies when every outer edge exceeds the cutoff.
 
-For the updated comparison, I add a strand-ordering constraint for each Dots 400 controller. Its two strands are interchangeable, so I order their starting arcs to avoid searching the same arrangement again with the strand labels swapped. The lighting objective stays unchanged.
+The next comparison uses a strand-ordering constraint for each Dots 400 controller. Its two strands are interchangeable, so I order their starting arcs to avoid searching the same arrangement again with the strand labels swapped. The lighting objective stays unchanged.
 <div id="simple-window-figures">
 <div class="simple-panel">
-<figure class="report-figure" id="fig-simple-a" data-article-figure data-figure-group="simple-windows" data-figure-panel="a">
-<div class="scenario-window-content">Loading window treatments...</div>
-<figcaption><span class="figure-number">Figure.</span> Maximum outer-frame coverage for the five simple inventories. Hover to see the strands.</figcaption>
-</figure>
+<figure class="report-figure" id="fig-simple-a" data-article-figure data-figure-group="simple-windows" data-figure-panel="a"><div class="scenario-window-content">Loading window treatments...</div><figcaption><span class="figure-number">Figure.</span> Maximum outer-frame coverage for the five simple inventories. Hover to see the strands.</figcaption></figure>
 <div class="report-table semantic-table"><table id="tbl-simple-a" data-table-group="simple-windows" data-table-panel="a">
 <caption><span class="table-number">Table.</span> Window qualification for maximum outer-frame coverage. Entries count qualifying outer edges; the header gives the number of edges in each window. Coverage is unique illuminated outer-frame length. LED utilisation is the share of available LED length covering those frames.</caption>
-<colgroup><col class="inventory-col"><col span="4" class="window-col"><col class="windows-col"><col class="coverage-col"><col class="utilisation-col"></colgroup><thead><tr><th scope="col" rowspan="2">Inventory</th><th scope="colgroup" colspan="4">Window outer edges qualifying</th><th scope="col" rowspan="2">Windows</th><th scope="col" rowspan="2">Coverage (m)</th><th scope="col" rowspan="2">LED utilisation (%)</th></tr><tr><th scope="col">$G_8^L$ (8)</th><th scope="col">$G_8^M$ (8)</th><th scope="col">$G_8^R$ (8)</th><th scope="col">$G_5$ (10)</th></tr></thead>
-<tbody><tr><th scope="row">1 × Dots 200</th><td id="simple-a-coverage-A-0">—</td><td id="simple-a-coverage-A-1">—</td><td id="simple-a-coverage-A-2">—</td><td id="simple-a-coverage-A-3">—</td><td id="simple-a-total-A">—</td><td id="simple-a-coverage-m-A">—</td><td id="simple-a-utilisation-A">—</td></tr><tr><th scope="row">1 × Dots 400</th><td id="simple-a-coverage-C-0">—</td><td id="simple-a-coverage-C-1">—</td><td id="simple-a-coverage-C-2">—</td><td id="simple-a-coverage-C-3">—</td><td id="simple-a-total-C">—</td><td id="simple-a-coverage-m-C">—</td><td id="simple-a-utilisation-C">—</td></tr><tr><th scope="row">2 × Dots 200</th><td id="simple-a-coverage-B-0">—</td><td id="simple-a-coverage-B-1">—</td><td id="simple-a-coverage-B-2">—</td><td id="simple-a-coverage-B-3">—</td><td id="simple-a-total-B">—</td><td id="simple-a-coverage-m-B">—</td><td id="simple-a-utilisation-B">—</td></tr><tr><th scope="row">2 × Dots 400</th><td id="simple-a-coverage-D-0">—</td><td id="simple-a-coverage-D-1">—</td><td id="simple-a-coverage-D-2">—</td><td id="simple-a-coverage-D-3">—</td><td id="simple-a-total-D">—</td><td id="simple-a-coverage-m-D">—</td><td id="simple-a-utilisation-D">—</td></tr><tr><th scope="row">1 × Dots 400 + 1 × Dots 200</th><td id="simple-a-coverage-E-0">—</td><td id="simple-a-coverage-E-1">—</td><td id="simple-a-coverage-E-2">—</td><td id="simple-a-coverage-E-3">—</td><td id="simple-a-total-E">—</td><td id="simple-a-coverage-m-E">—</td><td id="simple-a-utilisation-E">—</td></tr></tbody></table></div>
-</div>
+<colgroup><col class="inventory-col"><col span="4" class="window-col"><col class="windows-col"><col class="coverage-col"><col class="utilisation-col"></colgroup><thead><tr><th scope="col" rowspan="2">Inventory</th><th scope="colgroup" colspan="4">Window outer edges qualifying</th><th scope="col" rowspan="2">Windows</th><th scope="col" rowspan="2">Coverage (m)</th><th scope="col" rowspan="2">LED utilisation (%)</th></tr><tr><th scope="col">$G_8^L$ (8)</th><th scope="col">$G_8^M$ (8)</th><th scope="col">$G_8^R$ (8)</th><th scope="col">$G_5$ (10)</th></tr></thead><tbody>
+<tr><th scope="row">1 × Dots 200</th><td id="simple-a-coverage-A-0">—</td><td id="simple-a-coverage-A-1">—</td><td id="simple-a-coverage-A-2">—</td><td id="simple-a-coverage-A-3">—</td><td id="simple-a-total-A">—</td><td id="simple-a-coverage-m-A">—</td><td id="simple-a-utilisation-A">—</td></tr>
+<tr><th scope="row">1 × Dots 400</th><td id="simple-a-coverage-C-0">—</td><td id="simple-a-coverage-C-1">—</td><td id="simple-a-coverage-C-2">—</td><td id="simple-a-coverage-C-3">—</td><td id="simple-a-total-C">—</td><td id="simple-a-coverage-m-C">—</td><td id="simple-a-utilisation-C">—</td></tr>
+<tr><th scope="row">2 × Dots 200</th><td id="simple-a-coverage-B-0">—</td><td id="simple-a-coverage-B-1">—</td><td id="simple-a-coverage-B-2">—</td><td id="simple-a-coverage-B-3">—</td><td id="simple-a-total-B">—</td><td id="simple-a-coverage-m-B">—</td><td id="simple-a-utilisation-B">—</td></tr>
+<tr><th scope="row">1 × Dots 400 + 1 × Dots 200 (600 LEDs, 30 m)</th><td id="simple-a-coverage-E-0">—</td><td id="simple-a-coverage-E-1">—</td><td id="simple-a-coverage-E-2">—</td><td id="simple-a-coverage-E-3">—</td><td id="simple-a-total-E">—</td><td id="simple-a-coverage-m-E">—</td><td id="simple-a-utilisation-E">—</td></tr>
+<tr><th scope="row">2 × Dots 400 (800 LEDs, 40 m)</th><td id="simple-a-coverage-D-0">—</td><td id="simple-a-coverage-D-1">—</td><td id="simple-a-coverage-D-2">—</td><td id="simple-a-coverage-D-3">—</td><td id="simple-a-total-D">—</td><td id="simple-a-coverage-m-D">—</td><td id="simple-a-utilisation-D">—</td></tr>
+</tbody></table></div>
+<details class="search-progress"><summary>Search progress</summary><p>Lines show the best recorded solution at each checkpoint. A flat line means the reported solution did not improve; the solver may still tighten its bound.</p><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/search-progress-coverage.png"><img src="assets/search-progress-coverage.gif" alt="Search progress for the five inventories, showing coverage and qualifying windows over 60 minutes." loading="lazy"></picture></details></div>
 <div class="simple-panel">
-<figure class="report-figure" id="fig-simple-b" data-article-figure data-figure-group="simple-windows" data-figure-panel="b">
-<div class="scenario-window-content">Loading window treatments...</div>
-<figcaption><span class="figure-number">Figure.</span> Complete windows first, with coverage to break ties for the five simple inventories. Hover to see the strands.</figcaption>
-</figure>
+<figure class="report-figure" id="fig-simple-b" data-article-figure data-figure-group="simple-windows" data-figure-panel="b"><div class="scenario-window-content">Loading window treatments...</div><figcaption><span class="figure-number">Figure.</span> Complete windows first, with coverage to break ties for the five simple inventories. Hover to see the strands.</figcaption></figure>
 <div class="report-table semantic-table"><table id="tbl-simple-b" data-table-group="simple-windows" data-table-panel="b">
 <caption><span class="table-number">Table.</span> Window qualification for complete windows first, with coverage to break ties. Entries count qualifying outer edges; the header gives the number of edges in each window. Coverage is unique illuminated outer-frame length. LED utilisation is the share of available LED length covering those frames.</caption>
-<colgroup><col class="inventory-col"><col span="4" class="window-col"><col class="windows-col"><col class="coverage-col"><col class="utilisation-col"></colgroup><thead><tr><th scope="col" rowspan="2">Inventory</th><th scope="colgroup" colspan="4">Window outer edges qualifying</th><th scope="col" rowspan="2">Windows</th><th scope="col" rowspan="2">Coverage (m)</th><th scope="col" rowspan="2">LED utilisation (%)</th></tr><tr><th scope="col">$G_8^L$ (8)</th><th scope="col">$G_8^M$ (8)</th><th scope="col">$G_8^R$ (8)</th><th scope="col">$G_5$ (10)</th></tr></thead>
-<tbody><tr><th scope="row">1 × Dots 200</th><td id="simple-b-coverage-A-0">—</td><td id="simple-b-coverage-A-1">—</td><td id="simple-b-coverage-A-2">—</td><td id="simple-b-coverage-A-3">—</td><td id="simple-b-total-A">—</td><td id="simple-b-coverage-m-A">—</td><td id="simple-b-utilisation-A">—</td></tr><tr><th scope="row">1 × Dots 400</th><td id="simple-b-coverage-C-0">—</td><td id="simple-b-coverage-C-1">—</td><td id="simple-b-coverage-C-2">—</td><td id="simple-b-coverage-C-3">—</td><td id="simple-b-total-C">—</td><td id="simple-b-coverage-m-C">—</td><td id="simple-b-utilisation-C">—</td></tr><tr><th scope="row">2 × Dots 200</th><td id="simple-b-coverage-B-0">—</td><td id="simple-b-coverage-B-1">—</td><td id="simple-b-coverage-B-2">—</td><td id="simple-b-coverage-B-3">—</td><td id="simple-b-total-B">—</td><td id="simple-b-coverage-m-B">—</td><td id="simple-b-utilisation-B">—</td></tr><tr><th scope="row">2 × Dots 400</th><td id="simple-b-coverage-D-0">—</td><td id="simple-b-coverage-D-1">—</td><td id="simple-b-coverage-D-2">—</td><td id="simple-b-coverage-D-3">—</td><td id="simple-b-total-D">—</td><td id="simple-b-coverage-m-D">—</td><td id="simple-b-utilisation-D">—</td></tr><tr><th scope="row">1 × Dots 400 + 1 × Dots 200</th><td id="simple-b-coverage-E-0">—</td><td id="simple-b-coverage-E-1">—</td><td id="simple-b-coverage-E-2">—</td><td id="simple-b-coverage-E-3">—</td><td id="simple-b-total-E">—</td><td id="simple-b-coverage-m-E">—</td><td id="simple-b-utilisation-E">—</td></tr></tbody></table></div>
+<colgroup><col class="inventory-col"><col span="4" class="window-col"><col class="windows-col"><col class="coverage-col"><col class="utilisation-col"></colgroup><thead><tr><th scope="col" rowspan="2">Inventory</th><th scope="colgroup" colspan="4">Window outer edges qualifying</th><th scope="col" rowspan="2">Windows</th><th scope="col" rowspan="2">Coverage (m)</th><th scope="col" rowspan="2">LED utilisation (%)</th></tr><tr><th scope="col">$G_8^L$ (8)</th><th scope="col">$G_8^M$ (8)</th><th scope="col">$G_8^R$ (8)</th><th scope="col">$G_5$ (10)</th></tr></thead><tbody>
+<tr><th scope="row">1 × Dots 200</th><td id="simple-b-coverage-A-0">—</td><td id="simple-b-coverage-A-1">—</td><td id="simple-b-coverage-A-2">—</td><td id="simple-b-coverage-A-3">—</td><td id="simple-b-total-A">—</td><td id="simple-b-coverage-m-A">—</td><td id="simple-b-utilisation-A">—</td></tr>
+<tr><th scope="row">1 × Dots 400</th><td id="simple-b-coverage-C-0">—</td><td id="simple-b-coverage-C-1">—</td><td id="simple-b-coverage-C-2">—</td><td id="simple-b-coverage-C-3">—</td><td id="simple-b-total-C">—</td><td id="simple-b-coverage-m-C">—</td><td id="simple-b-utilisation-C">—</td></tr>
+<tr><th scope="row">2 × Dots 200</th><td id="simple-b-coverage-B-0">—</td><td id="simple-b-coverage-B-1">—</td><td id="simple-b-coverage-B-2">—</td><td id="simple-b-coverage-B-3">—</td><td id="simple-b-total-B">—</td><td id="simple-b-coverage-m-B">—</td><td id="simple-b-utilisation-B">—</td></tr>
+<tr><th scope="row">1 × Dots 400 + 1 × Dots 200 (600 LEDs, 30 m)</th><td id="simple-b-coverage-E-0">—</td><td id="simple-b-coverage-E-1">—</td><td id="simple-b-coverage-E-2">—</td><td id="simple-b-coverage-E-3">—</td><td id="simple-b-total-E">—</td><td id="simple-b-coverage-m-E">—</td><td id="simple-b-utilisation-E">—</td></tr>
+<tr><th scope="row">2 × Dots 400 (800 LEDs, 40 m)</th><td id="simple-b-coverage-D-0">—</td><td id="simple-b-coverage-D-1">—</td><td id="simple-b-coverage-D-2">—</td><td id="simple-b-coverage-D-3">—</td><td id="simple-b-total-D">—</td><td id="simple-b-coverage-m-D">—</td><td id="simple-b-utilisation-D">—</td></tr>
+</tbody></table></div>
+<details class="search-progress"><summary>Search progress</summary><p>Lines show the best recorded solution at each checkpoint. A flat line means the reported solution did not improve; the solver may still tighten its bound.</p><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/search-progress-outer.png"><img src="assets/search-progress-outer.gif" alt="Search progress for the five inventories, showing coverage and qualifying windows over 60 minutes." loading="lazy"></picture></details></div>
 </div>
-</div>
-
 <p id="simple-interpretation"></p>
 
-<details id="simple-checkpoints" hidden>
-<summary>Search progress by time limit</summary>
-<p>Each cell shows unique outer-frame coverage in metres and the number of qualifying windows. Checkpoints come from the same uninterrupted search. A completed search is carried forward.</p>
-<div class="report-table semantic-table"><table><thead><tr><th>Inventory</th><th>Objective</th><th>5 min</th><th>10 min</th><th>15 min</th><th>30 min</th><th>45 min</th><th>60 min</th></tr></thead><tbody id="simple-checkpoint-rows"></tbody></table></div>
-<p id="simple-checkpoint-summary"></p>
-</details>
+
 
 ## Extending the comparison: additional sets
 
@@ -723,10 +721,34 @@ The two Dots 400 sets are the arrangement I sketched on my tablet a couple of ye
 
 I first keep the outer-frame coverage objective. It can use the remaining cable on repeated passes without gaining any additional coverage. Then I add a small reward for fixed internal edges, with a higher reward for the preferred faces in $J_3'$. Moving sashes in $J_2$ receive a very small reward and connections in $J_0$ receive none. Outer frames in $J_1$ retain the highest weight. I weight uniquely lit length by 10 for $J_1$, 4 for $J_3'$, 1 for the remaining $J_3$ edges and 0.05 for $J_2$. I subtract 0.35 times the repeated lighting length. Here an edge qualifies when more than 20% of it is lit. The two tabs use the same routing constraints and a 30-minute budget per inventory.
 
-<figure class="report-figure" id="fig-priority-comparison" data-article-figure>
-<div id="figure12-comparison" aria-label="Lighting objective comparison">Loading the comparison…</div>
-<figcaption><span class="figure-number">Figure.</span> Window treatments for the three inventories, before and after adding preferences for fixed internal edges and moving sashes. Hover or focus a drawing to see individual strands.</figcaption>
+<div id="figure12-comparison">
+<div class="figure12-panel" data-mode="coverage">
+<figure class="report-figure" id="fig-priority-a" data-article-figure data-figure-group="lighting-priorities" data-figure-panel="a">
+<div class="figure12-routes">Loading window treatments…</div>
+<figcaption><span class="figure-number">Figure.</span> Maximum outer-frame coverage for the three inventories. Hover or focus a drawing to see individual strands.</figcaption>
 </figure>
+<div class="report-table semantic-table"><table id="tbl-priority-a" data-table-group="lighting-priorities" data-table-panel="a">
+<caption><span class="table-number">Table.</span> Maximum outer-frame coverage. Lengths are in metres. Connections count LED cable used on $J_0$; the other lighting sets show unique illuminated length. The objective uses the weights of this tab.</caption>
+<thead><tr><th scope="col">Inventory</th><th scope="col">$J_0$ cable</th><th scope="col">$J_1$</th><th scope="col">$J_2$</th><th scope="col">$J_3$</th><th scope="col">$J_3'$</th><th scope="col">Repeated</th><th scope="col">Objective</th></tr></thead><tbody>
+<tr><th scope="row">2 × Dots 400</th><td data-metric="D-J0">—</td><td data-metric="D-J1">—</td><td data-metric="D-J2">—</td><td data-metric="D-J3">—</td><td data-metric="D-J3preferred">—</td><td data-metric="D-repeat">—</td><td data-metric="D-objective">—</td></tr>
+<tr><th scope="row">3 × Dots 400</th><td data-metric="F-J0">—</td><td data-metric="F-J1">—</td><td data-metric="F-J2">—</td><td data-metric="F-J3">—</td><td data-metric="F-J3preferred">—</td><td data-metric="F-repeat">—</td><td data-metric="F-objective">—</td></tr>
+<tr><th scope="row">2 × Dots 400 + 1 × Dots 200</th><td data-metric="G-J0">—</td><td data-metric="G-J1">—</td><td data-metric="G-J2">—</td><td data-metric="G-J3">—</td><td data-metric="G-J3preferred">—</td><td data-metric="G-repeat">—</td><td data-metric="G-objective">—</td></tr>
+</tbody></table></div></div>
+<details class="search-progress"><summary>Search progress</summary><p>Lines show the best recorded solution at each checkpoint. A flat line means the reported solution did not improve; the solver may still tighten its bound.</p><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/search-progress-outer.png"><img src="assets/search-progress-outer.gif" alt="Search progress for the five inventories, showing coverage and qualifying windows over 60 minutes." loading="lazy"></picture></details>
+<details class="search-progress"><summary>Search progress</summary><p>Lines show the best recorded solution at each checkpoint. A flat line means the reported solution did not improve; the solver may still tighten its bound.</p><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/search-progress-coverage.png"><img src="assets/search-progress-coverage.gif" alt="Search progress for the five inventories, showing coverage and qualifying windows over 60 minutes." loading="lazy"></picture></details>
+<div class="figure12-panel" data-mode="priorities">
+<figure class="report-figure" id="fig-priority-b" data-article-figure data-figure-group="lighting-priorities" data-figure-panel="b">
+<div class="figure12-routes">Loading window treatments…</div>
+<figcaption><span class="figure-number">Figure.</span> Lighting priorities for the three inventories. Hover or focus a drawing to see individual strands.</figcaption>
+</figure>
+<div class="report-table semantic-table"><table id="tbl-priority-b" data-table-group="lighting-priorities" data-table-panel="b">
+<caption><span class="table-number">Table.</span> Lighting priorities. Lengths are in metres. Connections count LED cable used on $J_0$; the other lighting sets show unique illuminated length. The objective uses the weights of this tab.</caption>
+<thead><tr><th scope="col">Inventory</th><th scope="col">$J_0$ cable</th><th scope="col">$J_1$</th><th scope="col">$J_2$</th><th scope="col">$J_3$</th><th scope="col">$J_3'$</th><th scope="col">Repeated</th><th scope="col">Objective</th></tr></thead><tbody>
+<tr><th scope="row">2 × Dots 400</th><td data-metric="D-J0">—</td><td data-metric="D-J1">—</td><td data-metric="D-J2">—</td><td data-metric="D-J3">—</td><td data-metric="D-J3preferred">—</td><td data-metric="D-repeat">—</td><td data-metric="D-objective">—</td></tr>
+<tr><th scope="row">3 × Dots 400</th><td data-metric="F-J0">—</td><td data-metric="F-J1">—</td><td data-metric="F-J2">—</td><td data-metric="F-J3">—</td><td data-metric="F-J3preferred">—</td><td data-metric="F-repeat">—</td><td data-metric="F-objective">—</td></tr>
+<tr><th scope="row">2 × Dots 400 + 1 × Dots 200</th><td data-metric="G-J0">—</td><td data-metric="G-J1">—</td><td data-metric="G-J2">—</td><td data-metric="G-J3">—</td><td data-metric="G-J3preferred">—</td><td data-metric="G-repeat">—</td><td data-metric="G-objective">—</td></tr>
+</tbody></table></div></div>
+</div>
 
 <p id="figure12-interpretation"></p>
 

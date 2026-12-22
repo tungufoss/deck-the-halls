@@ -377,8 +377,8 @@ if (document.getElementById('base-window-total')) {
   if (source.querySelector('parsererror')) throw Error('Invalid window drawing');
   const renderContext={plan,graph,nodes,source};
   const simpleHost=document.getElementById('simple-window-figures');
-  const letters=['A','C','B','D','E'];
-  const labels={A:'1 × Dots 200',C:'1 × Dots 400',B:'2 × Dots 200',D:'2 × Dots 400',E:'1 × Dots 400 + 1 × Dots 200'};
+  const letters=['A','C','B','E','D'];
+  const labels={A:'1 × Dots 200',C:'1 × Dots 400',B:'2 × Dots 200',D:'2 × Dots 400 (800 LEDs, 40 m)',E:'1 × Dots 400 + 1 × Dots 200 (600 LEDs, 30 m)'};
   if(simpleHost&&results.simple){
     const budget=document.getElementById('simple-budget');
     const seconds=results.simple.coverage.A?.budgetSeconds;
@@ -415,32 +415,6 @@ if (document.getElementById('base-window-total')) {
       wrapper.after(legend);
     }
     selectSimple(0);
-    const progress=document.getElementById('simple-checkpoints');
-    if(progress&&results.simpleCheckpoints){
-      const body=progress.querySelector('#simple-checkpoint-rows');
-      const minutes=[5,10,15,30,45,60];
-      for(const letter of letters)for(const mode of ['coverage','outer']){
-        const checkpoints=results.simpleCheckpoints[mode]?.[letter];if(!checkpoints)continue;
-        const row=document.createElement('tr');
-        const name=document.createElement('th');name.scope='row';name.textContent=labels[letter];row.append(name);
-        const objective=document.createElement('td');objective.textContent=mode==='coverage'?'Max coverage':'Complete windows';row.append(objective);
-        for(const minute of minutes){
-          const c=checkpoints[minute],cell=document.createElement('td');
-          cell.textContent=c&&Number.isFinite(c.coverageM)?c.coverageM.toFixed(2)+' m · '+c.completeWindows+'/4':'—';
-          if(c)cell.title=c.status+(Number.isFinite(c.gap)?' · gap '+c.gap.toFixed(2)+'%':'');
-          row.append(cell);
-        }
-        body.append(row);
-      }
-      const final=results.simpleCheckpoints.coverage?.D?.[60];
-      const note=progress.querySelector('#simple-checkpoint-summary');
-      if(Number.isFinite(final?.foundSeconds)){
-        const at30=results.simpleCheckpoints.coverage.D[30];
-        const unchanged=Number.isFinite(at30?.objective)&&Number.isFinite(final.objective)&&Math.abs(at30.objective-final.objective)<1e-5;
-        note.textContent='For 2 × Dots 400 under max coverage, the final reported objective was first observed at '+(final.foundSeconds/60).toFixed(1)+' minutes. '+(unchanged?'The objective did not improve between 30 and 60 minutes. ':'')+'The final status was '+final.status+'.';
-      }
-      progress.hidden=false;
-    }
     const summary=document.getElementById('simple-interpretation');
     if(summary)summary.textContent='The first tab measures outer-frame length. The second allows lighting only on windows whose outer edges all qualify, then uses length to break ties. Time-limited runs may leave the best count unproven.';
   }
@@ -709,7 +683,7 @@ if (document.getElementById('base-window-total')) {
     const row=document.createElement('div');
     row.className='scenario-window-row';
     const heading=document.createElement('div');heading.className='scenario-window-heading';
-    const label=document.createElement('strong');
+    const label=document.createElement('span');label.className='scenario-inventory-label';
     label.textContent=labels[letter];
     const bench=route.benchmark;
     const timing=document.createElement('small');
@@ -786,26 +760,38 @@ if (document.getElementById('base-window-total')) {
         if(label)label.setAttribute('transform','translate('+dx+' '+dy+')');
       }
       const context={plan:geometry.plan,graph:geometry.graph,nodes:newNodes,source:nextSource,threshold:1/5};
-      const tabs=document.createElement('div');tabs.className='scenario-tabs';tabs.setAttribute('role','tablist');
-      tabs.setAttribute('aria-label','Figure 12 lighting objectives');
-      const panels=[];
+      const tabs=document.createElement('div');tabs.className='scenario-tabs';
+      tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Figure 12 lighting objectives');
+      const panels=[...priorityHost.querySelectorAll('.figure12-panel')];
       const buttons=[['coverage','Max outer coverage'],['priorities','Lighting priorities']].map(([mode,label],i)=>{
         const button=document.createElement('button');button.type='button';button.id='figure12-tab-'+i;
         button.textContent=label;button.setAttribute('role','tab');button.setAttribute('aria-controls','figure12-panel-'+i);
-        const panel=document.createElement('div');panel.id='figure12-panel-'+i;panel.setAttribute('role','tabpanel');
-        panel.setAttribute('aria-labelledby',button.id);panels.push(panel);
+        const panel=panels[i];panel.id='figure12-panel-'+i;panel.setAttribute('role','tabpanel');
+        panel.setAttribute('aria-labelledby',button.id);
         button.addEventListener('click',()=>select(i));tabs.append(button);
         const records=data[mode]??{};
         const routes=new Map(['D','F','G'].filter(k=>records[k]?.result).map(k=>[k,records[k].result]));
-        panel.append(renderRoutes(routes,mode,document.createElement('div'),['D','F','G'],'priority12',
+        panel.querySelector('.figure12-routes').replaceChildren(renderRoutes(routes,mode,document.createElement('div'),['D','F','G'],'priority12',
           {D:'2 × Dots 400',F:'3 × Dots 400',G:'2 × Dots 400 + 1 × Dots 200'},records,context));
+        for(const [k,route] of routes){
+          const metrics=route.benchmark.coverageMetrics??{};
+          const leadCable=route.routes.reduce((sum,strand)=>sum+strand.steps.reduce((n,step)=>
+            n+(geometry.graph.edges[step.edge]?.set===0?step.length:0),0),0);
+          const values={J0:leadCable,J1:(metrics.J1?.actualMm??0)/1000,J2:(metrics.J2?.actualMm??0)/1000,
+            J3:(metrics.J3?.actualMm??0)/1000,J3preferred:(metrics.J3preferred?.actualMm??0)/1000,
+            repeat:route.overlap??0,objective:-(route.benchmark.primaryObjective??0)/1000};
+          for(const [metric,value] of Object.entries(values)){
+            const cell=panel.querySelector('[data-metric="'+k+'-'+metric+'"]');
+            if(cell)cell.textContent=value.toFixed(2);
+          }
+        }
         return button;
       });
-      function select(i){panels.forEach((p,j)=>p.hidden=j!==i);buttons.forEach((b,j)=>{b.setAttribute('aria-selected',String(j===i));b.tabIndex=j===i?0:-1;});}
+      function select(i){panels.forEach((p,j)=>p.hidden=j!==i);buttons.forEach((b,j)=>{b.setAttribute('aria-selected',String(i===j));b.tabIndex=i===j?0:-1;});}
       tabs.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
         e.preventDefault();const i=buttons.indexOf(document.activeElement),j=(i+1)%2;select(j);buttons[j].focus();
       }});
-      priorityHost.replaceChildren(tabs,...panels);select(0);
+      priorityHost.prepend(tabs);select(0);
       const interpretation=document.getElementById('figure12-interpretation');
       const metric=(mode,scenario,group)=>((data[mode]?.[scenario]?.result?.benchmark?.coverageMetrics?.[group]?.actualMm??0)/1000).toFixed(2);
       if(interpretation)interpretation.textContent='For two Dots 400, the outer-only route lights '+metric('coverage','D','J1')+' m of outer frame. With priorities, it lights '+metric('priorities','D','J1')+' m of outer frame and '+metric('priorities','D','J3preferred')+' m of preferred internal edges. All three priority searches reached their time limits, so these arrangements remain unproven.';

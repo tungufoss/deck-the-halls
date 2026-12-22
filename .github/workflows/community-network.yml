@@ -30,7 +30,7 @@ jobs:
       seed: ${{ steps.version.outputs.seed }}
       has_jobs: ${{ steps.matrix.outputs.has_jobs }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           path: inputs
@@ -60,12 +60,12 @@ jobs:
           echo "solver=$solver" >> "$GITHUB_OUTPUT"
           echo "revision=$(git rev-list -n 1 "$solver")" >> "$GITHUB_OUTPUT"
           echo "seed=$(python -c 'import secrets; print(secrets.randbelow(2000000000))')" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         if: steps.changes.outputs.skip != 'true'
         with:
           ref: ${{ steps.version.outputs.revision }}
           path: solver
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - run: pip install -e './solver[highs]'
@@ -101,17 +101,17 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.plan.outputs.revision }}
           path: solver
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           path: inputs
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - run: pip install -e '.[highs]' && npm ci
@@ -132,7 +132,7 @@ jobs:
           bash solver/test.sh --submissions "$GITHUB_WORKSPACE/inputs/community/submissions" --submission "$SUBMISSION" --room "$ROOM" --scenario "$SCENARIO" --warm "$WARM" --mip "$MIP" --snapshots 0 --no-render-snapshots --database "$GITHUB_WORKSPACE/results/history.sqlite"
       - name: Upload run database and outputs even on solver failure
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: community-run-${{ matrix.key }}
           path: results/
@@ -142,8 +142,8 @@ jobs:
     if: always() && needs.plan.outputs.has_jobs == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: community-run-*
           path: snapshots
@@ -151,7 +151,7 @@ jobs:
         run: python -m deck_the_halls.merge_history snapshots results/community-history.sqlite
         env:
           PYTHONPATH: src
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: community-history
           path: results/community-history.sqlite

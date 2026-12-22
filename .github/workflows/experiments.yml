@@ -11,11 +11,11 @@ jobs:
       matrix:
         profile: [quick, standard, extended]
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - run: pip install -e . && npm ci
@@ -38,7 +38,7 @@ jobs:
           deck-the-halls validate
           npm run test
           python -m deck_the_halls.archive --database results/experiments.sqlite --commit "$GITHUB_SHA" --profile "${{ matrix.profile }}" --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-${{ matrix.profile }}" --elapsed "$(($(date +%s)-start))"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: experiment-${{ matrix.profile }}
           path: |
@@ -53,8 +53,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: experiment-*
           path: snapshots
@@ -83,7 +83,7 @@ jobs:
           git add -f results/experiments.sqlite results/graph.js results/graph.svg results/standard-experiment-id
           git commit -m "Archive experiment run $GITHUB_RUN_ID"
           git push origin HEAD:refs/heads/experiment-history --force-with-lease
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: experiment-history
           path: results/experiments.sqlite

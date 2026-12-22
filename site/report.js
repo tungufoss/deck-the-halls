@@ -378,7 +378,7 @@ if (document.getElementById('base-window-total')) {
   const renderContext={plan,graph,nodes,source};
   const simpleHost=document.getElementById('simple-window-figures');
   const letters=['A','C','B','E','D'];
-  const labels={A:'1 × Dots 200',C:'1 × Dots 400',B:'2 × Dots 200',D:'2 × Dots 400 (800 LEDs, 40 m)',E:'1 × Dots 400 + 1 × Dots 200 (600 LEDs, 30 m)'};
+  const labels={A:'1 × Dots 200',C:'1 × Dots 400',B:'2 × Dots 200',D:'2 × Dots 400',E:'1 × Dots 400 + 1 × Dots 200'};
   if(simpleHost&&results.simple){
     const budget=document.getElementById('simple-budget');
     const seconds=results.simple.coverage.A?.budgetSeconds;
@@ -683,14 +683,17 @@ if (document.getElementById('base-window-total')) {
     const row=document.createElement('div');
     row.className='scenario-window-row';
     const heading=document.createElement('div');heading.className='scenario-window-heading';
-    const label=document.createElement('span');label.className='scenario-inventory-label';
+    const label=document.createElement('strong');label.className='scenario-inventory-label';
     label.textContent=labels[letter];
+    const specs={A:[200,10],B:[400,20],C:[400,20],D:[800,40],E:[600,30],F:[1200,60],G:[1000,50]};
+    const spec=document.createElement('small');spec.className='scenario-inventory-spec';
+    if(specs[letter])spec.textContent=specs[letter][0]+' LEDs · '+specs[letter][1]+' m';
     const bench=route.benchmark;
-    const timing=document.createElement('small');
+    const timing=document.createElement('small');timing.className='scenario-solver';
     const status=bench.status.startsWith('Optimal')?'Optimal':bench.status.startsWith('Time limit')?'Time out':bench.status;
     timing.textContent='HiGHS · '+(bench.warmupSeconds+bench.seconds).toFixed(2)+' s · '+status;
     const zoom=document.createElement('button');zoom.type='button';zoom.className='zoomable-figure report-figure-zoom';zoom.setAttribute('aria-label','Enlarge '+label.textContent+' window treatment');
-    const visual=document.createElement('span');visual.className='zoomable-content';visual.append(svg);zoom.append(visual);zoom.dataset.zoomCaption=label.textContent+' window treatment';heading.append(label,timing);row.append(heading,zoom);
+    const visual=document.createElement('span');visual.className='zoomable-content';visual.append(svg);zoom.append(visual);zoom.dataset.zoomCaption=label.textContent+' window treatment';heading.append(label,spec,timing);row.append(heading,zoom);
     rows.append(row);
     let qualified=0;
     plan.windows.forEach((w,i)=>{

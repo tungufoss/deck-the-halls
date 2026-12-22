@@ -20,6 +20,7 @@ project:
     - strand-explorer.js
     - guide.js
     - report.js
+    - search-progress.js
     - geometry-parameters.js
     - priority-interactive.js
     - style.css

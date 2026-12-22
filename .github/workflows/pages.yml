@@ -83,10 +83,6 @@ jobs:
             gh run download "${run_id%%-*}" --name experiment-standard --dir snapshot
             cp snapshot/site/graph.js snapshot/site/graph.svg site/
           fi
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-      - run: python -m pip install Pillow==13.0.0
       - name: Retrieve focused Figure 11 results
         run: |
           if git fetch origin figure11-history; then

@@ -111,13 +111,17 @@ div.callout.callout-note:not(.callout-titled) .callout-icon::before {
 .report-table td.status-bad{background:#f9e3e1}
 .report-table td.status-neutral{background:#fff0df}
 
-/* Centre inventory names above drawings while keeping solver details at the right. */
+/* Inventory, LED specifications and solver information share one heading. */
 .scenario-window-heading{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:baseline;gap:.5rem}
-.scenario-inventory-label{grid-column:2;text-align:center;font-weight:400}
-.scenario-window-heading small{grid-column:3;justify-self:end;margin-left:0;text-align:right;font-weight:400}
-@media(max-width:650px){.scenario-window-heading{grid-template-columns:1fr}.scenario-inventory-label,.scenario-window-heading small{grid-column:1;justify-self:center;text-align:center}}
-
+.scenario-inventory-label{grid-column:1;text-align:left;font-size:1rem;font-weight:700}
+.scenario-window-heading small{font-size:.875rem;font-weight:400}
+.scenario-inventory-spec{grid-column:2;text-align:center;justify-self:center;margin-left:0}
+.scenario-window-heading .scenario-solver{grid-column:3;justify-self:end;margin-left:0;text-align:right}
+@media(max-width:650px){.scenario-window-heading{grid-template-columns:1fr 1fr}.scenario-inventory-label{grid-column:1/-1}.scenario-inventory-spec{grid-column:1;text-align:left}.scenario-window-heading .scenario-solver{grid-column:2}}
 .search-progress{margin:1rem 0;color:var(--bs-body-color)}
 .search-progress summary{cursor:pointer;font-weight:600;color:#10099f}
 .search-progress img{display:block;width:100%;height:auto}
-#tbl-simple-a tbody th,#tbl-simple-b tbody th{font-weight:400}
+
+.search-progress-visual{margin:.75rem 0;background:#fafafa;border:1px solid #dce1e8;border-radius:.65rem;overflow:hidden}
+.search-progress-chart,.search-progress-visual img{display:block;width:100%;height:auto}
+.search-progress-control{margin:.2rem .8rem .8rem;padding:.3rem .75rem;border:1px solid #10099f;border-radius:.3rem;background:white;color:#10099f;font-size:.875rem;cursor:pointer}
